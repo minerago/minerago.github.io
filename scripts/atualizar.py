@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""
+Minera GO - atualizador da base de processos minerarios de Goias.
+
+Baixa o shapefile oficial do SIGMINE (ANM) para GO, converte em JSON leve
+para o site, descobre o(s) municipio(s) de cada processo e registra o que
+mudou desde a ultima atualizacao (processos novos, que sairam, que mudaram
+de fase ou tiveram novo evento).
+
+Uso:
+    python scripts/atualizar.py                 # baixa da ANM
+    python scripts/atualizar.py --zip GO.zip    # usa um zip ja baixado
+
+Dependencias: pip install shapely pyshp requests
+"""
+import argparse, io, json, os, sys, zipfile, datetime as dt
+from collections import defaultdict
+
+import requests
+import shapefile
+from shapely.geometry import shape, mapping
+from shapely.ops import unary_union
+from shapely.strtree import STRtree
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DADOS = os.path.join(RAIZ, "data")
+
+# Endereco novo dos dados abertos da ANM, com o antigo como reserva.
+URLS = [
+    os.environ.get("SIGMINE_URL", ""),
+    "https://dadosabertos.anm.gov.br/SIGMINE/PROCESSOS_MINERARIOS/GO.zip",
+    "https://app.anm.gov.br/dadosabertos/SIGMINE/PROCESSOS_MINERARIOS/GO.zip",
+]
+TOLERANCIA = 0.0003   # simplificacao em graus (~30 m), so para o mapa
+DIAS_HISTORICO = 90   # quanto tempo guardar no feed de novidades
+
+
+def baixar():
+    for url in [u for u in URLS if u]:
+        try:
+            print("Baixando", url)
+            r = requests.get(url, timeout=300, headers={"User-Agent": "MineraGO/1.0"})
+            r.raise_for_status()
+            return r.content
+        except Exception as e:
+            print("  falhou:", e)
+    sys.exit("Nao consegui baixar o SIGMINE de nenhum endereco.")
+
+
+DATA_ARQUIVO = None
+
+
+def ler_shapefile(zbytes):
+    global DATA_ARQUIVO
+    z = zipfile.ZipFile(io.BytesIO(zbytes))
+    y, m, d = max(i.date_time for i in z.infolist())[:3]
+    DATA_ARQUIVO = f"{y:04d}-{m:02d}-{d:02d}"
+    nomes = {os.path.splitext(n)[1].lower(): n for n in z.namelist()}
+    shp, dbf = io.BytesIO(z.read(nomes[".shp"])), io.BytesIO(z.read(nomes[".dbf"]))
+    shx = io.BytesIO(z.read(nomes[".shx"])) if ".shx" in nomes else None
+    cpg = z.read(nomes[".cpg"]).decode().strip() if ".cpg" in nomes else "latin1"
+    for enc in (cpg, "utf-8", "latin1"):
+        try:
+            sf = shapefile.Reader(shp=shp, dbf=dbf, shx=shx, encoding=enc)
+            campos = [f[0].upper() for f in sf.fields[1:]]
+            linhas = [(dict(zip(campos, rec.record)), rec.shape.__geo_interface__)
+                      for rec in sf.iterShapeRecords()]
+            return linhas
+        except UnicodeDecodeError:
+            shp.seek(0); dbf.seek(0)
+            if shx: shx.seek(0)
+    sys.exit("Nao consegui ler o shapefile.")
+
+
+def txt(v):
+    return ("" if v is None else str(v)).strip()
+
+
+def arred(c):
+    if isinstance(c[0], (int, float)):
+        return [round(c[0], 4), round(c[1], 4)]
+    return [arred(x) for x in c]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--zip", help="caminho de um GO.zip ja baixado")
+    a = ap.parse_args()
+    zbytes = open(a.zip, "rb").read() if a.zip else baixar()
+    linhas = ler_shapefile(zbytes)
+    print(len(linhas), "poligonos lidos")
+
+    mun = json.load(open(os.path.join(DADOS, "municipios.json"), encoding="utf-8"))
+    mgeo = [shape(f["geometry"]) for f in mun["features"]]
+    mnome = [f["properties"]["nome"] for f in mun["features"]]
+    arvore = STRtree(mgeo)
+
+    grupos = defaultdict(list)
+    for props, geo in linhas:
+        if not geo or not geo.get("coordinates"):
+            continue
+        p = txt(props.get("DSPROCESSO")) or txt(props.get("PROCESSO")) or f'{txt(props.get("NUMERO"))}/{txt(props.get("ANO"))}'
+        grupos[p].append((props, shape(geo)))
+
+    itens = []
+    for p, partes in grupos.items():
+        props = partes[0][0]
+        geom = unary_union([g.buffer(0) if not g.is_valid else g for _, g in partes])
+        # municipios em ordem de maior area dentro do processo
+        idx = arvore.query(geom)
+        muns = sorted(
+            ((mgeo[i].intersection(geom).area, mnome[i]) for i in idx if mgeo[i].intersects(geom)),
+            reverse=True)
+        muns = [n for ar, n in muns if ar > 0] or [n for _, n in muns]
+        if not muns:  # na divisa do estado: usa o municipio mais proximo
+            muns = [mnome[arvore.nearest(geom)]]
+        simp = geom.simplify(TOLERANCIA, preserve_topology=True)
+        fases = sorted({txt(pp.get("FASE")) for pp, _ in partes} - {""})
+        area = sum(float(pp.get("AREA_HA") or 0) for pp, _ in partes)
+        c = geom.representative_point()
+        itens.append({
+            "type": "Feature",
+            "properties": {
+                "p": p,
+                "ano": int(float(props.get("ANO") or 0)) or None,
+                "fase": fases[0] if len(fases) == 1 else " / ".join(fases),
+                "ev": txt(props.get("ULT_EVENTO")),
+                "tit": txt(props.get("NOME")),
+                "subs": txt(props.get("SUBS")),
+                "uso": txt(props.get("USO")),
+                "area": round(area, 2),
+                "mun": muns,
+                "c": [round(c.x, 5), round(c.y, 5)],
+                "n": len(partes),
+            },
+            "geometry": {"type": mapping(simp)["type"], "coordinates": arred(mapping(simp)["coordinates"])},
+        })
+    itens.sort(key=lambda f: f["properties"]["p"])
+
+    # ---- compara com a versao anterior ----
+    hoje = dt.date.today().isoformat()
+    caminho = os.path.join(DADOS, "processos.json")
+    antes = {}
+    if os.path.exists(caminho):
+        try:
+            velho = json.load(open(caminho, encoding="utf-8"))
+            if not velho.get("meta", {}).get("exemplo"):   # base de exemplo nao conta
+                for f in velho["features"]:
+                    antes[f["properties"]["p"]] = f["properties"]
+        except Exception:
+            pass
+    eventos = []
+    if antes:
+        agora = {f["properties"]["p"]: f["properties"] for f in itens}
+        for p, pr in agora.items():
+            v = antes.get(p)
+            if v is None:
+                eventos.append({"d": hoje, "t": "novo", "p": p, "fase": pr["fase"], "tit": pr["tit"], "mun": pr["mun"][:1]})
+            elif v.get("fase") != pr["fase"]:
+                eventos.append({"d": hoje, "t": "fase", "p": p, "de": v.get("fase"), "fase": pr["fase"], "tit": pr["tit"], "mun": pr["mun"][:1]})
+            elif v.get("ev") != pr["ev"]:
+                eventos.append({"d": hoje, "t": "evento", "p": p, "ev": pr["ev"], "fase": pr["fase"], "tit": pr["tit"], "mun": pr["mun"][:1]})
+        for p, v in antes.items():
+            if p not in agora:
+                eventos.append({"d": hoje, "t": "saiu", "p": p, "fase": v.get("fase"), "tit": v.get("tit"), "mun": (v.get("mun") or [])[:1]})
+
+    hpath = os.path.join(DADOS, "mudancas.json")
+    hist = json.load(open(hpath, encoding="utf-8")) if (os.path.exists(hpath) and antes) else []
+    limite = (dt.date.today() - dt.timedelta(days=DIAS_HISTORICO)).isoformat()
+    hist = [e for e in hist if e["d"] >= limite and e["d"] != hoje] + eventos
+    json.dump(hist, open(hpath, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+
+    meta = {"atualizado": DATA_ARQUIVO or hoje, "processado": hoje, "total": len(itens), "poligonos": len(linhas),
+            "mudancas_hoje": len(eventos), "fonte": "ANM - SIGMINE (dados abertos)"}
+    json.dump({"type": "FeatureCollection", "meta": meta, "features": itens},
+              open(caminho, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print(f"OK: {len(itens)} processos, {len(eventos)} mudancas hoje")
+
+
+if __name__ == "__main__":
+    main()

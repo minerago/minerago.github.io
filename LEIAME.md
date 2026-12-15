@@ -1,0 +1,66 @@
+# Minera GO
+
+Explorador de processos minerários de Goiás: busca por número, titular, município, fase, substância, uso e ano; mapa com os polígonos; ficha de cada processo; novidades do dia; processos salvos; exportar KML.
+
+A base se atualiza **sozinha todo dia** com os dados abertos do SIGMINE (ANM), por um robô gratuito do GitHub.
+
+## O que tem na pasta
+
+| Arquivo | Para que serve |
+|---|---|
+| `index.html` | O site inteiro (funciona no celular e no computador) |
+| `data/processos.json` | A base de processos (vem com **dados de exemplo**; o robô troca pela base real na primeira execução) |
+| `data/municipios.json` | Limites dos 246 municípios de Goiás (IBGE) |
+| `data/mudancas.json` | Histórico do que mudou (últimos 90 dias) |
+| `data/remineralizadores.json` | 13 remineralizadores com registro ativo no MAPA/SIPEAGRO |
+| `data/rodovias.json` | Malha rodoviária estadual (SRE/GOINFRA, out/2026), simplificada |
+| `data/regioes.json` | 10 regiões de planejamento (IMB) |
+| `data/minas.json` | 376 minas declaradas no RAL 2025 (camada Mina da ANM) |
+| `scripts/camadas.py` | Converte os shapes dessas três camadas para o site |
+| `scripts/atualizar.py` | Baixa o SIGMINE de GO, converte e compara com o dia anterior |
+| `.github/workflows/atualizar.yml` | Agenda o robô para rodar todo dia às 06:17 |
+
+## Colocar no ar (grátis), passo a passo
+
+1. Crie uma conta em github.com e um repositório novo chamado `minera-go` (público).
+2. Clique em **Add file → Upload files** e envie todo o conteúdo desta pasta (inclusive a pasta `.github`; se o navegador esconder, use o GitHub Desktop).
+3. Em **Settings → Actions → General → Workflow permissions**, marque **Read and write permissions** e salve.
+4. Em **Actions → Atualizar base SIGMINE → Run workflow**, rode a primeira vez. Em poucos minutos a base de exemplo é trocada pela real.
+5. Em **Settings → Pages**, em *Source* escolha **Deploy from a branch**, branch `main`, pasta `/ (root)`. O site fica em `https://SEU-USUARIO.github.io/minera-go/`.
+
+Pronto: todo dia o robô baixa o SIGMINE, e se algo mudou ele salva e o site já mostra a versão nova.
+
+## Endereço próprio (ex.: minerago.com.br)
+
+1. Registre o domínio em registro.br (veja se `minerago.com.br` está livre).
+2. No GitHub, em **Settings → Pages → Custom domain**, escreva `minerago.com.br` e salve.
+3. No registro.br, em DNS, crie os registros que o GitHub mostrar (4 registros `A` para o domínio e um `CNAME` `www` apontando para `SEU-USUARIO.github.io`).
+4. Depois de propagar, marque **Enforce HTTPS**.
+
+Alternativas iguais de fáceis: Netlify ou Cloudflare Pages (conecte o repositório; o robô do GitHub continua atualizando os dados).
+
+## Rodar no seu computador
+
+```
+pip install shapely pyshp requests
+python scripts/atualizar.py           # baixa da ANM
+python -m http.server 8000            # abra http://localhost:8000
+```
+
+Se a ANM mudar o endereço do arquivo, defina a variável `SIGMINE_URL` (no GitHub: Settings → Secrets and variables → Actions → Variables) com o link novo do `GO.zip`.
+
+## Observações
+
+- O SIGMINE traz o último evento de cada processo, não o histórico completo. O Minera GO monta o próprio histórico comparando um dia com o outro, por isso a aba Novidades começa a encher a partir do segundo dia.
+- Polígonos são simplificados (~20 m) só para o mapa ficar leve. Para uso técnico ou jurídico, confirme sempre na ANM.
+- Não é um serviço oficial da ANM.
+
+## Atualizar as camadas extras
+
+Quando sair uma versão nova dos shapes (remineralizadores, rodovias, regiões ou minas), extraia cada .zip numa pasta e rode:
+
+```
+python scripts/camadas.py --remin pasta_remineralizadores --rodo pasta_rodovias --regioes pasta_regioes --minas pasta_minas
+```
+
+Pode passar só a camada que mudou. Cores oficiais usadas: fases = legenda do SIGMINE (ANM); minas = camada Mina da ANM; rodovias = arquivo SRE da GOINFRA; regiões = mapa oficial do IMB.

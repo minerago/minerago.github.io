@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Minera GO</title>
+<meta name="claude:search" content="Minera GO é um explorador de processos minerários de Goiás com mapa interativo e painel de indicadores, no estilo do SIGMINE e do Power BI, com camadas de remineralizadores, rodovias estaduais e regiões de planejamento. A pessoa busca por número do processo ou titular, filtra por município, fase, substância e uso com contagens cruzadas, vê os polígonos no mapa e abre a ficha de cada processo. Visual em verde-escuro e cinza, com novidades, processos salvos e exportação KML.">
+<meta name="theme-color" content="#173c34">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-4%20-4%20107%20108%22%20aria-hidden%3D%22true%22%3E%3Cpath%20d%3D%22M0.0%2086.6L2.9%2084.1L2.0%2083.3L3.5%2078.6L10.4%2076.2L9.7%2075.7L10.6%2074.4L8.4%2072.1L8.6%2070.9L6.1%2070.0L7.5%2069.4L9.4%2069.6L10.8%2071.0L12.2%2070.6L11.1%2069.2L6.6%2068.5L4.9%2064.3L2.0%2063.3L1.9%2061.4L3.5%2059.7L3.2%2059.1L5.1%2057.6L3.9%2055.2L5.8%2054.4L6.2%2052.7L9.0%2051.7L10.0%2049.2L15.3%2048.3L17.0%2045.6L16.7%2044.2L17.8%2043.5L18.5%2039.2L20.1%2037.6L22.9%2036.3L24.2%2037.2L26.5%2035.5L28.2%2030.0L28.0%2026.7L28.8%2024.2L30.0%2023.6L29.5%2018.8L32.4%2014.7L33.5%2012.0L33.4%208.5L34.3%208.2L35.0%204.4L35.6%204.1L35.5%203.6L37.2%201.6L39.7%200.0L37.5%204.0L37.6%206.2L43.0%208.0L50.6%2012.3L52.5%206.9L54.1%205.6L54.7%207.1L56.2%207.9L57.8%205.8L59.6%208.4L61.4%209.4L61.6%2013.0L62.7%2010.3L63.7%2012.6L67.4%2010.6L67.6%2012.8L69.0%2011.8L70.4%2012.9L72.4%2012.9L74.4%2015.1L75.2%2013.7L75.0%2010.0L77.2%2011.1L78.0%2012.6L78.7%2011.7L80.0%2012.2L80.8%2011.2L82.8%2011.1L87.5%208.1L91.6%208.1L92.2%206.0L92.9%208.4L96.4%207.4L93.5%209.9L94.1%2013.4L97.5%2012.4L94.6%2014.6L94.7%2016.4L95.8%2016.8L94.4%2018.2L94.3%2021.8L95.1%2022.8L94.3%2024.0L97.2%2025.3L99.3%2027.9L97.8%2028.5L98.4%2030.2L97.7%2032.1L95.8%2031.9L92.7%2028.9L92.9%2030.8L91.2%2031.6L90.1%2033.7L90.8%2037.5L89.0%2037.9L86.4%2036.8L85.0%2037.5L85.5%2038.2L84.8%2039.9L86.3%2041.3L84.7%2044.5L86.0%2045.4L86.6%2049.1L82.7%2050.2L82.1%2049.7L79.5%2051.3L78.6%2049.1L79.5%2045.0L78.1%2043.7L67.1%2043.7L67.0%2047.1L65.9%2048.5L66.0%2051.5L79.6%2051.5L79.4%2054.2L77.5%2057.9L80.4%2060.1L82.2%2064.6L79.0%2067.2L77.8%2069.7L76.8%2069.5L76.4%2071.1L77.0%2072.2L79.3%2072.2L80.2%2073.4L78.7%2076.5L80.0%2079.7L76.0%2081.8L75.2%2083.6L70.5%2085.9L66.2%2083.6L65.6%2084.3L62.0%2083.5L58.4%2084.2L56.7%2083.2L54.7%2084.8L52.9%2084.7L50.3%2088.0L48.3%2085.8L44.8%2087.9L41.3%2087.4L40.6%2088.4L37.4%2088.7L34.6%2092.1L34.1%2094.5L32.2%2095.0L30.3%2097.0L29.4%2098.9L29.9%20100.0L26.4%2097.3L21.7%2095.3L18.4%2094.9L14.4%2092.5L12.4%2092.3L11.0%2090.8L8.9%2090.6L7.3%2088.6L1.7%2088.3Z%22%20fill%3D%22%23000%22%20opacity%3D%22.25%22%20transform%3D%22translate%281.5%202.5%29%22/%3E%3Cpath%20d%3D%22M10.2%2050.2L10.2%2050.1L9.9%2049.5L9.4%2050.6Z%22%20fill%3D%22%23a0703c%22/%3E%3Cpath%20d%3D%22M10.2%2089.9L7.6%2089.0L8.9%2090.6L9.9%2090.7ZM0.2%2086.5L0.0%2086.6L1.7%2088.3L6.3%2088.6Z%22%20fill%3D%22%2320b2aa%22/%3E%3Cpath%20d%3D%22M8.7%2069.5L7.5%2069.4L6.1%2070.0L8.4%2070.8ZM10.7%2061.5L3.4%2058.9L3.2%2059.1L3.5%2059.7L1.9%2061.4L2.0%2063.3L4.9%2064.3L6.6%2068.5L8.8%2068.8Z%22%20fill%3D%22%23f4c430%22/%3E%3Cpath%20d%3D%22M11.8%2089.8L10.2%2089.9L9.9%2090.7L11.0%2090.8L12.4%2092.3L12.8%2092.3Z%22%20fill%3D%22%23f4c430%22/%3E%3Cpath%20d%3D%22M6.3%2088.6L7.3%2088.6L7.6%2089.0L10.2%2089.9L11.8%2089.8L16.9%2086.0L17.3%2081.3L14.4%2077.6L8.5%2072.1L8.4%2072.0L8.4%2072.1L10.6%2074.4L9.7%2075.7L10.4%2076.2L3.5%2078.6L2.0%2083.3L2.9%2084.1L0.2%2086.5Z%22%20fill%3D%22%23f08a24%22/%3E%3Cpath%20d%3D%22M10.2%2050.1L11.9%2048.9L10.0%2049.2L9.9%2049.5ZM17.4%2044.8L17.2%2044.0L16.7%2044.2L16.9%2045.2Z%22%20fill%3D%22%238cc63f%22/%3E%3Cpath%20d%3D%22M9.4%2050.6L9.0%2051.7L6.2%2052.7L5.8%2054.4L3.9%2055.2L5.1%2057.6L3.4%2058.9L10.7%2061.5L16.1%2057.9L10.2%2050.2Z%22%20fill%3D%22%23e63b2e%22/%3E%3Cpath%20d%3D%22M10.7%2061.5L8.8%2068.8L11.1%2069.2L11.9%2070.1L19.2%2065.9L19.7%2065.1L17.1%2058.4L16.1%2057.9ZM8.4%2070.8L8.6%2070.9L8.4%2072.0L8.5%2072.1L10.7%2070.8L9.4%2069.6L8.7%2069.5Z%22%20fill%3D%22%23b07cc6%22/%3E%3Cpath%20d%3D%22M10.2%2050.2L16.1%2057.9L17.1%2058.4L28.5%2051.0L27.2%2047.0L17.4%2044.8L16.9%2045.2L17.0%2045.6L15.3%2048.3L11.9%2048.9L10.2%2050.1Z%22%20fill%3D%22%23ffd966%22/%3E%3Cpath%20d%3D%22M17.4%2044.8L27.2%2047.0L31.7%2034.7L29.5%2033.3L27.2%2033.3L26.5%2035.5L24.2%2037.2L22.9%2036.3L20.1%2037.6L18.5%2039.2L17.8%2043.5L17.2%2044.0Z%22%20fill%3D%22%23f08a24%22/%3E%3Cpath%20d%3D%22M12.8%2092.3L14.4%2092.5L18.4%2094.9L21.7%2095.3L26.4%2097.3L29.9%20100.0L29.8%2099.9L23.2%2089.0L16.9%2086.0L11.8%2089.8Z%22%20fill%3D%22%23f7a8b8%22/%3E%3Cpath%20d%3D%22M29.5%2033.3L28.2%2029.9L28.2%2030.0L27.2%2033.3Z%22%20fill%3D%22%23e63b2e%22/%3E%3Cpath%20d%3D%22M14.4%2077.6L20.2%2069.9L19.2%2065.9L11.9%2070.1L12.2%2070.6L10.8%2071.0L10.7%2070.8L8.5%2072.1Z%22%20fill%3D%22%23f08a24%22/%3E%3Cpath%20d%3D%22M20.2%2069.9L24.0%2076.5L35.5%2074.7L37.3%2072.2L36.3%2066.1L36.1%2065.8L19.7%2065.1L19.2%2065.9Z%22%20fill%3D%22%23a0703c%22/%3E%3Cpath%20d%3D%22M17.3%2081.3L24.0%2076.5L20.2%2069.9L14.4%2077.6Z%22%20fill%3D%22%23e63b2e%22/%3E%3Cpath%20d%3D%22M19.7%2065.1L36.1%2065.8L34.1%2055.8L28.5%2051.0L17.1%2058.4Z%22%20fill%3D%22%23e7d27a%22/%3E%3Cpath%20d%3D%22M59.4%2082.7L58.1%2084.0L58.4%2084.2L60.8%2083.7Z%22%20fill%3D%22%235aa469%22/%3E%3Cpath%20d%3D%22M16.9%2086.0L23.2%2089.0L35.0%2080.0L35.5%2074.7L24.0%2076.5L17.3%2081.3Z%22%20fill%3D%22%235aa469%22/%3E%3Cpath%20d%3D%22M29.8%2099.9L29.4%2098.9L30.3%2097.0L32.2%2095.0L34.1%2094.5L34.6%2092.1L37.4%2088.7L37.7%2088.7L35.0%2080.0L23.2%2089.0Z%22%20fill%3D%22%23b07cc6%22/%3E%3Cpath%20d%3D%22M29.5%2033.3L31.7%2034.7L35.5%2033.8L40.3%2019.8L34.2%2014.7L32.2%2014.9L29.5%2018.8L30.0%2023.6L28.8%2024.2L28.0%2026.7L28.2%2029.9Z%22%20fill%3D%22%23ffd966%22/%3E%3Cpath%20d%3D%22M28.5%2051.0L34.1%2055.8L46.3%2046.6L46.0%2038.9L35.5%2033.8L31.7%2034.7L27.2%2047.0Z%22%20fill%3D%22%23f08a24%22/%3E%3Cpath%20d%3D%22M35.0%2080.0L37.7%2088.7L40.6%2088.4L41.3%2087.4L44.8%2087.9L48.3%2085.8L49.4%2087.1L50.3%2076.4L37.3%2072.2L35.5%2074.7Z%22%20fill%3D%22%23ffd966%22/%3E%3Cpath%20d%3D%22M34.2%2014.7L37.5%201.4L37.2%201.6L35.5%203.6L35.6%204.1L35.0%204.4L34.3%208.2L33.4%208.5L33.5%2012.0L32.4%2014.7L32.2%2014.9Z%22%20fill%3D%22%23f4c430%22/%3E%3Cpath%20d%3D%22M51.1%2017.6L53.3%2018.3L61.7%2015.1L61.1%209.2L59.6%208.4L57.8%205.8L56.2%207.9L54.7%207.1L54.1%205.6L52.5%206.9L50.6%2012.3L48.4%2011.1Z%22%20fill%3D%22%23f4c430%22/%3E%3Cpath%20d%3D%22M36.3%2066.1L45.3%2062.0L50.9%2051.0L46.3%2046.6L34.1%2055.8L36.1%2065.8Z%22%20fill%3D%22%23a0703c%22/%3E%3Cpath%20d%3D%22M40.3%2019.8L51.1%2017.6L48.4%2011.1L43.0%208.0L37.6%206.2L37.5%204.0L39.7%200.0L37.5%201.4L34.2%2014.7Z%22%20fill%3D%22%23e63b2e%22/%3E%3Cpath%20d%3D%22M35.5%2033.8L46.0%2038.9L51.5%2035.6L53.3%2019.6L53.3%2018.3L51.1%2017.6L40.3%2019.8Z%22%20fill%3D%22%235aa469%22/%3E%3Cpath%20d%3D%22M49.4%2087.1L50.3%2088.0L52.9%2084.7L54.7%2084.8L56.7%2083.2L58.1%2084.0L59.4%2082.7L53.3%2075.5L50.3%2076.4Z%22%20fill%3D%22%238cc63f%22/%3E%3Cpath%20d%3D%22M45.3%2062.0L47.2%2062.2L57.7%2060.0L58.9%2053.9L50.9%2051.0Z%22%20fill%3D%22%23f4c430%22/%3E%3Cpath%20d%3D%22M37.3%2072.2L50.3%2076.4L53.3%2075.5L57.6%2071.2L47.2%2062.2L45.3%2062.0L36.3%2066.1Z%22%20fill%3D%22%23f4c430%22/%3E%3Cpath%20d%3D%22M58.9%2053.9L65.9%2050.0L65.9%2048.5L66.9%2047.2L65.0%2038.9L51.5%2035.6L46.0%2038.9L46.3%2046.6L50.9%2051.0Z%22%20fill%3D%22%23ffd966%22/%3E%3Cpath%20d%3D%22M59.4%2082.7L60.8%2083.7L62.0%2083.5L65.6%2084.3L66.2%2083.6L69.6%2085.4L75.5%2081.1L71.5%2071.5L59.5%2069.9L57.6%2071.2L53.3%2075.5Z%22%20fill%3D%22%23e7d27a%22/%3E%3Cpath%20d%3D%22M57.6%2071.2L59.5%2069.9L57.7%2060.0L47.2%2062.2Z%22%20fill%3D%22%23f7a8b8%22/%3E%3Cpath%20d%3D%22M61.7%2015.1L66.5%2016.6L71.4%2012.9L70.4%2012.9L69.0%2011.8L67.6%2012.8L67.4%2010.6L63.7%2012.6L62.7%2010.3L61.6%2013.0L61.4%209.4L61.1%209.2ZM75.2%2010.1L75.0%2010.0L75.1%2010.2Z%22%20fill%3D%22%23a0703c%22/%3E%3Cpath%20d%3D%22M66.2%2036.9L53.3%2019.6L51.5%2035.6L65.0%2038.9Z%22%20fill%3D%22%23f7a8b8%22/%3E%3Cpath%20d%3D%22M65.0%2038.9L66.9%2047.2L67.0%2047.1L67.1%2043.7L78.1%2043.7L79.5%2045.0L78.6%2049.1L79.5%2051.2L81.4%2047.2L79.6%2036.8L67.2%2035.7L66.2%2036.9ZM75.9%2053.6L79.3%2051.6L79.4%2051.5L71.8%2051.5Z%22%20fill%3D%22%235aa469%22/%3E%3Cpath%20d%3D%22M57.7%2060.0L59.5%2069.9L71.5%2071.5L74.5%2065.4L75.9%2054.9L75.9%2053.6L71.8%2051.5L66.0%2051.5L65.9%2050.0L58.9%2053.9Z%22%20fill%3D%22%238cc63f%22/%3E%3Cpath%20d%3D%22M75.5%2081.1L69.6%2085.4L70.5%2085.9L75.2%2083.6L76.0%2081.8L76.4%2081.6Z%22%20fill%3D%22%23e63b2e%22/%3E%3Cpath%20d%3D%22M53.3%2018.3L53.3%2019.6L66.2%2036.9L67.2%2035.7L69.3%2029.2L68.7%2020.5L66.5%2016.6L61.7%2015.1Z%22%20fill%3D%22%23f08a24%22/%3E%3Cpath%20d%3D%22M75.5%2081.1L76.4%2081.6L80.0%2079.7L78.7%2076.5L80.2%2073.4L79.3%2072.2L77.0%2072.2L76.4%2071.1L76.8%2069.5L77.8%2069.7L79.0%2067.2L79.8%2066.6L74.5%2065.4L71.5%2071.5Z%22%20fill%3D%22%23f7a8b8%22/%3E%3Cpath%20d%3D%22M86.8%2029.2L84.1%2023.6L68.7%2020.5L69.3%2029.2L84.4%2030.7Z%22%20fill%3D%22%23f7a8b8%22/%3E%3Cpath%20d%3D%22M84.4%2030.7L79.6%2036.8L81.4%2047.2L84.9%2044.6L84.7%2044.5L86.3%2041.3L84.8%2039.9L85.5%2038.2L85.0%2037.5L86.4%2036.8L89.0%2037.9L90.8%2037.5L90.1%2033.7L91.2%2031.6L91.3%2031.6L91.4%2031.0L86.8%2029.2Z%22%20fill%3D%22%23a0703c%22/%3E%3Cpath%20d%3D%22M67.2%2035.7L79.6%2036.8L84.4%2030.7L69.3%2029.2Z%22%20fill%3D%22%23b07cc6%22/%3E%3Cpath%20d%3D%22M74.5%2065.4L79.8%2066.6L82.2%2064.6L80.4%2060.1L77.5%2057.9L78.2%2056.5L75.9%2054.9Z%22%20fill%3D%22%23e63b2e%22/%3E%3Cpath%20d%3D%22M68.7%2020.5L84.1%2023.6L87.5%208.1L87.5%208.1L82.8%2011.1L80.8%2011.2L80.0%2012.2L78.7%2011.7L78.0%2012.6L77.2%2011.1L75.2%2010.1L75.1%2010.2L75.2%2013.7L74.4%2015.1L72.4%2012.9L71.4%2012.9L66.5%2016.6Z%22%20fill%3D%22%235aa469%22/%3E%3Cpath%20d%3D%22M84.1%2023.6L86.8%2029.2L91.4%2031.0L92.8%2030.5L92.7%2028.9L94.0%2030.1L97.9%2028.9L97.8%2028.5L99.3%2027.9L97.2%2025.3L94.3%2024.0L95.1%2022.8L94.3%2021.8L94.4%2018.2L95.8%2016.8L94.7%2016.4L94.6%2014.6L97.5%2012.4L94.1%2013.4L93.5%209.9L96.4%207.4L92.9%208.4L92.2%206.0L91.6%208.1L87.5%208.1Z%22%20fill%3D%22%23f4c430%22/%3E%3Cpath%20d%3D%22M75.9%2054.9L78.2%2056.5L79.4%2054.2L79.6%2051.7L79.3%2051.6L75.9%2053.6Z%22%20fill%3D%22%235aa469%22/%3E%3Cpath%20d%3D%22M81.4%2047.2L79.5%2051.2L79.5%2051.3L82.1%2049.7L82.7%2050.2L86.6%2049.1L86.0%2045.4L84.9%2044.6ZM79.3%2051.6L79.6%2051.7L79.6%2051.5L79.4%2051.5Z%22%20fill%3D%22%235aa469%22/%3E%3Cpath%20d%3D%22M94.0%2030.1L95.8%2031.9L97.7%2032.1L98.4%2030.2L97.9%2028.9ZM91.4%2031.0L91.3%2031.6L92.9%2030.8L92.8%2030.5Z%22%20fill%3D%22%235aa469%22/%3E%3Cpath%20d%3D%22M0.0%2086.6L2.9%2084.1L2.0%2083.3L3.5%2078.6L10.4%2076.2L9.7%2075.7L10.6%2074.4L8.4%2072.1L8.6%2070.9L6.1%2070.0L7.5%2069.4L9.4%2069.6L10.8%2071.0L12.2%2070.6L11.1%2069.2L6.6%2068.5L4.9%2064.3L2.0%2063.3L1.9%2061.4L3.5%2059.7L3.2%2059.1L5.1%2057.6L3.9%2055.2L5.8%2054.4L6.2%2052.7L9.0%2051.7L10.0%2049.2L15.3%2048.3L17.0%2045.6L16.7%2044.2L17.8%2043.5L18.5%2039.2L20.1%2037.6L22.9%2036.3L24.2%2037.2L26.5%2035.5L28.2%2030.0L28.0%2026.7L28.8%2024.2L30.0%2023.6L29.5%2018.8L32.4%2014.7L33.5%2012.0L33.4%208.5L34.3%208.2L35.0%204.4L35.6%204.1L35.5%203.6L37.2%201.6L39.7%200.0L37.5%204.0L37.6%206.2L43.0%208.0L50.6%2012.3L52.5%206.9L54.1%205.6L54.7%207.1L56.2%207.9L57.8%205.8L59.6%208.4L61.4%209.4L61.6%2013.0L62.7%2010.3L63.7%2012.6L67.4%2010.6L67.6%2012.8L69.0%2011.8L70.4%2012.9L72.4%2012.9L74.4%2015.1L75.2%2013.7L75.0%2010.0L77.2%2011.1L78.0%2012.6L78.7%2011.7L80.0%2012.2L80.8%2011.2L82.8%2011.1L87.5%208.1L91.6%208.1L92.2%206.0L92.9%208.4L96.4%207.4L93.5%209.9L94.1%2013.4L97.5%2012.4L94.6%2014.6L94.7%2016.4L95.8%2016.8L94.4%2018.2L94.3%2021.8L95.1%2022.8L94.3%2024.0L97.2%2025.3L99.3%2027.9L97.8%2028.5L98.4%2030.2L97.7%2032.1L95.8%2031.9L92.7%2028.9L92.9%2030.8L91.2%2031.6L90.1%2033.7L90.8%2037.5L89.0%2037.9L86.4%2036.8L85.0%2037.5L85.5%2038.2L84.8%2039.9L86.3%2041.3L84.7%2044.5L86.0%2045.4L86.6%2049.1L82.7%2050.2L82.1%2049.7L79.5%2051.3L78.6%2049.1L79.5%2045.0L78.1%2043.7L67.1%2043.7L67.0%2047.1L65.9%2048.5L66.0%2051.5L79.6%2051.5L79.4%2054.2L77.5%2057.9L80.4%2060.1L82.2%2064.6L79.0%2067.2L77.8%2069.7L76.8%2069.5L76.4%2071.1L77.0%2072.2L79.3%2072.2L80.2%2073.4L78.7%2076.5L80.0%2079.7L76.0%2081.8L75.2%2083.6L70.5%2085.9L66.2%2083.6L65.6%2084.3L62.0%2083.5L58.4%2084.2L56.7%2083.2L54.7%2084.8L52.9%2084.7L50.3%2088.0L48.3%2085.8L44.8%2087.9L41.3%2087.4L40.6%2088.4L37.4%2088.7L34.6%2092.1L34.1%2094.5L32.2%2095.0L30.3%2097.0L29.4%2098.9L29.9%20100.0L26.4%2097.3L21.7%2095.3L18.4%2094.9L14.4%2092.5L12.4%2092.3L11.0%2090.8L8.9%2090.6L7.3%2088.6L1.7%2088.3Z%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:light-dark(#ffffff,#101815);--ink:light-dark(#1b2a26,#e5ece9);--mut:light-dark(#5e6b67,#97a5a0);--line:light-dark(#e1e5e2,#24302c);--soft:light-dark(#f5f6f4,#151f1c);--grey:light-dark(#eceeeb,#1a2521);--top:#173c34;--g1:light-dark(#24574a,#5fb39a);--g2:light-dark(#e6f0ec,#1b302a);--map:light-dark(#e9ede6,#0f1a17);--land:light-dark(#dfe8dc,#16251f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+h1,h2,h3{line-height:1.15;margin:0;letter-spacing:-.015em}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #5fb39a;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--top);color:#eef4f1;display:flex;align-items:center;gap:12px;padding:8px 20px;flex-wrap:wrap;min-height:64px}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.brand h1{font:900 26px/1 Montserrat,Inter,sans-serif;letter-spacing:-.02em;color:#fff}
+.brand h1 b{color:#f9b233;font-weight:900;margin-left:5px}
+.logo{width:42px;height:42px;flex:none;filter:drop-shadow(0 1px 2px #0005)}
+.brand .uf{border-left:1px solid #ffffff30;padding-left:12px;font-size:14px;color:#cfe0d9;font-weight:500}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:0;color:#d7e4df;padding:10px 14px;border-radius:9px;min-height:44px;font-weight:600;font-size:14px}
+nav button[aria-current=true]{background:#24574a;color:#fff}
+nav .ct{background:#8fd1b5;color:#173c34;border-radius:9px;padding:0 6px;font-size:12px;margin-left:6px}
+</style>
+<header>
+  <div class="brand">
+    <svg class="logo" viewBox="-4 -4 107 108" aria-hidden="true"><path d="M0.0 86.6L2.9 84.1L2.0 83.3L3.5 78.6L10.4 76.2L9.7 75.7L10.6 74.4L8.4 72.1L8.6 70.9L6.1 70.0L7.5 69.4L9.4 69.6L10.8 71.0L12.2 70.6L11.1 69.2L6.6 68.5L4.9 64.3L2.0 63.3L1.9 61.4L3.5 59.7L3.2 59.1L5.1 57.6L3.9 55.2L5.8 54.4L6.2 52.7L9.0 51.7L10.0 49.2L15.3 48.3L17.0 45.6L16.7 44.2L17.8 43.5L18.5 39.2L20.1 37.6L22.9 36.3L24.2 37.2L26.5 35.5L28.2 30.0L28.0 26.7L28.8 24.2L30.0 23.6L29.5 18.8L32.4 14.7L33.5 12.0L33.4 8.5L34.3 8.2L35.0 4.4L35.6 4.1L35.5 3.6L37.2 1.6L39.7 0.0L37.5 4.0L37.6 6.2L43.0 8.0L50.6 12.3L52.5 6.9L54.1 5.6L54.7 7.1L56.2 7.9L57.8 5.8L59.6 8.4L61.4 9.4L61.6 13.0L62.7 10.3L63.7 12.6L67.4 10.6L67.6 12.8L69.0 11.8L70.4 12.9L72.4 12.9L74.4 15.1L75.2 13.7L75.0 10.0L77.2 11.1L78.0 12.6L78.7 11.7L80.0 12.2L80.8 11.2L82.8 11.1L87.5 8.1L91.6 8.1L92.2 6.0L92.9 8.4L96.4 7.4L93.5 9.9L94.1 13.4L97.5 12.4L94.6 14.6L94.7 16.4L95.8 16.8L94.4 18.2L94.3 21.8L95.1 22.8L94.3 24.0L97.2 25.3L99.3 27.9L97.8 28.5L98.4 30.2L97.7 32.1L95.8 31.9L92.7 28.9L92.9 30.8L91.2 31.6L90.1 33.7L90.8 37.5L89.0 37.9L86.4 36.8L85.0 37.5L85.5 38.2L84.8 39.9L86.3 41.3L84.7 44.5L86.0 45.4L86.6 49.1L82.7 50.2L82.1 49.7L79.5 51.3L78.6 49.1L79.5 45.0L78.1 43.7L67.1 43.7L67.0 47.1L65.9 48.5L66.0 51.5L79.6 51.5L79.4 54.2L77.5 57.9L80.4 60.1L82.2 64.6L79.0 67.2L77.8 69.7L76.8 69.5L76.4 71.1L77.0 72.2L79.3 72.2L80.2 73.4L78.7 76.5L80.0 79.7L76.0 81.8L75.2 83.6L70.5 85.9L66.2 83.6L65.6 84.3L62.0 83.5L58.4 84.2L56.7 83.2L54.7 84.8L52.9 84.7L50.3 88.0L48.3 85.8L44.8 87.9L41.3 87.4L40.6 88.4L37.4 88.7L34.6 92.1L34.1 94.5L32.2 95.0L30.3 97.0L29.4 98.9L29.9 100.0L26.4 97.3L21.7 95.3L18.4 94.9L14.4 92.5L12.4 92.3L11.0 90.8L8.9 90.6L7.3 88.6L1.7 88.3Z" fill="#000" opacity=".25" transform="translate(1.5 2.5)"/><path d="M10.2 50.2L10.2 50.1L9.9 49.5L9.4 50.6Z" fill="#a0703c"/><path d="M10.2 89.9L7.6 89.0L8.9 90.6L9.9 90.7ZM0.2 86.5L0.0 86.6L1.7 88.3L6.3 88.6Z" fill="#20b2aa"/><path d="M8.7 69.5L7.5 69.4L6.1 70.0L8.4 70.8ZM10.7 61.5L3.4 58.9L3.2 59.1L3.5 59.7L1.9 61.4L2.0 63.3L4.9 64.3L6.6 68.5L8.8 68.8Z" fill="#f4c430"/><path d="M11.8 89.8L10.2 89.9L9.9 90.7L11.0 90.8L12.4 92.3L12.8 92.3Z" fill="#f4c430"/><path d="M6.3 88.6L7.3 88.6L7.6 89.0L10.2 89.9L11.8 89.8L16.9 86.0L17.3 81.3L14.4 77.6L8.5 72.1L8.4 72.0L8.4 72.1L10.6 74.4L9.7 75.7L10.4 76.2L3.5 78.6L2.0 83.3L2.9 84.1L0.2 86.5Z" fill="#f08a24"/><path d="M10.2 50.1L11.9 48.9L10.0 49.2L9.9 49.5ZM17.4 44.8L17.2 44.0L16.7 44.2L16.9 45.2Z" fill="#8cc63f"/><path d="M9.4 50.6L9.0 51.7L6.2 52.7L5.8 54.4L3.9 55.2L5.1 57.6L3.4 58.9L10.7 61.5L16.1 57.9L10.2 50.2Z" fill="#e63b2e"/><path d="M10.7 61.5L8.8 68.8L11.1 69.2L11.9 70.1L19.2 65.9L19.7 65.1L17.1 58.4L16.1 57.9ZM8.4 70.8L8.6 70.9L8.4 72.0L8.5 72.1L10.7 70.8L9.4 69.6L8.7 69.5Z" fill="#b07cc6"/><path d="M10.2 50.2L16.1 57.9L17.1 58.4L28.5 51.0L27.2 47.0L17.4 44.8L16.9 45.2L17.0 45.6L15.3 48.3L11.9 48.9L10.2 50.1Z" fill="#ffd966"/><path d="M17.4 44.8L27.2 47.0L31.7 34.7L29.5 33.3L27.2 33.3L26.5 35.5L24.2 37.2L22.9 36.3L20.1 37.6L18.5 39.2L17.8 43.5L17.2 44.0Z" fill="#f08a24"/><path d="M12.8 92.3L14.4 92.5L18.4 94.9L21.7 95.3L26.4 97.3L29.9 100.0L29.8 99.9L23.2 89.0L16.9 86.0L11.8 89.8Z" fill="#f7a8b8"/><path d="M29.5 33.3L28.2 29.9L28.2 30.0L27.2 33.3Z" fill="#e63b2e"/><path d="M14.4 77.6L20.2 69.9L19.2 65.9L11.9 70.1L12.2 70.6L10.8 71.0L10.7 70.8L8.5 72.1Z" fill="#f08a24"/><path d="M20.2 69.9L24.0 76.5L35.5 74.7L37.3 72.2L36.3 66.1L36.1 65.8L19.7 65.1L19.2 65.9Z" fill="#a0703c"/><path d="M17.3 81.3L24.0 76.5L20.2 69.9L14.4 77.6Z" fill="#e63b2e"/><path d="M19.7 65.1L36.1 65.8L34.1 55.8L28.5 51.0L17.1 58.4Z" fill="#e7d27a"/><path d="M59.4 82.7L58.1 84.0L58.4 84.2L60.8 83.7Z" fill="#5aa469"/><path d="M16.9 86.0L23.2 89.0L35.0 80.0L35.5 74.7L24.0 76.5L17.3 81.3Z" fill="#5aa469"/><path d="M29.8 99.9L29.4 98.9L30.3 97.0L32.2 95.0L34.1 94.5L34.6 92.1L37.4 88.7L37.7 88.7L35.0 80.0L23.2 89.0Z" fill="#b07cc6"/><path d="M29.5 33.3L31.7 34.7L35.5 33.8L40.3 19.8L34.2 14.7L32.2 14.9L29.5 18.8L30.0 23.6L28.8 24.2L28.0 26.7L28.2 29.9Z" fill="#ffd966"/><path d="M28.5 51.0L34.1 55.8L46.3 46.6L46.0 38.9L35.5 33.8L31.7 34.7L27.2 47.0Z" fill="#f08a24"/><path d="M35.0 80.0L37.7 88.7L40.6 88.4L41.3 87.4L44.8 87.9L48.3 85.8L49.4 87.1L50.3 76.4L37.3 72.2L35.5 74.7Z" fill="#ffd966"/><path d="M34.2 14.7L37.5 1.4L37.2 1.6L35.5 3.6L35.6 4.1L35.0 4.4L34.3 8.2L33.4 8.5L33.5 12.0L32.4 14.7L32.2 14.9Z" fill="#f4c430"/><path d="M51.1 17.6L53.3 18.3L61.7 15.1L61.1 9.2L59.6 8.4L57.8 5.8L56.2 7.9L54.7 7.1L54.1 5.6L52.5 6.9L50.6 12.3L48.4 11.1Z" fill="#f4c430"/><path d="M36.3 66.1L45.3 62.0L50.9 51.0L46.3 46.6L34.1 55.8L36.1 65.8Z" fill="#a0703c"/><path d="M40.3 19.8L51.1 17.6L48.4 11.1L43.0 8.0L37.6 6.2L37.5 4.0L39.7 0.0L37.5 1.4L34.2 14.7Z" fill="#e63b2e"/><path d="M35.5 33.8L46.0 38.9L51.5 35.6L53.3 19.6L53.3 18.3L51.1 17.6L40.3 19.8Z" fill="#5aa469"/><path d="M49.4 87.1L50.3 88.0L52.9 84.7L54.7 84.8L56.7 83.2L58.1 84.0L59.4 82.7L53.3 75.5L50.3 76.4Z" fill="#8cc63f"/><path d="M45.3 62.0L47.2 62.2L57.7 60.0L58.9 53.9L50.9 51.0Z" fill="#f4c430"/><path d="M37.3 72.2L50.3 76.4L53.3 75.5L57.6 71.2L47.2 62.2L45.3 62.0L36.3 66.1Z" fill="#f4c430"/><path d="M58.9 53.9L65.9 50.0L65.9 48.5L66.9 47.2L65.0 38.9L51.5 35.6L46.0 38.9L46.3 46.6L50.9 51.0Z" fill="#ffd966"/><path d="M59.4 82.7L60.8 83.7L62.0 83.5L65.6 84.3L66.2 83.6L69.6 85.4L75.5 81.1L71.5 71.5L59.5 69.9L57.6 71.2L53.3 75.5Z" fill="#e7d27a"/><path d="M57.6 71.2L59.5 69.9L57.7 60.0L47.2 62.2Z" fill="#f7a8b8"/><path d="M61.7 15.1L66.5 16.6L71.4 12.9L70.4 12.9L69.0 11.8L67.6 12.8L67.4 10.6L63.7 12.6L62.7 10.3L61.6 13.0L61.4 9.4L61.1 9.2ZM75.2 10.1L75.0 10.0L75.1 10.2Z" fill="#a0703c"/><path d="M66.2 36.9L53.3 19.6L51.5 35.6L65.0 38.9Z" fill="#f7a8b8"/><path d="M65.0 38.9L66.9 47.2L67.0 47.1L67.1 43.7L78.1 43.7L79.5 45.0L78.6 49.1L79.5 51.2L81.4 47.2L79.6 36.8L67.2 35.7L66.2 36.9ZM75.9 53.6L79.3 51.6L79.4 51.5L71.8 51.5Z" fill="#5aa469"/><path d="M57.7 60.0L59.5 69.9L71.5 71.5L74.5 65.4L75.9 54.9L75.9 53.6L71.8 51.5L66.0 51.5L65.9 50.0L58.9 53.9Z" fill="#8cc63f"/><path d="M75.5 81.1L69.6 85.4L70.5 85.9L75.2 83.6L76.0 81.8L76.4 81.6Z" fill="#e63b2e"/><path d="M53.3 18.3L53.3 19.6L66.2 36.9L67.2 35.7L69.3 29.2L68.7 20.5L66.5 16.6L61.7 15.1Z" fill="#f08a24"/><path d="M75.5 81.1L76.4 81.6L80.0 79.7L78.7 76.5L80.2 73.4L79.3 72.2L77.0 72.2L76.4 71.1L76.8 69.5L77.8 69.7L79.0 67.2L79.8 66.6L74.5 65.4L71.5 71.5Z" fill="#f7a8b8"/><path d="M86.8 29.2L84.1 23.6L68.7 20.5L69.3 29.2L84.4 30.7Z" fill="#f7a8b8"/><path d="M84.4 30.7L79.6 36.8L81.4 47.2L84.9 44.6L84.7 44.5L86.3 41.3L84.8 39.9L85.5 38.2L85.0 37.5L86.4 36.8L89.0 37.9L90.8 37.5L90.1 33.7L91.2 31.6L91.3 31.6L91.4 31.0L86.8 29.2Z" fill="#a0703c"/><path d="M67.2 35.7L79.6 36.8L84.4 30.7L69.3 29.2Z" fill="#b07cc6"/><path d="M74.5 65.4L79.8 66.6L82.2 64.6L80.4 60.1L77.5 57.9L78.2 56.5L75.9 54.9Z" fill="#e63b2e"/><path d="M68.7 20.5L84.1 23.6L87.5 8.1L87.5 8.1L82.8 11.1L80.8 11.2L80.0 12.2L78.7 11.7L78.0 12.6L77.2 11.1L75.2 10.1L75.1 10.2L75.2 13.7L74.4 15.1L72.4 12.9L71.4 12.9L66.5 16.6Z" fill="#5aa469"/><path d="M84.1 23.6L86.8 29.2L91.4 31.0L92.8 30.5L92.7 28.9L94.0 30.1L97.9 28.9L97.8 28.5L99.3 27.9L97.2 25.3L94.3 24.0L95.1 22.8L94.3 21.8L94.4 18.2L95.8 16.8L94.7 16.4L94.6 14.6L97.5 12.4L94.1 13.4L93.5 9.9L96.4 7.4L92.9 8.4L92.2 6.0L91.6 8.1L87.5 8.1Z" fill="#f4c430"/><path d="M75.9 54.9L78.2 56.5L79.4 54.2L79.6 51.7L79.3 51.6L75.9 53.6Z" fill="#5aa469"/><path d="M81.4 47.2L79.5 51.2L79.5 51.3L82.1 49.7L82.7 50.2L86.6 49.1L86.0 45.4L84.9 44.6ZM79.3 51.6L79.6 51.7L79.6 51.5L79.4 51.5Z" fill="#5aa469"/><path d="M94.0 30.1L95.8 31.9L97.7 32.1L98.4 30.2L97.9 28.9ZM91.4 31.0L91.3 31.6L92.9 30.8L92.8 30.5Z" fill="#5aa469"/><path d="M0.0 86.6L2.9 84.1L2.0 83.3L3.5 78.6L10.4 76.2L9.7 75.7L10.6 74.4L8.4 72.1L8.6 70.9L6.1 70.0L7.5 69.4L9.4 69.6L10.8 71.0L12.2 70.6L11.1 69.2L6.6 68.5L4.9 64.3L2.0 63.3L1.9 61.4L3.5 59.7L3.2 59.1L5.1 57.6L3.9 55.2L5.8 54.4L6.2 52.7L9.0 51.7L10.0 49.2L15.3 48.3L17.0 45.6L16.7 44.2L17.8 43.5L18.5 39.2L20.1 37.6L22.9 36.3L24.2 37.2L26.5 35.5L28.2 30.0L28.0 26.7L28.8 24.2L30.0 23.6L29.5 18.8L32.4 14.7L33.5 12.0L33.4 8.5L34.3 8.2L35.0 4.4L35.6 4.1L35.5 3.6L37.2 1.6L39.7 0.0L37.5 4.0L37.6 6.2L43.0 8.0L50.6 12.3L52.5 6.9L54.1 5.6L54.7 7.1L56.2 7.9L57.8 5.8L59.6 8.4L61.4 9.4L61.6 13.0L62.7 10.3L63.7 12.6L67.4 10.6L67.6 12.8L69.0 11.8L70.4 12.9L72.4 12.9L74.4 15.1L75.2 13.7L75.0 10.0L77.2 11.1L78.0 12.6L78.7 11.7L80.0 12.2L80.8 11.2L82.8 11.1L87.5 8.1L91.6 8.1L92.2 6.0L92.9 8.4L96.4 7.4L93.5 9.9L94.1 13.4L97.5 12.4L94.6 14.6L94.7 16.4L95.8 16.8L94.4 18.2L94.3 21.8L95.1 22.8L94.3 24.0L97.2 25.3L99.3 27.9L97.8 28.5L98.4 30.2L97.7 32.1L95.8 31.9L92.7 28.9L92.9 30.8L91.2 31.6L90.1 33.7L90.8 37.5L89.0 37.9L86.4 36.8L85.0 37.5L85.5 38.2L84.8 39.9L86.3 41.3L84.7 44.5L86.0 45.4L86.6 49.1L82.7 50.2L82.1 49.7L79.5 51.3L78.6 49.1L79.5 45.0L78.1 43.7L67.1 43.7L67.0 47.1L65.9 48.5L66.0 51.5L79.6 51.5L79.4 54.2L77.5 57.9L80.4 60.1L82.2 64.6L79.0 67.2L77.8 69.7L76.8 69.5L76.4 71.1L77.0 72.2L79.3 72.2L80.2 73.4L78.7 76.5L80.0 79.7L76.0 81.8L75.2 83.6L70.5 85.9L66.2 83.6L65.6 84.3L62.0 83.5L58.4 84.2L56.7 83.2L54.7 84.8L52.9 84.7L50.3 88.0L48.3 85.8L44.8 87.9L41.3 87.4L40.6 88.4L37.4 88.7L34.6 92.1L34.1 94.5L32.2 95.0L30.3 97.0L29.4 98.9L29.9 100.0L26.4 97.3L21.7 95.3L18.4 94.9L14.4 92.5L12.4 92.3L11.0 90.8L8.9 90.6L7.3 88.6L1.7 88.3Z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>
+    <h1>Minera<b>GO</b></h1><span class="uf">Goiás</span>
+  </div>
+  <nav id="nav">
+    <button data-v="explorar" aria-current="true">Explorar</button>
+    <button data-v="minas">Minas</button>
+    <button data-v="novidades">Novidades<span class="ct" id="ctNov" hidden></span></button>
+    <button data-v="salvos">Salvos<span class="ct" id="ctSal" hidden></span></button>
+    <button data-v="remin">Remineralizadores</button>
+    <button data-v="sobre">Sobre os dados</button>
+  </nav>
+</header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,410px) minmax(0,1fr);flex:1;min-height:0}
+aside{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;position:relative;background:var(--bg)}
+#scroll{overflow-y:auto;flex:1;min-height:0}
+aside.lock #scroll{overflow:hidden}
+.view{display:none}.view.on{display:block}
+.pad{padding:22px 22px 14px}
+.pad h2{font-size:30px;font-weight:700}
+.sub{color:var(--mut);margin:6px 0 16px}
+label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+.in{width:100%;min-height:44px;border:1px solid light-dark(#cfd6d2,#2c3a35);background:var(--bg);border-radius:9px;padding:8px 12px;font-size:16px}
+.srch{position:relative}.srch svg{position:absolute;left:13px;top:14px;color:var(--mut)}.srch .in{padding-left:40px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--g2);color:var(--g1);border:0;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:600;min-height:32px}
+.chip b{font-weight:400}
+.chip.clear{background:none;text-decoration:underline}
+.bar0{display:flex;justify-content:space-between;align-items:center;background:var(--soft);border-block:1px solid var(--line);padding:10px 22px;font-size:14px}
+.bar0 b{font-size:15px}
+.bar0 select{border:0;background:none;font-size:14px;color:var(--mut);min-height:36px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 22px}
+.item:hover{background:var(--soft)}
+.item .n{font-weight:700;font-size:17px}
+.item .t{grid-column:1;color:var(--ink);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .tags{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px;font-size:12.5px;color:var(--mut)}
+.item .arr{grid-row:1;grid-column:2;color:var(--mut)}
+.tag{display:inline-flex;align-items:center;gap:6px;border-radius:6px;padding:2px 8px;font-weight:600}
+.tag i{width:7px;height:7px;border-radius:2px}
+.more{padding:14px 22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:9px;border:1px solid light-dark(#cfd6d2,#2c3a35);background:var(--bg);padding:8px 14px;font-weight:600;font-size:14px;text-decoration:none;color:inherit}
+.btn.pri{background:var(--top);border-color:var(--top);color:#fff}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.status{border-top:1px solid var(--line);background:var(--soft);padding:9px 22px;font-size:12.5px;color:var(--mut)}
+.empty{color:var(--mut);padding:22px}
+.prose p{margin:0 0 12px}.prose a{color:var(--g1)}
+</style>
+<main>
+<aside id="aside">
+ <div id="scroll">
+  <section class="view on" id="v-explorar">
+   <div class="pad">
+    <h2>Consultar processos</h2>
+    <p class="sub">Busque pelo número do processo ou pelo nome da empresa ou titular.</p>
+    <div class="srch"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="in" id="q" type="search" placeholder="Nº do processo ou titular" aria-label="Número do processo ou titular" autocomplete="off"></div>
+    <label class="f" for="fReg">Região de planejamento</label><select class="in" id="fReg"></select>
+    <label class="f" for="fMun">Município</label><select class="in" id="fMun"></select>
+    <label class="f" for="fFase">Fase do processo</label><select class="in" id="fFase"></select>
+    <label class="f" for="fSub">Substância</label><select class="in" id="fSub"></select>
+    <div class="grid2">
+     <div><label class="f" for="fUso">Uso</label><select class="in" id="fUso"></select></div>
+     <div><label class="f">Ano do processo</label><div class="grid2" style="gap:6px"><input class="in" id="fA1" type="number" inputmode="numeric" placeholder="de" aria-label="Ano inicial"><input class="in" id="fA2" type="number" inputmode="numeric" placeholder="até" aria-label="Ano final"></div></div>
+    </div>
+    <div class="chips" id="chips"></div>
+   </div>
+   <div class="bar0"><b id="nRes">Carregando base…</b><select id="fOrd" aria-label="Ordenar"><option value="rec">Recentes</option><option value="ant">Antigos</option><option value="area">Maior área</option><option value="num">Número</option></select></div>
+   <div id="lista"></div>
+   <div class="more"><button class="btn" id="mais" hidden>Mostrar mais</button></div>
+  </section>
+
+  <section class="view" id="v-novidades"><div class="pad">
+   <h2>Novidades</h2>
+   <p class="sub">O que mudou no SIGMINE desde a atualização anterior: processos novos, mudanças de fase, novos eventos e processos que saíram da base ativa.</p>
+   <div class="chips" id="nTipos"></div>
+   <label class="f" for="nMun">Município</label><select class="in" id="nMun"><option value="">Todos</option></select>
+  </div><div id="nLista"></div></section>
+
+  <section class="view" id="v-salvos"><div class="pad">
+   <h2>Salvos</h2>
+   <p class="sub">Ficam guardados neste aparelho. Quando um processo salvo muda de fase, ele aparece marcado aqui.</p>
+  </div><div id="sLista"></div></section>
+
+  <section class="view" id="v-minas"><div class="pad">
+   <h2>Minas</h2>
+   <p class="sub">Minas declaradas à ANM no Relatório Anual de Lavra (RAL), ano-base 2025. Toque em uma para ver no mapa e abrir a ficha.</p>
+   <div class="srch"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="in" id="mq" type="search" placeholder="Nome da mina, titular ou processo" aria-label="Buscar mina" autocomplete="off"></div>
+   <label class="f" for="mReg">Região de planejamento</label><select class="in" id="mReg"></select>
+   <label class="f" for="mMun">Município</label><select class="in" id="mMun"></select>
+   <label class="f" for="mSub">Substância</label><select class="in" id="mSub"></select>
+   <div class="chips" id="mChips"></div>
+  </div>
+  <div class="bar0"><b id="mRes">Carregando…</b><button class="btn" id="mVer" style="min-height:36px;padding:4px 12px">Enquadrar no mapa</button></div>
+  <div id="mLista"></div>
+  <div class="more"><button class="btn" id="mMais" hidden>Mostrar mais</button></div>
+  <p class="sub" style="padding:0 22px 20px;font-size:13px">Produção declarada em 2025 não comprova atividade atual, e a lista não é um inventário completo de minas ativas. O titular não é necessariamente o operador atual.</p></section>
+
+  <section class="view" id="v-remin"><div class="pad">
+   <h2>Remineralizadores</h2>
+   <p class="sub">Estabelecimentos de Goiás com registro <b>ativo</b> de remineralizador no cadastro do Ministério da Agricultura (MAPA/SIPEAGRO). Toque em um para ver no mapa e abrir a ficha.</p>
+   <label class="f" for="rReg">Região de planejamento</label><select class="in" id="rReg"><option value="">Todas as regiões</option></select>
+  </div><div id="rLista"></div>
+  <p class="sub" style="padding:0 22px 20px;font-size:13px">Registro ativo não comprova produção atual. As posições são referenciais (mina, cava, pedreira ou estabelecimento), sem levantamento de campo da portaria.</p></section>
+
+  <section class="view" id="v-sobre"><div class="pad prose">
+   <h2>Sobre os dados</h2>
+   <p class="sub">Fonte, atualização e limites do que o Minera GO mostra.</p>
+   <p>Os processos vêm do <b>SIGMINE</b>, a base geográfica pública da Agência Nacional de Mineração (ANM), arquivo de Goiás. Quando um número tem mais de um polígono, eles são unidos e as áreas informadas pela ANM somadas.</p>
+   <p>O município de cada processo é calculado pelo cruzamento do polígono com os limites do IBGE; se o processo cai em mais de um, aparecem todos, do que tem mais área para o que tem menos.</p>
+   <p>As cores das fases seguem a legenda oficial do SIGMINE, da ANM.</p>
+   <p><b>Minas:</b> 376 minas declaradas à ANM no Relatório Anual de Lavra, ano-base 2025 (camada Mina do serviço de Produção da ANM). 369 têm polígono declarado; 6 sem polígono foram posicionadas pelo processo ANM citado; 1 ficou sem localização. Cor de preenchimento oficial da ANM; o contorno e o ponto na visão geral foram acrescentados para dar para enxergar no mapa do estado.</p>
+   <p><b>Remineralizadores:</b> 13 estabelecimentos com registro ativo no cadastro MAPA/SIPEAGRO (base de 01/11/2026), com posição referencial levantada em documentos públicos; cada ficha mostra a fonte e a qualidade da localização. Símbolo próprio do Minera GO (não há padrão oficial de cor para esta camada).</p>
+   <p><b>Rodovias:</b> Sistema Rodoviário Estadual (SRE) da GOINFRA, outubro de 2026, com as mesmas cores do arquivo oficial: estaduais pavimentadas em vermelho, federais em verde, em obras em laranja e não pavimentadas em amarelo.</p>
+   <p><b>Regiões de planejamento:</b> as 10 regiões do Instituto Mauro Borges (IMB), composição municipal de 2018 sobre a malha IBGE 2025, com as cores do mapa oficial do IMB.</p>
+   <p>O desenho no mapa é simplificado (cerca de 30 m) para ficar leve. Para uso técnico ou jurídico, confirme sempre na ANM. O Minera GO não é um serviço oficial da ANM.</p>
+   <p><a href="https://www.gov.br/anm/pt-br/assuntos/acesso-a-sistemas/portal-sigmine">Portal SIGMINE</a> · <a href="https://dadosabertos.anm.gov.br/SIGMINE/PROCESSOS_MINERARIOS/">Dados abertos da ANM</a> · <a href="https://www.gov.br/anm/pt-br/assuntos/exploracao-mineral/consulta-de-processos">Consulta de processos</a></p>
+  </div></section>
+ </div>
+ <div class="status" id="status">SIGMINE / ANM</div>
+
+<style>
+#ficha{position:absolute;inset:0;background:var(--bg);z-index:20;overflow-y:auto;padding:20px 22px;display:none}
+#ficha.on{display:block}
+#ficha h2{font-size:32px;margin:12px 0 2px}
+#ficha .tit{font-size:16px;font-weight:600}
+#ficha dl{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:9px 12px;margin:18px 0;border-top:1px solid var(--line);padding-top:16px}
+#ficha dt{color:var(--mut);font-size:13px}
+#ficha dd{margin:0;font-size:14.5px}
+.hist{border-left:3px solid var(--g1);padding:4px 0 4px 10px;margin:6px 0;font-size:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--top);color:#fff;padding:10px 16px;border-radius:10px;z-index:9999;display:none}
+@media(max-width:900px){#ficha{position:fixed;top:28vh;border-radius:16px 16px 0 0;box-shadow:0 -8px 30px #0004}}
+</style>
+ <section id="ficha" aria-live="polite"></section>
+</aside>
+
+<style>
+#right{position:relative;display:flex;flex-direction:column;min-height:0;background:var(--map)}
+.tabs{position:absolute;top:14px;left:14px;z-index:800;display:flex;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:4px;gap:2px;box-shadow:0 2px 8px #0000000f}
+.tabs button{border:0;background:none;border-radius:8px;padding:8px 14px;min-height:40px;font-weight:600;font-size:14px;color:var(--mut);display:flex;align-items:center;gap:7px}
+.tabs button[aria-selected=true]{background:var(--g2);color:var(--g1)}
+#map{flex:1;min-height:0}
+.leaflet-container{font:inherit;background:var(--map)}
+.leaflet-control-layers-toggle{background-image:none!important;width:auto!important;height:auto!important;padding:0 14px;line-height:40px;font-size:14px;font-weight:600;color:var(--ink)!important;text-decoration:none}
+.leaflet-control-layers-toggle::after{content:'Camadas'}
+.leaflet-control-layers,.leaflet-bar a{background:var(--bg)!important;color:var(--ink)!important;border-color:var(--line)!important}
+.leaflet-control-layers{border-radius:10px!important;border:1px solid var(--line)!important;box-shadow:0 2px 8px #0000000f!important}
+.leaflet-bar{border:1px solid var(--line)!important;border-radius:10px!important;overflow:hidden;box-shadow:0 2px 8px #0000000f!important}
+.leaflet-tooltip{font-size:12px}
+.lbl{white-space:nowrap;font-size:11.5px;color:light-dark(#3d4a46,#b9c6c1);font-weight:600;text-shadow:0 0 3px var(--map),0 0 3px var(--map)}
+.lbl.uf{font-size:12px;letter-spacing:.12em;color:light-dark(#8b9893,#6d7c77);font-weight:600}
+.lbl.big{font-size:12.5px;color:var(--ink)}
+.lbl span::before{content:'';display:inline-block;width:6px;height:6px;border:1.5px solid currentColor;border-radius:50%;margin-right:4px;vertical-align:1px;background:var(--bg)}
+.leg{position:absolute;left:14px;bottom:30px;z-index:600;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:6px;font-size:13px;box-shadow:0 2px 8px #0000000f;width:290px;max-width:calc(100% - 28px)}
+.lh{display:flex;justify-content:space-between;width:100%;background:none;border:0;padding:6px 8px;min-height:36px;font-size:13px}
+#legL{}
+.leg{max-height:calc(100% - 150px);overflow-y:auto}
+.leg.fechada #legL,.leg.fechada #legX{display:none}
+#legX .sec{border-top:1px solid var(--line);margin-top:6px;padding:8px 8px 2px;font-size:12.5px}
+#legX .sec b{display:block;margin-bottom:4px;font-size:13px}
+#legX .row{display:flex;align-items:center;gap:8px;line-height:1.7}
+#legX .ln{width:18px;height:0;border-top:3px solid;flex:none}
+#legX .sq{width:13px;height:13px;border-radius:3px;border:1px solid #0003;flex:none}
+.rem{display:flex;align-items:flex-start;gap:3px;pointer-events:auto}
+.rem svg{width:30px;height:30px;flex:none;filter:drop-shadow(0 1px 2px #0006)}
+.rem span{font-size:11.5px;font-weight:700;color:#4a2a10;white-space:nowrap;margin-top:6px;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
+.rem.sel svg{transform:scale(1.25)}
+.lbl.reg{font-size:11px;font-weight:700;color:#3d2a1a;text-align:center;white-space:normal;width:110px;margin-left:-55px;text-shadow:0 0 3px #fff8,0 0 3px #fff8}
+.tag.mina{background:#fde3de;color:#7a2a1c}.tag.mina i{background:#fbc4bb;outline:1px solid #a8432f}
+.plist{display:grid;gap:6px;margin-top:6px}
+.plist button{display:flex;justify-content:space-between;gap:8px;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;font-size:13.5px;min-height:40px}
+.plist button:hover{border-color:var(--g1)}
+.plist span{color:var(--mut);font-size:12.5px}
+.box{background:#f4ece3;border:1px solid #e2d2c0;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px}
+.box a,.box button{color:#7a4a21;font-weight:700;background:none;border:0;padding:0;text-decoration:underline;font-size:14px}
+.li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;background:none;border:0;border-radius:6px;padding:4px 8px;text-align:left;font-size:13px}
+.li:hover{background:var(--soft)}.li.on{background:var(--g2);font-weight:700}.li.off{opacity:.45}
+.li i{width:14px;height:14px;border-radius:3px;border:1.5px solid #0003}
+.li em{font-style:normal;color:var(--mut);font-variant-numeric:tabular-nums;font-size:12px}
+.coord{position:absolute;right:0;bottom:0;left:0;z-index:590;background:color-mix(in srgb,var(--bg) 88%,transparent);border-top:1px solid var(--line);font-size:12px;color:var(--mut);padding:3px 14px;display:flex;gap:16px;justify-content:space-between}
+.leaflet-bottom{bottom:22px}
+.cap{position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:600;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;display:none}
+@media(max-width:900px){body{overflow:auto;display:block}main{display:flex;flex-direction:column}#right{order:-1;height:58vh}aside{border:0}#scroll{overflow:visible}.leg{display:none}}
+</style>
+<section id="right">
+ <div class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-t="mapa"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Mapa</button>
+  <button role="tab" aria-selected="false" data-t="painel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Painel</button>
+ </div>
+ <div id="map" role="region" aria-label="Mapa dos processos"></div>
+ <div class="leg" id="leg"></div>
+ <div class="cap" id="cap"></div>
+ <div class="coord"><span id="xy">Passe o mouse no mapa</span><span>ANM · IBGE</span></div>
+
+<style>
+#painel{position:absolute;inset:0;z-index:700;background:var(--soft);overflow-y:auto;padding:72px 22px 30px;display:none}
+#painel.on{display:block}
+#right.pn .leaflet-control-container,#right.pn .leg,#right.pn .cap{display:none}
+.kpi b small{font-size:15px;font-weight:600;color:var(--mut)}
+.ph{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.ph h2{font-size:26px;font-weight:700}
+.ph p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi span{font-size:13px;color:var(--mut);font-weight:500}
+.kpi b{display:block;font:700 28px/1.15 Inter,sans-serif;letter-spacing:-.02em;margin-top:4px}
+.kpi small{color:var(--mut);font-size:12.5px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-height:0}
+.card.wide{grid-column:1/-1}
+.card h3{font-size:15px;font-weight:700;display:flex;justify-content:space-between;gap:8px}
+.card h3 small{color:var(--mut);font-weight:500;font-size:12.5px}
+.hb{display:grid;gap:2px;margin-top:10px}
+.hr{display:grid;grid-template-columns:minmax(0,1fr) 64px 44px;gap:8px;align-items:center;background:none;border:0;border-radius:7px;padding:5px 6px;text-align:left;font-size:13px}
+.hr:hover{background:var(--soft)}
+.hr .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hr .v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.hr .p{text-align:right;color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}
+.hr .t{grid-column:1/-1;height:8px;background:var(--grey);border-radius:3px;overflow:hidden}
+.hr .t i{display:block;height:100%;border-radius:3px}
+.hr.on{background:var(--g2)}.hr.on .l{font-weight:700;color:var(--g1)}
+.hb.dim .hr:not(.on){opacity:.45}
+.cols{display:flex;align-items:flex-end;gap:2px;height:170px;margin-top:14px;border-bottom:1px solid var(--line)}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;border:0;background:none;padding:0;position:relative}
+.col i{display:block;background:var(--g1);border-radius:3px 3px 0 0;min-height:1px}
+.col:hover i,.col.on i{background:#3e9b80}
+.col.off i{opacity:.35}
+.xl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut);margin-top:4px}
+.tip{font-size:12.5px;color:var(--mut);margin-top:8px;min-height:1.4em}
+@media(max-width:900px){#painel{position:static;padding:68px 14px 20px}#right.pn{height:auto}#right.pn #map,#right.pn .coord{display:none}}
+</style>
+ <div id="painel">
+  <div class="ph"><div><h2 id="pTit">Painel de processos</h2><p id="pSub">Clique em qualquer barra para filtrar todo o app. Clique de novo para tirar o filtro.</p></div><button class="btn" id="pLimpar">Limpar filtros</button></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="cards">
+   <div class="card"><h3>Fases <small>processos · %</small></h3><div class="hb" id="cFase"></div></div>
+   <div class="card"><h3>Substâncias <small>top 12</small></h3><div class="hb" id="cSub"></div></div>
+   <div class="card"><h3>Regiões de planejamento <small>processos · %</small></h3><div class="hb" id="cReg"></div></div>
+   <div class="card"><h3>Municípios <small>top 12</small></h3><div class="hb" id="cMun"></div></div>
+   <div class="card"><h3>Titulares <small>top 12</small></h3><div class="hb" id="cTit"></div></div>
+   <div class="card wide"><h3>Processos por ano de protocolo <small>últimos 40 anos</small></h3><div class="cols" id="cAno"></div><div class="xl" id="cAnoX"></div><div class="tip" id="cAnoTip">Clique numa coluna para ver só aquele ano.</div></div>
+   <div class="card"><h3>Uso <small>processos · %</small></h3><div class="hb" id="cUso"></div></div>
+   <div class="card"><h3>Área por fase <small>hectares</small></h3><div class="hb" id="cArea"></div></div>
+  </div>
+ </div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const dig=s=>String(s||'').replace(/\D/g,'');
+const fmt=n=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:0});
+const fmt2=n=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:2});
+const pct=(a,b)=>b?(a/b*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'';
+const dataBR=d=>{const [a,m,dd]=String(d).split('-');return dd?`${dd}/${m}/${a}`:d};
+const cap=s=>{s=String(s||'').toLowerCase();return s.charAt(0).toUpperCase()+s.slice(1)};
+const emFrame=window.self!==window.top;
+
+const GRUPOS=[
+ {k:'pesq',n:'Pesquisa',c:'#3f9a82',bg:'#e2f1ec',t:f=>/PESQUISA|RECONHECIMENTO/.test(f)&&!/GARIMP/.test(f)},
+ {k:'gar',n:'Garimpeira',c:'#cc7a63',bg:'#f8e6e0',t:f=>/GARIMPEIRA/.test(f)},
+ {k:'lav',n:'Lavra',c:'#e2a24f',bg:'#fbefdc',t:f=>/LAVRA/.test(f)},
+ {k:'lic',n:'Licenciamento',c:'#9a8fc6',bg:'#ece9f6',t:f=>/LICENCIAMENTO|EXTRA/.test(f)},
+ {k:'out',n:'Outras fases',c:'#7d8d95',bg:'#e9edef',t:()=>true}];
+const grupo=f=>GRUPOS.find(g=>g.t(String(f||'').toUpperCase()));
+// Cores oficiais da legenda do SIGMINE (ANM): [preenchimento, contorno]
+const COR={'RECONHECIMENTO GEOLÓGICO':['#c22fbf','#6e6e6e'],'REQUERIMENTO DE PESQUISA':['#e9ffbe','#4c7300'],'AUTORIZAÇÃO DE PESQUISA':['#0070ff','#004da8'],
+ 'DIREITO DE REQUERER A LAVRA':['#ffd37f','#ffaa00'],'REQUERIMENTO DE LAVRA':['#ffa77f','#a83800'],'CONCESSÃO DE LAVRA':['#ff0000','#a80000'],
+ 'REQUERIMENTO DE LAVRA GARIMPEIRA':['#ca7af5','#704489'],'LAVRA GARIMPEIRA':['#ba2d7a','#894465'],
+ 'REQUERIMENTO DE LICENCIAMENTO':['#ffffbe','#e6e673'],'LICENCIAMENTO':['#ffff00','#a8a800'],
+ 'REQUERIMENTO DE REGISTRO DE EXTRAÇÃO':['#70a800','#4c7300'],'REGISTRO DE EXTRAÇÃO':['#66cdab','#448970'],'MANIFESTO DE MINA':['#3cabc9','#0084a8'],
+ 'APTO PARA DISPONIBILIDADE':['#cccccc','#a80000'],'DISPONIBILIDADE':['#d7c29e','#897044'],'DADO NÃO CADASTRADO':['#4131bd','#6e6e6e']};
+const corPar=f=>{f=String(f||'').toUpperCase();return COR[f]||COR[f.split(' / ')[0]]||['#9aa5a9','#6e6e6e']};
+const cor=f=>corPar(f)[0], borda=f=>corPar(f)[1];
+
+let TODOS=[],MUN=null,HIST=[],META={},res=[],pagina=1,selLayer=null;
+const F={q:'',reg:'',mun:'',fase:'',sub:'',uso:'',tit:'',a1:'',a2:'',ord:'rec'};
+let salvos={};try{salvos=JSON.parse(localStorage.getItem('minerago:salvos')||'{}')}catch(e){}
+const guardar=()=>{try{localStorage.setItem('minerago:salvos',JSON.stringify(salvos))}catch(e){};contaSalvos()};
+
+/* ---------- mapa ---------- */
+const map=L.map('map',{preferCanvas:true,zoomControl:false,attributionControl:false,zoomSnap:.25}).setView([-15.9,-49.6],6.5);
+L.control.zoom({position:'topright'}).addTo(map);
+L.control.scale({imperial:false,position:'bottomright'}).addTo(map);
+const simples=L.layerGroup();
+const ruas=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19});
+const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19});
+simples.addTo(map);
+const munPane=map.createPane('mun');munPane.style.zIndex=410;munPane.style.pointerEvents='none';
+const basePane=map.createPane('base');basePane.style.zIndex=350;basePane.style.pointerEvents='none';
+const regPane=map.createPane('reg');regPane.style.zIndex=355;regPane.style.pointerEvents='none';
+const rodPane=map.createPane('rod');rodPane.style.zIndex=420;rodPane.style.pointerEvents='none';
+const minaPane=map.createPane('mina');minaPane.style.zIndex=430;minaPane.style.pointerEvents='none';
+const remPane=map.createPane('rem');remPane.style.zIndex=640;remPane.style.pointerEvents='none';
+const lblPane=map.createPane('lbl');lblPane.style.zIndex=650;lblPane.style.pointerEvents='none';
+const procLayer=L.geoJSON(null,{style:f=>{const [c,b]=corPar(f.properties.fase);return{color:b,weight:.8,fillColor:c,fillOpacity:.75}},
+  onEachFeature:(f,l)=>{l.on('click',()=>abrir(f.properties.p));l.bindTooltip(()=>esc(f.properties.p+' · '+f.properties.tit),{sticky:true})}}).addTo(map);
+const ctl=L.control.layers({'Mapa simples':simples,'Ruas (OpenStreetMap)':ruas,'Satélite':sat},{'Processos minerários (ANM)':procLayer},{position:'topright'}).addTo(map);
+// Cores oficiais: regiões = mapa do IMB; rodovias = arquivo SRE da GOINFRA
+const REGCOR={'Centro Goiano':'#d7191c','Entorno do Distrito Federal':'#e75437','Metropolitana de Goiânia':'#f69053','Nordeste Goiano':'#febe74','Noroeste Goiano':'#ffdf9a','Norte Goiano':'#ffffbf','Oeste Goiano':'#def2b4','Sudeste Goiano':'#bce4aa','Sudoeste Goiano':'#91cba9','Sul Goiano':'#5ea7b1'};
+const ROD=[['Estadual pavimentada / duplicada','#e00031'],['Federal','#33a02c'],['Em obras','#ff8d01'],['Não pavimentada','#ffbb01']];
+const SIT={PAV:'Pavimentada',DUP:'Duplicada',LEN:'Leito natural',IMP:'Implantada',EOP:'Em obras de pavimentação',EOD:'Em obras de duplicação'};
+const rodCor=p=>p.jur==='Federal'?'#33a02c':/^EO/.test(p.sit)?'#ff8d01':/^(LEN|IMP)$/.test(p.sit)?'#ffbb01':'#e00031';
+let REGL=null,REGSEL=null,RODL=null,REMS=[],REMPROC={},MUNREG={},MINAS=[],MINAPROC={},minaSel=null;
+const MINAG=L.layerGroup().addTo(map),minaSvg=L.svg({pane:'mina'});
+const MINACOR='#fbc4bb',MINABORDA='#a8432f'; // preenchimento oficial da camada Mina (ANM)
+const REGG=L.layerGroup(),REMG=L.layerGroup().addTo(map);
+const pin=(n,sel)=>L.divIcon({className:'',iconSize:[30,30],iconAnchor:[15,28],html:`<div class="rem${sel?' sel':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5c-4.3 0-7.5 3.2-7.5 7.4 0 5.4 7.5 13.6 7.5 13.6s7.5-8.2 7.5-13.6c0-4.2-3.2-7.4-7.5-7.4z" fill="#7a4a21" stroke="#fff" stroke-width="1.6"/><path d="M7.6 12.2 10.4 8l1.9 2.6 1.3-1.6 2.8 3.2z" fill="#fff"/></svg><span>${esc(n)}</span></div>`});
+let GOL=null,avisouTile=false;
+map.on('baselayerchange',e=>{if(GOL)GOL.setStyle({fillOpacity:e.layer===simples?1:0})});
+function semTiles(){if(avisouTile)return;avisouTile=true;
+  aviso(emFrame?'Ruas e satélite só aparecem na versão publicada no seu site':'Não foi possível carregar esse mapa agora');
+  setTimeout(()=>{map.removeLayer(ruas);map.removeLayer(sat);simples.addTo(map);if(GOL)GOL.setStyle({fillOpacity:1});avisouTile=false},400)}
+ruas.on('tileerror',semTiles);sat.on('tileerror',semTiles);
+map.on('mousemove',e=>{$('#xy').textContent=`${Math.abs(e.latlng.lat).toFixed(3).replace('.',',')}° S · ${Math.abs(e.latlng.lng).toFixed(3).replace('.',',')}° O`});
+function legenda(){
+  const c=new Map();res.forEach(f=>{const x=f.properties.fase;c.set(x,(c.get(x)||0)+1)});
+  if(F.fase&&!c.has(F.fase))c.set(F.fase,0);
+  const ent=[...c.entries()].sort((a,b)=>cap(a[0]).localeCompare(cap(b[0]),'pt',{sensitivity:'base'}));
+  $('#legL').innerHTML=ent.map(([f,n])=>`<button class="li${F.fase===f?' on':''}${F.fase&&F.fase!==f?' off':''}" data-f="${esc(f)}"><i style="background:${cor(f)};border-color:${borda(f)}"></i><span>${esc(cap(f))}</span><em>${fmt(n)}</em></button>`).join('');
+}
+$('#leg').innerHTML='<button class="lh" id="legT" aria-expanded="true"><b>Legenda</b><span>−</span></button><div id="legL"></div><div id="legX"></div>';
+function legExtra(){
+  const s=[];
+  if(map.hasLayer(MINAG))s.push(`<div class="sec"><div class="row"><i class="sq" style="background:${MINACOR};border-color:${MINABORDA}"></i><b style="margin:0">Minas declaradas (RAL 2025)</b></div></div>`);
+  if(map.hasLayer(REMG))s.push(`<div class="sec"><div class="row"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 1.5c-4.3 0-7.5 3.2-7.5 7.4 0 5.4 7.5 13.6 7.5 13.6s7.5-8.2 7.5-13.6c0-4.2-3.2-7.4-7.5-7.4z" fill="#7a4a21"/></svg><b style="margin:0">Remineralizadores (MAPA)</b></div></div>`);
+  if(RODL&&map.hasLayer(RODL))s.push(`<div class="sec"><b>Rodovias (GOINFRA)</b>${ROD.map(([n,c])=>`<div class="row"><i class="ln" style="border-color:${c}"></i>${n}</div>`).join('')}</div>`);
+  if(map.hasLayer(REGG))s.push(`<div class="sec"><b>Regiões de planejamento (IMB)</b>${Object.entries(REGCOR).map(([n,c])=>`<div class="row"><i class="sq" style="background:${c}"></i>${esc(n)}</div>`).join('')}</div>`);
+  $('#legX').innerHTML=s.join('');
+  $('#legL').style.display=map.hasLayer(procLayer)?'':'none';
+}
+map.on('overlayadd overlayremove',legExtra);
+$('#legT').onclick=()=>{const l=$('#leg'),f=l.classList.toggle('fechada');$('#legT').setAttribute('aria-expanded',!f);$('#legT span').textContent=f?'+':'−'};
+$('#legL').onclick=e=>{const b=e.target.closest('[data-f]');if(b)setF('fase',b.dataset.f,false)};
+const rot=(lat,lon,t,cls)=>L.marker([lat,lon],{pane:'lbl',interactive:false,icon:L.divIcon({className:'lbl '+cls,html:cls==='uf'?esc(t):`<span>${esc(t)}</span>`,iconSize:null})}).addTo(map);
+[[-12.0,-48.6,'TOCANTINS'],[-13.6,-45.4,'BAHIA'],[-17.6,-45.4,'MINAS GERAIS'],[-15.2,-53.9,'MATO GROSSO'],[-19.6,-52.6,'MATO GROSSO DO SUL']].forEach(([a,b,t])=>rot(a,b,t,'uf'));
+rot(-15.79,-47.88,'Brasília','big');
+const CIDADES=['Goiânia','Anápolis','Aparecida de Goiânia','Rio Verde','Catalão','Itumbiara','Jataí','Luziânia','Formosa','Niquelândia','Minaçu','Crixás','Posse','Aragarças','Porangatu','Uruaçu','Ceres','Goiás','Iporá','Mineiros','Caldas Novas','Pirenópolis','Cavalcante','Alto Paraíso de Goiás','Campos Belos','São Miguel do Araguaia','Quirinópolis','Morrinhos','Cristalina','Itaberaí'];
+
+/* ---------- carregar ---------- */
+async function carregar(){
+  const [p,m,go,h,rm,rd,rg,mn]=await Promise.all([
+    fetch('data/processos.json').then(r=>r.json()),
+    fetch('data/municipios.json').then(r=>r.json()),
+    fetch('data/goias.json').then(r=>r.json()),
+    fetch('data/mudancas.json').then(r=>r.ok?r.json():[]).catch(()=>[]),
+    fetch('data/remineralizadores.json').then(r=>r.json()),
+    fetch('data/rodovias.json').then(r=>r.json()),
+    fetch('data/regioes.json').then(r=>r.json()),
+    fetch('data/minas.json').then(r=>r.json())]);
+  m.features.forEach(f=>MUNREG[f.properties.nome]=f.properties.reg);
+  META=p.meta||{};TODOS=p.features;HIST=h;
+  TODOS.forEach(f=>{const q=f.properties;q._d=dig(q.p);q._t=norm(q.tit);q._s=norm(q.subs);q._r=[...new Set(q.mun.map(n=>MUNREG[n]).filter(Boolean))]});
+  $('#status').textContent=`SIGMINE / ANM · Base de ${dataBR(META.atualizado)} · ${fmt(TODOS.length)} processos`;
+  const escuro=false;
+  GOL=L.geoJSON(go,{pane:'base',interactive:false,style:{color:'#5b7a6e',weight:2,fillColor:escuro?'#16251f':'#dfe8dc',fillOpacity:map.hasLayer(simples)?1:0}}).addTo(map);
+  MUN=L.geoJSON(m,{pane:'mun',style:{color:'#9fb2aa',weight:.6,fillOpacity:0}}).addTo(map);
+  m.features.forEach(f=>{const pr=f.properties;if(CIDADES.includes(pr.nome))rot(pr.c[0],pr.c[1],pr.nome,pr.nome==='Goiânia'?'big':'')});
+  REGL=L.geoJSON(rg,{pane:'reg',interactive:false,style:f=>({color:'#ffffff',weight:1.6,fillColor:REGCOR[f.properties.nome]||'#ccc',fillOpacity:.85})}).addTo(REGG);
+  rg.features.forEach(f=>L.marker(f.properties.c,{pane:'lbl',interactive:false,icon:L.divIcon({className:'lbl reg',html:esc(f.properties.nome),iconSize:null})}).addTo(REGG));
+  RODL=L.geoJSON(rd,{pane:'rod',renderer:L.svg({pane:'rod'}),style:f=>({color:rodCor(f.properties),weight:f.properties.sit==='DUP'?3.2:2,opacity:.95}),
+    onEachFeature:(f,l)=>{const q=f.properties;l.bindTooltip(()=>esc(`GO-${q.go}${q.fed?' / '+q.fed:''} · ${SIT[q.sit]||q.sit} · ${q.jur}`)+'<br>'+esc(`${q.ini} → ${q.fim} (km ${q.km[0]}–${q.km[1]})`),{sticky:true})}});
+  REMS=rm.features;
+  REMS.forEach(f=>{const q=f.properties;if(q.proc_anm)REMPROC[q.proc_anm]=f;
+    f._m=L.marker([f.geometry.coordinates[1],f.geometry.coordinates[0]],{pane:'rem',icon:pin(q.nome_curto),title:q.empresa}).on('click',()=>abrirRem(q.id)).addTo(REMG)});
+  MINAS=mn.features;
+  MINAS.forEach(f=>{const q=f.properties;q._r=MUNREG[q.mun]||'';q._t=norm(q.nome+' '+q.tit+' '+q.procs.join(' '));q._d=q.procs.map(dig).join(' ');
+    q.procs.forEach(x=>(MINAPROC[x]=MINAPROC[x]||[]).push(f))});
+  ['mReg','mMun','mSub'].forEach(k=>$('#'+k).onchange=()=>{FM[k]=$('#'+k).value;aplicarMinas(true)});
+  $('#mq').oninput=()=>{clearTimeout(tmr);tmr=setTimeout(()=>{FM.q=$('#mq').value.trim();aplicarMinas(false)},250)};
+  aplicarMinas(false);
+  ctl.addOverlay(MINAG,'Minas declaradas (RAL 2025)');
+  ctl.addOverlay(REMG,'Remineralizadores (MAPA)');ctl.addOverlay(RODL,'Rodovias estaduais (GOINFRA)');ctl.addOverlay(REGG,'Regiões de planejamento (IMB)');
+  const regs=Object.keys(REGCOR).sort((a,b)=>a.localeCompare(b,'pt'));
+  $('#rReg').insertAdjacentHTML('beforeend',regs.map(n=>`<option>${esc(n)}</option>`).join(''));
+  listaRem();legExtra();
+  map.fitBounds([[-19.5,-53.25],[-12.4,-45.9]],{padding:[30,30]});
+  const nomes=m.features.map(f=>f.properties.nome).sort((a,b)=>a.localeCompare(b,'pt'));
+  $('#nMun').insertAdjacentHTML('beforeend',nomes.map(n=>`<option>${esc(n)}</option>`).join(''));
+  try{Object.assign(F,JSON.parse(localStorage.getItem('minerago:f2')||'{}'))}catch(e){}
+  ['q','a1','a2','ord'].forEach(k=>{const el=$(ids[k]);if(el)el.value=F[k]||''});$('#fOrd').value=F.ord||'rec';
+  aplicar(false);contaSalvos();novidades();rota();
+}
+
+/* ---------- filtros cruzados ---------- */
+const ids={q:'#q',reg:'#fReg',mun:'#fMun',fase:'#fFase',sub:'#fSub',uso:'#fUso',a1:'#fA1',a2:'#fA2',ord:'#fOrd'};
+const NOMES={reg:'Região',mun:'Município',fase:'Fase',sub:'Substância',uso:'Uso',tit:'Titular',q:'Busca'};
+function passa(p,skip){
+  if(F.q&&skip!=='q'){const qd=dig(F.q),qt=norm(F.q);if(!((qd.length>=3&&p._d.includes(qd))||(qt.length>=2&&(p._t.includes(qt)))))return false}
+  if(F.reg&&skip!=='reg'&&!p._r.includes(F.reg))return false;
+  if(F.mun&&skip!=='mun'&&!p.mun.includes(F.mun))return false;
+  if(F.fase&&skip!=='fase'&&p.fase!==F.fase)return false;
+  if(F.sub&&skip!=='sub'&&p.subs!==F.sub)return false;
+  if(F.uso&&skip!=='uso'&&p.uso!==F.uso)return false;
+  if(F.tit&&skip!=='tit'&&p.tit!==F.tit)return false;
+  if(skip!=='ano'){const a=p.ano||0;if(F.a1&&a<+F.a1)return false;if(F.a2&&a>+F.a2)return false}
+  return true;
+}
+function contar(skip,get){const c=new Map();let tot=0;for(const f of TODOS){const p=f.properties;if(!passa(p,skip))continue;tot++;for(const v of [].concat(get(p)))if(v)c.set(v,(c.get(v)||0)+1)}return{c,tot}}
+function opcoes(key,get,todos,alfa,label=cap){
+  const {c,tot}=contar(key,get);
+  let ent=[...c.entries()];
+  ent.sort((a,b)=>label(a[0]).localeCompare(label(b[0]),'pt',{sensitivity:'base',numeric:true}));
+  if(F[key]&&!c.has(F[key]))ent.unshift([F[key],0]);
+  $(ids[key]).innerHTML=`<option value="">${todos} (${fmt(tot)})</option>`+ent.map(([v,n])=>`<option value="${esc(v)}"${v===F[key]?' selected':''}>${esc(label(v))} (${fmt(n)})</option>`).join('');
+}
+function aplicar(enquadrar){
+  try{localStorage.setItem('minerago:f2',JSON.stringify(F))}catch(e){}
+  res=TODOS.filter(f=>passa(f.properties));
+  const o=F.ord;
+  res.sort((A,B)=>{const a=A.properties,b=B.properties;
+    return o==='area'?b.area-a.area:o==='ant'?((a.ano||0)-(b.ano||0))||a._d.localeCompare(b._d):o==='num'?a._d.localeCompare(b._d):((b.ano||0)-(a.ano||0))||b._d.localeCompare(a._d)});
+  opcoes('reg',p=>p._r,'Todas as regiões',true,x=>x);
+  opcoes('mun',p=>p.mun,'Todos os municípios',true,x=>x);
+  opcoes('fase',p=>p.fase,'Todas as fases');
+  opcoes('sub',p=>p.subs,'Todas');
+  opcoes('uso',p=>p.uso,'Todos');
+  chips();pagina=1;lista();desenhar();munDestaque();legenda();
+  if(painelOn)painel();
+  if(enquadrar)ajustar();
+}
+let tmr;
+Object.entries(ids).forEach(([k,s])=>{const el=$(s);el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{clearTimeout(tmr);tmr=setTimeout(()=>{F[k]=el.value.trim();aplicar(k==='mun'||k==='q'||k==='reg')},el.tagName==='SELECT'?0:250)})});
+function setF(k,v,enq){F[k]=F[k]===v?'':v;if(ids[k]&&$(ids[k]).tagName==='INPUT')$(ids[k]).value=F[k];aplicar(enq)}
+function limpar(){Object.keys(F).forEach(k=>F[k]=k==='ord'?F.ord:'');['q','a1','a2'].forEach(k=>$(ids[k]).value='');aplicar(false);map.fitBounds([[-19.5,-53.25],[-12.4,-45.9]],{padding:[30,30]})}
+function chips(){
+  const c=[];
+  for(const k of ['q','reg','mun','fase','sub','uso','tit'])if(F[k])c.push(`<button class="chip" data-k="${k}"><b>${NOMES[k]}:</b> ${esc(['mun','tit','q','reg'].includes(k)?F[k]:cap(F[k]))} ✕</button>`);
+  if(F.a1||F.a2)c.push(`<button class="chip" data-k="ano"><b>Ano:</b> ${esc(F.a1||'…')}–${esc(F.a2||'…')} ✕</button>`);
+  if(c.length>1)c.push('<button class="chip clear" data-k="all">Limpar tudo</button>');
+  $('#chips').innerHTML=c.join('');
+}
+$('#chips').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+  if(k==='all')return limpar();
+  if(k==='ano'){F.a1=F.a2='';$('#fA1').value=$('#fA2').value=''}else{F[k]='';if(k==='q')$('#q').value=''}
+  aplicar(false)};
+$('#pLimpar').onclick=limpar;
+function ajustar(){
+  if(F.reg&&!F.mun&&REGL){const l=REGL.getLayers().find(l=>l.feature.properties.nome===F.reg);if(l)return map.fitBounds(l.getBounds(),{padding:[30,30]})}
+  if(F.mun&&MUN){const l=MUN.getLayers().find(l=>l.feature.properties.nome===F.mun);if(l)return map.fitBounds(l.getBounds(),{padding:[30,30]})}
+  if(res.length&&res.length<TODOS.length){const b=procLayer.getBounds();if(b.isValid())map.fitBounds(b,{padding:[40,40],maxZoom:13})}
+}
+function munDestaque(){if(MUN)MUN.setStyle(f=>f.properties.nome===F.mun?{color:'#173c34',weight:2.6,fillOpacity:0}:{color:'#9fb2aa',weight:.6,fillOpacity:0});
+  if(REGSEL){map.removeLayer(REGSEL);REGSEL=null}
+  if(F.reg&&REGL){const l=REGL.getLayers().find(l=>l.feature.properties.nome===F.reg);if(l)REGSEL=L.geoJSON(l.feature,{pane:'mun',interactive:false,style:{color:'#173c34',weight:3,dashArray:'6 4',fillOpacity:0}}).addTo(map)}}
+
+const tag=fase=>{const g=grupo(fase);return`<span class="tag" style="background:${g.bg};color:#333"><i style="background:${cor(fase)};outline:1px solid ${borda(fase)}"></i>${esc(cap(fase))}</span>`};
+const item=(p,extra='')=>`<button class="item" data-p="${esc(p.p)}"><span class="n">${esc(p.p)}</span><span class="arr">›</span><span class="t">${esc(p.tit)}</span><span class="tags">${tag(p.fase)}<span>${esc(cap(p.subs))}</span><span>· ${esc(p.mun[0]||'')}</span><span>· ${fmt2(p.area)} ha</span></span>${extra}</button>`;
+function lista(){
+  const n=pagina*40;
+  $('#nRes').textContent=`${fmt(res.length)} processo${res.length===1?'':'s'}`;
+  $('#lista').innerHTML=res.length?res.slice(0,n).map(f=>item(f.properties)).join(''):'<div class="empty">Nenhum processo com esses filtros.</div>';
+  $('#mais').hidden=res.length<=n;
+}
+$('#mais').onclick=()=>{pagina++;lista()};
+document.addEventListener('click',e=>{const c=e.target.closest('.item[data-p]');if(c)abrir(c.dataset.p,true)});
+
+const LIM=20000;
+function desenhar(){
+  procLayer.clearLayers();procLayer.addData(res.slice(0,LIM));
+  const c=$('#cap');if(res.length>LIM){c.style.display='block';c.textContent=`Mostrando ${fmt(LIM)} de ${fmt(res.length)}: filtre para ver todos`}else c.style.display='none';
+}
+
+/* ---------- painel (estilo Power BI) ---------- */
+let painelOn=false;
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;
+  painelOn=b.dataset.t==='painel';
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  $('#painel').classList.toggle('on',painelOn);$('#right').classList.toggle('pn',painelOn);
+  if(painelOn)painel();else setTimeout(()=>map.invalidateSize(),50)};
+function hbars(el,ent,key,total,color,label=cap,sel){
+  const max=Math.max(1,...ent.map(e=>e[1]));
+  $(el).classList.toggle('dim',!!sel);
+  $(el).innerHTML=ent.length?ent.map(([v,n])=>`<button class="hr${sel===v?' on':''}" data-k="${key}" data-v="${esc(v)}" title="${esc(label(v))}"><span class="l">${esc(label(v))}</span><span class="v">${fmt(n)}</span><span class="p">${pct(n,total)}</span><span class="t"><i style="width:${n/max*100}%;background:${typeof color==='function'?color(v):color};${typeof color==='function'?`box-shadow:inset 0 0 0 1px ${borda(v)}`:''}"></i></span></button>`).join(''):'<div class="tip">Sem dados.</div>';
+}
+function topN(get,skip,n){const {c,tot}=contar(skip,get);return{ent:[...c.entries()].sort((a,b)=>b[1]-a[1]).slice(0,n),tot}}
+function painel(){
+  const area=res.reduce((s,f)=>s+f.properties.area,0);
+  const tits=new Set(),muns=new Set();res.forEach(({properties:p})=>{tits.add(p.tit);p.mun.forEach(m=>muns.add(m))});
+  const lavra=res.filter(f=>/CONCESS|LICENCIAMENTO$|^LAVRA GARIMPEIRA|^REGISTRO DE EXTRA/.test(f.properties.fase)).length;
+  $('#kpis').innerHTML=[['Processos',fmt(res.length),pct(res.length,TODOS.length)+' da base de GO'],['Área total',fmt(area)+'<small> ha</small>',fmt(area/100)+' km²'],['Titulares',fmt(tits.size),'empresas e pessoas'],['Municípios',fmt(muns.size),'com processo no filtro'],['Com título de lavra',fmt(lavra),'concessão, licença, PLG ou registro']].map(([a,b,c])=>`<div class="kpi"><span>${a}</span><b>${b}</b><small>${esc(c)}</small></div>`).join('');
+  const ativos=['reg','mun','fase','sub','uso','tit'].filter(k=>F[k]).map(k=>['reg','mun','tit'].includes(k)?F[k]:cap(F[k]));
+  $('#pTit').textContent=ativos.length?ativos.join(' · '):'Todos os processos de Goiás';
+  let t=topN(p=>p.fase,'fase',30);hbars('#cFase',t.ent,'fase',t.tot,cor,cap,F.fase);
+  t=topN(p=>p.subs,'sub',12);hbars('#cSub',t.ent,'sub',t.tot,'#3f9a82',cap,F.sub);
+  t=topN(p=>p._r,'reg',10);hbars('#cReg',t.ent,'reg',t.tot,v=>REGCOR[v]||'#999',x=>x,F.reg);
+  t=topN(p=>p.mun,'mun',12);hbars('#cMun',t.ent,'mun',t.tot,'#24574a',x=>x,F.mun);
+  t=topN(p=>p.tit,'tit',12);hbars('#cTit',t.ent,'tit',t.tot,'#7d8d95',x=>x,F.tit);
+  t=topN(p=>p.uso,'uso',12);hbars('#cUso',t.ent,'uso',t.tot,'#9a8fc6',cap,F.uso);
+  const af=new Map();res.forEach(({properties:p})=>af.set(p.fase,(af.get(p.fase)||0)+p.area));
+  const ae=[...af.entries()].sort((a,b)=>b[1]-a[1]);hbars('#cArea',ae,'fase',area,cor,cap,F.fase);
+  const y1=new Date().getFullYear(),y0=y1-39,{c}=contar('ano',p=>p.ano>=y0?String(p.ano):'');
+  const anos=[];for(let y=y0;y<=y1;y++)anos.push([y,c.get(String(y))||0]);
+  const mx=Math.max(1,...anos.map(a=>a[1])),selA=F.a1&&F.a1===F.a2?+F.a1:0;
+  $('#cAno').innerHTML=anos.map(([y,n])=>`<button class="col${selA===y?' on':selA?' off':''}" data-y="${y}" aria-label="${y}: ${fmt(n)} processos"><i style="height:${n/mx*100}%"></i></button>`).join('');
+  $('#cAnoX').innerHTML=`<span>${y0}</span><span>${y0+10}</span><span>${y0+20}</span><span>${y0+30}</span><span>${y1}</span>`;
+}
+$('#painel').addEventListener('click',e=>{
+  const b=e.target.closest('.hr[data-k]');if(b)return setF(b.dataset.k,b.dataset.v,b.dataset.k==='mun'||b.dataset.k==='reg');
+  const c=e.target.closest('.col[data-y]');if(c){const y=c.dataset.y;if(F.a1===y&&F.a2===y){F.a1=F.a2=''}else{F.a1=F.a2=y}$('#fA1').value=F.a1;$('#fA2').value=F.a2;aplicar(false)}});
+$('#painel').addEventListener('mouseover',e=>{const c=e.target.closest('.col[data-y]');if(c)$('#cAnoTip').textContent=c.getAttribute('aria-label')+' · clique para filtrar'});
+
+/* ---------- ficha ---------- */
+const achar=p=>TODOS.find(f=>f.properties.p===p)||TODOS.find(f=>f.properties._d===dig(p));
+function abrir(pid,voar){
+  const f=achar(pid);if(!f)return;const p=f.properties,g=grupo(p.fase);
+  if(location.hash!=='#p-'+p._d)history.replaceState(null,'','#p-'+p._d);
+  if(painelOn)document.querySelector('.tabs [data-t=mapa]').click();
+  if(selLayer)map.removeLayer(selLayer);
+  selLayer=L.geoJSON(f,{style:{color:'#173c34',weight:3.5,fillColor:g.c,fillOpacity:.25},interactive:false}).addTo(map);
+  if(voar)map.fitBounds(selLayer.getBounds(),{padding:[60,60],maxZoom:14});
+  const ev=HIST.filter(e=>e.p===p.p).slice(-6).reverse();
+  const [lon,lat]=p.c;
+  $('#ficha').innerHTML=`
+   <button class="btn" id="fechar">‹ Voltar</button>
+   <div style="margin-top:16px">${tag(p.fase)}</div>
+   <h2>${esc(p.p)}</h2><div class="tit">${esc(p.tit)}</div>
+   <dl>
+    <dt>Substância</dt><dd>${esc(cap(p.subs))}</dd>
+    <dt>Uso</dt><dd>${esc(cap(p.uso))}</dd>
+    <dt>Área</dt><dd>${fmt2(p.area)} ha${p.n>1?` (${p.n} polígonos)`:''}</dd>
+    <dt>Ano</dt><dd>${esc(p.ano)}</dd>
+    <dt>Município</dt><dd>${esc(p.mun.join(', ')||'–')}</dd>
+    <dt>Região</dt><dd>${esc(p._r.join(', ')||'–')}</dd>
+    <dt>Último evento</dt><dd>${esc(p.ev)}</dd>
+    <dt>Ponto central</dt><dd>${lat.toFixed(5)}, ${lon.toFixed(5)}</dd>
+   </dl>
+   ${(MINAPROC[p.p]||[]).length?`<div class="box" style="background:#fde3de;border-color:#f3b8ad">Processo citado na mina declarada (RAL 2025): ${MINAPROC[p.p].map(m=>`<button data-mina="${m.properties.id}">${esc(m.properties.nome)}</button>`).join(', ')}</div>`:''}
+   ${REMPROC[p.p]?`<div class="box">Área citada como referência do remineralizador <b>${esc(REMPROC[p.p].properties.empresa)}</b>, registrado no MAPA. <button data-rem="${REMPROC[p.p].properties.id}">Ver remineralizador</button></div>`:''}
+   ${ev.length?`<h3 style="font-size:15px">Mudanças registradas</h3>${ev.map(e=>`<div class="hist"><b>${dataBR(e.d)}</b> · ${esc(rotulo(e))}</div>`).join('')}`:''}
+   <div class="btns">
+    <button class="btn pri" id="bSalvar">${salvos[p.p]?'★ Salvo':'☆ Salvar'}</button>
+    <button class="btn" id="bTit">Ver todos deste titular</button>
+   </div>
+   <div class="btns">
+    <button class="btn" id="bCopiar">Copiar número</button>
+    <button class="btn" id="bLink">Copiar link</button>
+    <button class="btn" id="bKml">Copiar KML</button>
+    ${emFrame?'':'<button class="btn" id="bBaixar">Baixar KML</button>'}
+   </div>
+   <div class="btns">
+    <a class="btn" href="https://www.gov.br/anm/pt-br/assuntos/exploracao-mineral/consulta-de-processos" target="_blank" rel="noopener">Consultar na ANM ↗</a>
+    <a class="btn" href="https://www.google.com/maps?q=${lat},${lon}" target="_blank" rel="noopener">Google Maps ↗</a>
+   </div>
+   <p style="color:var(--mut);font-size:13px;margin-top:16px">Dados do SIGMINE de ${dataBR(META.atualizado)}. Confira a situação atual no Cadastro Mineiro da ANM.</p>`;
+  $('#scroll').scrollTop=0;$('#aside').classList.add('lock');$('#ficha').classList.add('on');$('#ficha').scrollTop=0;
+  if(innerWidth<=900)scrollTo(0,0);
+  $('#fechar').onclick=fechar;
+  $('#bSalvar').onclick=()=>{if(salvos[p.p])delete salvos[p.p];else salvos[p.p]={fase:p.fase,em:new Date().toLocaleDateString('pt-BR')};guardar();abrir(p.p)};
+  $('#bTit').onclick=()=>{fechar();aba('explorar');F.tit=p.tit;aplicar(true)};
+  $('#bCopiar').onclick=()=>copiar(p.p);
+  $('#bKml').onclick=()=>copiar(kml(f));
+  $('#bLink').onclick=()=>copiar(location.href.split('#')[0]+'#p-'+p._d);
+  const bb=$('#bBaixar');if(bb)bb.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([kml(f)],{type:'application/vnd.google-earth.kml+xml'}));a.download=`processo-${p._d}.kml`;a.click()};
+}
+function fechar(){if(remSel){remSel._m.setIcon(pin(remSel.properties.nome_curto));remSel=null}$('#ficha').classList.remove('on');$('#aside').classList.remove('lock');if(selLayer){map.removeLayer(selLayer);selLayer=null}history.replaceState(null,'',location.pathname+location.search)}
+function kml(f){
+  const p=f.properties,g=f.geometry,polys=g.type==='Polygon'?[g.coordinates]:g.coordinates;
+  const ring=r=>r.map(c=>c.slice(0,2).join(',')).join(' ');
+  return `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Placemark><name>${esc(p.p)}</name><description>${esc(p.tit+' | '+p.fase+' | '+p.subs)}</description><MultiGeometry>${polys.map(pl=>`<Polygon><outerBoundaryIs><LinearRing><coordinates>${ring(pl[0])}</coordinates></LinearRing></outerBoundaryIs>${pl.slice(1).map(h=>`<innerBoundaryIs><LinearRing><coordinates>${ring(h)}</coordinates></LinearRing></innerBoundaryIs>`).join('')}</Polygon>`).join('')}</MultiGeometry></Placemark></kml>`;
+}
+async function copiar(t){try{await navigator.clipboard.writeText(t);aviso('Copiado')}catch(e){aviso('Não foi possível copiar aqui')}}
+function aviso(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',3500)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ficha').classList.contains('on'))fechar()});
+
+/* ---------- minas ---------- */
+const FM={q:'',mReg:'',mMun:'',mSub:''};let minasRes=[],mPag=1,minaPoly=null,minaPts=null;
+function passaM(p,skip){
+  if(FM.q&&skip!=='q'){const qd=dig(FM.q),qt=norm(FM.q);if(!((qd.length>=3&&p._d.includes(qd))||(qt.length>=2&&p._t.includes(qt))))return false}
+  if(FM.mReg&&skip!=='mReg'&&p._r!==FM.mReg)return false;
+  if(FM.mMun&&skip!=='mMun'&&p.mun!==FM.mMun)return false;
+  if(FM.mSub&&skip!=='mSub'&&!p.subs.includes(FM.mSub))return false;
+  return true;
+}
+function opcoesM(key,get,todos,label){
+  const c=new Map();let tot=0;
+  for(const f of MINAS){const p=f.properties;if(!passaM(p,key))continue;tot++;for(const v of [].concat(get(p)))if(v)c.set(v,(c.get(v)||0)+1)}
+  const ent=[...c.entries()].sort((a,b)=>label(a[0]).localeCompare(label(b[0]),'pt',{sensitivity:'base'}));
+  if(FM[key]&&!c.has(FM[key]))ent.unshift([FM[key],0]);
+  $('#'+key).innerHTML=`<option value="">${todos} (${fmt(tot)})</option>`+ent.map(([v,n])=>`<option value="${esc(v)}"${v===FM[key]?' selected':''}>${esc(label(v))} (${fmt(n)})</option>`).join('');
+}
+function aplicarMinas(enq){
+  minasRes=MINAS.filter(f=>passaM(f.properties));
+  opcoesM('mReg',p=>p._r,'Todas as regiões',x=>x);
+  opcoesM('mMun',p=>p.mun,'Todos os municípios',x=>x);
+  opcoesM('mSub',p=>p.subs,'Todas',cap);
+  const c=[];if(FM.q)c.push(['q','Busca',FM.q]);if(FM.mReg)c.push(['mReg','Região',FM.mReg]);if(FM.mMun)c.push(['mMun','Município',FM.mMun]);if(FM.mSub)c.push(['mSub','Substância',cap(FM.mSub)]);
+  $('#mChips').innerHTML=c.map(([k,n,v])=>`<button class="chip" data-mk="${k}"><b>${n}:</b> ${esc(v)} ✕</button>`).join('');
+  mPag=1;listaMinas();desenharMinas();
+  if(enq)enquadrarMinas();
+}
+$('#mChips').onclick=e=>{const b=e.target.closest('[data-mk]');if(!b)return;FM[b.dataset.mk]='';if(b.dataset.mk==='q')$('#mq').value='';aplicarMinas(false)};
+function listaMinas(){
+  const n=mPag*40,poli=minasRes.filter(f=>f.properties.loc==='poligono').length;
+  $('#mRes').textContent=`${fmt(minasRes.length)} mina${minasRes.length===1?'':'s'}`;
+  $('#mLista').innerHTML=minasRes.length?minasRes.slice(0,n).map(f=>{const q=f.properties;return`<button class="item" data-mina="${q.id}"><span class="n">${esc(q.nome)}</span><span class="arr">›</span><span class="t">${esc(q.tit)}</span><span class="tags"><span class="tag mina"><i></i>${esc(q.subs.map(cap).join(', ')||'Substância não informada')}</span><span>${esc(q.mun)}</span>${q.loc!=='poligono'?`<span>· ${q.loc==='processo'?'posição pelo processo':'sem localização'}</span>`:''}</span></button>`}).join(''):'<div class="empty">Nenhuma mina com esses filtros.</div>';
+  $('#mMais').hidden=minasRes.length<=n;
+}
+$('#mMais').onclick=()=>{mPag++;listaMinas()};
+$('#mVer').onclick=()=>{if(!map.hasLayer(MINAG)){MINAG.addTo(map);legExtra()}enquadrarMinas()};
+function enquadrarMinas(){const pts=minasRes.map(f=>f.properties.c).filter(Boolean);if(pts.length)map.fitBounds(pts,{padding:[50,50],maxZoom:13})}
+function desenharMinas(){
+  MINAG.clearLayers();
+  const comGeo=minasRes.filter(f=>f.geometry);
+  minaPoly=L.geoJSON(comGeo,{pane:'mina',renderer:minaSvg,style:{fillColor:MINACOR,fillOpacity:.9,color:MINABORDA,weight:1.2},
+    onEachFeature:(f,l)=>{l.on('click',()=>abrirMina(f.properties.id));l.bindTooltip(esc(f.properties.nome+' · '+f.properties.mun),{sticky:true})}});
+  minaPts=L.layerGroup(minasRes.filter(f=>f.properties.c).map(f=>{const q=f.properties;
+    return L.circleMarker(q.c,{pane:'mina',renderer:minaSvg,radius:q.loc==='poligono'?5:4.5,fillColor:MINACOR,fillOpacity:1,color:MINABORDA,weight:1.6,dashArray:q.loc==='poligono'?null:'2 2'})
+      .on('click',()=>abrirMina(q.id)).bindTooltip(esc(q.nome+' · '+q.mun))}));
+  MINAG.addLayer(minaPoly);minaZoom();
+}
+function minaZoom(){
+  if(!minaPts)return;
+  // visão geral: um ponto por mina; zoom de detalhe: só os polígonos (minas sem polígono seguem como ponto)
+  if(!minaPts._sem)minaPts._sem=L.layerGroup(minasRes.filter(f=>!f.geometry&&f.properties.c).map(f=>L.circleMarker(f.properties.c,{pane:'mina',renderer:minaSvg,radius:6,fillColor:MINACOR,fillOpacity:1,color:MINABORDA,weight:1.6,dashArray:'2 2'}).on('click',()=>abrirMina(f.properties.id)).bindTooltip(esc(f.properties.nome))));
+  const perto=map.getZoom()>=11;
+  if(perto){MINAG.removeLayer(minaPts);MINAG.addLayer(minaPts._sem)}else{MINAG.removeLayer(minaPts._sem);MINAG.addLayer(minaPts)}
+}
+map.on('zoomend',minaZoom);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mina]');if(b)abrirMina(+b.dataset.mina)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pp]');if(b&&!e.defaultPrevented){e.preventDefault();abrir(b.dataset.pp,true)}});
+function abrirMina(id){
+  const f=MINAS.find(x=>x.properties.id===id);if(!f)return;const q=f.properties;
+  if(!map.hasLayer(MINAG)){MINAG.addTo(map);legExtra()}
+  if(painelOn)document.querySelector('.tabs [data-t=mapa]').click();
+  if(selLayer){map.removeLayer(selLayer);selLayer=null}
+  if(f.geometry){selLayer=L.geoJSON(f,{pane:'mina',renderer:minaSvg,interactive:false,style:{color:'#173c34',weight:3.5,fillColor:MINACOR,fillOpacity:.5}}).addTo(map);map.fitBounds(selLayer.getBounds(),{padding:[60,60],maxZoom:15})}
+  else if(q.c)map.setView(q.c,13);
+  const loc=q.loc==='poligono'?`${q.n} polígono${q.n>1?'s':''} declarado${q.n>1?'s':''} no RAL 2025 (ID RAL ${esc(q.ral.join(', '))})`:q.loc==='processo'?'Sem polígono no RAL. Posição aproximada pelo processo ANM citado.':'Sem polígono no RAL e processo fora da base ativa: sem localização no mapa.';
+  const procs=q.procs.map(x=>{const pr=achar(x);return pr?`<button data-pp="${esc(x)}"><b>${esc(x)}</b><span>${esc(cap(pr.properties.fase))}</span></button>`:`<button disabled><b>${esc(x)}</b><span>fora da base ativa do SIGMINE</span></button>`}).join('');
+  $('#ficha').innerHTML=`
+   <button class="btn" id="fechar">‹ Voltar</button>
+   <div style="margin-top:16px"><span class="tag mina"><i></i>Mina declarada · ${esc(q.evid)}</span></div>
+   <h2>${esc(q.nome)}</h2><div class="tit">${esc(q.tit)}</div>
+   <dl>
+    <dt>Substância</dt><dd>${esc(q.subs.map(cap).join(', ')||'–')}</dd>
+    <dt>Município</dt><dd>${esc(q.mun)}</dd>
+    <dt>Região</dt><dd>${esc(q._r||'–')}</dd>
+    <dt>Localização</dt><dd>${loc}</dd>
+    ${q.c?`<dt>Ponto central</dt><dd>${q.c[0].toFixed(5)}, ${q.c[1].toFixed(5)}</dd>`:''}
+   </dl>
+   <h3 style="font-size:15px">Processos ANM (${q.procs.length})</h3>
+   <div class="plist">${procs||'<span>Nenhum processo informado.</span>'}</div>
+   ${q.trunc?'<p style="color:var(--mut);font-size:13px">A lista de processos pode estar incompleta (campo cortado no arquivo original).</p>':''}
+   <div class="btns">
+    <button class="btn" id="bMinaMun">Processos ANM no município</button>
+    ${q.c?`<a class="btn" href="https://www.google.com/maps?q=${q.c[0]},${q.c[1]}" target="_blank" rel="noopener">Google Maps ↗</a>`:''}
+   </div>
+   <p style="color:var(--mut);font-size:13px;margin-top:16px">Fonte: ANM, camada Mina (RAL ano-base 2025). Produção declarada não comprova atividade atual; o titular não é necessariamente o operador.</p>`;
+  $('#scroll').scrollTop=0;$('#aside').classList.add('lock');$('#ficha').classList.add('on');$('#ficha').scrollTop=0;
+  if(innerWidth<=900)scrollTo(0,0);
+  $('#fechar').onclick=fechar;
+  $('#bMinaMun').onclick=()=>{fechar();aba('explorar');limparSem();F.mun=q.mun;aplicar(true)};
+}
+
+/* ---------- remineralizadores ---------- */
+let remSel=null;
+function listaRem(){
+  const r=$('#rReg').value;
+  const it=REMS.filter(f=>!r||f.properties.RG_PLAN===r||('Região '+r)===f.properties.RG_PLAN).slice().sort((a,b)=>a.properties.nome_curto.localeCompare(b.properties.nome_curto,'pt'));
+  $('#rLista').innerHTML=it.length?it.map(f=>{const q=f.properties;return`<button class="item" data-rem="${q.id}"><span class="n">${esc(q.nome_curto)}</span><span class="arr">›</span><span class="t">${esc(q.empresa)}</span><span class="tags"><span class="tag" style="background:#f4ece3;color:#5a3415"><i style="background:#7a4a21"></i>Registro ${esc(q.reg_mapa)}</span><span>${esc(q.municipio)}</span><span>· ${esc(String(q.RG_PLAN||'').replace(/^Região /,''))}</span></span></button>`}).join(''):'<div class="empty">Nenhum remineralizador nessa região.</div>';
+}
+$('#rReg').onchange=listaRem;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rem]');if(b)abrirRem(+b.dataset.rem)});
+function abrirRem(id){
+  const f=REMS.find(x=>x.properties.id===id);if(!f)return;const q=f.properties,[lon,lat]=f.geometry.coordinates;
+  if(!map.hasLayer(REMG)){REMG.addTo(map);legExtra()}
+  if(painelOn)document.querySelector('.tabs [data-t=mapa]').click();
+  if(remSel)remSel._m.setIcon(pin(remSel.properties.nome_curto));remSel=f;f._m.setIcon(pin(q.nome_curto,true));
+  if(selLayer){map.removeLayer(selLayer);selLayer=null}
+  map.setView([lat,lon],Math.max(map.getZoom(),12));
+  const pr=q.proc_anm&&achar(q.proc_anm);
+  const reg=String(q.RG_PLAN||'').replace(/^Região /,'');
+  $('#ficha').innerHTML=`
+   <button class="btn" id="fechar">‹ Voltar</button>
+   <div style="margin-top:16px"><span class="tag" style="background:#f4ece3;color:#5a3415"><i style="background:#7a4a21"></i>Remineralizador · ${esc(q.sit_mapa||'')}</span></div>
+   <h2>${esc(q.nome_curto)}</h2><div class="tit">${esc(q.empresa)}</div>
+   <dl>
+    <dt>Registro MAPA</dt><dd>${esc(q.reg_mapa)} (${esc(q.sit_mapa)}, cadastro de ${dataBR(q.ref_mapa)})</dd>
+    <dt>Município</dt><dd>${esc(q.municipio)}</dd>
+    <dt>Região</dt><dd>${esc(reg)}</dd>
+    <dt>Endereço</dt><dd>${esc(q.endereco)}</dd>
+    <dt>O ponto marca</dt><dd>${esc(q.tipo_ponto)}</dd>
+    <dt>Qualidade</dt><dd>${esc(q.qualidade)}</dd>
+    <dt>Precisão</dt><dd>${esc(q.precisao||'–')}</dd>
+    <dt>Coordenadas</dt><dd>${lat.toFixed(6)}, ${lon.toFixed(6)}</dd>
+    ${q.bases_pct!=null?`<dt>Soma de bases</dt><dd>${fmt2(q.bases_pct)}% (lista IBO set/2025)</dd>`:''}
+    <dt>Observação</dt><dd>${esc(q.observacao||'–')}</dd>
+    <dt>Fonte da posição</dt><dd>${esc(q.ref_fonte||'')}${q.fonte?` · <a href="${esc(q.fonte)}" target="_blank" rel="noopener">abrir fonte ↗</a>`:''}</dd>
+   </dl>
+   ${pr?`<div class="box">Processo ANM citado na fonte: <button data-pp="${esc(pr.properties.p)}">${esc(pr.properties.p)}</button> · ${esc(cap(pr.properties.fase))} · ${esc(cap(pr.properties.subs))}</div>`:q.proc_anm?`<div class="box">Processo ANM citado na fonte: ${esc(q.proc_anm)} (não está na base ativa do SIGMINE)</div>`:''}
+   <div class="btns">
+    <button class="btn" id="bRemProc">Processos ANM no município</button>
+    <a class="btn" href="https://www.google.com/maps?q=${lat},${lon}" target="_blank" rel="noopener">Google Maps ↗</a>
+   </div>
+   <p style="color:var(--mut);font-size:13px;margin-top:16px">Registro ativo não comprova produção atual. Posição referencial, sem levantamento de campo.</p>`;
+  $('#scroll').scrollTop=0;$('#aside').classList.add('lock');$('#ficha').classList.add('on');$('#ficha').scrollTop=0;
+  if(innerWidth<=900)scrollTo(0,0);
+  $('#fechar').onclick=fechar;
+  
+  $('#bRemProc').onclick=()=>{fechar();aba('explorar');limparSem();F.mun=q.municipio;aplicar(true)};
+}
+function limparSem(){Object.keys(F).forEach(k=>F[k]=k==='ord'?F.ord:'');['q','a1','a2'].forEach(k=>$(ids[k]).value='')}
+
+/* ---------- novidades ---------- */
+const TIPOS={novo:'Novos',fase:'Mudou de fase',evento:'Novo evento',saiu:'Saíram'};
+function rotulo(e){return e.t==='fase'?`Fase: ${cap(e.de)} → ${cap(e.fase)}`:e.t==='evento'?`Evento: ${e.ev}`:e.t==='novo'?`Entrou na base (${cap(e.fase)})`:'Saiu da base ativa'}
+let nTipo='';
+function novidades(){
+  const ult=HIST.length?HIST[HIST.length-1].d:null,hoje=HIST.filter(e=>e.d===ult).length;
+  if(hoje){$('#ctNov').hidden=false;$('#ctNov').textContent=hoje>999?'999+':hoje}
+  $('#nTipos').innerHTML=[['','Tudo'],...Object.entries(TIPOS)].map(([k,n])=>`<button class="chip" style="${nTipo===k?'background:var(--top);color:#fff':''}" data-t="${k}">${n} (${fmt(k?HIST.filter(e=>e.t===k).length:HIST.length)})</button>`).join('');
+  const m=$('#nMun').value;
+  const it=HIST.filter(e=>(!nTipo||e.t===nTipo)&&(!m||(e.mun||[]).includes(m))).slice().reverse().slice(0,300);
+  $('#nLista').innerHTML=it.length?it.map(e=>`<button class="item" data-p="${esc(e.p)}"><span class="n">${esc(e.p)}</span><span class="arr">${dataBR(e.d)}</span><span class="t">${esc(e.tit)}</span><span class="tags">${tag(e.fase)}<span>${esc(rotulo(e))}</span><span>· ${esc((e.mun||[])[0]||'')}</span></span></button>`).join(''):'<div class="empty">Nenhuma mudança registrada ainda. O histórico começa na segunda atualização da base.</div>';
+}
+$('#nTipos').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;nTipo=b.dataset.t;novidades()};
+$('#nMun').onchange=novidades;
+
+/* ---------- salvos ---------- */
+function contaSalvos(){
+  const ks=Object.keys(salvos);$('#ctSal').hidden=!ks.length;$('#ctSal').textContent=ks.length;
+  $('#sLista').innerHTML=ks.length?ks.map(k=>{const f=achar(k),s=salvos[k];
+    if(!f)return`<div class="item"><span class="n">${esc(k)}</span><span class="t">Não está mais na base ativa do SIGMINE</span></div>`;
+    const p=f.properties,mud=s.fase&&s.fase!==p.fase;
+    return item(p,mud?`<span class="tags" style="color:#b4532f;font-weight:600">Mudou de fase desde que você salvou (era ${esc(cap(s.fase))})</span>`:'');
+  }).join(''):'<div class="empty">Abra um processo e toque em “Salvar” para acompanhar aqui.</div>';
+}
+
+/* ---------- abas e link direto ---------- */
+function aba(v){
+  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  if(v==='salvos')contaSalvos();
+  if(v==='minas'&&!map.hasLayer(MINAG)){MINAG.addTo(map);legExtra()}
+  $('#ficha').classList.remove('on');$('#aside').classList.remove('lock');$('#scroll').scrollTop=0;
+}
+$('#nav').onclick=e=>{const b=e.target.closest('button[data-v]');if(b)aba(b.dataset.v)};
+function rota(){const m=location.hash.match(/^#p-(\d+)/);if(m)abrir(m[1],true)}
+window.addEventListener('hashchange',rota);
+new ResizeObserver(()=>map.invalidateSize()).observe($('#right'));
+
+carregar().catch(err=>{$('#status').textContent='Não foi possível carregar a base';console.error(err)});
+}
+</script>
+</body>
+</html>
