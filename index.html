@@ -545,7 +545,7 @@ body.imp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .se{display:inline-block;width:9px;height:9px;background:#000;border:1.5px solid #fff;outline:1px solid #000;flex:none}.se.pl{background:#ff0000;outline-color:#ff0000}
 .mk{display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:2px solid #fff;color:#fff;font:700 9px/1 system-ui,sans-serif;box-shadow:0 1px 4px #0006}
 .rs{margin:4px 0 0}.rs h3{font-size:15px;margin:18px 0 6px}.rs .rl{display:flex;gap:9px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:8px 2px;font:inherit;font-size:14px;cursor:pointer;color:inherit}
-.rs .rl:hover{background:#0000000a}.rs .rl i{flex:none;width:12px;height:12px;border-radius:3px;margin-top:4px}.rs .rl b{font-weight:600}.rs .rl small{display:block;color:var(--mut);font-size:12.5px}.rs .ok{color:var(--mut);font-size:14px}
+.rs .rl small.peq{color:#8a5a00;font-style:italic}.rs .rl:hover{background:#0000000a}.rs .rl i{flex:none;width:12px;height:12px;border-radius:3px;margin-top:4px}.rs .rl b{font-weight:600}.rs .rl small{display:block;color:var(--mut);font-size:12.5px}.rs .ok{color:var(--mut);font-size:14px}
 .cpp{position:absolute;right:0;top:48px;width:300px;max-height:min(72vh,640px);overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px #0002;padding:6px 6px 10px;font-size:13.5px}
 .cph{display:flex;justify-content:space-between;align-items:center;padding:6px 8px}.cph button{border:0;background:none;font-size:16px;min-width:36px;min-height:36px}
 .cpg{border-top:1px solid var(--line);padding:6px 4px 4px}.cpt{font-size:12px;font-weight:700;color:var(--mut);padding:4px 6px}
@@ -1263,16 +1263,20 @@ const RCAM={ucs:['Unidade de conservação','#2b9c25'],ti:['Terra indígena','#0
   garimp:['Reserva garimpeira (ANM)','#4c0073'],assent:['Assentamento (INCRA)','#e69800'],agua:["Massa d'água (ANA)",'#4065eb'],cav:['Cavernas (ICMBio)','#0e0d0d'],sit:['Sítios arqueológicos (IPHAN)','#FF9F36']};
 let RESTR=null;
 const bonito=t=>t===t.toUpperCase()?t.toLowerCase().replace(/(^|[\s(\/-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).replace(/ (D[aeo]s?|E) /g,m=>m.toLowerCase()).replace(/\b(Apa|Rppn|Pa|Uhe|Pch|Ti|Rds)\b/g,m=>m.toUpperCase()):t;
-async function restricoesFicha(pid){const el=$('#restr');if(!el)return;
+// sobreposição: hectares (do robô, ou estimados pelo % e a área do processo) e aviso de sobreposição pequena na borda
+const sobHa=(r,p)=>r[4]!=null?r[4]:(r[2]||0)*((p&&p.area)||0)/100;
+const sobPeq=(r,p)=>r[3]==null&&r[2]!=null&&r[2]<50&&(r[2]<1||sobHa(r,p)<0.5);
+const haTxt=h=>h<0.01?'<0,01':h.toLocaleString(LOC,{maximumFractionDigits:h<10?2:1});
+async function restricoesFicha(pid){const el=$('#restr');if(!el)return;const pp=(achar(pid)||{}).properties;
   try{RESTR=RESTR||await json('data/restricoes.json')}catch(e){return}
   if(!$('#restr')||$('#restr')!==el)return;
   const it=RESTR.r[pid]||[],n=x=>Number(x).toLocaleString(LOC,{maximumFractionDigits:1});
-  const linha=([k,i,pc,d])=>{const [cam,cor]=RCAM[k]||[k,'#999'];
+  const linha=r=>{const [k,i,pc,d]=r,[cam,cor]=RCAM[k]||[k,'#999'];
     if(k==='cav')return [cor,`${pc} caverna${pc>1?'s':''} a até 250 m`,cam];
     if(k==='sit')return [cor,`${pc} sítio${pc>1?'s':''} arqueológico${pc>1?'s':''} dentro da área`,cam];
     const nome=bonito(RESTR.n[k][i]);
-    return [cor,nome,d==null?`${cam} · sobrepõe ${pc>=99.95?'toda a área':n(pc)+'% da área'}`:`${cam} · a ${n(d)} km`]};
-  el.innerHTML=`<h3>Restrições e vizinhança</h3>${it.length?it.map((r,j)=>{const [c,a,b]=linha(r);return`<button class="rl" data-rk="${r[0]}"><i style="background:${c}"></i><span><b>${esc(a)}</b><small>${esc(b)}</small></span></button>`}).join('')
+    return [cor,nome,d==null?`${cam} · sobrepõe ${pc>=99.95?'toda a área':n(pc)+'% da área'} (${haTxt(sobHa(r,pp))} ha)`:`${cam} · a ${n(d)} km`,sobPeq(r,pp)?'Sobreposição pequena, na borda: pode ser diferença de mapeamento entre as bases. Confira.':'']};
+  el.innerHTML=`<h3>Restrições e vizinhança</h3>${it.length?it.map((r,j)=>{const [c,a,b,w]=linha(r);return`<button class="rl" data-rk="${r[0]}"><i style="background:${c}"></i><span><b>${esc(a)}</b><small>${esc(b)}</small>${w?`<small class="peq">${esc(w)}</small>`:''}</span></button>`}).join('')
     :'<div class="ok">Nenhuma sobreposição com UCs, terras indígenas, quilombolas, bloqueios, reservas garimpeiras, assentamentos ou massas d\'água, nem cavernas ou sítios arqueológicos próximos.</div>'}
     <div class="ok" style="font-size:12.5px;margin-top:6px">Cruzamento automático e simplificado, para triagem. Clique num item para ligar a camada no mapa.</div>`;
   el.onclick=e=>{const b=e.target.closest('[data-rk]');if(!b)return;const k=b.dataset.rk;
@@ -1837,7 +1841,7 @@ async function resumoFicha(p){const el=$('#resumo');if(!el)return;
       add(t,t.replace(/<[^>]+>/g,''))}}
   // 5. restrições
   if(RESTR){const it=RESTR.r[p.p]||[],sob=it.filter(r=>r[3]==null&&r[0]!=='cav'&&r[0]!=='sit'),perto=it.filter(r=>r[3]!=null),cs=it.filter(r=>r[0]==='cav'||r[0]==='sit');
-    const nome=r=>bonito(RESTR.n[r[0]][r[1]])+' ('+(r[2]>=99.95?T3('toda a área','whole area','toda el área'):nf(r[2])+'%')+')';
+    const nome=r=>bonito(RESTR.n[r[0]][r[1]])+' ('+haTxt(sobHa(r,p))+' ha · '+(r[2]>=99.95?T3('toda a área','whole area','toda el área'):nf(r[2])+T3('% do processo','% of the right','% del proceso'))+(sobPeq(r,p)?T3('; pequena, na borda: pode ser diferença de mapeamento, confira','; small, at the edge: may be a mapping difference, check it','; pequeña, en el borde: puede ser diferencia de mapeo, verifique'):'')+')';
     let t;
     if(!it.length)t=T3('Restrições: nenhuma sobreposição com unidades de conservação, terras indígenas, quilombolas, bloqueios ou outras áreas mapeadas.','Restrictions: no overlap with protected areas, indigenous lands, quilombola territories, blocks or other mapped areas.','Restricciones: ninguna superposición con unidades de conservación, tierras indígenas, quilombolas, bloqueos u otras áreas mapeadas.');
     else t=(sob.length?T3('Restrições: sobrepõe ','Restrictions: overlaps ','Restricciones: se superpone a ')+sob.slice(0,3).map(nome).join('; ')+(sob.length>3?T3(` e mais ${sob.length-3}`,` and ${sob.length-3} more`,` y ${sob.length-3} más`):'')+'.':T3('Restrições: sem sobreposição direta.','Restrictions: no direct overlap.','Restricciones: sin superposición directa.'))
@@ -2050,9 +2054,9 @@ async function calcSobreposicao(){const seq=++AREAPCTseq;
 // ================= planilha (Excel) =================
 let XLSXok=null;
 const carregarXLSX=()=>XLSXok||(XLSXok=new Promise((ok,erro)=>{if(window.XLSX)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=()=>{XLSXok=null;erro()};document.head.appendChild(s)}));
-function textoRestr(pid){const it=(RESTR&&RESTR.r[pid])||[],n=x=>Number(x).toLocaleString(LOC,{maximumFractionDigits:1});
-  return it.map(([k,i,pc,d])=>{const cam=(RCAM[k]||[k])[0];if(k==='cav')return `${pc} caverna(s) a até 250 m`;if(k==='sit')return `${pc} sítio(s) arqueológico(s) na área`;
-    return `${cam}: ${bonito(RESTR.n[k][i])} (${d==null?n(pc)+'% da área':'a '+n(d)+' km'})`}).join('; ')}
+function textoRestr(pid){const it=(RESTR&&RESTR.r[pid])||[],n=x=>Number(x).toLocaleString(LOC,{maximumFractionDigits:1}),pp=(achar(pid)||{}).properties;
+  return it.map(r=>{const [k,i,pc,d]=r,cam=(RCAM[k]||[k])[0];if(k==='cav')return `${pc} caverna(s) a até 250 m`;if(k==='sit')return `${pc} sítio(s) arqueológico(s) na área`;
+    return `${cam}: ${bonito(RESTR.n[k][i])} (${d==null?n(pc)+'% da área, '+haTxt(sobHa(r,pp))+' ha'+(sobPeq(r,pp)?', pequena na borda: pode ser diferença de mapeamento':''):'a '+n(d)+' km'})`}).join('; ')}
 $('#bXlsx').onclick=async()=>{
   if(SEM_DL){aviso('No link de teste o download fica bloqueado. No site oficial a planilha baixa normalmente.');return}
   if(!res.length){aviso('Nenhum processo para baixar');return}
@@ -2120,6 +2124,8 @@ const TRR=[
  [/^\((\d+) polígonos\)$/,(m,a)=>X(`(${a} polygons)`,`(${a} polígonos)`)],
  [/^(.+) · sobrepõe toda a área$/,(m,a)=>`${trTxt(a)||a} · `+X('covers the whole area','cubre toda el área')],
  [/^(.+) · sobrepõe ([\d.,]+)% da área$/,(m,a,b)=>`${trTxt(a)||a} · `+X(`overlaps ${b}% of the area`,`se superpone al ${b}% del área`)],
+ [/^(.+) · sobrepõe toda a área \((<?[\d.,]+) ha\)$/,(m,a,h)=>`${trTxt(a)||a} · `+X(`covers the whole area (${h} ha)`,`cubre toda el área (${h} ha)`)],
+ [/^(.+) · sobrepõe ([\d.,]+)% da área \((<?[\d.,]+) ha\)$/,(m,a,b,h)=>`${trTxt(a)||a} · `+X(`overlaps ${b}% of the area (${h} ha)`,`se superpone al ${b}% del área (${h} ha)`)],
  [/^(.+) · a ([\d.,]+) km$/,(m,a,b)=>`${trTxt(a)||a} · `+X(`${b} km away`,`a ${b} km`)],
  [/^([\d.,]+) cavernas? a até 250 m$/,(m,a)=>X(`${a} cave${a==='1'?'':'s'} within 250 m`,`${a} cueva${a==='1'?'':'s'} a menos de 250 m`)],
  [/^([\d.,]+) sítios? arqueológicos? dentro da área$/,(m,a)=>X(`${a} archaeological site${a==='1'?'':'s'} inside the area`,`${a} sitio${a==='1'?'':'s'} arqueológico${a==='1'?'':'s'} dentro del área`)],

@@ -11,6 +11,7 @@ O que é verificado para cada processo:
   - proximidade: terras indígenas e quilombolas até 10 km; unidades de conservação até 3 km;
   - cavernas a até 250 m do polígono e sítios arqueológicos dentro dele.
 É um cruzamento simplificado (contornos de ~30 m), para triagem; não substitui análise oficial.
+Cada item: [camada, índice do nome, % do processo sobreposto, distância em km (vizinhança), hectares sobrepostos].
 
 Formato: {"base": data, "n": {camada: [nomes]}, "r": {processo: [[camada, índice do nome, %, km], ...]}}
   % = null quando é só proximidade; km = null quando sobrepõe. Para cavernas e sítios, % = quantidade.
@@ -103,11 +104,14 @@ def gerar():
                 o = geoms[i]
                 chave = (k, idx[i])
                 if g.intersects(o):
-                    pct = g.intersection(o).area / g.area * 100
+                    inter = g.intersection(o).area  # km²
+                    pct = inter / g.area * 100
                     if pct >= 0.05 or o.contains(g.representative_point()):
                         ant = itens.get(chave)
+                        ha = inter * 100 + ((ant[4] if ant and len(ant) > 4 else 0) if ant else 0)
                         pct = round(pct + ((ant[2] or 0) if ant else 0), 1)
-                        itens[chave] = [k, idx[i], min(pct, 100.0), None]
+                        # [camada, nome, % do processo, distância km, hectares sobrepostos]
+                        itens[chave] = [k, idx[i], min(pct, 100.0), None, round(ha, 2)]
                         continue
                 if dist:
                     dkm = g.distance(o)
