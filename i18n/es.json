@@ -18,8 +18,6 @@
 "Remineralizadores": "Remineralizadores",
 "Sobre os dados": "Sobre los datos",
 "Menu principal": "Menú principal",
-"SIC e Governo de Goiás (abre o site da Secretaria em nova aba)": "SIC y Gobierno de Goiás (abre el sitio de la Secretaría en una nueva pestaña)",
-"Secretaria de Estado de Indústria, Comércio e Serviços (SIC) e Governo de Goiás": "Secretaría de Estado de Industria, Comercio y Servicios (SIC) y Gobierno de Goiás",
 "Consultar processos": "Consultar procesos mineros",
 "Busque pelo número do processo ou pelo nome da empresa ou titular.": "Busque por número de proceso o por nombre de la empresa o titular.",
 "Nº do processo ou titular": "Nº de proceso o titular",
@@ -542,5 +540,7 @@
 "Lendo o arquivo…": "Leyendo el archivo…",
 "Arquivo maior que 15 MB. Envie só o contorno da área.": "Archivo mayor de 15 MB. Suba solo el contorno del área.",
 "Link copiado sem a área do arquivo: o arquivo fica só no seu computador": "Enlace copiado sin el área del archivo: el archivo queda solo en su computadora",
-"Atenção: a área do arquivo fica fora de Goiás": "Atención: el área del archivo está fuera de Goiás"
+"Atenção: a área do arquivo fica fora de Goiás": "Atención: el área del archivo está fuera de Goiás",
+"Governo de Goiás (abre o site do Governo em nova aba)": "Gobierno de Goiás (abre el sitio del Gobierno en una nueva pestaña)",
+"Governo de Goiás": "Gobierno de Goiás"
 }

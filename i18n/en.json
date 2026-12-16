@@ -20,8 +20,6 @@
 "Remineralizadores": "Rock powders",
 "Sobre os dados": "About the data",
 "Menu principal": "Main menu",
-"SIC e Governo de Goiás (abre o site da Secretaria em nova aba)": "SIC and Government of Goiás (opens the Secretariat's website in a new tab)",
-"Secretaria de Estado de Indústria, Comércio e Serviços (SIC) e Governo de Goiás": "State Secretariat of Industry, Commerce and Services (SIC) and Government of Goiás",
 "Consultar processos": "Search mining rights",
 "Busque pelo número do processo ou pelo nome da empresa ou titular.": "Search by process number or by the name of the company or holder.",
 "Nº do processo ou titular": "Process number or holder",
@@ -554,5 +552,7 @@
 "Lendo o arquivo…": "Reading the file…",
 "Arquivo maior que 15 MB. Envie só o contorno da área.": "File larger than 15 MB. Upload only the area outline.",
 "Link copiado sem a área do arquivo: o arquivo fica só no seu computador": "Link copied without the file area: the file stays on your computer",
-"Atenção: a área do arquivo fica fora de Goiás": "Note: the file area is outside Goiás"
+"Atenção: a área do arquivo fica fora de Goiás": "Note: the file area is outside Goiás",
+"Governo de Goiás (abre o site do Governo em nova aba)": "Government of Goiás (opens the Government website in a new tab)",
+"Governo de Goiás": "Government of Goiás"
 }
