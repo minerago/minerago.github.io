@@ -177,28 +177,24 @@ def main():
               open(caminho, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"OK: {len(itens)} processos, {len(eventos)} mudancas hoje")
 
-    # cruza os processos com as camadas de restrição (UCs, terras indígenas, bloqueios...)
-    try:
-        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-        import restricoes
-        restricoes.gerar()
-    except Exception as erro:  # não impede a atualização dos processos
-        print("Aviso: restrições não recalculadas:", erro)
-
-    # feeds de novidades (RSS) e histórico diário
-    try:
-        import resumos
-        resumos.gerar()
-    except Exception as erro:  # não impede a atualização dos processos
-        print("Aviso: feeds/histórico não gerados:", erro)
-
-    # arrecadação de CFEM em Goiás (ANM, dados abertos)
-    try:
-        import cfem
-        cfem.gerar()
-    except Exception as erro:  # não impede a atualização dos processos
-        print("Aviso: CFEM não atualizada:", erro)
-
+    # etapas extras: cada uma pode falhar sem impedir a atualização dos processos,
+    # mas a falha fica registrada em data/status.json para o aviso do robô (scripts/alerta.py)
+    etapas = {"processos": "ok"}
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    for nome, modulo, descricao in (
+        ("restricoes", "restricoes", "cruzamento com as camadas de restrição (UCs, terras indígenas, bloqueios...)"),
+        ("feeds", "resumos", "feeds de novidades (RSS) e histórico diário"),
+        ("cfem", "cfem", "arrecadação de CFEM em Goiás (ANM, dados abertos)"),
+    ):
+        try:
+            __import__(modulo).gerar()
+            etapas[nome] = "ok"
+        except Exception as erro:
+            print(f"Aviso: {descricao} não atualizado:", erro)
+            etapas[nome] = f"erro: {type(erro).__name__}: {erro}"[:400]
+    status = {"execucao": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+              "base_anm": meta["atualizado"], "total": len(itens), "etapas": etapas}
+    json.dump(status, open(os.path.join(DADOS, "status.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 if __name__ == "__main__":
     main()

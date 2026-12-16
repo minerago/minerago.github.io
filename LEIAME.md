@@ -94,7 +94,24 @@ O site conta visitas sem cookies e sem guardar IP (LGPD). Para ligar: crie uma c
 3. `scripts/resumos.py`: alertas RSS (`data/feeds/`) e histórico diário (`data/historico.json`).
 4. `scripts/cfem.py`: arrecadação de CFEM em Goiás, dos dados abertos da ANM (`data/cfem.json`).
 
-Se uma etapa falhar, as outras continuam, e o aviso aparece no registro da execução em Actions.
+Se uma etapa falhar, as outras continuam. O resultado de cada etapa fica em `data/status.json`.
+
+### Aviso quando o robô falha (scripts/alerta.py)
+
+No fim de cada execução, `scripts/alerta.py` confere se algo deu errado: o download do SIGMINE, o salvamento no repositório, alguma etapa acima, ou o arquivo da ANM parado há mais de 10 dias. Se houver problema:
+
+- abre uma issue **"Robô com problema"** no repositório (ou comenta na que já estiver aberta), com o motivo e o link da execução;
+- marca a execução como falha (X vermelho em Actions).
+
+O GitHub manda e-mail das duas coisas para quem acompanha o repositório. Quando o robô volta a rodar sem erro, a issue fecha sozinha.
+
+Para garantir o e-mail: no GitHub, clique em **Watch → All Activity** no repositório e confira em *Settings → Notifications* (do seu usuário) que "Actions" e "Watching" estão com e-mail ligado.
+
+No site, se a base ficar mais de 2 dias sem atualizar, aparece uma faixa amarela acima da linha "SIGMINE / ANM" avisando o visitante.
+
+## Idiomas
+
+O site tem português, inglês e espanhol (botões PT | EN | ES no topo, ou `?lang=en` / `?lang=es` no link). As traduções ficam em `i18n/en.json` e `i18n/es.json`; os textos longos (Sobre, Termos, Acessibilidade) estão no próprio `index.html`, em blocos `.en` e `.es`.
 
 ## Fale conosco
 

@@ -154,6 +154,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:9px;border:1px solid light-dark(#cfd6d2,#2c3a35);background:var(--bg);padding:8px 14px;font-weight:600;font-size:14px;text-decoration:none;color:inherit}
 .btn.pri{background:var(--top);border-color:var(--top);color:#fff}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.avisoBase{border-top:1px solid #e0b100;background:#fff6d6;color:#5c4500;padding:8px 22px;font-size:12.5px;font-weight:600}.avisoBase[hidden]{display:none}
 .status{border-top:1px solid var(--line);background:var(--soft);padding:9px 22px;font-size:12.5px;color:var(--mut)}
 .empty{color:var(--mut);padding:22px}
 .real{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-left:4px solid var(--g1);border-radius:10px;padding:12px 14px;margin:4px 0 18px;font-size:14px}
@@ -453,6 +454,7 @@ body.impP *{-webkit-print-color-adjust:exact;print-color-adjust:exact}body.impP 
   </div>
  </section>
  </div>
+ <div class="avisoBase" id="avisoBase" role="status" data-notr hidden></div>
  <div class="status" id="status">SIGMINE / ANM</div>
 
 <style>
@@ -659,6 +661,18 @@ const dig=s=>String(s||'').replace(/\D/g,'');
 const fmt=n=>Number(n).toLocaleString(LOC,{maximumFractionDigits:0});
 const fmt2=n=>Number(n).toLocaleString(LOC,{maximumFractionDigits:2});
 const pct=(a,b)=>b?(a/b*100).toLocaleString(LOC,{maximumFractionDigits:1})+'%':'';
+// aviso quando o robô não atualiza a base há mais de 2 dias (META.processado = dia em que o robô rodou)
+function avisoBase(){
+  const d=META&&(META.processado||META.atualizado);if(!d||META.exemplo)return;
+  const dias=Math.floor((Date.now()-new Date(d+'T12:00:00Z'))/864e5);
+  const el=$('#avisoBase');if(!el)return;
+  if(dias>2){
+    el.textContent=T3(`Atenção: a base não é atualizada há ${dias} dias. Confira a situação atual no Cadastro Mineiro da ANM.`,
+      `Note: the data has not been updated for ${dias} days. Check the current status in ANM's Cadastro Mineiro.`,
+      `Atención: la base no se actualiza desde hace ${dias} días. Verifique la situación actual en el Cadastro Mineiro de la ANM.`);
+    el.hidden=false;
+  }else el.hidden=true;
+}
 const dataBR=d=>{const [a,m,dd]=String(d).split('-');if(!dd)return d;if(typeof LANG!=='undefined'&&LANG==='en')return `${+dd} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m-1]} ${a}`;if(typeof LANG!=='undefined'&&LANG==='es')return `${+dd} ${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][+m-1]} ${a}`;return `${dd}/${m}/${a}`};
 const cap=s=>{s=String(s||'').toLowerCase();return s.charAt(0).toUpperCase()+s.slice(1)};
 // ---- idioma (pt-BR padrão; ?lang=en ou escolha guardada) ----
@@ -967,6 +981,7 @@ async function carregar(){
   META=p.meta||{};TODOS=p.features;HIST=h;
   TODOS.forEach(f=>{const q=f.properties;q._d=dig(q.p);q._t=norm(q.tit);q._s=norm(q.subs);q._r=[...new Set(q.mun.map(n=>MUNREG[n]).filter(Boolean))]});
   $('#status').textContent=`SIGMINE / ANM · Base de ${dataBR(META.atualizado)} · ${fmt(TODOS.length)} processos`;
+  avisoBase();
   const escuro=false;
   GOL=L.geoJSON(go,{pane:'base',interactive:false,style:{color:'#5b7a6e',weight:2,fillColor:escuro?'#16251f':'#dfe8dc',fillOpacity:map.hasLayer(simples)?1:0}}).addTo(map);
   MUN=L.geoJSON(m,{pane:'mun',style:{color:'#9fb2aa',weight:.6,fillOpacity:0}}).addTo(map);
@@ -1432,13 +1447,13 @@ new ResizeObserver(()=>map.invalidateSize()).observe($('#right'));
 // ================= perfis (município e substâncias estratégicas) =================
 const slugify=t=>(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const ESTRAT=[
- {k:'terras-raras',n:'Terras raras',s:['TERRAS RARAS'],c:['TERRAS RARAS'],t:'Grupo de 17 elementos químicos usados em ímãs permanentes de motores elétricos e geradores eólicos, em eletrônicos e em equipamentos de defesa. São considerados minerais críticos para a transição energética.'},
- {k:'fosfato',n:'Fosfato',s:['FOSFATO'],c:['FOSFATO'],t:'Matéria-prima dos fertilizantes fosfatados, essenciais para a produtividade agrícola. O Brasil importa a maior parte dos fertilizantes que consome, o que torna a produção nacional estratégica para o agronegócio.'},
- {k:'niobio',n:'Nióbio',s:['MINÉRIO DE NIÓBIO','NIÓBIO'],c:['MINÉRIO DE NIÓBIO','NIÓBIO'],t:'Usado principalmente na forma de ferronióbio, em aços de alta resistência para automóveis, gasodutos e estruturas, além de aplicações em baterias e supercondutores. O Brasil é o maior produtor mundial.'},
- {k:'niquel',n:'Níquel',s:['MINÉRIO DE NÍQUEL','NÍQUEL','SILICATOS DE NÍQUEL'],c:['MINÉRIO DE NÍQUEL','NÍQUEL'],t:'Usado em aço inoxidável, em ligas especiais e nas baterias de veículos elétricos.'},
- {k:'cobre',n:'Cobre',s:['MINÉRIO DE COBRE','COBRE'],c:['COBRE','MINÉRIO DE COBRE'],t:'Essencial para fios, cabos, motores e redes elétricas, com demanda crescente pela eletrificação e pelas energias renováveis.'},
- {k:'ouro',n:'Ouro',s:['MINÉRIO DE OURO','OURO'],c:['MINÉRIO DE OURO','OURO'],t:'Usado como reserva de valor, em joalheria e em componentes eletrônicos. Nos registros da ANM aparece tanto como “ouro” quanto como “minério de ouro”; o perfil soma os dois.'},
- {k:'calcario',n:'Calcário',s:['CALCÁRIO','CALCÁRIO DOLOMÍTICO','CALCÁRIO CALCÍTICO','CALCÁRIO INDUSTRIAL'],c:['CALCÁRIO','CALCÁRIO CALCÍTICO','CALCÁRIO DOLOMÍTICO','CALCÁRIO INDUSTRIAL','CALCÁRIO P/ BRITA','PEDRA CALCÁRIA'],t:'Base do calcário agrícola, usado para corrigir a acidez do solo, e da produção de cimento e cal. Insumo importante para o agronegócio de Goiás.'}];
+ {k:'terras-raras',n:'Terras raras',s:['TERRAS RARAS'],c:['TERRAS RARAS'],t:'Grupo de 17 elementos químicos usados em ímãs permanentes de motores elétricos e geradores eólicos, em eletrônicos e em equipamentos de defesa. São considerados minerais críticos para a transição energética. Em Goiás, a mina Pela Ema, em Minaçu, tem a primeira produção comercial em larga escala de terras raras do Brasil, e há outros projetos em pesquisa no estado, como o de Nova Roma.',te:'A group of 17 chemical elements used in permanent magnets for electric motors and wind turbines, in electronics and in defence equipment. They are considered critical minerals for the energy transition. In Goiás, the Pela Ema mine in Minaçu is the first large-scale commercial rare earth operation in Brazil, and other projects are under exploration in the state, such as in Nova Roma.',ts:'Grupo de 17 elementos químicos usados en imanes permanentes de motores eléctricos y generadores eólicos, en electrónica y en equipos de defensa. Se consideran minerales críticos para la transición energética. En Goiás, la mina Pela Ema, en Minaçu, es la primera producción comercial a gran escala de tierras raras de Brasil, y hay otros proyectos en investigación en el estado, como el de Nova Roma.'},
+ {k:'fosfato',n:'Fosfato',s:['FOSFATO'],c:['FOSFATO'],t:'Matéria-prima dos fertilizantes fosfatados, essenciais para a produtividade agrícola. O Brasil importa a maior parte dos fertilizantes que consome, o que torna a produção nacional estratégica para o agronegócio. Em Goiás, a produção se concentra em Catalão e Ouvidor, no Sudeste do estado. Goiás foi o segundo estado que mais arrecadou CFEM de fosfato em 2025 (ANM, Sumário Mineral 2026).',te:'Raw material for phosphate fertilisers, essential for crop yields. Brazil imports most of the fertilisers it uses, which makes domestic production strategic for agribusiness. In Goiás, production is concentrated in Catalão and Ouvidor, in the southeast of the state. Goiás was the second-largest payer of CFEM royalties on phosphate in 2025 (ANM, Sumário Mineral 2026).',ts:'Materia prima de los fertilizantes fosfatados, esenciales para la productividad agrícola. Brasil importa la mayor parte de los fertilizantes que consume, lo que hace estratégica la producción nacional para el agronegocio. En Goiás, la producción se concentra en Catalão y Ouvidor, en el sudeste del estado. Goiás fue el segundo estado que más recaudó CFEM de fosfato en 2025 (ANM, Sumário Mineral 2026).'},
+ {k:'niobio',n:'Nióbio',s:['MINÉRIO DE NIÓBIO','NIÓBIO'],c:['MINÉRIO DE NIÓBIO','NIÓBIO'],t:'Usado principalmente na forma de ferronióbio, em aços de alta resistência para automóveis, gasodutos e estruturas, além de aplicações em baterias e supercondutores. O Brasil é o maior produtor mundial. Goiás responde por cerca de 30% da produção nacional, com as minas de Catalão e Ouvidor (ANM, Sumário Mineral 2026).',te:'Used mainly as ferroniobium in high-strength steels for cars, pipelines and structures, as well as in batteries and superconductors. Brazil is the world\'s largest producer. Goiás accounts for about 30% of national output, from the mines in Catalão and Ouvidor (ANM, Sumário Mineral 2026).',ts:'Usado principalmente como ferroniobio, en aceros de alta resistencia para automóviles, gasoductos y estructuras, además de aplicaciones en baterías y superconductores. Brasil es el mayor productor mundial. Goiás responde por cerca del 30% de la producción nacional, con las minas de Catalão y Ouvidor (ANM, Sumário Mineral 2026).'},
+ {k:'niquel',n:'Níquel',s:['MINÉRIO DE NÍQUEL','NÍQUEL','SILICATOS DE NÍQUEL'],c:['MINÉRIO DE NÍQUEL','NÍQUEL'],t:'Usado em aço inoxidável, em ligas especiais e nas baterias de veículos elétricos. Goiás é o maior produtor do país, com 48,4% da produção nacional em 2025, principalmente em Barro Alto e Niquelândia (ANM, Sumário Mineral 2026).',te:'Used in stainless steel, special alloys and electric vehicle batteries. Goiás is Brazil\'s largest producer, with 48.4% of national output in 2025, mainly in Barro Alto and Niquelândia (ANM, Sumário Mineral 2026).',ts:'Usado en acero inoxidable, aleaciones especiales y baterías de vehículos eléctricos. Goiás es el mayor productor del país, con el 48,4% de la producción nacional en 2025, principalmente en Barro Alto y Niquelândia (ANM, Sumário Mineral 2026).'},
+ {k:'cobre',n:'Cobre',s:['MINÉRIO DE COBRE','COBRE'],c:['COBRE','MINÉRIO DE COBRE'],t:'Essencial para fios, cabos, motores e redes elétricas, com demanda crescente pela eletrificação e pelas energias renováveis. Em Goiás, a principal produção vem da mina Chapada, em Alto Horizonte, que extrai cobre e ouro.',te:'Essential for wires, cables, motors and power grids, with demand rising due to electrification and renewable energy. In Goiás, the main output comes from the Chapada mine in Alto Horizonte, which produces copper and gold.',ts:'Esencial para hilos, cables, motores y redes eléctricas, con demanda creciente por la electrificación y las energías renovables. En Goiás, la principal producción proviene de la mina Chapada, en Alto Horizonte, que extrae cobre y oro.'},
+ {k:'ouro',n:'Ouro',s:['MINÉRIO DE OURO','OURO'],c:['MINÉRIO DE OURO','OURO'],t:'Usado como reserva de valor, em joalheria e em componentes eletrônicos. Nos registros da ANM aparece tanto como “ouro” quanto como “minério de ouro”; o perfil soma os dois. Goiás tem tradição no ouro desde o século XVIII; hoje a maior mina do estado fica em Crixás, e o ouro também sai junto com o cobre na mina Chapada, em Alto Horizonte.',te:'Used as a store of value, in jewellery and in electronic components. ANM records list it both as “gold” and as “gold ore”; the profile adds both. Goiás has mined gold since the 18th century; today the state\'s largest gold mine is in Crixás, and gold is also recovered with copper at the Chapada mine in Alto Horizonte.',ts:'Usado como reserva de valor, en joyería y en componentes electrónicos. En los registros de la ANM aparece tanto como “oro” como “mineral de oro”; el perfil suma ambos. Goiás tiene tradición en el oro desde el siglo XVIII; hoy la mayor mina del estado está en Crixás, y el oro también se obtiene junto con el cobre en la mina Chapada, en Alto Horizonte.'},
+ {k:'calcario',n:'Calcário',s:['CALCÁRIO','CALCÁRIO DOLOMÍTICO','CALCÁRIO CALCÍTICO','CALCÁRIO INDUSTRIAL'],c:['CALCÁRIO','CALCÁRIO CALCÍTICO','CALCÁRIO DOLOMÍTICO','CALCÁRIO INDUSTRIAL','CALCÁRIO P/ BRITA','PEDRA CALCÁRIA'],t:'Base do calcário agrícola, usado para corrigir a acidez do solo, e da produção de cimento e cal. Insumo importante para o agronegócio de Goiás.',te:'The basis of agricultural lime, used to correct soil acidity, and of cement and lime production. An important input for agribusiness in Goiás.',ts:'Base de la cal agrícola, usada para corregir la acidez del suelo, y de la producción de cemento y cal. Insumo importante para el agronegocio de Goiás.'}];
 let PERFIL=null;
 function montarPerfis(){
   const cont={};TODOS.forEach(f=>{const p=f.properties;ESTRAT.forEach(e=>{if(e.s.includes(p.subs))cont[e.k]=(cont[e.k]||0)+1})});
@@ -1470,7 +1485,7 @@ async function abrirPerfil(tipo,chave,voar){
   $('#pfC').innerHTML=`<button class="btn" id="pfVolta">‹ Perfis</button>
    <div class="kick">${tipo==='mun'?'Perfil mineral do município':'Perfil da substância'}</div>
    <h2>${esc(nome)}</h2>
-   <div class="tx">${tipo==='mun'?`Região de planejamento: <b>${esc(MUNREG[nome]||'–')}</b>.`:esc(est.t)}</div>
+   <div class="tx">${tipo==='mun'?`Região de planejamento: <b>${esc(MUNREG[nome]||'–')}</b>.`:esc(T3(est.t,est.te,est.ts))}</div>
    <div class="pk">
     <div><span>Processos minerários</span><b>${fmt(tot)}</b><small>${pct(tot,TODOS.length)} de Goiás</small></div>
     <div><span>Área requerida</span><b>${fmt(area)}<small style="display:inline"> ha</small></b><small>${fmt(area/100)} km²</small></div>
