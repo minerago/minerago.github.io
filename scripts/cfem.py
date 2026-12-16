@@ -64,7 +64,23 @@ def linhas(fonte):
             yield c
 
 
+def _linhas_http(r):
+    """Lê a resposta aos pedaços e devolve linha a linha (latin-1), mantendo a conexão aberta até o fim."""
+    resto = b""
+    try:
+        for bloco in r.iter_content(chunk_size=1 << 20):
+            resto += bloco
+            *prontas, resto = resto.split(b"\n")
+            for l in prontas:
+                yield l.decode("latin-1") + "\n"
+        if resto:
+            yield resto.decode("latin-1")
+    finally:
+        r.close()
+
+
 def abrir_fonte(ini, fim, pasta=None):
+    """Devolve (linhas do CSV, data do arquivo) ou (None, None) se o período não existir."""
     nome = f"CFEM_Arrecadacao_{ini}_{fim}.csv"
     if pasta:
         caminho = os.path.join(pasta, nome)
@@ -74,10 +90,10 @@ def abrir_fonte(ini, fim, pasta=None):
     import requests
     r = requests.get(URL.format(ini, fim), stream=True, timeout=300)
     if r.status_code == 404:
+        r.close()
         return None, None
     r.raise_for_status()
-    r.raw.decode_content = True
-    return io.TextIOWrapper(r.raw, encoding="latin-1", newline=""), r.headers.get("Last-Modified")
+    return _linhas_http(r), r.headers.get("Last-Modified")
 
 
 def soma(d, *chaves_e_valor):
@@ -137,7 +153,8 @@ def gerar(pasta=None):
                 p = num_processo(c.get("Processo"), c.get("AnoDoProcesso"))
                 if p:
                     soma(novos["proc"], p, a, v)
-        fonte.close()
+        if hasattr(fonte, "close"):
+            fonte.close()
 
     if not anos_lidos and antigo:
         print("cfem: nada novo; mantido o arquivo anterior")
