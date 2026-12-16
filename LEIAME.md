@@ -86,6 +86,8 @@ O site conta visitas sem cookies e sem guardar IP (LGPD). Para ligar: crie uma c
 - **Copiar link desta consulta**: os filtros ficam no endereço (`?sub=FOSFATO&reg=Sudoeste+Goiano`, `raio=lat,lon,km`, `area=lat,lon;lat,lon;...`).
 - **Buscar por área**: raio a partir de um ponto, área desenhada no mapa ou arquivo enviado pela pessoa (KML, KMZ, GeoJSON ou shapefile .zip, como o do CAR). O arquivo é lido só no navegador e não vai para servidor nenhum; shapefiles são reprojetados pelo .prj (biblioteca shpjs) e o KMZ é aberto com JSZip, ambas carregadas só quando usadas. A área do arquivo não entra no link copiado.
 - **Imprimir / salvar PDF**: na ficha do processo.
+- **Títulos de lavra sem CFEM** (Painel, perfis e filtro `?scf=1`): concessões, PLGs e licenciamentos sem recolhimento de CFEM com o próprio número nos 3 últimos anos completos. Ficam de fora os títulos cujo titular recolhe com outro processo no mesmo município ou que fazem parte de mina declarada (RAL) que recolhe (provável grupamento mineiro). Registro de extração não entra.
+- **Sobreposição com a área de busca**: para raio, área desenhada ou arquivo, a lista mostra quanto de cada processo cai dentro da área (% e hectares), calculado no navegador com a biblioteca polygon-clipping; vai também para a planilha.
 
 ## Robô: o que roda todo dia (scripts/atualizar.py)
 

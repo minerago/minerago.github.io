@@ -518,6 +518,7 @@ body.impP *{-webkit-print-color-adjust:exact;print-color-adjust:exact}body.impP 
 .abfz{display:block;border:2px dashed #b9c6c0;border-radius:10px;padding:14px 10px;text-align:center;background:var(--soft);cursor:pointer;margin:4px 0 6px}.abfz:hover,.abfz.sobre{border-color:var(--top);background:#e6f1ec}.abfz b{display:block;font-size:13.5px}.abfz small{display:block;color:var(--mut);font-size:12px;margin-top:3px}.abfz:focus-within{outline:3px solid #1d6fd6;outline-offset:2px}
 .abfz input{position:absolute;width:1px;height:1px;opacity:0}
 .abpriv{font-size:12px;color:var(--mut);margin:4px 0 6px}
+.item .ov{display:block;font-size:12.5px;color:#173c34;font-weight:600;margin-top:3px}.item .ov i{display:inline-block;vertical-align:middle;width:46px;height:6px;border-radius:3px;background:#dfe7e3;margin-right:6px;overflow:hidden}.item .ov i b{display:block;height:100%;background:#173c34}
 .abp .seg button{border:1px solid var(--line);background:var(--soft);border-radius:9px;padding:8px 6px;font-size:13px;font-weight:600;min-height:40px}
 .abp .seg button[aria-pressed=true]{background:var(--top);color:#fff;border-color:var(--top)}
 .abp p{margin:6px 0;color:var(--mut);font-size:13px}
@@ -609,7 +610,7 @@ body.imp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .hr.nc{cursor:default}.hr.nc:hover{background:none}
 #ficha .resumo{background:#eef6f2;border:1px solid #cfe3da;border-radius:10px;padding:10px 13px;margin:12px 0 4px;font-size:14px;line-height:1.5}#ficha .resumo h3{font-size:14.5px;margin:0 0 4px}#ficha .resumo p{margin:0 0 7px}#ficha .resumo .fonte{font-size:12px;color:var(--mut);margin:6px 0 0}#ficha .resumo .btn{min-height:34px;padding:4px 12px;font-size:13px;margin:2px 6px 0 0}
 body.contraste #ficha .resumo{background:#000;border-color:#fff}
-.cfem.lic{border-left-color:#3f9a82}.cols.lc i{background:#3f9a82}.cols.lc .sd i{height:100%;background:repeating-linear-gradient(45deg,#c9cfcb 0 3px,transparent 3px 8px)}
+.cfem.lic{border-left-color:#3f9a82}.cfem.scfs{border-left-color:#b5523b}.scf{margin:10px 0 0;font-size:14px}.scf .btn{min-height:32px;padding:3px 11px;font-size:13px;margin-left:6px}.cols.lc i{background:#3f9a82}.cols.lc .sd i{height:100%;background:repeating-linear-gradient(45deg,#c9cfcb 0 3px,transparent 3px 8px)}
 .lictw{overflow-x:auto;margin-top:8px;border:1px solid var(--line);border-radius:10px}.lictw:focus-visible{outline:3px solid #1d6fd6;outline-offset:2px}
 .lict{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}.lict th,.lict td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}.lict th{color:var(--mut);font-weight:600;background:var(--soft);white-space:nowrap}.lict tr:last-child td{border-bottom:0}.lict td small{display:block;color:var(--mut)}
 .lict .lk{border:0;background:none;color:#1d5fb4;text-decoration:underline;cursor:pointer;padding:0;font:inherit;text-align:left;min-height:24px}
@@ -649,6 +650,7 @@ body.contraste #ficha .resumo{background:#000;border-color:#fff}
   <div class="ph"><div><h2 id="pTit">Painel de processos</h2><p id="pSub">Clique em qualquer barra para filtrar todo o app. Clique de novo para tirar o filtro.</p></div><button class="btn" id="pLimpar">Limpar filtros</button></div>
   <div class="kpis" id="kpis"></div>
   <section class="cfem" id="cfem" aria-labelledby="cfemT"><h3 id="cfemT" class="cfh">Arrecadação de CFEM <small>royalties da mineração</small></h3><div id="cfemC"><div class="tip">Carregando…</div></div></section>
+  <section class="cfem scfs" id="scf" aria-labelledby="scfT"><h3 id="scfT" class="cfh">Títulos de lavra sem CFEM <small>concessões, PLGs e licenciamentos sem recolhimento recente</small></h3><div id="scfC" data-notr><div class="tip">Carregando…</div></div></section>
   <section class="cfem lic" id="lic" aria-labelledby="licT"><h3 id="licT" class="cfh">Licenciamento ambiental da mineração <small>SEMAD · Sistema Ipê</small></h3><div id="licC" data-notr><div class="tip">Carregando…</div></div></section>
   <div class="cards">
    <div class="card"><h3>Fases <small>processos · %</small></h3><div class="hb" id="cFase"></div></div>
@@ -720,8 +722,8 @@ const corPar=f=>{f=String(f||'').toUpperCase();return COR[f]||COR[f.split(' / ')
 const cor=f=>corPar(f)[0], borda=f=>corPar(f)[1];
 
 let TODOS=[],MUN=null,HIST=[],META={},res=[],pagina=1,selLayer=null;
-const F={q:'',reg:'',mun:'',fase:'',sub:'',uso:'',tit:'',a1:'',a2:'',ord:'rec'};
-let AREA=null,AREAHIT=null,AREALAY=null;
+const F={q:'',reg:'',mun:'',fase:'',sub:'',uso:'',tit:'',a1:'',a2:'',ord:'rec',scf:''};
+let AREA=null,AREAHIT=null,AREALAY=null,AREAPCT=null,AREAPCTseq=0;
 let salvos={};try{salvos=JSON.parse(localStorage.getItem('minerago:salvos')||'{}')}catch(e){}
 const guardar=()=>{try{localStorage.setItem('minerago:salvos',JSON.stringify(salvos))}catch(e){};contaSalvos()};
 
@@ -1024,7 +1026,7 @@ async function carregar(){
   $('#nMun').insertAdjacentHTML('beforeend',nomes.map(n=>`<option>${esc(n)}</option>`).join(''));
   if(!lerConsultaURL()){try{Object.assign(F,JSON.parse(localStorage.getItem('minerago:f2')||'{}'))}catch(e){}}
   ['q','a1','a2','ord'].forEach(k=>{const el=$(ids[k]);if(el)el.value=F[k]||''});$('#fOrd').value=F.ord||'rec';
-  aplicar(!!(AREA||F.mun||F.reg));contaSalvos();novidades();montarPerfis();rota();
+  aplicar(!!(AREA||F.mun||F.reg));if(F.scf)carregarCfem().then(()=>aplicar(false)).catch(()=>{F.scf='';aplicar(false)});contaSalvos();novidades();montarPerfis();rota();
   try{if(!localStorage.getItem('mgo-tour')&&!location.hash&&!location.search&&!emFrame)setTimeout(tourIniciar,900)}catch(e){}
 }
 
@@ -1075,6 +1077,7 @@ function passa(p,skip){
   if(F.uso&&skip!=='uso'&&p.uso!==F.uso)return false;
   if(F.tit&&skip!=='tit'&&p.tit!==F.tit)return false;
   if(skip!=='ano'){const a=p.ano||0;if(F.a1&&a<+F.a1)return false;if(F.a2&&a>+F.a2)return false}
+  if(F.scf&&skip!=='scf'&&!semCfem(p))return false;
   return true;
 }
 function contar(skip,get){const c=new Map();let tot=0;for(const f of TODOS){const p=f.properties;if(!passa(p,skip))continue;tot++;for(const v of [].concat(get(p)))if(v)c.set(v,(c.get(v)||0)+1)}return{c,tot}}
@@ -1111,6 +1114,7 @@ function chips(){
   for(const k of ['q','reg','mun','fase','sub','uso','tit'])if(F[k]&&(k!=='q'||qOk))c.push(`<button class="chip" data-k="${k}"><b>${NOMES[k]}:</b> ${esc(['mun','tit','q','reg'].includes(k)?F[k]:cap(F[k]))} ✕</button>`);
   if(AREA)c.push(`<button class="chip" data-k="area"><b>Área:</b> ${AREA.t==='r'?'raio de '+String(AREA.km).replace('.',',')+' km':AREA.t==='f'?'arquivo '+esc(AREA.nome):'desenhada no mapa'} ✕</button>`);
   if(F.a1||F.a2)c.push(`<button class="chip" data-k="ano"><b>Ano:</b> ${esc(F.a1||'…')}–${esc(F.a2||'…')} ✕</button>`);
+  if(F.scf)c.push(`<button class="chip" data-k="scf"><b>Títulos sem CFEM</b> ${CFEM?esc(scfJanela()):''} ✕</button>`);
   if(c.length>1)c.push('<button class="chip clear" data-k="all">Limpar tudo</button>');
   if(F.mun)c.push(`<button class="chip" data-pf="mun" data-pv="${slugify(F.mun)}" style="background:var(--top);color:#fff">Ver perfil de ${esc(F.mun)} ›</button>`);
   if(typeof sincArea==='function')sincArea();
@@ -1136,7 +1140,7 @@ const item=(p,extra='')=>`<button class="item" data-p="${esc(p.p)}"><span class=
 function lista(){
   const n=pagina*40;
   $('#nRes').textContent=`${fmt(res.length)} processo${res.length===1?'':'s'}`;
-  $('#lista').innerHTML=res.length?res.slice(0,n).map(f=>item(f.properties)).join(''):'<div class="empty">Nenhum processo com esses filtros.</div>';
+  $('#lista').innerHTML=res.length?res.slice(0,n).map(f=>item(f.properties,ovTxt(f.properties.p))).join(''):'<div class="empty">Nenhum processo com esses filtros.</div>';
   $('#mais').hidden=res.length<=n;
 }
 $('#mais').onclick=()=>{pagina++;lista()};
@@ -1181,7 +1185,7 @@ function painel(){
   const mx=Math.max(1,...anos.map(a=>a[1])),selA=F.a1&&F.a1===F.a2?+F.a1:0;
   $('#cAno').innerHTML=anos.map(([y,n])=>`<button class="col${selA===y?' on':selA?' off':''}" data-y="${y}" aria-label="${y}: ${fmt(n)} processos"><i style="height:${n/mx*100}%"></i></button>`).join('');
   $('#cAnoX').innerHTML=`<span>${y0}</span><span>${y0+10}</span><span>${y0+20}</span><span>${y0+30}</span><span>${y1}</span>`;
-  painelCfem();painelLic();painelHist();
+  painelCfem();painelScf();painelLic();painelHist();
 }
 $('#painel').addEventListener('click',e=>{
   const pc=e.target.closest('[data-cfp]');if(pc){abrir(pc.dataset.cfp,true);return}
@@ -1548,6 +1552,7 @@ async function abrirPerfil(tipo,chave,voar){
       if(top.length)det=`<h3>Municípios que mais arrecadam <small>${anoC}</small></h3>${barras(top,'#d99a12',c=>M.nome[c]||'Município não identificado',c=>M.nome[c]?`data-pf="mun" data-pv="${slugify(M.nome[c])}"`:'tabindex="-1"',fmtR)}`}
     $('#pfCf').innerHTML=(anos.some(a=>a[1])?`<div class="cols cf" style="height:120px">${anos.map(([y,x])=>`<button class="col${y===parc?' parc':''}" tabindex="-1" title="${y}: ${fmtRc(x)}" aria-label="${y}: ${fmtRc(x)}"><i style="height:${x/mx*100}%"></i></button>`).join('')}</div><div class="xl"><span>2003</span><span>${y1}</span></div>`:'<div class="tip">Sem arrecadação de CFEM registrada.</div>')+det;
   }catch(e){$('#pfCf').innerHTML='<div class="tip">CFEM indisponível no momento.</div>';$('#pfCf1').remove()}
+  try{await carregarCfem();if(PERFIL&&PERFIL.chave===chave&&$('#pfCf'))$('#pfCf').insertAdjacentHTML('beforeend',scfResumo(lista))}catch(e){}
   // restrições
   try{RESTR=RESTR||await json('data/restricoes.json');if(!PERFIL||PERFIL.chave!==chave)return;const c={};lista.forEach(f=>{const ks=new Set((RESTR.r[f.properties.p]||[]).filter(r=>r[2]!=null).map(r=>r[0]));ks.forEach(k=>c[k]=(c[k]||0)+1)});
     const ent=Object.entries(c).sort((a,b)=>b[1]-a[1]);
@@ -1814,7 +1819,8 @@ async function resumoFicha(p){const el=$('#resumo');if(!el)return;
   if(CFEM){const d=CFEM.proc[p.p];
     if(d){const anos=Object.keys(d).sort(),tot=anos.reduce((s,k)=>s+d[k],0),u=anos[anos.length-1];
       const t=T3(`CFEM: recolheu ${fmtRc(tot)} desde ${anos[0]}; o último ano com recolhimento foi ${u} (${fmtRc(d[u])}).`,`CFEM: paid ${fmtRc(tot)} since ${anos[0]}; last year with payments: ${u} (${fmtRc(d[u])}).`,`CFEM: recaudó ${fmtRc(tot)} desde ${anos[0]}; el último año con pagos fue ${u} (${fmtRc(d[u])}).`);add(t,t)}
-    else{const t=T3(`CFEM: nenhum recolhimento com este número desde ${CFEM.meta.ano_detalhe}.`,`CFEM: no payment under this number since ${CFEM.meta.ano_detalhe}.`,`CFEM: ningún pago con este número desde ${CFEM.meta.ano_detalhe}.`);add(t,t)}}
+    if(d&&semCfem(p)){const t=T3(`Tem título de lavra, mas não recolheu CFEM em ${scfJanela()}: não há produção vendida declarada com este número no período.`,`It holds a mining title but paid no CFEM in ${scfJanela()}: no declared sales under this number in the period.`,`Tiene título de explotación, pero no pagó CFEM en ${scfJanela()}: no hay ventas declaradas con este número en el período.`);P.push(t);TXT.push(t)}
+    if(!d){const tt=semCfem(p),t=T3(`CFEM: nenhum recolhimento com este número desde ${CFEM.meta.ano_detalhe}${tt?', apesar de ter título de lavra':''}.`,`CFEM: no payment under this number since ${CFEM.meta.ano_detalhe}${tt?', despite holding a mining title':''}.`,`CFEM: ningún pago con este número desde ${CFEM.meta.ano_detalhe}${tt?', a pesar de tener título de explotación':''}.`);add(t,t)}}
   // 4. licença ambiental (SEMAD)
   if(LIC){const ls=LIC.porProc[p.p]||[];
     if(ls.length){const i=ls[0];const t=T3(`Licença ambiental: a SEMAD emitiu <b>${esc(i.tipo)}</b> nº ${esc(i.n)} em ${dBR(i.em)}, válida até ${dBR(i.val)} (${esc(licSit(i))}), citando este processo${ls.length>1?` (e mais ${ls.length-1})`:''}.`,
@@ -1847,8 +1853,52 @@ async function resumoFicha(p){const el=$('#resumo');if(!el)return;
    <p class="fonte">${esc(fonte)}</p>`;
   $('#bResumo').onclick=()=>copiar(`${T3('Processo','Right','Proceso')} ${p.p}\n\n`+TXT.map(t=>t.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'")).join('\n\n')+`\n\n${BASE_URL}${LANG!=='pt'?'?lang='+LANG:''}#p-${p._d}\n${fonte}`)}
 
+// ================= títulos de lavra sem CFEM =================
+// Título de lavra = concessão de lavra, lavra garimpeira (PLG) ou licenciamento. Registro de extração fica de fora (uso em obra pública).
+// "Sem CFEM" = nenhum recolhimento com o número do processo nos 3 últimos anos completos da base da ANM.
+const FASES_TIT=new Set(['CONCESSÃO DE LAVRA','LAVRA GARIMPEIRA','LICENCIAMENTO']);
+const ehTitulo=p=>FASES_TIT.has(p.fase);
+function scfAnos(){const {anoC}=cfemRef();return[anoC-2,anoC-1,anoC]}
+const scfJanela=()=>{const a=scfAnos();return a[0]+'–'+a[2]};
+const pagou=pid=>{const d=CFEM&&CFEM.proc[pid];return !!d&&scfAnos().some(a=>(d[a]||0)>0)};
+// provável grupamento mineiro: o mesmo titular recolhe CFEM com outro processo no mesmo município, ou outro processo da mesma mina declarada (RAL) recolhe
+let SCFG=null;
+function scfPrep(){if(SCFG)return SCFG;const tm=new Set(),mi=new Set();
+  for(const f of TODOS){const q=f.properties;if(pagou(q.p))q.mun.forEach(m=>tm.add(q._t+'|'+m))}
+  for(const m of MINAS||[]){if((m.properties.procs||[]).some(pagou))mi.add(m.properties.id)}
+  return SCFG={tm,mi}}
+function semCfem(p){if(!ehTitulo(p)||!CFEM||pagou(p.p))return false;const G=scfPrep();
+  if(p.mun.some(m=>G.tm.has(p._t+'|'+m)))return false;
+  if((MINAPROC[p.p]||[]).some(m=>G.mi.has(m.properties.id)))return false;
+  return true}
+function ultCfem(p){const d=CFEM&&CFEM.proc[p.p];if(!d)return 0;const a=Object.keys(d).filter(k=>d[k]>0).sort();return a.length?+a[a.length-1]:0}
+function ligarScf(v){F.scf=v?'1':'';carregarCfem().then(()=>aplicar(false)).catch(()=>aviso('CFEM indisponível no momento'))}
+function scfResumo(lst){const t=lst.filter(f=>ehTitulo(f.properties)),s=t.filter(f=>semCfem(f.properties));
+  if(!t.length)return'';
+  return `<p class="scf">${T3(`<b>${fmt(s.length)} de ${fmt(t.length)}</b> títulos de lavra (concessão, PLG ou licenciamento) não recolheram CFEM em ${scfJanela()}.`,`<b>${fmt(s.length)} of ${fmt(t.length)}</b> mining titles (concession, PLG or licence) paid no CFEM in ${scfJanela()}.`,`<b>${fmt(s.length)} de ${fmt(t.length)}</b> títulos de explotación (concesión, PLG o licenciamiento) no pagaron CFEM en ${scfJanela()}.`)}${s.length?` <button class="btn" data-scf="1">${T3('Ver esses títulos','View these titles','Ver estos títulos')}</button>`:''}</p>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-scf]');if(!b)return;e.preventDefault();F.scf='1';
+  carregarCfem().then(()=>{aplicar(true);aba('explorar');if(painelOn)document.querySelector('.tabs [data-t=mapa]').click()})});
+async function painelScf(){const el=$('#scfC');if(!el)return;
+  try{await carregarCfem()}catch(e){el.innerHTML='<div class="tip">CFEM indisponível no momento.</div>';return}
+  if(!painelOn)return;
+  const base=TODOS.filter(f=>passa(f.properties,'scf')),t=base.filter(f=>ehTitulo(f.properties)),sm=t.filter(f=>semCfem(f.properties));
+  if(!t.length){el.innerHTML=`<div class="tip">${T3('Nenhum título de lavra neste recorte.','No mining titles in this selection.','Ningún título de explotación en esta selección.')}</div>`;return}
+  const porF=[...FASES_TIT].map(fs=>{const a=t.filter(f=>f.properties.fase===fs).length,b=sm.filter(f=>f.properties.fase===fs).length;return[fs,a,b]}).filter(x=>x[1]);
+  const top=sm.slice().sort((a,b)=>b.properties.area-a.properties.area).slice(0,12);
+  el.innerHTML=`<div class="cfk">
+    <div><span>${T3('Títulos de lavra','Mining titles','Títulos de explotación')}</span><b>${fmt(t.length)}</b><small>${T3('concessão, PLG e licenciamento','concession, PLG and licence','concesión, PLG y licenciamiento')}</small></div>
+    <div><span>${T3('Sem CFEM em','No CFEM in','Sin CFEM en')} ${scfJanela()}</span><b>${fmt(sm.length)}</b><small>${pct(sm.length,t.length)} ${T3('dos títulos','of the titles','de los títulos')}</small></div>
+    <div><span>${T3('Área desses títulos','Area of these titles','Área de estos títulos')}</span><b>${fmt(sm.reduce((x,f)=>x+f.properties.area,0))}<small style="display:inline"> ha</small></b><small>${pct(sm.reduce((x,f)=>x+f.properties.area,0),t.reduce((x,f)=>x+f.properties.area,0))} ${T3('da área titulada','of the titled area','del área titulada')}</small></div></div>
+   <div class="cfg"><div><h4>${T3('Por fase','By phase','Por fase')} <small>${T3('sem CFEM / total','no CFEM / total','sin CFEM / total')}</small></h4><div class="hb">${porF.map(([fs,a,b])=>`<button class="hr" data-k="fase" data-v="${esc(fs)}" title="${esc(cap(fs))}: ${fmt(b)} de ${fmt(a)}"><span class="l">${esc(cap(fs))}</span><span class="v">${fmt(b)} / ${fmt(a)}</span><span class="p"></span><span class="t"><i style="width:${b/Math.max(1,a)*100}%;background:#b5523b"></i></span></button>`).join('')}</div></div>
+    <div><h4>${T3('Maiores áreas sem CFEM','Largest areas with no CFEM','Mayores áreas sin CFEM')}</h4><div class="hb">${top.map(f=>{const q=f.properties,u=ultCfem(q);return`<button class="hr" data-cfp="${esc(q.p)}" title="${esc(q.p+' · '+q.tit)} · ${u?T3('último recolhimento: ','last payment: ','último pago: ')+u:T3('sem recolhimento desde ','no payment since ','sin pago desde ')+CFEM.meta.ano_detalhe}"><span class="l">${esc(q.p)} · ${esc(q.tit)}</span><span class="v">${fmt(q.area)} ha</span><span class="p"></span><span class="t"><i style="width:${q.area/Math.max(1,top[0].properties.area)*100}%;background:#b5523b"></i></span></button>`}).join('')||'<div class="tip">–</div>'}</div></div></div>
+   <div class="bts" style="margin-top:8px"><button class="btn ${F.scf?'':'pri'}" id="scfBt">${F.scf?T3('Mostrar todos os processos de novo','Show all rights again','Mostrar todos los procesos de nuevo'):T3(`Ver só esses ${fmt(sm.length)} no mapa e na lista`,`Show only these ${fmt(sm.length)} on the map and list`,`Ver solo estos ${fmt(sm.length)} en el mapa y la lista`)}</button></div>
+   <p class="cfa">${T3(`Cruzamento do SIGMINE com a CFEM recolhida (ANM, dados abertos) pelo número do processo. Ficam de fora os títulos cujo titular recolhe CFEM com outro processo no mesmo município ou que fazem parte de uma mina declarada que recolhe (provável grupamento mineiro). Não ter CFEM não significa irregularidade: o título pode estar em implantação, paralisado, ter sido concedido há pouco, ou a CFEM pode ter sido recolhida com outro número. Serve como ponto de partida para verificação.`,
+    `SIGMINE crossed with CFEM payments (ANM open data) by right number. Titles whose holder pays CFEM under another right in the same municipality, or that belong to a declared mine that pays, are left out (likely mining group). No CFEM does not mean irregularity: the title may be under development, idle, recently granted, or CFEM may have been paid under another number. Use it as a starting point for checks.`,
+    `Cruce del SIGMINE con la CFEM recaudada (ANM, datos abiertos) por número de proceso. Quedan fuera los títulos cuyo titular paga CFEM con otro proceso en el mismo municipio o que forman parte de una mina declarada que paga (probable agrupamiento minero). No tener CFEM no significa irregularidad: el título puede estar en implantación, paralizado, haber sido otorgado hace poco, o la CFEM pudo pagarse con otro número. Sirve como punto de partida para verificación.`)}</p>`;
+  $('#scfBt').onclick=()=>{ligarScf(!F.scf)}}
+
 // ================= consulta no endereço (link com filtros) =================
-const QK=['q','reg','mun','fase','sub','uso','tit','a1','a2','ord'];
+const QK=['q','reg','mun','fase','sub','uso','tit','a1','a2','ord','scf'];
 function consultaQS(){const u=new URLSearchParams();
   QK.forEach(k=>{if(F[k]&&!(k==='ord'&&F[k]==='rec'))u.set(k,F[k])});if(LANG!=='pt')u.set('lang',LANG);
   if(AREA){if(AREA.t==='r')u.set('raio',[AREA.lat.toFixed(5),AREA.lon.toFixed(5),AREA.km].join(','));
@@ -1863,6 +1913,7 @@ function lerConsultaURL(){const u=new URLSearchParams(location.search);
 function descreverConsulta(){const d=[];
   for(const k of ['q','reg','mun','fase','sub','uso','tit'])if(F[k])d.push(`${NOMES[k]}: ${['mun','tit','q','reg'].includes(k)?F[k]:cap(F[k])}`);
   if(F.a1||F.a2)d.push(`Ano: ${F.a1||'…'} a ${F.a2||'…'}`);
+  if(F.scf&&CFEM)d.push(`Só títulos de lavra sem CFEM em ${scfJanela()}`);
   if(AREA)d.push(AREA.t==='r'?`Área: raio de ${String(AREA.km).replace('.',',')} km a partir de ${AREA.lat.toFixed(5)}, ${AREA.lon.toFixed(5)}`:AREA.t==='f'?`Área do arquivo ${AREA.nome} (${AREA.polys.length} polígono(s))`:`Área desenhada no mapa (${AREA.pts.length} vértices)`);
   return d.length?d.join(' · '):'Todos os processos'}
 $('#bLinkF').onclick=async()=>{const qs=consultaQS();await copiar(BASE_URL+(qs?'?'+qs:''));if(AREA&&AREA.t==='f')setTimeout(()=>aviso('Link copiado sem a área do arquivo: o arquivo fica só no seu computador'),1200)};
@@ -1899,7 +1950,7 @@ function calcularArea(){if(!AREA){AREAHIT=null;return}
 function desenharArea(){if(AREALAY){map.removeLayer(AREALAY);AREALAY=null}if(!AREA)return;
   const st={color:'#173c34',weight:2.5,dashArray:'7 5',fillColor:'#173c34',fillOpacity:.06,interactive:false};
   AREALAY=(AREA.t==='r'?L.circle([AREA.lat,AREA.lon],{radius:AREA.km*1000,...st}):L.polygon(AREA.t==='f'?AREA.polys:AREA.pts,st)).addTo(map)}
-function definirArea(a,semAplicar){AREA=a;calcularArea();desenharArea();
+function definirArea(a,semAplicar){AREA=a;AREAPCT=null;calcularArea();desenharArea();calcSobreposicao();
   if(!semAplicar&&a&&$('#abp')&&!$('#abp').hidden){$('#abp').hidden=true;$('#abb').setAttribute('aria-expanded',false)}
   if(!semAplicar){aplicar(false);if(AREALAY)map.fitBounds(AREALAY.getBounds(),{padding:[40,40]});
     aviso(a?`${fmt(res.length)} processo${res.length===1?'':'s'} na área`:'Filtro de área removido')}}
@@ -1974,6 +2025,28 @@ async function lerArquivoArea(file){const dica=$('#abDica'),nome=file.name,ext=(
     dica.textContent=`Área carregada: ${nome} (${polys.length} polígono${polys.length>1?'s':''}). ${fmt(res.length)} processo${res.length===1?'':'s'} tocam essa área.`+(fora?' Atenção: a área fica fora de Goiás.':'');
   }catch(e){dica.textContent='Não foi possível usar o arquivo: '+String(e&&e.message?e.message:'formato não reconhecido').replace(/\.?$/,'.')}}
 
+// ================= quanto de cada processo cai dentro da área de busca =================
+// Calculado no navegador (biblioteca polygon-clipping, carregada só quando há área), em projeção local em km.
+function ovTxt(pid){const o=AREAPCT&&AREAPCT.get(pid);if(!o)return'';const pc=o.pct>=99.95?100:o.pct;
+  return `<span class="ov"><i aria-hidden="true"><b style="width:${Math.min(100,pc)}%"></b></i>${pc>=100?'100':pc<0.1?'<0,1':pc.toLocaleString(LOC,{maximumFractionDigits:1})}% dentro da área (${fmt2(o.ha)} ha)</span>`}
+function areaKm2(mp){let a=0;for(const pol of mp)pol.forEach((r,i)=>{let s=0;for(let k=0,j=r.length-1;k<r.length;j=k++)s+=(r[j][0]*r[k][1]-r[k][0]*r[j][1]);a+=(i?-1:1)*Math.abs(s/2)});return a}
+async function calcSobreposicao(){const seq=++AREAPCTseq;
+  if(!AREA||!AREAHIT||!AREAHIT.size||AREAHIT.size>5000)return;
+  let pc;try{pc=await carregarJS('https://cdn.jsdelivr.net/npm/polygon-clipping@0.15.7/dist/polygon-clipping.umd.min.js','polygonClipping')}catch(e){return}
+  if(seq!==AREAPCTseq)return;
+  const lat0=AREA.t==='r'?AREA.lat:(AREA.t==='f'?AREA.polys.flat():AREA.pts).reduce((s,p)=>s+p[0],0)/(AREA.t==='f'?AREA.polys.flat():AREA.pts).length,kx=kmx(lat0);
+  const pj=([lo,la])=>[lo*kx,la*KMY];
+  let zona;
+  if(AREA.t==='r'){const c=[AREA.lon*kx,AREA.lat*KMY],r=[];for(let i=0;i<=96;i++){const t=i/96*2*Math.PI;r.push([c[0]+AREA.km*Math.cos(t),c[1]+AREA.km*Math.sin(t)])}zona=[[r]]}
+  else{const rings=(AREA.t==='f'?AREA.polys:[AREA.pts]).map(r=>{const q=r.map(([la,lo])=>[lo*kx,la*KMY]);q.push(q[0]);return[q]});
+    try{zona=rings.length>1?pc.union(...rings):rings}catch(e){zona=rings}}
+  const out=new Map();let i=0;
+  for(const f of TODOS){const p=f.properties;if(!AREAHIT.has(p.p))continue;
+    try{const g=poligonos(f.geometry).map(pol=>pol.map(r=>r.map(pj)));const tot=areaKm2(g);if(!tot)continue;
+      const inter=areaKm2(pc.intersection(g,zona));out.set(p.p,{pct:Math.max(0,Math.min(100,inter/tot*100)),ha:inter*100})}catch(e){}
+    if(++i%200===0){await new Promise(r=>setTimeout(r,0));if(seq!==AREAPCTseq)return}}
+  if(seq!==AREAPCTseq)return;AREAPCT=out;lista()}
+
 // ================= planilha (Excel) =================
 let XLSXok=null;
 const carregarXLSX=()=>XLSXok||(XLSXok=new Promise((ok,erro)=>{if(window.XLSX)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=()=>{XLSXok=null;erro()};document.head.appendChild(s)}));
@@ -1986,10 +2059,10 @@ $('#bXlsx').onclick=async()=>{
   const b=$('#bXlsx');b.disabled=true;aviso('Preparando a planilha…');
   try{await carregarXLSX();try{RESTR=RESTR||await json('data/restricoes.json')}catch(e){}try{await carregarCfem()}catch(e){}
     const cfA=CFEM?cfemRef().anoC:0,cfP=(p,a)=>CFEM&&CFEM.proc[p]?(a?CFEM.proc[p][a]||0:Object.values(CFEM.proc[p]).reduce((x,y)=>x+y,0)):0;
-    const cab=['Processo','Titular','Fase','Substância','Uso','Ano','Área (ha)','Municípios','Regiões de planejamento','Último evento','Restrições e vizinhança',...(CFEM?[`CFEM ${cfA} (R$)`,`CFEM desde ${CFEM.meta.ano_detalhe} (R$)`]:[]),'Latitude','Longitude','Link no Minera GO'];
-    const linhas=res.map(f=>{const p=f.properties;return[p.p,p.tit,cap(p.fase),cap(p.subs),cap(p.uso),p.ano||'',p.area,p.mun.join(', '),(p._r||[]).join(', '),p.ev,textoRestr(p.p),...(CFEM?[Math.round(cfP(p.p,cfA)),Math.round(cfP(p.p))]:[]),p.c[1],p.c[0],BASE_URL+'#p-'+p._d]});
+    const cab=['Processo','Titular','Fase','Substância','Uso','Ano','Área (ha)','Municípios','Regiões de planejamento','Último evento','Restrições e vizinhança',...(CFEM?[`CFEM ${cfA} (R$)`,`CFEM desde ${CFEM.meta.ano_detalhe} (R$)`,`Título de lavra sem CFEM em ${scfJanela()}`]:[]),...(AREAPCT?['% do processo dentro da área','Hectares dentro da área']:[]),'Latitude','Longitude','Link no Minera GO'];
+    const linhas=res.map(f=>{const p=f.properties;return[p.p,p.tit,cap(p.fase),cap(p.subs),cap(p.uso),p.ano||'',p.area,p.mun.join(', '),(p._r||[]).join(', '),p.ev,textoRestr(p.p),...(CFEM?[Math.round(cfP(p.p,cfA)),Math.round(cfP(p.p)),ehTitulo(p)?(semCfem(p)?'Sim':'Não'):'']:[]),...(AREAPCT?(o=>o?[Math.round(o.pct*10)/10,Math.round(o.ha*100)/100]:['',''])(AREAPCT.get(p.p)):[]),p.c[1],p.c[0],BASE_URL+'#p-'+p._d]});
     const ws=XLSX.utils.aoa_to_sheet([cab,...linhas]);
-    ws['!cols']=[14,40,28,22,22,6,11,30,28,50,70,...(CFEM?[14,16]:[]),11,11,38].map(w=>({wch:w}));
+    ws['!cols']=[14,40,28,22,22,6,11,30,28,50,70,...(CFEM?[14,16,18]:[]),...(AREAPCT?[14,14]:[]),11,11,38].map(w=>({wch:w}));
     ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:linhas.length,c:cab.length-1}})};
     const qs=consultaQS();
     const info=XLSX.utils.aoa_to_sheet([['Minera GO · processos minerários de Goiás'],[],['Consulta',descreverConsulta()],['Processos',res.length],['Base SIGMINE de',dataBR(META.atualizado)],['Gerado em',new Date().toLocaleString(LOC)],['Abrir esta consulta',BASE_URL+(qs?'?'+qs:'')],[],['Fonte','ANM, SIGMINE (dados abertos). Restrições: cruzamento automático e simplificado com camadas oficiais, para triagem.'],['Realização','Governo de Goiás · Superintendência de Gestão Estratégica do Setor Produtivo · Gerência de Desenvolvimento do Setor de Minas'],['Aviso','Confira sempre a situação atual no Cadastro Mineiro da ANM. O Minera GO não é um serviço oficial da ANM.']]);
@@ -2028,6 +2101,8 @@ const TRR=[
  [/^(.+?) de Goiás$/,(m,a)=>/[\d%]/.test(a)?X(`${a} of Goiás`,`${a} de Goiás`):null],
  [/^([+-]?[\d.,]+%) sobre (\d{4})$/,(m,a,b)=>X(`${a} vs ${b}`,`${a} frente a ${b}`)],
  [/^(\d+) de (\d+)$/,(m,a,b)=>X(`${a} of ${b}`,`${a} de ${b}`)],
+ [/^(<?[\d.,]+)% dentro da área \(([\d.,]+) ha\)$/,(m,a,b)=>X(`${a}% inside the area (${b} ha)`,`${a}% dentro del área (${b} ha)`)],
+ [/^Títulos sem CFEM$/,()=>X('Titles with no CFEM','Títulos sin CFEM')],
  [/^Área carregada: (.+?) \((\d+) polígonos?\)\. ([\d.,]+) processos? tocam essa área\.( Atenção: a área fica fora de Goiás\.)?$/,(m,n,k,q,f)=>X(`Area loaded: ${n} (${k} polygon${k==='1'?'':'s'}). ${q} right${q==='1'?'':'s'} touch this area.${f?' Note: the area is outside Goiás.':''}`,`Área cargada: ${n} (${k} polígono${k==='1'?'':'s'}). ${q} proceso${q==='1'?'':'s'} tocan esta área.${f?' Atención: el área está fuera de Goiás.':''}`)],
  [/^Área carregada: (.+?) \((\d+) polígonos?\)\.$/,(m,n,k)=>X(`Area loaded: ${n} (${k} polygon${k==='1'?'':'s'}).`,`Área cargada: ${n} (${k} polígono${k==='1'?'':'s'}).`)],
  [/^Não foi possível usar o arquivo: (.*)$/,(m,e)=>X(`Could not use the file: ${e}`,`No fue posible usar el archivo: ${e}`)],
