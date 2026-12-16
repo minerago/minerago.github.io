@@ -185,6 +185,13 @@ def main():
     except Exception as erro:  # não impede a atualização dos processos
         print("Aviso: restrições não recalculadas:", erro)
 
+    # arrecadação de CFEM em Goiás (ANM, dados abertos)
+    try:
+        import cfem
+        cfem.gerar()
+    except Exception as erro:  # não impede a atualização dos processos
+        print("Aviso: CFEM não atualizada:", erro)
+
 
 if __name__ == "__main__":
     main()
