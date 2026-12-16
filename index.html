@@ -32,7 +32,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html:not([lang=en]) .en{display:none!important}html[lang=en] .pt{display:none!important}
+html:not([lang=en]) .en{display:none!important}html:not([lang=es]) .es{display:none!important}html[lang=en] .pt,html[lang=es] .pt{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
 h1,h2,h3{line-height:1.15;margin:0;letter-spacing:-.015em}
@@ -77,6 +77,7 @@ nav .ct{background:#8fd1b5;color:#173c34;border-radius:9px;padding:0 6px;font-si
 .acbar kbd{font:600 11px/1 Inter,sans-serif;border:1px solid #ffffff55;border-radius:4px;padding:2px 4px}
 .acbar .sp{flex:1}
 .acbar button[aria-pressed=true]{background:#f9b233;color:#111}
+#acLangs{display:inline-flex;border:1px solid #ffffff40;border-radius:7px;overflow:hidden;margin-right:4px}#acLangs button{border-radius:0;padding:4px 8px;font-weight:600;min-height:28px}#acLangs button[aria-current=true]{background:#f9b233;color:#111}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 :root{--z:1}
 header,aside,#leg,.cp{zoom:var(--z)}
@@ -88,7 +89,7 @@ header,aside,#leg,.cp{zoom:var(--z)}
   <a href="#q" class="lk" accesskey="3" data-ir="busca">Ir para a busca <kbd>3</kbd></a>
   <a href="#map" class="lk" accesskey="4" data-ir="mapa">Ir para o mapa <kbd>4</kbd></a>
   <span class="sp"></span>
-  <button type="button" id="acLang" lang="en">English</button>
+  <span id="acLangs" role="group" aria-label="Idioma / Language / Idioma" data-notr><button type="button" data-lg="pt" lang="pt-BR" title="Português">PT</button><button type="button" data-lg="en" lang="en" title="English">EN</button><button type="button" data-lg="es" lang="es" title="Español">ES</button></span>
   <button type="button" id="acTour">Como usar</button>
   <button type="button" id="acFale">Fale conosco</button>
   <button type="button" id="acAcess">Acessibilidade</button>
@@ -300,6 +301,19 @@ body.impP *{-webkit-print-color-adjust:exact;print-color-adjust:exact}body.impP 
    <p>The map and layer colours are visual and follow the official legends of each agency, so they do not change in high contrast. Screen reader users are advised to use the search and the list of rights.</p>
    <p>Found a barrier? Use the <b>Contact us</b> button at the top of the page so we can fix it.</p>
   </div>
+ <div class="pad prose es" lang="es">
+   <h2>Accesibilidad</h2>
+   <p class="sub">Minera GO sigue el Modelo de Accesibilidad en Gobierno Electrónico de Brasil (eMAG) y las pautas internacionales WCAG 2.1, nivel AA.</p>
+   <h3>Atajos de teclado</h3>
+   <p>En la parte superior de la página hay atajos para ir directo a cada parte. Use <b>Alt + número</b> en Chrome y Edge, <b>Alt + Mayús + número</b> en Firefox y <b>Control + Opción + número</b> en Safari:</p>
+   <ul><li><b>1</b>: ir al contenido</li><li><b>2</b>: ir al menú</li><li><b>3</b>: ir a la búsqueda</li><li><b>4</b>: ir al mapa (las flechas mueven el mapa; <b>+</b> y <b>−</b> acercan y alejan)</li></ul>
+   <p><b>Tab</b> recorre todos los botones, filtros y listas, y <b>Esc</b> cierra la ficha, el panel de capas y las ventanas del mapa.</p>
+   <h3>Recursos</h3>
+   <ul><li><b>Alto contraste</b>: fondo negro, texto blanco y destacados en amarillo; la elección queda guardada en este dispositivo.</li><li><b>A+ y A−</b>: agrandan o reducen el texto sin cambiar el mapa.</li><li><b>VLibras</b>: el traductor a la Lengua de Señas Brasileña del gobierno federal, en el botón azul al costado de la pantalla.</li><li>Toda la información del mapa también está en texto: la búsqueda, la lista de procesos y la ficha de cada uno, con las restricciones.</li></ul>
+   <h3>Límites</h3>
+   <p>El mapa y los colores de las capas son visuales y siguen las leyendas oficiales de cada organismo, por lo que no cambian en alto contraste. Para quien usa lector de pantalla, se recomienda la búsqueda y la lista de procesos.</p>
+   <p>¿Encontró alguna barrera? Use el botón <b>Contáctenos</b>, en la parte superior de la página, para que podamos corregirla.</p>
+  </div>
  </section>
 
   <section class="view" id="v-perfis"><div class="pad">
@@ -359,6 +373,26 @@ body.impP *{-webkit-print-color-adjust:exact;print-color-adjust:exact}body.impP 
    <h3>Contact</h3>
    <p>Questions, suggestions or corrections: use the <b>Contact us</b> button at the top of the page.</p>
   </div>
+ <div class="pad prose es" lang="es">
+   <h2>Términos de uso y cómo citar</h2>
+   <p class="sub">Lea antes de usar los datos de Minera GO en informes, dictámenes o decisiones.</p>
+   <h3>Qué es Minera GO</h3>
+   <p>Un panel de consulta gratuito y de acceso libre que reúne datos públicos sobre la minería en Goiás, Brasil. Es una iniciativa de la Secretaría de Estado de Industria, Comercio y Servicios (SIC) del Gobierno de Goiás, a través de la Superintendencia de Gestión Estratégica del Sector Productivo y de la Gerencia de Desarrollo del Sector de Minas.</p>
+   <h3>De dónde vienen los datos</h3>
+   <p>Todos los datos son públicos y provienen de las fuentes oficiales indicadas en cada capa y en la página <a href="#" data-ir-aba="sobre">Sobre los datos</a>: ANM (SIGMINE, CFEM, áreas bloqueadas, reservas artesanales, Informe Anual de Explotación), SGB/CPRM, IBGE, ANA, INCRA, FUNAI, MMA, ICMBio, IPHAN, EPE, MAPA, IMB, GOINFRA y SEMAD/SIGA. Los procesos y la CFEM se actualizan automáticamente una vez al día; las demás capas, cuando las fuentes publican nuevas versiones.</p>
+   <h3>Límites y responsabilidad</h3>
+   <ul><li>Minera GO <b>no es un servicio oficial de la ANM</b> y no sustituye la consulta al Catastro Minero (Cadastro Mineiro), al SIGMINE ni a los organismos responsables de cada dato.</li><li>Los contornos del mapa están simplificados y el cruce de restricciones es automático y aproximado, <b>solo para evaluación preliminar</b>. No sustituye análisis técnico, licenciamiento ambiental ni asesoría jurídica.</li><li>Las fuentes pueden tener retrasos o errores. Antes de cualquier decisión con efectos jurídicos, financieros o ambientales, confirme la información en la fuente oficial.</li><li>El Gobierno de Goiás no se responsabiliza por decisiones tomadas exclusivamente con base en el contenido de este sitio.</li></ul>
+   <h3>Uso de los datos</h3>
+   <p>Puede consultar, copiar, descargar y reutilizar los datos, incluso en trabajos y publicaciones, siempre que cite Minera GO y las fuentes originales. Las bases de origen siguen las licencias de los organismos que las publican (los datos abiertos de la ANM, por ejemplo, se publican con licencia Creative Commons de atribución).</p>
+   <h3>Privacidad</h3>
+   <p>El sitio no pide registro ni usa cookies. Los procesos guardados y las preferencias quedan solo en su dispositivo. El conteo de visitas registra solo el número de accesos, sin IP ni identificación, conforme a la ley brasileña de protección de datos (LGPD).</p>
+   <h3>Cómo citar</h3>
+   <div class="cite" id="citeTxtEs"></div>
+   <div class="btns" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="bCiteEs">Copiar cita</button></div>
+   <p class="mini" style="color:var(--mut);font-size:13px;margin-top:10px">Al citar un dato específico, cite también la fuente original indicada en la capa o en la ficha (por ejemplo: AGENCIA NACIONAL DE MINERÍA (ANM). SIGMINE. Brasilia: ANM).</p>
+   <h3>Contacto</h3>
+   <p>Dudas, sugerencias o correcciones: use el botón <b>Contáctenos</b>, en la parte superior de la página.</p>
+  </div>
  </section>
 
   <section class="view" id="v-sobre"><div class="pad prose pt">
@@ -400,6 +434,22 @@ body.impP *{-webkit-print-color-adjust:exact;print-color-adjust:exact}body.impP 
    <p><b>Privacy:</b> Minera GO requires no registration and uses no cookies. Saved rights and preferences stay on your device. Visit counting records only the number of page views, with no IP address and no identification, in line with Brazil's data protection law (LGPD).</p>
    <p>Map outlines are simplified (about 30 m) to keep the site light. For technical or legal use, always check with ANM. Minera GO is not an official ANM service. Place names, holders and official categories are kept in Portuguese as published by the sources.</p>
    <p><a href="https://www.gov.br/anm/pt-br/assuntos/acesso-a-sistemas/portal-sigmine">SIGMINE portal</a> · <a href="https://dadosabertos.anm.gov.br/SIGMINE/PROCESSOS_MINERARIOS/">ANM open data</a> · <a href="https://www.gov.br/anm/pt-br/assuntos/exploracao-mineral/consulta-de-processos">Process lookup (ANM)</a></p>
+  </div>
+ <div class="pad prose es" lang="es">
+   <h2>Sobre los datos</h2>
+   <p class="sub">Fuentes, actualización y límites de lo que muestra Minera GO. Vea también los <a href="#" data-ir-aba="termos">Términos de uso y cómo citar</a>.</p>
+   <div class="real"><span class="rt">Realización</span><img class="ass" src="img/assinatura-sic-govgo.png" width="602" height="220" alt="Secretaría de Estado de Industria, Comercio y Servicios (SIC) y Gobierno de Goiás"><span>Superintendencia de Gestión Estratégica del Sector Productivo</span><span>Gerencia de Desarrollo del Sector de Minas</span></div>
+   <p>Los procesos mineros provienen del <b>SIGMINE</b>, la base geográfica pública de la Agencia Nacional de Minería de Brasil (ANM), archivo de Goiás. Cuando un número de proceso tiene más de un polígono, se unen y se suman las áreas informadas por la ANM. Los colores de las fases siguen la leyenda oficial del SIGMINE.</p>
+   <p>El municipio de cada proceso se calcula cruzando su polígono con los límites municipales del IBGE; si el proceso abarca más de uno, aparecen todos, del de mayor al de menor área.</p>
+   <p><b>Geología:</b> litología de dos mapas del Servicio Geológico de Brasil (SGB/CPRM), con los colores de los archivos de estilo oficiales de cada SIG: <i>Mapa Geológico y de Recursos Minerales del Estado de Goiás</i> (2008, 1:500.000, 355 unidades) y <i>Proyecto Geología y Metalogenia del Oeste de Goiás</i> (2020, 1:250.000, 184 unidades). Donde se superponen, el del Oeste, más detallado, queda encima.</p>
+   <p><b>Suelos:</b> IBGE/BDiA, pedología 1:250.000 (2026), con los colores oficiales del IBGE. <b>Biomas</b> y <b>red hídrica</b> (1:100.000) con los colores del IBGE. <b>Acuíferos, geomorfología, áreas protegidas, reservas privadas, áreas urbanas, nacientes, ferrocarriles y sitios arqueológicos</b>: datos distribuidos por SIGA/SEMAD-GO, con los colores de su servidor de mapas. <b>Cuevas</b>: ICMBio/CECAV (CANIE). <b>Estructuras geológicas</b>: IMB/SIEG 2009. <b>Tierras indígenas</b> (FUNAI, 6 áreas) y <b>territorios quilombolas</b> (INCRA, 9 territorios con perímetro delimitado): SIGA/SEMAD-GO. <b>Áreas prioritarias para la biodiversidad</b>: Ministerio del Medio Ambiente (MMA), 2ª actualización.</p>
+   <p><b>Minas:</b> 376 minas declaradas a la ANM en el Informe Anual de Explotación (RAL), año base 2025. <b>Remineralizadores:</b> 13 establecimientos con registro activo de remineralizador de suelos en el Ministerio de Agricultura (MAPA/SIPEAGRO), con posiciones referenciales obtenidas de documentos públicos.</p>
+   <p><b>Carreteras:</b> Sistema Vial Estatal de GOINFRA (octubre de 2026), colores oficiales. <b>Regiones de planificación:</b> las 10 regiones del Instituto Mauro Borges (IMB). <b>Áreas bloqueadas y reservas de minería artesanal:</b> ANM/SIGMINE. <b>Asentamientos de reforma agraria:</b> INCRA. <b>Cuerpos de agua y regiones hidrográficas:</b> Agencia Nacional de Aguas (ANA/SNIRH). <b>Líneas de transmisión y subestaciones:</b> Empresa de Investigación Energética (EPE), color oficial por tensión; las planificadas aparecen discontinuas/rojas.</p>
+   <p><b>Restricciones y entorno:</b> cada día, cada proceso se cruza con áreas protegidas, tierras indígenas, territorios quilombolas, áreas bloqueadas, reservas artesanales, asentamientos y cuerpos de agua (superposición en % del área), además de tierras indígenas y quilombolas a hasta 10 km, áreas protegidas a hasta 3 km, cuevas a hasta 250 m y sitios arqueológicos dentro del área. Es una evaluación automática sobre contornos simplificados y no sustituye un análisis oficial.</p>
+   <p><b>Recaudación de CFEM:</b> valores de la Compensación Financiera por la Explotación de Recursos Minerales (CFEM) pagados en Goiás, de los datos abiertos de la ANM (desde 2003), actualizados a diario. Por municipio y sustancia desde 2003; por proceso y por sustancia dentro de cada municipio desde 2017. Reales nominales, sin corrección por inflación. Cuando el archivo de la ANM está incompleto en los meses más recientes, el año en curso se muestra solo hasta el último mes completo.</p>
+   <p><b>Privacidad:</b> Minera GO no pide registro ni usa cookies. Los procesos guardados y las preferencias quedan en su dispositivo. El conteo de visitas registra solo el número de accesos, sin dirección IP y sin identificar a nadie, conforme a la ley brasileña de protección de datos (LGPD).</p>
+   <p>Los contornos del mapa están simplificados (unos 30 m) para que el sitio sea ligero. Para uso técnico o jurídico, confirme siempre con la ANM. Minera GO no es un servicio oficial de la ANM. Los nombres de lugares, titulares y categorías oficiales se mantienen en portugués, tal como los publican las fuentes.</p>
+   <p><a href="https://www.gov.br/anm/pt-br/assuntos/acesso-a-sistemas/portal-sigmine">Portal SIGMINE</a> · <a href="https://dadosabertos.anm.gov.br/SIGMINE/PROCESSOS_MINERARIOS/">Datos abiertos de la ANM</a> · <a href="https://www.gov.br/anm/pt-br/assuntos/exploracao-mineral/consulta-de-processos">Consulta de procesos (ANM)</a></p>
   </div>
  </section>
  </div>
@@ -514,6 +564,7 @@ body.imp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .li:hover{background:var(--soft)}.li.on{background:var(--g2);font-weight:700}.li.off{opacity:.45}
 .li i{width:14px;height:14px;border-radius:3px;border:1.5px solid #0003}
 .li em{font-style:normal;color:var(--mut);font-variant-numeric:tabular-nums;font-size:12px}
+.coord a{color:inherit}
 .coord{position:absolute;right:0;bottom:0;left:0;z-index:590;background:color-mix(in srgb,var(--bg) 88%,transparent);border-top:1px solid var(--line);font-size:12px;color:var(--mut);padding:3px 14px;display:flex;gap:16px;justify-content:space-between}
 .leaflet-bottom{bottom:22px}
 .cap{position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:600;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;display:none}
@@ -527,7 +578,7 @@ body.imp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  <div id="map" role="region" aria-label="Mapa dos processos"></div>
  <div class="leg" id="leg"></div>
  <div class="cap" id="cap"></div>
- <div class="coord"><span id="xy">Passe o mouse no mapa</span><span>ANM · IBGE</span></div>
+ <div class="coord"><span id="xy">Passe o mouse no mapa</span><span id="cred">ANM · IBGE</span></div>
 
 <style>
 #painel{position:absolute;inset:0;z-index:700;background:var(--soft);overflow-y:auto;padding:72px 22px 30px;display:none}
@@ -608,16 +659,17 @@ const dig=s=>String(s||'').replace(/\D/g,'');
 const fmt=n=>Number(n).toLocaleString(LOC,{maximumFractionDigits:0});
 const fmt2=n=>Number(n).toLocaleString(LOC,{maximumFractionDigits:2});
 const pct=(a,b)=>b?(a/b*100).toLocaleString(LOC,{maximumFractionDigits:1})+'%':'';
-const dataBR=d=>{const [a,m,dd]=String(d).split('-');if(!dd)return d;if(typeof LANG!=='undefined'&&LANG==='en')return `${+dd} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m-1]} ${a}`;return `${dd}/${m}/${a}`};
+const dataBR=d=>{const [a,m,dd]=String(d).split('-');if(!dd)return d;if(typeof LANG!=='undefined'&&LANG==='en')return `${+dd} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m-1]} ${a}`;if(typeof LANG!=='undefined'&&LANG==='es')return `${+dd} ${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][+m-1]} ${a}`;return `${dd}/${m}/${a}`};
 const cap=s=>{s=String(s||'').toLowerCase();return s.charAt(0).toUpperCase()+s.slice(1)};
 // ---- idioma (pt-BR padrão; ?lang=en ou escolha guardada) ----
-const LANG=(()=>{try{const u=new URLSearchParams(location.search).get('lang');if(u==='en'||u==='pt'){localStorage.setItem('mgo-lang',u);return u}return localStorage.getItem('mgo-lang')==='en'?'en':'pt'}catch(e){return 'pt'}})();
-const LOC=LANG==='en'?'en-US':'pt-BR';
-document.documentElement.lang=LANG==='en'?'en':'pt-BR';
+const LANG=(()=>{try{const u=new URLSearchParams(location.search).get('lang');if(['en','pt','es'].includes(u)){localStorage.setItem('mgo-lang',u);return u}const g=localStorage.getItem('mgo-lang');return ['en','es'].includes(g)?g:'pt'}catch(e){return 'pt'}})();
+const LOC={en:'en-US',es:'pt-BR',pt:'pt-BR'}[LANG]; // espanhol usa o mesmo formato numérico do português (1.234,5)
+const T3=(pt,en,es)=>LANG==='en'?en:LANG==='es'?es:pt;
+document.documentElement.lang={en:'en',es:'es',pt:'pt-BR'}[LANG];
 const emFrame=window.self!==window.top;
 // no visualizador do Claude (link de teste) downloads não são liberados; no site oficial funcionam
 const SEM_DL=emFrame&&/claude|anthropic/i.test(location.hostname+' '+document.referrer);
-const BASEL_SUF=LANG==='en'?'?lang=en':'';
+const BASEL_SUF=LANG!=='pt'?'?lang='+LANG:'';
 const BASE_URL=/claude|anthropic/i.test(location.hostname)||location.protocol==='file:'?'https://minerago.github.io/':location.origin+location.pathname;
 
 const GRUPOS=[
@@ -650,7 +702,8 @@ L.control.scale({imperial:false,position:'bottomright'}).addTo(map);
 const simples=L.layerGroup();
 const ruas=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19});
 const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19});
-simples.addTo(map);
+// mapa de fundo padrão: Ruas (OpenStreetMap). No visualizador do Claude os mosaicos externos são bloqueados, então lá começa no simples.
+const BASE_INICIAL=SEM_DL?simples:ruas;BASE_INICIAL.addTo(map);
 const munPane=map.createPane('mun');munPane.style.zIndex=410;munPane.style.pointerEvents='none';
 const basePane=map.createPane('base');basePane.style.zIndex=350;basePane.style.pointerEvents='none';
 [['bioma',351],['bacia',355],['anm',363],['agua',394],['geo1',352],['geo2',353],['solos',354],['aquif',356],['geomorf',357],['prior',359],['ucs',360],['urb',361],['tiq',362],['dren',395],['estr',425],['pontos',440]].forEach(([n,z])=>{const p=map.createPane(n);p.style.zIndex=z;p.style.pointerEvents='none'});
@@ -694,6 +747,8 @@ const MINACOR='#fbc4bb',MINABORDA='#a8432f'; // preenchimento oficial da camada 
 const REGG=L.layerGroup(),REMG=L.layerGroup();
 const pin=(n,sel)=>L.divIcon({className:'',iconSize:[30,30],iconAnchor:[15,28],html:`<div class="rem${sel?' sel':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5c-4.3 0-7.5 3.2-7.5 7.4 0 5.4 7.5 13.6 7.5 13.6s7.5-8.2 7.5-13.6c0-4.2-3.2-7.4-7.5-7.4z" fill="#7a4a21" stroke="#fff" stroke-width="1.6"/><path d="M7.6 12.2 10.4 8l1.9 2.6 1.3-1.6 2.8 3.2z" fill="#fff"/></svg><span>${esc(n)}</span></div>`});
 let GOL=null,avisouTile=false;
+function creditos(){const c=$('#cred');if(!c)return;c.innerHTML='ANM · IBGE'+(map.hasLayer(ruas)?' · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>':'')+(map.hasLayer(sat)?' · Esri, Maxar':'')}
+map.on('layeradd layerremove',e=>{if(e.layer===ruas||e.layer===sat)creditos()});creditos();
 map.on('baselayerchange',e=>{if(GOL)GOL.setStyle({fillOpacity:e.layer===simples?1:0});sincPainel()});
 function semTiles(){if(avisouTile)return;avisouTile=true;
   aviso(emFrame?'Ruas e satélite só aparecem na versão publicada no seu site':'Não foi possível carregar esse mapa agora');
@@ -1434,7 +1489,7 @@ async function abrirPerfil(tipo,chave,voar){
    <h3>Restrições e vizinhança <small>processos afetados</small></h3><div id="pfRs"><div class="tip">Carregando…</div></div>
    ${hist.length?`<h3>Novidades recentes</h3><div class="lst">${hist.map(e=>`<button data-p="${esc(e.p)}" class="item" style="padding:8px 4px">${esc(e.p)} · ${esc(rotulo(e))}<small>${dataBR(e.d)} · ${esc(e.tit)}</small></button>`).join('')}</div>`:''}
    <div class="bts"><button class="btn pri" id="pfVer">Ver os processos no mapa</button><button class="btn" id="pfXls">Baixar planilha</button><button class="btn" id="pfLink">Copiar link do perfil</button><button class="btn" id="pfPdf">Imprimir / salvar PDF</button></div>
-   <p class="fonte">${LANG==='en'?`Sources: ANM (SIGMINE of ${dataBR(META.atualizado)}, CFEM, RAL 2025) and the official layers listed in “About the data”. ${tipo==='sub'?`Records added together: ${est.s.map(cap).join(', ')}. `:''}Automatic restrictions overlay, for screening. Minera GO · SIC / Government of Goiás.`:`Fontes: ANM (SIGMINE de ${dataBR(META.atualizado)}, CFEM, RAL 2025) e camadas oficiais indicadas em “Sobre os dados”. ${tipo==='sub'?`Somam-se os registros: ${est.s.map(cap).join(', ')}. `:''}Cruzamento de restrições automático, para triagem. Minera GO · SIC / Governo de Goiás.`}</p>`;
+   <p class="fonte">${LANG==='es'?`Fuentes: ANM (SIGMINE del ${dataBR(META.atualizado)}, CFEM, RAL 2025) y capas oficiales indicadas en “Sobre los datos”. ${tipo==='sub'?`Se suman los registros: ${est.s.map(cap).join(', ')}. `:''}Cruce automático de restricciones, para evaluación preliminar. Minera GO · SIC / Gobierno de Goiás.`:LANG==='en'?`Sources: ANM (SIGMINE of ${dataBR(META.atualizado)}, CFEM, RAL 2025) and the official layers listed in “About the data”. ${tipo==='sub'?`Records added together: ${est.s.map(cap).join(', ')}. `:''}Automatic restrictions overlay, for screening. Minera GO · SIC / Government of Goiás.`:`Fontes: ANM (SIGMINE de ${dataBR(META.atualizado)}, CFEM, RAL 2025) e camadas oficiais indicadas em “Sobre os dados”. ${tipo==='sub'?`Somam-se os registros: ${est.s.map(cap).join(', ')}. `:''}Cruzamento de restrições automático, para triagem. Minera GO · SIC / Governo de Goiás.`}</p>`;
   $('#pfVolta').onclick=()=>{PERFIL=null;limpar();aba('perfis');history.replaceState(null,'',location.pathname+location.search)};
   $('#pfVer').onclick=()=>{aba('explorar');if(painelOn)document.querySelector('.tabs [data-t=mapa]').click()};
   $('#pfXls').onclick=()=>$('#bXlsx').click();
@@ -1460,7 +1515,7 @@ async function abrirPerfil(tipo,chave,voar){
     $('#pfRs').innerHTML=ent.length?barras(ent,k=>(RCAM[k]||['','#999'])[1],k=>(RCAM[k]||[k])[0]+(k==='cav'?' (até 250 m)':k==='sit'?' (dentro da área)':' (sobreposição)'))+'<div class="tip">Quantidade de processos que sobrepõem cada tipo de área. Veja o detalhe na ficha de cada processo.</div>':'<div class="tip">Nenhum processo com sobreposição registrada.</div>'}catch(e){$('#pfRs').innerHTML='<div class="tip">Indisponível no momento.</div>'}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(!b)return;e.preventDefault();abrirPerfil(b.dataset.pf,b.dataset.pv,true)});
-function imprimirPerfil(){$('#impT').textContent=PERFIL.tipo==='mun'?'Perfil mineral do município':'Perfil da substância';if(LANG==='en'){$('#impT').textContent=PERFIL.tipo==='mun'?'Municipal mineral profile':'Mineral profile'}document.body.classList.add('impP');$('#impRod').textContent=(LANG==='en'?`Generated on ${new Date().toLocaleString(LOC)} by Minera GO (${BASE_URL}${BASEL_SUF}#${PERFIL.tipo}/${PERFIL.chave}).`:`Gerado em ${new Date().toLocaleString(LOC)} pelo Minera GO (${BASE_URL}#${PERFIL.tipo}/${PERFIL.chave}).`);$('#impRod').style.maxWidth='760px';$('#impRod').style.margin='14px auto 0';
+function imprimirPerfil(){$('#impT').textContent=PERFIL.tipo==='mun'?'Perfil mineral do município':'Perfil da substância';if(LANG==='en'){$('#impT').textContent=PERFIL.tipo==='mun'?'Municipal mineral profile':'Mineral profile'}if(LANG==='es'){$('#impT').textContent=PERFIL.tipo==='mun'?'Perfil minero del municipio':'Perfil del mineral'}document.body.classList.add('impP');$('#impRod').textContent=(LANG==='es'?`Generado el ${new Date().toLocaleString(LOC)} por Minera GO (${BASE_URL}${BASEL_SUF}#${PERFIL.tipo}/${PERFIL.chave}).`:LANG==='en'?`Generated on ${new Date().toLocaleString(LOC)} by Minera GO (${BASE_URL}${BASEL_SUF}#${PERFIL.tipo}/${PERFIL.chave}).`:`Gerado em ${new Date().toLocaleString(LOC)} pelo Minera GO (${BASE_URL}#${PERFIL.tipo}/${PERFIL.chave}).`);$('#impRod').style.maxWidth='760px';$('#impRod').style.margin='14px auto 0';
   setTimeout(()=>{try{window.print()}catch(e){}setTimeout(()=>{const v=()=>{sairImpP();['pointerdown','keydown','wheel'].forEach(t=>removeEventListener(t,v,true))};['pointerdown','keydown','wheel'].forEach(t=>addEventListener(t,v,true))},1500)},400)}
 function sairImpP(){document.body.classList.remove('impP');setTimeout(()=>map.invalidateSize(),50)}
 addEventListener('afterprint',()=>setTimeout(sairImpP,300));
@@ -1468,11 +1523,14 @@ addEventListener('afterprint',()=>setTimeout(sairImpP,300));
 // ================= termos / como citar =================
 function citacao(){const d=new Date(),M=['jan.','fev.','mar.','abr.','maio','jun.','jul.','ago.','set.','out.','nov.','dez.'];
   return `GOIÁS (Estado). Secretaria de Estado de Indústria, Comércio e Serviços. <b>Minera GO</b>: processos minerários de Goiás. Goiânia: SIC, ${d.getFullYear()}. Disponível em: https://minerago.github.io. Acesso em: ${d.getDate()} ${M[d.getMonth()]} ${d.getFullYear()}.`}
-document.addEventListener('click',e=>{const a=e.target.closest('[data-ir-aba]');if(!a)return;e.preventDefault();const v=a.dataset.irAba;aba(v);if(v==='termos'){$('#citeTxt').innerHTML=citacao();$('#citeTxtEn').innerHTML=citacaoEn()}setTimeout(()=>{const h=[...document.querySelectorAll('#v-'+v+' h2')].find(x=>x.offsetParent);if(h){h.tabIndex=-1;h.focus()}},30)});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-ir-aba]');if(!a)return;e.preventDefault();const v=a.dataset.irAba;aba(v);if(v==='termos'){$('#citeTxt').innerHTML=citacao();$('#citeTxtEn').innerHTML=citacaoEn();$('#citeTxtEs').innerHTML=citacaoEs()}setTimeout(()=>{const h=[...document.querySelectorAll('#v-'+v+' h2')].find(x=>x.offsetParent);if(h){h.tabIndex=-1;h.focus()}},30)});
 $('#bCite').onclick=()=>copiar($('#citeTxt').innerText);
 function citacaoEn(){const d=new Date(),M=['Jan.','Feb.','Mar.','Apr.','May','June','July','Aug.','Sept.','Oct.','Nov.','Dec.'];
   return `GOIÁS (State). State Secretariat of Industry, Commerce and Services. <b>Minera GO</b>: mining rights in Goiás. Goiânia: SIC, ${d.getFullYear()}. Available at: https://minerago.github.io. Accessed: ${d.getDate()} ${M[d.getMonth()]} ${d.getFullYear()}.`}
 $('#bCiteEn').onclick=()=>copiar($('#citeTxtEn').innerText);
+function citacaoEs(){const d=new Date(),M=['ene.','feb.','mar.','abr.','may.','jun.','jul.','ago.','sep.','oct.','nov.','dic.'];
+  return `GOIÁS (Estado). Secretaría de Estado de Industria, Comercio y Servicios. <b>Minera GO</b>: procesos mineros de Goiás. Goiânia: SIC, ${d.getFullYear()}. Disponible en: https://minerago.github.io. Consultado el: ${d.getDate()} ${M[d.getMonth()]} ${d.getFullYear()}.`}
+$('#bCiteEs').onclick=()=>copiar($('#citeTxtEs').innerText);
 
 // ================= fale conosco =================
 // Para onde vão as mensagens do botão "Fale conosco" e "Reportar erro"
@@ -1504,11 +1562,11 @@ async function painelHist(){const el=$('#cHist');try{HISTD=HISTD||await json('da
   const val=d=>k?(d[k[0]][k[1]]||0):d.t,nome=k?k[2]:'Todos os processos';
   $('#hSub').textContent=nome+' · histórico diário';
   const pts=dias.map(([d,v])=>[d,val(v)]),ini=pts[0],fim=pts[pts.length-1];
-  if(pts.length<2){el.innerHTML=LANG==='en'?`<div class="tip">The history began with the database of ${dataBR(ini[0])}: <b>${fmt(ini[1])}</b> rights (${esc(trTxt(nome)||nome)}). Each daily update stores a new point, and the trend chart appears here from the second day on.</div>`:`<div class="tip">O histórico começou com a base de ${dataBR(ini[0])}: <b>${fmt(ini[1])}</b> processos (${esc(nome)}). A cada atualização diária o robô guarda um novo ponto, e o gráfico de evolução aparece aqui a partir do segundo dia.</div>`;return}
+  if(pts.length<2){el.innerHTML=LANG==='es'?`<div class="tip">El historial comenzó con la base del ${dataBR(ini[0])}: <b>${fmt(ini[1])}</b> procesos (${esc(trTxt(nome)||nome)}). Cada actualización diaria guarda un nuevo punto, y el gráfico de evolución aparece aquí a partir del segundo día.</div>`:LANG==='en'?`<div class="tip">The history began with the database of ${dataBR(ini[0])}: <b>${fmt(ini[1])}</b> rights (${esc(trTxt(nome)||nome)}). Each daily update stores a new point, and the trend chart appears here from the second day on.</div>`:`<div class="tip">O histórico começou com a base de ${dataBR(ini[0])}: <b>${fmt(ini[1])}</b> processos (${esc(nome)}). A cada atualização diária o robô guarda um novo ponto, e o gráfico de evolução aparece aqui a partir do segundo dia.</div>`;return}
   const W=640,H=150,mn=Math.min(...pts.map(p=>p[1])),mx=Math.max(...pts.map(p=>p[1])),rg=Math.max(1,mx-mn),t0=+new Date(ini[0]),t1=+new Date(fim[0]),tx=d=>((+new Date(d)-t0)/Math.max(1,t1-t0))*(W-20)+10,ty=v=>H-12-((v-mn)/rg)*(H-30);
   const dif=fim[1]-ini[1],novos=dias.reduce((s,[,v])=>s+(v.n||0),0);
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="${esc(nome)}: de ${fmt(ini[1])} em ${dataBR(ini[0])} para ${fmt(fim[1])} em ${dataBR(fim[0])}"><polyline fill="none" stroke="var(--g1)" stroke-width="2.5" points="${pts.map(([d,v])=>tx(d)+','+ty(v)).join(' ')}"/>${pts.map(([d,v])=>`<circle cx="${tx(d)}" cy="${ty(v)}" r="3" fill="var(--g1)"><title>${dataBR(d)}: ${fmt(v)}</title></circle>`).join('')}<text x="10" y="12" font-size="11" fill="var(--mut)">${fmt(mx)}</text><text x="10" y="${H-1}" font-size="11" fill="var(--mut)">${fmt(mn)}</text></svg>
-   <div class="tip">${dataBR(ini[0])}: ${fmt(ini[1])} → ${dataBR(fim[0])}: ${fmt(fim[1])} (${dif>=0?'+':''}${fmt(dif)}).${k?'':LANG==='en'?` New rights recorded in the period: ${fmt(novos)}.`:` Processos novos registrados no período: ${fmt(novos)}.`} ${LANG==='en'?'Filter a substance, phase or region to see its trend.':'Filtre uma substância, fase ou região para ver a evolução dela.'}</div>`}
+   <div class="tip">${dataBR(ini[0])}: ${fmt(ini[1])} → ${dataBR(fim[0])}: ${fmt(fim[1])} (${dif>=0?'+':''}${fmt(dif)}).${k?'':T3(` Processos novos registrados no período: ${fmt(novos)}.`,` New rights recorded in the period: ${fmt(novos)}.`,` Procesos nuevos registrados en el período: ${fmt(novos)}.`)} ${T3('Filtre uma substância, fase ou região para ver a evolução dela.','Filter a substance, phase or region to see its trend.','Filtre una sustancia, fase o región para ver su evolución.')}</div>`}
 
 // ================= guia de primeira visita =================
 const PASSOS=[
@@ -1541,9 +1599,9 @@ $('#acTour').onclick=tourIniciar;
 // ================= CFEM (arrecadação; data/cfem.json, atualizado pelo robô) =================
 let CFEM=null,CFEMp=null;
 const carregarCfem=()=>CFEMp||(CFEMp=json('data/cfem.json').then(d=>{CFEM=d;return d}).catch(e=>{CFEMp=null;throw e}));
-const fmtR=v=>{v=+v||0;const a=Math.abs(v),E=LANG==='en';return a>=1e9?'R$ '+(v/1e9).toLocaleString(LOC,{maximumFractionDigits:1})+(E?' B':' bi'):a>=1e6?'R$ '+(v/1e6).toLocaleString(LOC,{maximumFractionDigits:1})+(E?' M':' mi'):a>=1e3?'R$ '+(v/1e3).toLocaleString(LOC,{maximumFractionDigits:0})+(E?'k':' mil'):'R$ '+fmt(v)};
+const fmtR=v=>{v=+v||0;const a=Math.abs(v);return a>=1e9?'R$ '+(v/1e9).toLocaleString(LOC,{maximumFractionDigits:1})+T3(' bi',' B',' mil M'):a>=1e6?'R$ '+(v/1e6).toLocaleString(LOC,{maximumFractionDigits:1})+T3(' mi',' M',' M'):a>=1e3?'R$ '+(v/1e3).toLocaleString(LOC,{maximumFractionDigits:0})+T3(' mil','k',' mil'):'R$ '+fmt(v)};
 const fmtRc=v=>'R$ '+(+v||0).toLocaleString(LOC,{minimumFractionDigits:0,maximumFractionDigits:0});
-const MESES=LANG==='en'?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']:['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const MESES=LANG==='es'?['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']:LANG==='en'?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']:['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 function cfemRef(){const c=(CFEM.meta.completo_ate||'').split('-').map(Number);const anoC=c[0]&&c[1]===12?c[0]:(c[0]||new Date().getFullYear())-1;return{anoC,parc:c[0]&&c[1]<12?c[0]:0,mesP:c[1]||0}}
 function munInfo(){if(munInfo.v)return munInfo.v;const cod={},nome={},reg={};if(MUN)MUN.getLayers().forEach(l=>{const p=l.feature.properties;nome[p.cod]=p.nome;cod[p.nome]=p.cod;reg[p.cod]=p.reg});return munInfo.v={cod,nome,reg}}
 const somaAnos=(dst,src)=>{for(const [a,v] of Object.entries(src||{}))dst[a]=(dst[a]||0)+v;return dst};
@@ -1588,7 +1646,7 @@ async function painelCfem(){const el=$('#cfemC');
     <div><h4>Substâncias que mais arrecadam <small>${anoC}${ctx.muns?' · '+esc(ctx.nome):''}</small></h4><div class="hb">${hb(rs,'sub',cap,k=>subsSig.has(k)?k:'')}</div></div>
     <div><h4>Processos do filtro que mais recolheram <small>${C.meta.ano_detalhe} a ${y1}</small></h4><div class="hb">${rp.length?rp.slice(0,10).map(([p,t,v])=>`<button class="hr" data-cfp="${esc(p)}" title="${esc(p+' · '+t)}: ${fmtRc(v)}"><span class="l">${esc(p)} · ${esc(t)}</span><span class="v">${fmtR(v)}</span><span class="p"></span><span class="t"><i style="width:${v/Math.max(1,rp[0][2])*100}%;background:#d99a12"></i></span></button>`).join(''):'<div class="tip">Nenhum processo do filtro com CFEM registrada.</div>'}</div></div>
    </div>
-   <p class="cfa">${LANG==='en'?`Source: ANM, CFEM (open data), file of ${esc(C.meta.base)}. Amounts paid, in nominal reais (not adjusted for inflation). Detail by substance and by right starts in ${C.meta.ano_detalhe}. Click a municipality or substance to filter the site.`:`Fonte: ANM, CFEM (dados abertos), arquivo de ${esc(C.meta.base)}. Valores recolhidos, em reais da época (sem correção pela inflação). Por substância e por processo, o detalhe começa em ${C.meta.ano_detalhe}. Clique num município ou substância para filtrar o site.`}</p>`;
+   <p class="cfa">${LANG==='es'?`Fuente: ANM, CFEM (datos abiertos), archivo del ${esc(C.meta.base)}. Valores recaudados, en reales de la época (sin corrección por inflación). El detalle por sustancia y por proceso comienza en ${C.meta.ano_detalhe}. Haga clic en un municipio o sustancia para filtrar el sitio.`:LANG==='en'?`Source: ANM, CFEM (open data), file of ${esc(C.meta.base)}. Amounts paid, in nominal reais (not adjusted for inflation). Detail by substance and by right starts in ${C.meta.ano_detalhe}. Click a municipality or substance to filter the site.`:`Fonte: ANM, CFEM (dados abertos), arquivo de ${esc(C.meta.base)}. Valores recolhidos, em reais da época (sem correção pela inflação). Por substância e por processo, o detalhe começa em ${C.meta.ano_detalhe}. Clique num município ou substância para filtrar o site.`}</p>`;
   $('#cfCols').onmouseover=e=>{const c=e.target.closest('.col');if(c)$('#cfTip').textContent=c.getAttribute('aria-label')}}
 async function cfemFicha(pid){const el=$('#cfemF');if(!el)return;
   try{await carregarCfem()}catch(e){return}
@@ -1601,7 +1659,7 @@ async function cfemFicha(pid){const el=$('#cfemF');if(!el)return;
 // ================= consulta no endereço (link com filtros) =================
 const QK=['q','reg','mun','fase','sub','uso','tit','a1','a2','ord'];
 function consultaQS(){const u=new URLSearchParams();
-  QK.forEach(k=>{if(F[k]&&!(k==='ord'&&F[k]==='rec'))u.set(k,F[k])});if(LANG==='en')u.set('lang','en');
+  QK.forEach(k=>{if(F[k]&&!(k==='ord'&&F[k]==='rec'))u.set(k,F[k])});if(LANG!=='pt')u.set('lang',LANG);
   if(AREA){if(AREA.t==='r')u.set('raio',[AREA.lat.toFixed(5),AREA.lon.toFixed(5),AREA.km].join(','));
     else u.set('area',AREA.pts.map(([a,b])=>a.toFixed(5)+','+b.toFixed(5)).join(';'))}
   return u.toString()}
@@ -1714,8 +1772,8 @@ $('#bXlsx').onclick=async()=>{
   b.disabled=false};
 
 // ================= ficha em PDF =================
-function imprimirFicha(p){$('#impT').textContent=LANG==='en'?'Mining right sheet':'Ficha do processo';
-  $('#impRod').textContent=LANG==='en'?`Generated on ${new Date().toLocaleString(LOC)} by Minera GO (${BASE_URL}${BASEL_SUF}#p-${p._d}). SIGMINE/ANM data of ${dataBR(META.atualizado)}. Restrictions: automatic, simplified overlay for screening. Check the current status in ANM's Cadastro Mineiro.`:`Gerado em ${new Date().toLocaleString(LOC)} pelo Minera GO (${BASE_URL}#p-${p._d}). Dados do SIGMINE/ANM de ${dataBR(META.atualizado)}. Restrições: cruzamento automático e simplificado, para triagem. Confira a situação atual no Cadastro Mineiro da ANM.`;
+function imprimirFicha(p){$('#impT').textContent=T3('Ficha do processo','Mining right sheet','Ficha del proceso');
+  $('#impRod').textContent=LANG==='es'?`Generado el ${new Date().toLocaleString(LOC)} por Minera GO (${BASE_URL}${BASEL_SUF}#p-${p._d}). Datos del SIGMINE/ANM del ${dataBR(META.atualizado)}. Restricciones: cruce automático y simplificado, para evaluación preliminar. Verifique la situación actual en el Cadastro Mineiro de la ANM.`:LANG==='en'?`Generated on ${new Date().toLocaleString(LOC)} by Minera GO (${BASE_URL}${BASEL_SUF}#p-${p._d}). SIGMINE/ANM data of ${dataBR(META.atualizado)}. Restrictions: automatic, simplified overlay for screening. Check the current status in ANM's Cadastro Mineiro.`:`Gerado em ${new Date().toLocaleString(LOC)} pelo Minera GO (${BASE_URL}#p-${p._d}). Dados do SIGMINE/ANM de ${dataBR(META.atualizado)}. Restrições: cruzamento automático e simplificado, para triagem. Confira a situação atual no Cadastro Mineiro da ANM.`;
   document.body.classList.add('imp');ajustarImp();
   setTimeout(()=>{try{window.print()}catch(e){}
     // navegadores em que a janela de impressão não trava a página: volta ao normal no próximo movimento depois de fechar
@@ -1731,44 +1789,41 @@ if(CONTADOR&&!SEM_DL&&!/^(localhost|127\.)/.test(location.hostname)){const s=doc
 
 // ================= tradução para o inglês (i18n/en.json + regras) =================
 let TR=null;
+const X=(en,es)=>LANG==='es'?es:en,pl=(a,en,es)=>a==='1'?X(en,es):X(en+'s',es+(es.endsWith('n')?'es':'s'));
 const TRR=[
- [/^([\d.,]+) processos?$/,(m,a)=>`${a} right${a==='1'?'':'s'}`],
- [/^([\d.,]+) processos? na área$/,(m,a)=>`${a} right${a==='1'?'':'s'} in the area`],
- [/^Mostrando ([\d.,]+) de ([\d.,]+): filtre para ver todos$/,(m,a,b)=>`Showing ${a} of ${b}: filter to see all`],
- [/^(.+) da base de GO$/,(m,a)=>`${a} of the Goiás database`],
- [/^(.+?) de Goiás$/,(m,a)=>/[\d%]/.test(a)?`${a} of Goiás`:null],
- [/^(.+?) de Goiás · ([+-]?[\d.,]+%) sobre (\d{4})$/,(m,a,b,c)=>`${a} of Goiás · ${b} vs ${c}`],
- [/^([+-]?[\d.,]+%) sobre (\d{4})$/,(m,a,b)=>`${a} vs ${b}`],
- [/^(\d+) de (\d+)$/,(m,a,b)=>`${a} of ${b}`],
- [/^Clique no mapa para marcar os cantos da área \((\d+) marcados\)\. Clique duas vezes ou em “Concluir área” para terminar\.$/,(m,a)=>`Click the map to mark the corners of the area (${a} marked). Double-click or press “Finish area” to finish.`],
- [/^raio de ([\d.,]+) km$/,(m,a)=>`radius of ${a} km`],[/^desenhada no mapa$/,()=>'drawn on the map'],
- [/^Ver perfil de (.+) ›$/,(m,a)=>`See ${a} profile ›`],[/^Ver perfil de (.+)$/,(m,a)=>`See ${a} profile`],
- [/^Planilha com ([\d.,]+) processos baixada$/,(m,a)=>`Spreadsheet with ${a} rights downloaded`],
- [/^Se o e-mail não abriu, escreva para (.+)$/,(m,a)=>`If your e-mail did not open, write to ${a}`],
- [/^(\d{4}) \(jan a (\w+)\)$/,(m,a,b)=>`${a} (Jan–${b})`],[/^dados completos até (\w+)\/(\d{4})$/,(m,a,b)=>`complete data up to ${a} ${b}`],
- [/^(\d{4}) a (\d{4}) \(parcial\)$/,(m,a,b)=>`${a}–${b} (partial)`],[/^(\d{4}) a (\d{4})$/,(m,a,b)=>`${a}–${b}`],
- [/^do total do estado \((.+)\)$/,(m,a)=>`of the state total (${a})`],[/^Peso em Goiás · (\d{4})$/,(m,a)=>`Share of Goiás · ${a}`],
- [/^(\d{4}) \(até (\w+)\)(.*)$/,(m,a,b,c)=>`${a} (to ${b})${c}`],[/^Total desde (\d{4})$/,(m,a)=>`Total since ${a}`],
- [/^R\$ por ano, (\d{4}) a (\d{4})(.*)$/,(m,a,b,c)=>`R$ per year, ${a}–${b}${c.replace('(até ','(to ')}`],
- [/^\((\d+) polígonos\)$/,(m,a)=>`(${a} polygons)`],
- [/^(.+) · sobrepõe toda a área$/,(m,a)=>`${trTxt(a)||a} · covers the whole area`],
- [/^(.+) · sobrepõe ([\d.,]+)% da área$/,(m,a,b)=>`${trTxt(a)||a} · overlaps ${b}% of the area`],
- [/^(.+) · a ([\d.,]+) km$/,(m,a,b)=>`${trTxt(a)||a} · ${b} km away`],
- [/^([\d.,]+) cavernas? a até 250 m$/,(m,a)=>`${a} cave${a==='1'?'':'s'} within 250 m`],
- [/^([\d.,]+) sítios? arqueológicos? dentro da área$/,(m,a)=>`${a} archaeological site${a==='1'?'':'s'} inside the area`],
- [/^(.+) \((sobreposição)\)$/,(m,a)=>`${trTxt(a)||a} (overlap)`],[/^(.+) \(até 250 m\)$/,(m,a)=>`${trTxt(a)||a} (within 250 m)`],[/^(.+) \(dentro da área\)$/,(m,a)=>`${trTxt(a)||a} (inside the area)`],
- [/^e mais ([\d.,]+)\.$/,(m,a)=>`and ${a} more.`],
- [/^(\d{4}): ([\d.,]+) processos$/,(m,a,b)=>`${a}: ${b} rights`],
- [/^(.+) · clique no mapa para ver detalhes$/,(m,a)=>`${a} · click the map for details`],
- [/^Fase: (.+) → (.+)$/,(m,a,b)=>`Phase: ${trTxt(a)||a} → ${trTxt(b)||b}`],[/^Evento: (.+)$/,(m,a)=>`Event: ${a}`],[/^Entrou na base \((.+)\)$/,(m,a)=>`Entered the database (${trTxt(a)||a})`],
- [/^(\d{1,2}\s\w{3}\s\d{4}): ([\d.,]+) → (.+): ([\d.,]+) \(([+-]?[\d.,]+)\)\.(.*)$/,m=>null],
- [/^Processos novos registrados no período: ([\d.,]+)\.$/,(m,a)=>`New rights recorded in the period: ${a}.`],
- [/^A cada atualização diária o robô guarda um novo ponto, e o gráfico de evolução aparece aqui a partir do segundo dia\.$/,()=>'Each daily update stores a new point; the trend chart appears here from the second day on.'],
- [/^Não há CFEM registrada com o nome exato “(.+)”; os valores abaixo não consideram a substância\.$/,(m,a)=>`No CFEM recorded under the exact name “${a}”; the figures below do not take the substance into account.`],
- [/^Nenhum recolhimento de CFEM registrado com este número de processo desde (\d{4})\.$/,(m,a)=>`No CFEM payment recorded under this process number since ${a}.`],
- [/^Erro no processo (.+)$/,(m,a)=>null],
- [/^Dados do SIGMINE de (.+)\. Confira a situação atual no Cadastro Mineiro da ANM\.$/,(m,a)=>`SIGMINE data of ${a}. Check the current status in ANM's Cadastro Mineiro.`],
- [/^Base de (.+)$/,(m,a)=>`Data of ${a}`],
+ [/^([\d.,]+) processos?$/,(m,a)=>X(`${a} right${a==='1'?'':'s'}`,`${a} proceso${a==='1'?'':'s'}`)],
+ [/^([\d.,]+) processos? na área$/,(m,a)=>X(`${a} right${a==='1'?'':'s'} in the area`,`${a} proceso${a==='1'?'':'s'} en el área`)],
+ [/^Mostrando ([\d.,]+) de ([\d.,]+): filtre para ver todos$/,(m,a,b)=>X(`Showing ${a} of ${b}: filter to see all`,`Mostrando ${a} de ${b}: filtre para ver todos`)],
+ [/^(.+) da base de GO$/,(m,a)=>X(`${a} of the Goiás database`,`${a} de la base de Goiás`)],
+ [/^(.+?) de Goiás · ([+-]?[\d.,]+%) sobre (\d{4})$/,(m,a,b,c)=>X(`${a} of Goiás · ${b} vs ${c}`,`${a} de Goiás · ${b} frente a ${c}`)],
+ [/^(.+?) de Goiás$/,(m,a)=>/[\d%]/.test(a)?X(`${a} of Goiás`,`${a} de Goiás`):null],
+ [/^([+-]?[\d.,]+%) sobre (\d{4})$/,(m,a,b)=>X(`${a} vs ${b}`,`${a} frente a ${b}`)],
+ [/^(\d+) de (\d+)$/,(m,a,b)=>X(`${a} of ${b}`,`${a} de ${b}`)],
+ [/^Clique no mapa para marcar os cantos da área \((\d+) marcados\)\. Clique duas vezes ou em “Concluir área” para terminar\.$/,(m,a)=>X(`Click the map to mark the corners of the area (${a} marked). Double-click or press “Finish area” to finish.`,`Haga clic en el mapa para marcar las esquinas del área (${a} marcadas). Haga doble clic o pulse “Terminar área” para finalizar.`)],
+ [/^raio de ([\d.,]+) km$/,(m,a)=>X(`radius of ${a} km`,`radio de ${a} km`)],[/^desenhada no mapa$/,()=>X('drawn on the map','dibujada en el mapa')],
+ [/^Ver perfil de (.+) ›$/,(m,a)=>X(`See ${a} profile ›`,`Ver perfil de ${a} ›`)],[/^Ver perfil de (.+)$/,(m,a)=>X(`See ${a} profile`,`Ver perfil de ${a}`)],
+ [/^Planilha com ([\d.,]+) processos baixada$/,(m,a)=>X(`Spreadsheet with ${a} rights downloaded`,`Hoja de cálculo con ${a} procesos descargada`)],
+ [/^Se o e-mail não abriu, escreva para (.+)$/,(m,a)=>X(`If your e-mail did not open, write to ${a}`,`Si el correo no se abrió, escriba a ${a}`)],
+ [/^(\d{4}) \(jan a (\w+)\)$/,(m,a,b)=>X(`${a} (Jan–${b})`,`${a} (ene–${b})`)],[/^dados completos até (\w+)\/(\d{4})$/,(m,a,b)=>X(`complete data up to ${a} ${b}`,`datos completos hasta ${a} ${b}`)],
+ [/^(\d{4}) a (\d{4}) \(parcial\)$/,(m,a,b)=>X(`${a}–${b} (partial)`,`${a}–${b} (parcial)`)],[/^(\d{4}) a (\d{4})$/,(m,a,b)=>`${a}–${b}`],
+ [/^do total do estado \((.+)\)$/,(m,a)=>X(`of the state total (${a})`,`del total del estado (${a})`)],[/^Peso em Goiás · (\d{4})$/,(m,a)=>X(`Share of Goiás · ${a}`,`Peso en Goiás · ${a}`)],
+ [/^(\d{4}) \(até (\w+)\)(.*)$/,(m,a,b,c)=>X(`${a} (to ${b})${c}`,`${a} (hasta ${b})${c}`)],[/^Total desde (\d{4})$/,(m,a)=>X(`Total since ${a}`,`Total desde ${a}`)],
+ [/^R\$ por ano, (\d{4}) a (\d{4})(.*)$/,(m,a,b,c)=>X(`R$ per year, ${a}–${b}${c.replace('(até ','(to ')}`,`R$ por año, ${a}–${b}${c.replace('(até ','(hasta ')}`)],
+ [/^\((\d+) polígonos\)$/,(m,a)=>X(`(${a} polygons)`,`(${a} polígonos)`)],
+ [/^(.+) · sobrepõe toda a área$/,(m,a)=>`${trTxt(a)||a} · `+X('covers the whole area','cubre toda el área')],
+ [/^(.+) · sobrepõe ([\d.,]+)% da área$/,(m,a,b)=>`${trTxt(a)||a} · `+X(`overlaps ${b}% of the area`,`se superpone al ${b}% del área`)],
+ [/^(.+) · a ([\d.,]+) km$/,(m,a,b)=>`${trTxt(a)||a} · `+X(`${b} km away`,`a ${b} km`)],
+ [/^([\d.,]+) cavernas? a até 250 m$/,(m,a)=>X(`${a} cave${a==='1'?'':'s'} within 250 m`,`${a} cueva${a==='1'?'':'s'} a menos de 250 m`)],
+ [/^([\d.,]+) sítios? arqueológicos? dentro da área$/,(m,a)=>X(`${a} archaeological site${a==='1'?'':'s'} inside the area`,`${a} sitio${a==='1'?'':'s'} arqueológico${a==='1'?'':'s'} dentro del área`)],
+ [/^(.+) \((sobreposição)\)$/,(m,a)=>`${trTxt(a)||a} `+X('(overlap)','(superposición)')],[/^(.+) \(até 250 m\)$/,(m,a)=>`${trTxt(a)||a} `+X('(within 250 m)','(hasta 250 m)')],[/^(.+) \(dentro da área\)$/,(m,a)=>`${trTxt(a)||a} `+X('(inside the area)','(dentro del área)')],
+ [/^e mais ([\d.,]+)\.$/,(m,a)=>X(`and ${a} more.`,`y ${a} más.`)],
+ [/^(\d{4}): ([\d.,]+) processos$/,(m,a,b)=>X(`${a}: ${b} rights`,`${a}: ${b} procesos`)],
+ [/^(.+) · clique no mapa para ver detalhes$/,(m,a)=>`${a} · `+X('click the map for details','haga clic en el mapa para ver detalles')],
+ [/^Fase: (.+) → (.+)$/,(m,a,b)=>`${X('Phase','Fase')}: ${trTxt(a)||a} → ${trTxt(b)||b}`],[/^Evento: (.+)$/,(m,a)=>`${X('Event','Evento')}: ${a}`],[/^Entrou na base \((.+)\)$/,(m,a)=>X(`Entered the database (${trTxt(a)||a})`,`Entró en la base (${trTxt(a)||a})`)],
+ [/^Não há CFEM registrada com o nome exato “(.+)”; os valores abaixo não consideram a substância\.$/,(m,a)=>X(`No CFEM recorded under the exact name “${a}”; the figures below do not take the substance into account.`,`No hay CFEM registrada con el nombre exacto “${a}”; los valores siguientes no consideran la sustancia.`)],
+ [/^Nenhum recolhimento de CFEM registrado com este número de processo desde (\d{4})\.$/,(m,a)=>X(`No CFEM payment recorded under this process number since ${a}.`,`No hay pago de CFEM registrado con este número de proceso desde ${a}.`)],
+ [/^Dados do SIGMINE de (.+)\. Confira a situação atual no Cadastro Mineiro da ANM\.$/,(m,a)=>X(`SIGMINE data of ${a}. Check the current status in ANM's Cadastro Mineiro.`,`Datos del SIGMINE del ${a}. Verifique la situación actual en el Cadastro Mineiro de la ANM.`)],
+ [/^Base de (.+)$/,(m,a)=>X(`Data of ${a}`,`Base del ${a}`)],
  [/^(.+): (R\$ .+)$/,(m,a,b)=>{const t=trTxt(a);return t?`${t.trim()}: ${b}`:null}],
  [/^([^,]+(?:, [^,]+)+)$/,(m,a)=>{const ps=a.split(', '),tt=ps.map(p=>trTxt(p));return tt.some(Boolean)?ps.map((p,i)=>tt[i]?tt[i].trim():p).join(', '):null}]
 ];
@@ -1781,21 +1836,21 @@ function trTxt(t){if(!TR||!t)return null;const pre=t.match(/^\s*/)[0],pos=t.matc
   m=c.match(/^(.*\S):$/);if(m&&TR[m[1]])return w(TR[m[1]]+':');
   if(c.includes(' · ')){const ps=c.split(' · ');const tt=ps.map(p=>trTxt(p));if(tt.some(Boolean))return w(ps.map((p,i)=>tt[i]?tt[i].trim():p).join(' · '))}
   return null}
-const TR_PULA='script,style,.pt,.en,[data-notr],.leaflet-marker-pane,.leaflet-overlay-pane,.lbl,#pfMuns,textarea';
+const TR_PULA='script,style,.pt,.en,.es,[data-notr],.leaflet-marker-pane,.leaflet-overlay-pane,.lbl,#pfMuns,textarea';
 const TR_ATTR=['placeholder','aria-label','title','alt'];
 function trNo(n){if(n.nodeType===3){const p=n.parentElement;if(!p||p.closest(TR_PULA))return;const r=trTxt(n.nodeValue);if(r!=null&&r!==n.nodeValue)n.nodeValue=r;return}
   if(n.nodeType!==1||n.closest(TR_PULA))return;
   TR_ATTR.forEach(a=>{const v=n.getAttribute&&n.getAttribute(a);if(v){const r=trTxt(v);if(r!=null&&r!==v)n.setAttribute(a,r)}});
   const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,{acceptNode:x=>x.nodeType===1&&x.matches(TR_PULA)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
   let x;while(x=w.nextNode()){if(x.nodeType===3){const r=trTxt(x.nodeValue);if(r!=null&&r!==x.nodeValue)x.nodeValue=r}else TR_ATTR.forEach(a=>{const v=x.getAttribute(a);if(v){const r=trTxt(v);if(r!=null&&r!==v)x.setAttribute(a,r)}})}}
-async function ligarIngles(){
-  try{TR=await fetch('i18n/en.json').then(r=>r.json())}catch(e){document.documentElement.style.opacity='';return}
-  document.title='Minera GO · Mining rights in Goiás';trNo(document.body);document.documentElement.style.opacity='';
+async function ligarIdioma(){
+  try{TR=await fetch('i18n/'+LANG+'.json').then(r=>r.json())}catch(e){document.documentElement.style.opacity='';return}
+  document.title=T3('Minera GO','Minera GO · Mining rights in Goiás','Minera GO · Procesos mineros de Goiás');trNo(document.body);document.documentElement.style.opacity='';
   new MutationObserver(ms=>{for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(trNo);else if(m.type==='characterData')trNo(m.target);else trNo(m.target)}})
     .observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:TR_ATTR})}
-$('#acLang').textContent=LANG==='en'?'Português':'English';$('#acLang').lang=LANG==='en'?'pt-BR':'en';
-$('#acLang').onclick=()=>{const nl=LANG==='en'?'pt':'en';try{localStorage.setItem('mgo-lang',nl)}catch(e){}const u=new URLSearchParams(location.search);if(nl==='en')u.set('lang','en');else u.delete('lang');location.href=location.pathname+(u.toString()?'?'+u:'')+location.hash};
-if(LANG==='en'){document.documentElement.style.opacity='0';setTimeout(()=>document.documentElement.style.opacity='',2500);ligarIngles()}
+document.querySelectorAll('#acLangs [data-lg]').forEach(b=>{if(b.dataset.lg===LANG)b.setAttribute('aria-current','true');
+  b.onclick=()=>{const nl=b.dataset.lg;if(nl===LANG)return;try{localStorage.setItem('mgo-lang',nl)}catch(e){}const u=new URLSearchParams(location.search);if(nl!=='pt')u.set('lang',nl);else u.delete('lang');location.href=location.pathname+(u.toString()?'?'+u:'')+location.hash}});
+if(LANG!=='pt'){document.documentElement.style.opacity='0';setTimeout(()=>document.documentElement.style.opacity='',2500);ligarIdioma()}
 
 // ---- acessibilidade ----
 (function(){
