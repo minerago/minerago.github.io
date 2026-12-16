@@ -533,5 +533,14 @@
 "Fase:": "Fase:",
 "Evento:": "Evento:",
 "Licenciamento ambiental da mineração": "Licenciamiento ambiental de la minería",
-"SEMAD · Sistema Ipê": "SEMAD · Sistema Ipê"
+"SEMAD · Sistema Ipê": "SEMAD · Sistema Ipê",
+"Enviar arquivo da área": "Subir archivo del área",
+"Clique para escolher ou arraste o arquivo aqui": "Haga clic para elegir o arrastre el archivo aquí",
+"KML ou KMZ (Google Earth), GeoJSON ou shapefile em .zip (ex.: CAR) · até 15 MB": "KML o KMZ (Google Earth), GeoJSON o shapefile en .zip (ej.: CAR) · hasta 15 MB",
+"🔒 O arquivo é lido só no seu navegador: nada é enviado para servidor nenhum.": "🔒 El archivo se lee solo en su navegador: no se envía a ningún servidor.",
+"Escolha o arquivo com o contorno da área (polígono).": "Elija el archivo con el contorno del área (polígono).",
+"Lendo o arquivo…": "Leyendo el archivo…",
+"Arquivo maior que 15 MB. Envie só o contorno da área.": "Archivo mayor de 15 MB. Suba solo el contorno del área.",
+"Link copiado sem a área do arquivo: o arquivo fica só no seu computador": "Enlace copiado sin el área del archivo: el archivo queda solo en su computadora",
+"Atenção: a área do arquivo fica fora de Goiás": "Atención: el área del archivo está fuera de Goiás"
 }

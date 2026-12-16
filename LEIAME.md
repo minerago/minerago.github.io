@@ -84,7 +84,7 @@ O site conta visitas sem cookies e sem guardar IP (LGPD). Para ligar: crie uma c
 
 - **Baixar planilha (Excel)**: baixa os processos filtrados, com restrições, numa planilha .xlsx (biblioteca SheetJS, carregada só quando o botão é usado).
 - **Copiar link desta consulta**: os filtros ficam no endereço (`?sub=FOSFATO&reg=Sudoeste+Goiano`, `raio=lat,lon,km`, `area=lat,lon;lat,lon;...`).
-- **Buscar por área**: raio a partir de um ponto ou área desenhada no mapa.
+- **Buscar por área**: raio a partir de um ponto, área desenhada no mapa ou arquivo enviado pela pessoa (KML, KMZ, GeoJSON ou shapefile .zip, como o do CAR). O arquivo é lido só no navegador e não vai para servidor nenhum; shapefiles são reprojetados pelo .prj (biblioteca shpjs) e o KMZ é aberto com JSZip, ambas carregadas só quando usadas. A área do arquivo não entra no link copiado.
 - **Imprimir / salvar PDF**: na ficha do processo.
 
 ## Robô: o que roda todo dia (scripts/atualizar.py)

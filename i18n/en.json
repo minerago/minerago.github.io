@@ -545,5 +545,14 @@
 "Ano:": "Year:",
 "Área:": "Area:",
 "Licenciamento ambiental da mineração": "Mining environmental licensing",
-"SEMAD · Sistema Ipê": "SEMAD · Ipê system"
+"SEMAD · Sistema Ipê": "SEMAD · Ipê system",
+"Enviar arquivo da área": "Upload area file",
+"Clique para escolher ou arraste o arquivo aqui": "Click to choose or drag the file here",
+"KML ou KMZ (Google Earth), GeoJSON ou shapefile em .zip (ex.: CAR) · até 15 MB": "KML or KMZ (Google Earth), GeoJSON or zipped shapefile (e.g. CAR) · up to 15 MB",
+"🔒 O arquivo é lido só no seu navegador: nada é enviado para servidor nenhum.": "🔒 The file is read only in your browser: nothing is sent to any server.",
+"Escolha o arquivo com o contorno da área (polígono).": "Choose the file with the area outline (polygon).",
+"Lendo o arquivo…": "Reading the file…",
+"Arquivo maior que 15 MB. Envie só o contorno da área.": "File larger than 15 MB. Upload only the area outline.",
+"Link copiado sem a área do arquivo: o arquivo fica só no seu computador": "Link copied without the file area: the file stays on your computer",
+"Atenção: a área do arquivo fica fora de Goiás": "Note: the file area is outside Goiás"
 }

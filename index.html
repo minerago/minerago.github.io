@@ -512,7 +512,12 @@ body.impP *{-webkit-print-color-adjust:exact;print-color-adjust:exact}body.impP 
 .ab{position:relative;margin-top:8px!important}
 .abp{position:absolute;right:0;top:48px;width:290px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px #0002;padding:10px 12px 12px;font-size:13.5px}
 .abp h3{font-size:14px;margin:0}.abp .cph{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-.abp .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px}
+.abp .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px}.abp .seg #abF{grid-column:1/-1}
+.abp{max-height:calc(100vh - 170px);overflow-y:auto}
+.leaflet-control.ab{position:relative;z-index:900}
+.abfz{display:block;border:2px dashed #b9c6c0;border-radius:10px;padding:14px 10px;text-align:center;background:var(--soft);cursor:pointer;margin:4px 0 6px}.abfz:hover,.abfz.sobre{border-color:var(--top);background:#e6f1ec}.abfz b{display:block;font-size:13.5px}.abfz small{display:block;color:var(--mut);font-size:12px;margin-top:3px}.abfz:focus-within{outline:3px solid #1d6fd6;outline-offset:2px}
+.abfz input{position:absolute;width:1px;height:1px;opacity:0}
+.abpriv{font-size:12px;color:var(--mut);margin:4px 0 6px}
 .abp .seg button{border:1px solid var(--line);background:var(--soft);border-radius:9px;padding:8px 6px;font-size:13px;font-weight:600;min-height:40px}
 .abp .seg button[aria-pressed=true]{background:var(--top);color:#fff;border-color:var(--top)}
 .abp p{margin:6px 0;color:var(--mut);font-size:13px}
@@ -1104,7 +1109,7 @@ function chips(){
   const c=[];
   const qOk=F.q&&(norm(F.q).length>=2||dig(F.q).length>=3);
   for(const k of ['q','reg','mun','fase','sub','uso','tit'])if(F[k]&&(k!=='q'||qOk))c.push(`<button class="chip" data-k="${k}"><b>${NOMES[k]}:</b> ${esc(['mun','tit','q','reg'].includes(k)?F[k]:cap(F[k]))} ✕</button>`);
-  if(AREA)c.push(`<button class="chip" data-k="area"><b>Área:</b> ${AREA.t==='r'?'raio de '+String(AREA.km).replace('.',',')+' km':'desenhada no mapa'} ✕</button>`);
+  if(AREA)c.push(`<button class="chip" data-k="area"><b>Área:</b> ${AREA.t==='r'?'raio de '+String(AREA.km).replace('.',',')+' km':AREA.t==='f'?'arquivo '+esc(AREA.nome):'desenhada no mapa'} ✕</button>`);
   if(F.a1||F.a2)c.push(`<button class="chip" data-k="ano"><b>Ano:</b> ${esc(F.a1||'…')}–${esc(F.a2||'…')} ✕</button>`);
   if(c.length>1)c.push('<button class="chip clear" data-k="all">Limpar tudo</button>');
   if(F.mun)c.push(`<button class="chip" data-pf="mun" data-pv="${slugify(F.mun)}" style="background:var(--top);color:#fff">Ver perfil de ${esc(F.mun)} ›</button>`);
@@ -1841,7 +1846,7 @@ const QK=['q','reg','mun','fase','sub','uso','tit','a1','a2','ord'];
 function consultaQS(){const u=new URLSearchParams();
   QK.forEach(k=>{if(F[k]&&!(k==='ord'&&F[k]==='rec'))u.set(k,F[k])});if(LANG!=='pt')u.set('lang',LANG);
   if(AREA){if(AREA.t==='r')u.set('raio',[AREA.lat.toFixed(5),AREA.lon.toFixed(5),AREA.km].join(','));
-    else u.set('area',AREA.pts.map(([a,b])=>a.toFixed(5)+','+b.toFixed(5)).join(';'))}
+    else if(AREA.t==='p')u.set('area',AREA.pts.map(([a,b])=>a.toFixed(5)+','+b.toFixed(5)).join(';'))}
   return u.toString()}
 function lerConsultaURL(){const u=new URLSearchParams(location.search);
   if(![...QK,'raio','area'].some(k=>u.has(k)))return false;
@@ -1852,9 +1857,9 @@ function lerConsultaURL(){const u=new URLSearchParams(location.search);
 function descreverConsulta(){const d=[];
   for(const k of ['q','reg','mun','fase','sub','uso','tit'])if(F[k])d.push(`${NOMES[k]}: ${['mun','tit','q','reg'].includes(k)?F[k]:cap(F[k])}`);
   if(F.a1||F.a2)d.push(`Ano: ${F.a1||'…'} a ${F.a2||'…'}`);
-  if(AREA)d.push(AREA.t==='r'?`Área: raio de ${String(AREA.km).replace('.',',')} km a partir de ${AREA.lat.toFixed(5)}, ${AREA.lon.toFixed(5)}`:`Área desenhada no mapa (${AREA.pts.length} vértices)`);
+  if(AREA)d.push(AREA.t==='r'?`Área: raio de ${String(AREA.km).replace('.',',')} km a partir de ${AREA.lat.toFixed(5)}, ${AREA.lon.toFixed(5)}`:AREA.t==='f'?`Área do arquivo ${AREA.nome} (${AREA.polys.length} polígono(s))`:`Área desenhada no mapa (${AREA.pts.length} vértices)`);
   return d.length?d.join(' · '):'Todos os processos'}
-$('#bLinkF').onclick=()=>{const qs=consultaQS();copiar(BASE_URL+(qs?'?'+qs:''));};
+$('#bLinkF').onclick=async()=>{const qs=consultaQS();await copiar(BASE_URL+(qs?'?'+qs:''));if(AREA&&AREA.t==='f')setTimeout(()=>aviso('Link copiado sem a área do arquivo: o arquivo fica só no seu computador'),1200)};
 
 // ================= processos num raio ou numa área =================
 let MODO=null,RASC=[],RASCLAY=null;
@@ -1865,40 +1870,44 @@ function distSeg(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((
 function cruza(a,b,c,d){const o=(p,q,r)=>Math.sign((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]));return o(a,b,c)!==o(a,b,d)&&o(c,d,a)!==o(c,d,b)}
 const poligonos=g=>g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];
 function calcularArea(){if(!AREA){AREAHIT=null;return}
-  const lat0=AREA.t==='r'?AREA.lat:AREA.pts.reduce((s,p)=>s+p[0],0)/AREA.pts.length,kx=kmx(lat0);
+  const PL=AREA.t==='f'?AREA.polys:AREA.t==='p'?[AREA.pts]:null,todos=PL?PL.flat():null;
+  const lat0=AREA.t==='r'?AREA.lat:todos.reduce((s,p)=>s+p[0],0)/todos.length,kx=kmx(lat0);
   const hit=new Set();
   if(AREA.t==='r'){const c=[AREA.lon*kx,AREA.lat*KMY],r=AREA.km,dLat=r/KMY,dLon=r/kx;
     for(const f of TODOS){const [lo,la]=f.properties.c;if(Math.abs(la-AREA.lat)>dLat+0.6||Math.abs(lo-AREA.lon)>dLon+0.6)continue;
       let ok=false;for(const pol of poligonos(f.geometry)){const an=anelXY(pol[0],lat0);if(dentroXY(c,an)){ok=true;break}
         for(let i=0,j=an.length-1;i<an.length;j=i++)if(distSeg(c,an[j],an[i])<=r){ok=true;break}if(ok)break}
       if(ok)hit.add(f.properties.p)}}
-  else{const P=AREA.pts.map(([la,lo])=>[lo*kx,la*KMY]);const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);
-    const bb=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
-    for(const f of TODOS){let ok=false;
+  else{const PS=PL.map(pts=>{const P=pts.map(([la,lo])=>[lo*kx,la*KMY]);let x0=1/0,y0=1/0,x1=-1/0,y1=-1/0;for(const [x,y] of P){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}return{P,bb:[x0,y0,x1,y1]}});
+    let gx0=1/0,gy0=1/0,gx1=-1/0,gy1=-1/0;PS.forEach(({bb})=>{gx0=Math.min(gx0,bb[0]);gy0=Math.min(gy0,bb[1]);gx1=Math.max(gx1,bb[2]);gy1=Math.max(gy1,bb[3])});
+    for(const f of TODOS){let ok=false;const [clo,cla]=f.properties.c;const cx=clo*kx,cy=cla*KMY;if(cx<gx0-60||cx>gx1+60||cy<gy0-60||cy>gy1+60)continue;
       for(const pol of poligonos(f.geometry)){const an=anelXY(pol[0],lat0);
-        const ax=an.map(p=>p[0]),ay=an.map(p=>p[1]);if(Math.max(...ax)<bb[0]||Math.min(...ax)>bb[2]||Math.max(...ay)<bb[1]||Math.min(...ay)>bb[3])continue;
-        if(an.some(p=>dentroXY(p,P))||P.some(p=>dentroXY(p,an))){ok=true;break}
-        for(let i=0,j=an.length-1;i<an.length&&!ok;j=i++)for(let k=0,m=P.length-1;k<P.length;m=k++)if(cruza(an[j],an[i],P[m],P[k])){ok=true;break}
+        let ax0=1/0,ay0=1/0,ax1=-1/0,ay1=-1/0;for(const [x,y] of an){if(x<ax0)ax0=x;if(x>ax1)ax1=x;if(y<ay0)ay0=y;if(y>ay1)ay1=y}
+        for(const {P,bb} of PS){if(ax1<bb[0]||ax0>bb[2]||ay1<bb[1]||ay0>bb[3])continue;
+          if(an.some(p=>dentroXY(p,P))||P.some(p=>dentroXY(p,an))){ok=true;break}
+          for(let i=0,j=an.length-1;i<an.length&&!ok;j=i++)for(let k=0,m=P.length-1;k<P.length;m=k++)if(cruza(an[j],an[i],P[m],P[k])){ok=true;break}
+          if(ok)break}
         if(ok)break}
       if(ok)hit.add(f.properties.p)}}
   AREAHIT=hit}
 function desenharArea(){if(AREALAY){map.removeLayer(AREALAY);AREALAY=null}if(!AREA)return;
   const st={color:'#173c34',weight:2.5,dashArray:'7 5',fillColor:'#173c34',fillOpacity:.06,interactive:false};
-  AREALAY=(AREA.t==='r'?L.circle([AREA.lat,AREA.lon],{radius:AREA.km*1000,...st}):L.polygon(AREA.pts,st)).addTo(map)}
+  AREALAY=(AREA.t==='r'?L.circle([AREA.lat,AREA.lon],{radius:AREA.km*1000,...st}):L.polygon(AREA.t==='f'?AREA.polys:AREA.pts,st)).addTo(map)}
 function definirArea(a,semAplicar){AREA=a;calcularArea();desenharArea();
   if(!semAplicar&&a&&$('#abp')&&!$('#abp').hidden){$('#abp').hidden=true;$('#abb').setAttribute('aria-expanded',false)}
   if(!semAplicar){aplicar(false);if(AREALAY)map.fitBounds(AREALAY.getBounds(),{padding:[40,40]});
     aviso(a?`${fmt(res.length)} processo${res.length===1?'':'s'} na área`:'Filtro de área removido')}}
 function limparRascunho(){RASC=[];if(RASCLAY){map.removeLayer(RASCLAY);RASCLAY=null}}
 function modoArea(m){MODO=m;limparRascunho();map.getContainer().classList.toggle('desenhando',!!m);
-  if(m==='p')map.doubleClickZoom.disable();else map.doubleClickZoom.enable();sincArea()}
+  if(m==='p')map.doubleClickZoom.disable();else map.doubleClickZoom.enable();map.getContainer().classList.toggle('desenhando',m==='r'||m==='p');sincArea()}
 function kmAtual(){const v=parseFloat(String($('#abKm').value).replace(',','.'));return isFinite(v)&&v>0?Math.min(v,200):10}
 function sincArea(){const p=$('#abp');if(!p)return;
   $('#abR').setAttribute('aria-pressed',MODO==='r');$('#abP').setAttribute('aria-pressed',MODO==='p');
-  $('#abDica').textContent=MODO==='r'?'Clique no mapa no ponto central. Mostra tudo que toca o círculo.':MODO==='p'?`Clique no mapa para marcar os cantos da área (${RASC.length} marcados). Clique duas vezes ou em “Concluir área” para terminar.`:'Escolha uma opção acima.';
+  $('#abF').setAttribute('aria-pressed',MODO==='f');$('#abFW').hidden=MODO!=='f';
+  $('#abDica').textContent=MODO==='r'?'Clique no mapa no ponto central. Mostra tudo que toca o círculo.':MODO==='p'?`Clique no mapa para marcar os cantos da área (${RASC.length} marcados). Clique duas vezes ou em “Concluir área” para terminar.`:MODO==='f'?(AREA&&AREA.t==='f'?`Área carregada: ${AREA.nome} (${AREA.polys.length} polígono${AREA.polys.length>1?'s':''}).`:'Escolha o arquivo com o contorno da área (polígono).'):'Escolha uma opção acima.';
   $('#abKmW').hidden=MODO!=='r';$('#abCentro').hidden=MODO!=='r';$('#abOk').hidden=MODO!=='p';$('#abOk').disabled=RASC.length<3;$('#abDesf').hidden=MODO!=='p'||!RASC.length;
   $('#abTirar').hidden=!AREA;$('#abb').classList.toggle('on',!!AREA);$('#abN').textContent=AREA?'(1)':''}
-map.on('click',e=>{if(!MODO)return;
+map.on('click',e=>{if(!MODO||MODO==='f')return;
   if(MODO==='r'){definirArea({t:'r',lat:e.latlng.lat,lon:e.latlng.lng,km:kmAtual()});modoArea(null);return}
   RASC.push([e.latlng.lat,e.latlng.lng]);
   if(RASCLAY)map.removeLayer(RASCLAY);
@@ -1909,14 +1918,19 @@ function concluirArea(){const pts=RASC.slice();modoArea(null);if(pts.length>=3)d
   d.innerHTML=`<button class="cpb" id="abb" aria-expanded="false" aria-controls="abp"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="2"/></svg>Buscar por área <b id="abN"></b></button>
    <div class="abp" id="abp" hidden><div class="cph"><h3>Buscar por área</h3><button class="btn" id="abx" aria-label="Fechar" style="min-height:32px;padding:2px 9px">✕</button></div>
     <p style="margin-top:0">Mostra só os processos que tocam a área escolhida. Os outros filtros continuam valendo.</p>
-    <div class="seg"><button type="button" id="abR" aria-pressed="false">Raio a partir de um ponto</button><button type="button" id="abP" aria-pressed="false">Desenhar uma área</button></div>
+    <div class="seg"><button type="button" id="abR" aria-pressed="false">Raio a partir de um ponto</button><button type="button" id="abP" aria-pressed="false">Desenhar uma área</button><button type="button" id="abF" aria-pressed="false">Enviar arquivo da área</button></div>
+    <div id="abFW" hidden><label class="abfz" id="abFZ"><input type="file" id="abFile" accept=".kml,.kmz,.geojson,.json,.zip"><b>Clique para escolher ou arraste o arquivo aqui</b><small>KML ou KMZ (Google Earth), GeoJSON ou shapefile em .zip (ex.: CAR) · até 15 MB</small></label>
+     <p class="abpriv">🔒 O arquivo é lido só no seu navegador: nada é enviado para servidor nenhum.</p></div>
     <label class="km" id="abKmW" hidden>Raio <input class="in" id="abKm" type="number" min="0.5" max="200" step="0.5" value="10" inputmode="decimal"> km</label>
     <p id="abDica" aria-live="polite">Escolha uma opção acima.</p>
     <div class="bts"><button class="btn" id="abCentro" hidden>Usar o centro do mapa</button><button class="btn pri" id="abOk" hidden disabled>Concluir área</button><button class="btn" id="abDesf" hidden>Desfazer último ponto</button><button class="btn" id="abTirar" hidden>Tirar filtro de área</button></div>
    </div>`;return d}});new A().addTo(map);
   const abrirA=v=>{$('#abp').hidden=!v;$('#abb').setAttribute('aria-expanded',v);if(!v&&MODO)modoArea(null);sincArea()};
   $('#abb').onclick=()=>abrirA($('#abp').hidden);$('#abx').onclick=()=>abrirA(false);
-  $('#abR').onclick=()=>modoArea(MODO==='r'?null:'r');$('#abP').onclick=()=>modoArea(MODO==='p'?null:'p');
+  $('#abR').onclick=()=>modoArea(MODO==='r'?null:'r');$('#abP').onclick=()=>modoArea(MODO==='p'?null:'p');$('#abF').onclick=()=>modoArea(MODO==='f'?null:'f');
+  $('#abFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)lerArquivoArea(f)};
+  const z=$('#abFZ');['dragenter','dragover'].forEach(t=>z.addEventListener(t,e=>{e.preventDefault();z.classList.add('sobre')}));['dragleave','drop'].forEach(t=>z.addEventListener(t,e=>{e.preventDefault();z.classList.remove('sobre')}));
+  z.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)lerArquivoArea(f)});
   $('#abCentro').onclick=()=>{const c=map.getCenter();definirArea({t:'r',lat:c.lat,lon:c.lng,km:kmAtual()});modoArea(null)};
   $('#abKm').addEventListener('change',()=>{if(AREA&&AREA.t==='r')definirArea({...AREA,km:kmAtual()})});
   $('#abOk').onclick=concluirArea;
@@ -1924,6 +1938,35 @@ function concluirArea(){const pts=RASC.slice();modoArea(null);if(pts.length>=3)d
   $('#abTirar').onclick=()=>{definirArea(null);sincArea()};
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MODO){modoArea(null);e.stopPropagation()}},true);
   sincArea()})();
+
+// ================= área a partir de arquivo (KML, KMZ, GeoJSON, shapefile .zip) =================
+// Tudo roda no navegador: o arquivo não sai do computador da pessoa.
+const carregarJS=(u,g)=>new Promise((ok,er)=>{if(window[g])return ok(window[g]);const sc=document.createElement('script');sc.src=u;sc.onload=()=>window[g]?ok(window[g]):er(new Error(g));sc.onerror=()=>er(new Error(u));document.head.appendChild(sc)});
+function aneisGeo(gj){const out=[];const geom=g=>{if(!g)return;if(g.type==='Polygon'&&g.coordinates[0])out.push(g.coordinates[0]);else if(g.type==='MultiPolygon')g.coordinates.forEach(p=>p[0]&&out.push(p[0]));else if(g.type==='GeometryCollection')(g.geometries||[]).forEach(geom)};
+  const walk=o=>{if(!o)return;if(Array.isArray(o))return o.forEach(walk);if(o.type==='FeatureCollection')(o.features||[]).forEach(walk);else if(o.type==='Feature')geom(o.geometry);else geom(o)};walk(gj);return out}
+function aneisKML(txt){const d=new DOMParser().parseFromString(txt,'application/xml');if(d.getElementsByTagName('parsererror').length)throw new Error('KML inválido');const out=[];
+  for(const p of d.getElementsByTagNameNS('*','Polygon')){const ob=p.getElementsByTagNameNS('*','outerBoundaryIs')[0]||p;const c=ob.getElementsByTagNameNS('*','coordinates')[0];if(!c)continue;
+    const r=c.textContent.trim().split(/\s+/).map(t=>t.split(',').map(Number)).filter(a=>a.length>=2&&isFinite(a[0])&&isFinite(a[1]));if(r.length>=3)out.push(r)}
+  return out}
+async function lerArquivoArea(file){const dica=$('#abDica'),nome=file.name,ext=(nome.split('.').pop()||'').toLowerCase();
+  if(file.size>15*1024*1024){dica.textContent='Arquivo maior que 15 MB. Envie só o contorno da área.';return}
+  dica.textContent='Lendo o arquivo…';
+  try{let an=[];
+    if(ext==='kml')an=aneisKML(await file.text());
+    else if(ext==='geojson'||ext==='json')an=aneisGeo(JSON.parse(await file.text()));
+    else if(ext==='kmz'){const JSZip=await carregarJS('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js','JSZip');const z=await JSZip.loadAsync(await file.arrayBuffer());
+      const k=Object.values(z.files).find(f=>/\.kml$/i.test(f.name));if(!k)throw new Error('O KMZ não tem arquivo .kml dentro.');an=aneisKML(await k.async('text'))}
+    else if(ext==='zip'){const shp=await carregarJS('https://cdn.jsdelivr.net/npm/shpjs@6.2.0/dist/shp.min.js','shp');an=aneisGeo(await shp(await file.arrayBuffer()))}
+    else throw new Error('Formato não aceito. Use .kml, .kmz, .geojson ou shapefile em .zip.');
+    if(!an.length)throw new Error('Não encontrei nenhum polígono no arquivo (pontos e linhas não servem como área).');
+    if(an.some(r=>r.some(([x,y])=>Math.abs(x)>180||Math.abs(y)>90)))throw new Error('As coordenadas não estão em graus (talvez UTM). No shapefile, inclua o arquivo .prj dentro do .zip; em KML/GeoJSON, salve em WGS84 ou SIRGAS 2000 geográfico.');
+    let tot=an.reduce((s,r)=>s+r.length,0);const passo=Math.max(1,Math.ceil(tot/6000));
+    const polys=an.map(r=>{const q=passo>1?r.filter((_,i)=>i%passo===0||i===r.length-1):r;return q.map(([lo,la])=>[la,lo])}).filter(r=>r.length>=3);
+    const lo=an.flat().map(c=>c[0]),la=an.flat().map(c=>c[1]);
+    const fora=Math.max(...lo)<-53.3||Math.min(...lo)>-45.8||Math.max(...la)<-19.6||Math.min(...la)>-12.3;
+    definirArea({t:'f',nome,polys});modoArea('f');if(fora)setTimeout(()=>aviso('Atenção: a área do arquivo fica fora de Goiás'),1500);
+    dica.textContent=`Área carregada: ${nome} (${polys.length} polígono${polys.length>1?'s':''}). ${fmt(res.length)} processo${res.length===1?'':'s'} tocam essa área.`+(fora?' Atenção: a área fica fora de Goiás.':'');
+  }catch(e){dica.textContent='Não foi possível usar o arquivo: '+String(e&&e.message?e.message:'formato não reconhecido').replace(/\.?$/,'.')}}
 
 // ================= planilha (Excel) =================
 let XLSXok=null;
@@ -1979,6 +2022,10 @@ const TRR=[
  [/^(.+?) de Goiás$/,(m,a)=>/[\d%]/.test(a)?X(`${a} of Goiás`,`${a} de Goiás`):null],
  [/^([+-]?[\d.,]+%) sobre (\d{4})$/,(m,a,b)=>X(`${a} vs ${b}`,`${a} frente a ${b}`)],
  [/^(\d+) de (\d+)$/,(m,a,b)=>X(`${a} of ${b}`,`${a} de ${b}`)],
+ [/^Área carregada: (.+?) \((\d+) polígonos?\)\. ([\d.,]+) processos? tocam essa área\.( Atenção: a área fica fora de Goiás\.)?$/,(m,n,k,q,f)=>X(`Area loaded: ${n} (${k} polygon${k==='1'?'':'s'}). ${q} right${q==='1'?'':'s'} touch this area.${f?' Note: the area is outside Goiás.':''}`,`Área cargada: ${n} (${k} polígono${k==='1'?'':'s'}). ${q} proceso${q==='1'?'':'s'} tocan esta área.${f?' Atención: el área está fuera de Goiás.':''}`)],
+ [/^Área carregada: (.+?) \((\d+) polígonos?\)\.$/,(m,n,k)=>X(`Area loaded: ${n} (${k} polygon${k==='1'?'':'s'}).`,`Área cargada: ${n} (${k} polígono${k==='1'?'':'s'}).`)],
+ [/^Não foi possível usar o arquivo: (.*)$/,(m,e)=>X(`Could not use the file: ${e}`,`No fue posible usar el archivo: ${e}`)],
+ [/^arquivo (.+) ✕$/,(m,n)=>X(`file ${n} ✕`,`archivo ${n} ✕`)],
  [/^Clique no mapa para marcar os cantos da área \((\d+) marcados\)\. Clique duas vezes ou em “Concluir área” para terminar\.$/,(m,a)=>X(`Click the map to mark the corners of the area (${a} marked). Double-click or press “Finish area” to finish.`,`Haga clic en el mapa para marcar las esquinas del área (${a} marcadas). Haga doble clic o pulse “Terminar área” para finalizar.`)],
  [/^raio de ([\d.,]+) km$/,(m,a)=>X(`radius of ${a} km`,`radio de ${a} km`)],[/^desenhada no mapa$/,()=>X('drawn on the map','dibujada en el mapa')],
  [/^Ver perfil de (.+) ›$/,(m,a)=>X(`See ${a} profile ›`,`Ver perfil de ${a} ›`)],[/^Ver perfil de (.+)$/,(m,a)=>X(`See ${a} profile`,`Ver perfil de ${a}`)],
