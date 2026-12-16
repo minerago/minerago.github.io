@@ -619,6 +619,8 @@ body.imp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .hr{display:grid;grid-template-columns:minmax(0,1fr) 64px 44px;gap:8px;align-items:center;background:none;border:0;border-radius:7px;padding:5px 6px;text-align:left;font-size:13px}
 .hr:hover{background:var(--soft)}
 .hr .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (hover:none){.hr .l{white-space:normal;overflow:visible}}
+#dica{position:fixed;z-index:3000;max-width:380px;background:#173c34;color:#fff;padding:7px 10px;border-radius:7px;font-size:12.5px;line-height:1.35;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}#dica[hidden]{display:none}
 .hr .v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .hr .p{text-align:right;color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}
 .hr .t{grid-column:1/-1;height:8px;background:var(--grey);border-radius:3px;overflow:hidden}
@@ -1680,7 +1682,7 @@ async function cfemFicha(pid){const el=$('#cfemF');if(!el)return;
 // ================= licenças ambientais da mineração (SEMAD, Sistema Ipê) =================
 // data/licencas.json é gerado pelo robô (scripts/licencas.py) a partir do Portal Dados Abertos Goiás.
 // Só há ligação com processo quando o próprio empreendedor citou o nº ANM no nome do empreendimento.
-let LIC=null,LICp=null;
+let LIC=null,LICp=null,LICTODAS=false;
 function carregarLic(){if(LIC)return Promise.resolve(LIC);
   if(!LICp)LICp=json('data/licencas.json').then(d=>{const mn={};Object.keys(MUNREG).forEach(n=>mn[norm(n)]=n);
     d.porProc={};d.itens.forEach(i=>{i._m=mn[norm(i.mun)]||i.mun;i._r=MUNREG[i._m]||'';i._t=norm(i.tit);i.anm.forEach(p=>(d.porProc[p]=d.porProc[p]||[]).push(i))});
@@ -1704,11 +1706,12 @@ async function painelLic(){const el=$('#licC');if(!el)return;
   const pm={};L.forEach(i=>{const k=i.em.slice(0,7);pm[k]=(pm[k]||0)+1});
   const mx=Math.max(1,...meses.map(m=>pm[m]||0)),u12=meses.slice(-12).reduce((s,m)=>s+(pm[m]||0),0);
   const cnt=f=>{const m=new Map();L.forEach(i=>{const k=f(i);if(k)m.set(k,(m.get(k)||0)+1)});return[...m.entries()].sort((a,b)=>b[1]-a[1]||String(a[0]).localeCompare(b[0]))};
-  const hb=(ent,lab,click)=>{if(!ent.length)return`<div class="tip">${T3('Nada neste recorte.','Nothing in this selection.','Nada en esta selección.')}</div>`;const m=Math.max(1,...ent.map(e=>e[1]));
-    return ent.map(([k,v])=>{const ok=click&&click(k);return`<button class="hr${ok?'':' nc'}" ${ok?`data-k="mun" data-v="${esc(ok)}"`:'tabindex="-1" aria-disabled="true"'} title="${esc(lab(k))}: ${fmt(v)}"><span class="l">${esc(lab(k))}</span><span class="v">${fmt(v)}</span><span class="p"></span><span class="t"><i style="width:${v/m*100}%;background:#3f9a82"></i></span></button>`}).join('')};
-  const pa=cnt(i=>i.at[0]).slice(0,10),pt=cnt(i=>i.tipo).slice(0,10),pmu=cnt(i=>i._m).slice(0,10);
+  const hb=(ent,lab,click,key='mun')=>{if(!ent.length)return`<div class="tip">${T3('Nada neste recorte.','Nothing in this selection.','Nada en esta selección.')}</div>`;const m=Math.max(1,...ent.map(e=>e[1]));
+    return ent.map(([k,v])=>{const ok=click&&click(k);return`<button class="hr${ok?'':' nc'}" ${ok?`data-k="${key}" data-v="${esc(ok)}"`:'tabindex="-1" aria-disabled="true"'} title="${esc(lab(k))}: ${fmt(v)}"><span class="l">${esc(lab(k))}</span><span class="v">${fmt(v)}</span><span class="p"></span><span class="t"><i style="width:${v/m*100}%;background:#3f9a82"></i></span></button>`}).join('')};
+  const pa=cnt(i=>i.at[0]).slice(0,10),pt=cnt(i=>i.tipo).slice(0,10),pmu=cnt(i=>i._m).slice(0,10),pe=cnt(i=>i.tit).slice(0,10);
+  if(!LIC.titSig){LIC.titSig={};TODOS.forEach(f=>{LIC.titSig[f.properties._t]=f.properties.tit})}
   const lig=L.filter(i=>i.anm.length).length,vig=L.filter(licVig).length;
-  const ult=L.slice(0,15);
+  const ult=LICTODAS?L:L.slice(0,15);
   const nota=T3(`Fonte: SEMAD, licenças ambientais emitidas pelo Sistema Ipê (Portal Dados Abertos Goiás), ${esc(per)}, atualização mensal. Inclui só licenças com atividade de mineração (grupo B do Decreto estadual 9.710/2020) emitidas desde jan/2025: licenças mais antigas e pedidos ainda em análise não aparecem, então um processo sem licença aqui não está necessariamente irregular. A planilha não traz o número do processo da ANM; o link “ver processo” só aparece quando o próprio empreendedor citou o número no nome do empreendimento. Os filtros de região, município e titular valem para esta seção; os de fase, substância, uso, ano e área não.`,
     `Source: SEMAD, environmental licences issued through the Ipê system (Goiás Open Data Portal), ${esc(per)}, updated monthly. Only licences with a mining activity (group B of State Decree 9,710/2020) issued since Jan 2025 are included: older licences and pending applications are not shown, so a mining right with no licence here is not necessarily irregular. The spreadsheet does not include the ANM process number; the “view right” link only appears when the applicant quoted the number in the project name. Region, municipality and holder filters apply to this section; phase, substance, use, year and area filters do not.`,
     `Fuente: SEMAD, licencias ambientales emitidas por el Sistema Ipê (Portal de Datos Abiertos de Goiás), ${esc(per)}, actualización mensual. Incluye solo licencias con actividad minera (grupo B del Decreto estatal 9.710/2020) emitidas desde ene/2025: las licencias más antiguas y las solicitudes en análisis no aparecen, por lo que un proceso sin licencia aquí no está necesariamente irregular. La planilla no trae el número del proceso de la ANM; el enlace “ver proceso” solo aparece cuando el propio solicitante citó el número en el nombre del emprendimiento. Los filtros de región, municipio y titular valen para esta sección; los de fase, sustancia, uso, año y área no.`);
@@ -1726,14 +1729,17 @@ async function painelLic(){const el=$('#licC');if(!el)return;
    <div class="cfg">
     <div><h4>${T3('Atividade principal','Main activity','Actividad principal')}</h4><div class="hb">${hb(pa,k=>k+' · '+(LIC.at[k]||''))}</div></div>
     <div><h4>${T3('Tipo de licença','Licence type','Tipo de licencia')}</h4><div class="hb">${hb(pt,k=>k)}</div></div>
+    ${F.tit?'':`<div><h4>${T3('Empreendedores com mais licenças','Holders with most licences','Titulares con más licencias')} <small>top 10</small></h4><div class="hb">${hb(pe,k=>k,k=>LIC.titSig[norm(k)]||'','tit')}</div></div>`}
     ${F.mun?'':`<div><h4>${T3('Municípios','Municipalities','Municipios')} <small>${T3('top 10 · clique para filtrar','top 10 · click to filter','top 10 · clic para filtrar')}</small></h4><div class="hb">${hb(pmu,k=>k,k=>MUNREG[k]?k:'')}</div></div>`}
    </div>
-   <h4 style="margin:14px 0 0;font-size:14px">${T3('Licenças mais recentes','Latest licences','Licencias más recientes')} <small style="color:var(--mut);font-weight:500">${L.length>15?T3(`15 de ${fmt(L.length)}`,`15 of ${fmt(L.length)}`,`15 de ${fmt(L.length)}`):''}</small></h4>
+   <h4 style="margin:14px 0 0;font-size:14px">${T3('Licenças mais recentes','Latest licences','Licencias más recientes')} <small style="color:var(--mut);font-weight:500">${L.length>15&&!LICTODAS?T3(`15 de ${fmt(L.length)}`,`15 of ${fmt(L.length)}`,`15 de ${fmt(L.length)}`):fmt(L.length)}</small></h4>
    <div class="lictw" tabindex="0" role="region" aria-label="${T3('Tabela de licenças ambientais','Environmental licences table','Tabla de licencias ambientales')}"><table class="lict">
     <thead><tr><th>${T3('Emissão','Issued','Emisión')}</th><th>${T3('Empreendimento','Project','Emprendimiento')}</th><th>${T3('Município','Municipality','Municipio')}</th><th>${T3('Atividade','Activity','Actividad')}</th><th>${T3('Licença','Licence','Licencia')}</th><th>${T3('Validade','Valid until','Validez')}</th><th>${T3('Processo ANM','ANM right','Proceso ANM')}</th></tr></thead>
     <tbody>${ult.map(i=>`<tr><td>${dBR(i.em)}</td><td>${esc(i.tit)}${norm(i.emp)!==i._t?`<small>${esc(i.emp)}</small>`:''}</td><td>${esc(i._m)}</td><td>${i.at.map(c=>`<span title="${esc(LIC.at[c]||'')}">${esc(c)}</span>`).join(', ')}<small>${esc(LIC.at[i.at[0]]||'')}</small></td><td>${esc(i.tipo)}<small>nº ${esc(i.n)} · ${esc(licSit(i))}</small></td><td>${dBR(i.val)}</td><td>${i.anm.length?i.anm.map(p=>`<button class="lk" data-cfp="${esc(p)}">${esc(p)}</button>`).join('<br>'):'<span style="color:var(--mut)">–</span>'}</td></tr>`).join('')}</tbody></table></div>
+   ${L.length>15?`<button class="btn" id="licMais" style="margin-top:8px" aria-expanded="${LICTODAS}">${LICTODAS?T3('Mostrar só as 15 mais recentes','Show only the 15 latest','Mostrar solo las 15 más recientes'):T3(`Mostrar todas as ${fmt(L.length)} licenças`,`Show all ${fmt(L.length)} licences`,`Mostrar las ${fmt(L.length)} licencias`)}</button>`:''}
    ${outros?`<div class="tip">${T3('Atenção: os filtros de fase, substância, uso, ano e área não se aplicam a esta seção.','Note: phase, substance, use, year and area filters do not apply to this section.','Atención: los filtros de fase, sustancia, uso, año y área no se aplican a esta sección.')}</div>`:''}
    <p class="cfa">${nota}</p>`;
+  const bm=$('#licMais');if(bm)bm.onclick=()=>{LICTODAS=!LICTODAS;painelLic().then(()=>{const b=$('#licMais');if(b)b.focus()})};
   $('#licCols').onmouseover=e=>{const c=e.target.closest('.col');if(c)$('#licTip').textContent=c.getAttribute('aria-label')}}
 async function licFicha(pid){const el=$('#licF');if(!el)return;
   try{await carregarLic()}catch(e){return}
@@ -1741,6 +1747,21 @@ async function licFicha(pid){const el=$('#licF');if(!el)return;
   const ls=LIC.porProc[pid]||[],h=`<h3>${T3('Licenças ambientais (SEMAD)','Environmental licences (SEMAD)','Licencias ambientales (SEMAD)')}</h3>`;
   if(!ls.length){el.innerHTML=h+`<div class="ok" style="color:var(--mut);font-size:13.5px">${T3('Nenhuma licença emitida pela SEMAD desde 2025 cita este número de processo. Licenças anteriores, pedidos em análise ou licenças que não citam o número não aparecem aqui.','No licence issued by SEMAD since 2025 quotes this right number. Older licences, pending applications or licences that do not quote the number are not shown here.','Ninguna licencia emitida por la SEMAD desde 2025 cita este número de proceso. Las licencias anteriores, las solicitudes en análisis o las licencias que no citan el número no aparecen aquí.')}</div>`;return}
   el.innerHTML=h+`<table><tbody>${ls.map(i=>`<tr><td>${esc(i.tipo)}<br><small style="color:var(--mut)">nº ${esc(i.n)} · ${esc(i.at.join(', '))}</small></td><td>${T3('Emitida','Issued','Emitida')} ${dBR(i.em)}<br>${T3('Validade','Valid until','Validez')} ${dBR(i.val)}<br><b>${esc(licSit(i))}</b></td></tr>`).join('')}</tbody></table><div class="ok" style="color:var(--mut);font-size:12.5px;margin-top:4px">${T3('Fonte: SEMAD, Sistema Ipê (dados abertos). Licença citada pelo nº do processo no nome do empreendimento.','Source: SEMAD, Ipê system (open data). Licence quotes this right number in the project name.','Fuente: SEMAD, Sistema Ipê (datos abiertos). Licencia que cita el número del proceso en el nombre del emprendimiento.')}</div>`}
+
+// ================= dica: nome completo das barras cortadas (mouse ou teclado) =================
+(()=>{const d=document.createElement('div');d.id='dica';d.setAttribute('aria-hidden','true');d.hidden=true;document.body.appendChild(d);
+  const mostrar=b=>{const l=b.querySelector('.l');if(!l)return;
+    if(b.title){b.dataset.dica=b.title;b.removeAttribute('title')}
+    if(l.scrollWidth<=l.clientWidth+1){d.hidden=true;return}
+    d.textContent=b.dataset.dica||l.textContent;d.hidden=false;
+    const r=b.getBoundingClientRect(),w=d.offsetWidth,h=d.offsetHeight;
+    let x=Math.min(r.left+6,innerWidth-w-8),y=r.top-h-6;if(y<8)y=r.bottom+6;
+    d.style.left=Math.max(8,x)+'px';d.style.top=y+'px'};
+  const esconder=()=>{d.hidden=true};
+  document.addEventListener('mouseover',e=>{const b=e.target.closest&&e.target.closest('.hr');b?mostrar(b):esconder()});
+  document.addEventListener('focusin',e=>{const b=e.target.closest&&e.target.closest('.hr');b?mostrar(b):esconder()});
+  document.addEventListener('focusout',esconder);addEventListener('scroll',esconder,true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')esconder()})})();
 
 // ================= consulta no endereço (link com filtros) =================
 const QK=['q','reg','mun','fase','sub','uso','tit','a1','a2','ord'];
