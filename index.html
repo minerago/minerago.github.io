@@ -610,7 +610,7 @@ body.imp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .hr.nc{cursor:default}.hr.nc:hover{background:none}
 #ficha .resumo{background:#eef6f2;border:1px solid #cfe3da;border-radius:10px;padding:10px 13px;margin:12px 0 4px;font-size:14px;line-height:1.5}#ficha .resumo h3{font-size:14.5px;margin:0 0 4px}#ficha .resumo p{margin:0 0 7px}#ficha .resumo .fonte{font-size:12px;color:var(--mut);margin:6px 0 0}#ficha .resumo .btn{min-height:34px;padding:4px 12px;font-size:13px;margin:2px 6px 0 0}
 body.contraste #ficha .resumo{background:#000;border-color:#fff}
-.cfem.lic{border-left-color:#3f9a82}.cfem.scfs{border-left-color:#b5523b}.scf{margin:10px 0 0;font-size:14px}.scf .btn{min-height:32px;padding:3px 11px;font-size:13px;margin-left:6px}.cols.lc i{background:#3f9a82}.cols.lc .sd i{height:100%;background:repeating-linear-gradient(45deg,#c9cfcb 0 3px,transparent 3px 8px)}
+.cfem.lic{border-left-color:#3f9a82}.cfem.eta{border-left-color:#2a6fdb}.eta .etg{display:flex;flex-wrap:wrap;gap:16px;margin-top:8px}.eta .etg>.hb{flex:1 1 420px;min-width:0}.eta .etg>.etk{flex:1 1 320px;align-self:start}.cfem.eta .hr{grid-template-columns:minmax(0,1fr) 64px 48px}.eta .etk{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}.cfem.scfs{border-left-color:#b5523b}.scf{margin:10px 0 0;font-size:14px}.scf .btn{min-height:32px;padding:3px 11px;font-size:13px;margin-left:6px}.cols.lc i{background:#3f9a82}.cols.lc .sd i{height:100%;background:repeating-linear-gradient(45deg,#c9cfcb 0 3px,transparent 3px 8px)}
 .lictw{overflow-x:auto;margin-top:8px;border:1px solid var(--line);border-radius:10px}.lictw:focus-visible{outline:3px solid #1d6fd6;outline-offset:2px}
 .lict{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}.lict th,.lict td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}.lict th{color:var(--mut);font-weight:600;background:var(--soft);white-space:nowrap}.lict tr:last-child td{border-bottom:0}.lict td small{display:block;color:var(--mut)}
 .lict .lk{border:0;background:none;color:#1d5fb4;text-decoration:underline;cursor:pointer;padding:0;font:inherit;text-align:left;min-height:24px}
@@ -649,6 +649,7 @@ body.contraste #ficha .resumo{background:#000;border-color:#fff}
  <div id="painel">
   <div class="ph"><div><h2 id="pTit">Painel de processos</h2><p id="pSub">Clique em qualquer barra para filtrar todo o app. Clique de novo para tirar o filtro.</p></div><button class="btn" id="pLimpar">Limpar filtros</button></div>
   <div class="kpis" id="kpis"></div>
+  <section class="cfem eta" id="eta" aria-labelledby="etaT"><h3 id="etaT" class="cfh">Etapas do processo minerário <small>fases da ANM agrupadas · clique para filtrar</small></h3><div id="etaC" data-notr></div></section>
   <section class="cfem" id="cfem" aria-labelledby="cfemT"><h3 id="cfemT" class="cfh">Arrecadação de CFEM <small>royalties da mineração</small></h3><div id="cfemC"><div class="tip">Carregando…</div></div></section>
   <section class="cfem scfs" id="scf" aria-labelledby="scfT"><h3 id="scfT" class="cfh">Títulos de lavra sem CFEM <small>concessões, PLGs e licenciamentos sem recolhimento recente</small></h3><div id="scfC" data-notr><div class="tip">Carregando…</div></div></section>
   <section class="cfem lic" id="lic" aria-labelledby="licT"><h3 id="licT" class="cfh">Licenciamento ambiental da mineração <small>SEMAD · Sistema Ipê</small></h3><div id="licC" data-notr><div class="tip">Carregando…</div></div></section>
@@ -722,7 +723,7 @@ const corPar=f=>{f=String(f||'').toUpperCase();return COR[f]||COR[f.split(' / ')
 const cor=f=>corPar(f)[0], borda=f=>corPar(f)[1];
 
 let TODOS=[],MUN=null,HIST=[],META={},res=[],pagina=1,selLayer=null;
-const F={q:'',reg:'',mun:'',fase:'',sub:'',uso:'',tit:'',a1:'',a2:'',ord:'rec',scf:''};
+const F={q:'',reg:'',mun:'',fase:'',sub:'',uso:'',tit:'',a1:'',a2:'',ord:'rec',scf:'',eta:''};
 let AREA=null,AREAHIT=null,AREALAY=null,AREAPCT=null,AREAPCTseq=0;
 let salvos={};try{salvos=JSON.parse(localStorage.getItem('minerago:salvos')||'{}')}catch(e){}
 const guardar=()=>{try{localStorage.setItem('minerago:salvos',JSON.stringify(salvos))}catch(e){};contaSalvos()};
@@ -1078,6 +1079,7 @@ function passa(p,skip){
   if(F.tit&&skip!=='tit'&&p.tit!==F.tit)return false;
   if(skip!=='ano'){const a=p.ano||0;if(F.a1&&a<+F.a1)return false;if(F.a2&&a>+F.a2)return false}
   if(F.scf&&skip!=='scf'&&!semCfem(p))return false;
+  if(F.eta&&skip!=='eta'&&etapa(p.fase)!==F.eta)return false;
   return true;
 }
 function contar(skip,get){const c=new Map();let tot=0;for(const f of TODOS){const p=f.properties;if(!passa(p,skip))continue;tot++;for(const v of [].concat(get(p)))if(v)c.set(v,(c.get(v)||0)+1)}return{c,tot}}
@@ -1114,6 +1116,7 @@ function chips(){
   for(const k of ['q','reg','mun','fase','sub','uso','tit'])if(F[k]&&(k!=='q'||qOk))c.push(`<button class="chip" data-k="${k}"><b>${NOMES[k]}:</b> ${esc(['mun','tit','q','reg'].includes(k)?F[k]:cap(F[k]))} ✕</button>`);
   if(AREA)c.push(`<button class="chip" data-k="area"><b>Área:</b> ${AREA.t==='r'?'raio de '+String(AREA.km).replace('.',',')+' km':AREA.t==='f'?'arquivo '+esc(AREA.nome):'desenhada no mapa'} ✕</button>`);
   if(F.a1||F.a2)c.push(`<button class="chip" data-k="ano"><b>Ano:</b> ${esc(F.a1||'…')}–${esc(F.a2||'…')} ✕</button>`);
+  if(F.eta)c.push(`<button class="chip" data-k="eta"><b>Etapa:</b> ${esc(etaNome(F.eta))} ✕</button>`);
   if(F.scf)c.push(`<button class="chip" data-k="scf"><b>Títulos sem CFEM</b> ${CFEM?esc(scfJanela()):''} ✕</button>`);
   if(c.length>1)c.push('<button class="chip clear" data-k="all">Limpar tudo</button>');
   if(F.mun)c.push(`<button class="chip" data-pf="mun" data-pv="${slugify(F.mun)}" style="background:var(--top);color:#fff">Ver perfil de ${esc(F.mun)} ›</button>`);
@@ -1170,7 +1173,7 @@ function painel(){
   const tits=new Set(),muns=new Set();res.forEach(({properties:p})=>{tits.add(p.tit);p.mun.forEach(m=>muns.add(m))});
   const lavra=res.filter(f=>/CONCESS|LICENCIAMENTO$|^LAVRA GARIMPEIRA|^REGISTRO DE EXTRA/.test(f.properties.fase)).length;
   $('#kpis').innerHTML=[['Processos',fmt(res.length),pct(res.length,TODOS.length)+' da base de GO'],['Área total',fmt(area)+'<small> ha</small>',fmt(area/100)+' km²'],['Titulares',fmt(tits.size),'empresas e pessoas'],['Municípios',fmt(muns.size),'com processo no filtro'],['Com título de lavra',fmt(lavra),'concessão, licença, PLG ou registro']].map(([a,b,c])=>`<div class="kpi"><span>${a}</span><b>${b}</b><small>${esc(c)}</small></div>`).join('');
-  const ativos=['reg','mun','fase','sub','uso','tit'].filter(k=>F[k]).map(k=>['reg','mun','tit'].includes(k)?F[k]:cap(F[k]));
+  const ativos=['reg','mun','fase','sub','uso','tit'].filter(k=>F[k]).map(k=>['reg','mun','tit'].includes(k)?F[k]:cap(F[k]));if(F.eta)ativos.push(etaNome(F.eta));
   $('#pTit').innerHTML=esc(ativos.length?ativos.join(' · '):'Todos os processos de Goiás')+(F.mun?` <button class="btn" data-pf="mun" data-pv="${slugify(F.mun)}" style="min-height:32px;padding:2px 10px;font-size:13px;vertical-align:middle">Ver perfil de ${esc(F.mun)}</button>`:'');
   let t=topN(p=>p.fase,'fase',30);hbars('#cFase',t.ent,'fase',t.tot,cor,cap,F.fase);
   t=topN(p=>p.subs,'sub',12);hbars('#cSub',t.ent,'sub',t.tot,'#3f9a82',cap,F.sub);
@@ -1185,7 +1188,7 @@ function painel(){
   const mx=Math.max(1,...anos.map(a=>a[1])),selA=F.a1&&F.a1===F.a2?+F.a1:0;
   $('#cAno').innerHTML=anos.map(([y,n])=>`<button class="col${selA===y?' on':selA?' off':''}" data-y="${y}" aria-label="${y}: ${fmt(n)} processos"><i style="height:${n/mx*100}%"></i></button>`).join('');
   $('#cAnoX').innerHTML=`<span>${y0}</span><span>${y0+10}</span><span>${y0+20}</span><span>${y0+30}</span><span>${y1}</span>`;
-  painelCfem();painelScf();painelLic();painelHist();
+  painelEta();painelCfem();painelScf();painelLic();painelHist();
 }
 $('#painel').addEventListener('click',e=>{
   const pc=e.target.closest('[data-cfp]');if(pc){abrir(pc.dataset.cfp,true);return}
@@ -1857,6 +1860,34 @@ async function resumoFicha(p){const el=$('#resumo');if(!el)return;
    <p class="fonte">${esc(fonte)}</p>`;
   $('#bResumo').onclick=()=>copiar(`${T3('Processo','Right','Proceso')} ${p.p}\n\n`+TXT.map(t=>t.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'")).join('\n\n')+`\n\n${BASE_URL}${LANG!=='pt'?'?lang='+LANG:''}#p-${p._d}\n${fonte}`)}
 
+// ================= etapas (fases da ANM agrupadas, como no P3M/SGB) =================
+const ETAPAS=[
+ ['reqp',['Requerimento de pesquisa','Exploration application','Solicitud de investigación'],'#c9e8a8',['REQUERIMENTO DE PESQUISA']],
+ ['pesq',['Pesquisa autorizada','Exploration permit','Investigación autorizada'],'#2a6fdb',['AUTORIZAÇÃO DE PESQUISA','RECONHECIMENTO GEOLÓGICO']],
+ ['expc',['Expectativa de lavra · concessão','Awaiting mining title · concession','Expectativa de explotación · concesión'],'#f5a25d',['REQUERIMENTO DE LAVRA','DIREITO DE REQUERER A LAVRA','DISPONIBILIDADE / REQUERIMENTO DE LAVRA']],
+ ['expo',['Expectativa de lavra · outros regimes','Awaiting mining title · other regimes','Expectativa de explotación · otros regímenes'],'#c58be0',['REQUERIMENTO DE LICENCIAMENTO','REQUERIMENTO DE LAVRA GARIMPEIRA','REQUERIMENTO DE REGISTRO DE EXTRAÇÃO']],
+ ['lav',['Com título de lavra','Mining title granted','Con título de explotación'],'#d7301f',['CONCESSÃO DE LAVRA','LICENCIAMENTO','LAVRA GARIMPEIRA','REGISTRO DE EXTRAÇÃO']],
+ ['disp',['Disponibilidade','Available for bidding','Disponibilidad'],'#b8a27a',['DISPONIBILIDADE','APTO PARA DISPONIBILIDADE']],
+ ['nd',['Dado não cadastrado','No data','Dato no registrado'],'#888',['DADO NÃO CADASTRADO']]];
+const ETAF={};ETAPAS.forEach(([k,,,fs])=>fs.forEach(f=>ETAF[f]=k));
+const etapa=f=>ETAF[f]||'nd';
+const etaNome=k=>{const e=ETAPAS.find(x=>x[0]===k);return e?T3(...e[1]):k};
+const AREA_GO_HA=34024200; // 340.242 km² (IBGE)
+function painelEta(){const el=$('#etaC');if(!el)return;
+  const base=TODOS.filter(f=>passa(f.properties,'eta')),c={},a={};
+  base.forEach(f=>{const k=etapa(f.properties.fase);c[k]=(c[k]||0)+1;a[k]=(a[k]||0)+f.properties.area});
+  const tot=base.length||1,mx=Math.max(1,...Object.values(c));
+  const mun=k=>{const s=new Set();base.forEach(f=>{if(k.includes(etapa(f.properties.fase)))f.properties.mun.forEach(m=>s.add(m))});return s.size};
+  const nMun=Object.keys(MUNREG).length||246,haLav=a.lav||0;
+  const barras=ETAPAS.filter(([k])=>c[k]).map(([k,n,cor])=>`<button class="hr${F.eta===k?' on':''}" data-k="eta" data-v="${k}" title="${esc(T3(...n))}: ${fmt(c[k])}"><span class="l">${esc(T3(...n))}</span><span class="v">${fmt(c[k])}</span><span class="p">${pct(c[k],tot)}</span><span class="t"><i style="width:${c[k]/mx*100}%;background:${cor}"></i></span></button>`).join('');
+  const mk=F.mun?'':`<div class="cfk etk">
+    <div><span>${T3('Municípios com pesquisa','Municipalities with exploration','Municipios con investigación')}</span><b>${fmt(mun(['pesq']))}</b><small>${T3('de','of','de')} ${fmt(nMun)} (${pct(mun(['pesq']),nMun)})</small></div>
+    <div><span>${T3('Municípios produtores','Producing municipalities','Municipios productores')}</span><b>${fmt(mun(['lav']))}</b><small>${T3('com título de lavra','with a mining title','con título de explotación')} (${pct(mun(['lav']),nMun)})</small></div>
+    <div><span>${T3('Municípios com áreas em disponibilidade','Municipalities with areas available','Municipios con áreas en disponibilidad')}</span><b>${fmt(mun(['disp']))}</b><small>${pct(mun(['disp']),nMun)} ${T3('dos municípios','of municipalities','de los municipios')}</small></div>
+    <div><span>${T3('Território de Goiás com título de lavra','Share of Goiás under mining titles','Territorio de Goiás con título de explotación')}</span><b>${(haLav/AREA_GO_HA*100).toLocaleString(LOC,{minimumFractionDigits:2,maximumFractionDigits:2})}%</b><small>${fmt(haLav)} ha ${T3('de','of','de')} 34 ${T3('milhões','million','millones')} ha</small></div></div>`;
+  el.innerHTML=`<div class="etg"><div class="hb">${barras}</div>${mk}</div>
+   <p class="cfa">${T3('Agrupamento das fases do SIGMINE no mesmo critério da Plataforma P3M (SGB): pesquisa, expectativa de outorga de lavra (regime de concessão ou outros regimes: licenciamento, lavra garimpeira, registro de extração), título de lavra e disponibilidade. Os números de municípios contam cada processo em todos os municípios que ele toca.','SIGMINE phases grouped as in the P3M platform (SGB): exploration, awaiting a mining title (concession or other regimes: licence, small-scale mining, extraction registry), mining title and availability. Municipality counts include every municipality a right touches.','Fases del SIGMINE agrupadas con el mismo criterio de la Plataforma P3M (SGB): investigación, expectativa de título de explotación (régimen de concesión u otros regímenes: licenciamiento, minería artesanal, registro de extracción), título de explotación y disponibilidad. Los municipios cuentan cada proceso en todos los municipios que toca.')}</p>`}
+
 // ================= títulos de lavra sem CFEM =================
 // Título de lavra = concessão de lavra, lavra garimpeira (PLG) ou licenciamento. Registro de extração fica de fora (uso em obra pública).
 // "Sem CFEM" = nenhum recolhimento com o número do processo nos 3 últimos anos completos da base da ANM.
@@ -1902,7 +1933,7 @@ async function painelScf(){const el=$('#scfC');if(!el)return;
   $('#scfBt').onclick=()=>{ligarScf(!F.scf)}}
 
 // ================= consulta no endereço (link com filtros) =================
-const QK=['q','reg','mun','fase','sub','uso','tit','a1','a2','ord','scf'];
+const QK=['q','reg','mun','fase','sub','uso','tit','a1','a2','ord','scf','eta'];
 function consultaQS(){const u=new URLSearchParams();
   QK.forEach(k=>{if(F[k]&&!(k==='ord'&&F[k]==='rec'))u.set(k,F[k])});if(LANG!=='pt')u.set('lang',LANG);
   if(AREA){if(AREA.t==='r')u.set('raio',[AREA.lat.toFixed(5),AREA.lon.toFixed(5),AREA.km].join(','));
@@ -1917,6 +1948,7 @@ function lerConsultaURL(){const u=new URLSearchParams(location.search);
 function descreverConsulta(){const d=[];
   for(const k of ['q','reg','mun','fase','sub','uso','tit'])if(F[k])d.push(`${NOMES[k]}: ${['mun','tit','q','reg'].includes(k)?F[k]:cap(F[k])}`);
   if(F.a1||F.a2)d.push(`Ano: ${F.a1||'…'} a ${F.a2||'…'}`);
+  if(F.eta)d.push(`Etapa: ${etaNome(F.eta)}`);
   if(F.scf&&CFEM)d.push(`Só títulos de lavra sem CFEM em ${scfJanela()}`);
   if(AREA)d.push(AREA.t==='r'?`Área: raio de ${String(AREA.km).replace('.',',')} km a partir de ${AREA.lat.toFixed(5)}, ${AREA.lon.toFixed(5)}`:AREA.t==='f'?`Área do arquivo ${AREA.nome} (${AREA.polys.length} polígono(s))`:`Área desenhada no mapa (${AREA.pts.length} vértices)`);
   return d.length?d.join(' · '):'Todos os processos'}
