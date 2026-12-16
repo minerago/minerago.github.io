@@ -602,6 +602,8 @@ body.imp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .cols.cf i{background:#d99a12}.cols.cf .parc i{background:repeating-linear-gradient(45deg,#d99a12 0 4px,#f3d79a 4px 8px)}
 .cfem .hr{grid-template-columns:minmax(0,1fr) 92px 0}
 .hr.nc{cursor:default}.hr.nc:hover{background:none}
+#ficha .resumo{background:#eef6f2;border:1px solid #cfe3da;border-radius:10px;padding:10px 13px;margin:12px 0 4px;font-size:14px;line-height:1.5}#ficha .resumo h3{font-size:14.5px;margin:0 0 4px}#ficha .resumo p{margin:0 0 7px}#ficha .resumo .fonte{font-size:12px;color:var(--mut);margin:6px 0 0}#ficha .resumo .btn{min-height:34px;padding:4px 12px;font-size:13px;margin:2px 6px 0 0}
+body.contraste #ficha .resumo{background:#000;border-color:#fff}
 .cfem.lic{border-left-color:#3f9a82}.cols.lc i{background:#3f9a82}.cols.lc .sd i{height:100%;background:repeating-linear-gradient(45deg,#c9cfcb 0 3px,transparent 3px 8px)}
 .lictw{overflow-x:auto;margin-top:8px;border:1px solid var(--line);border-radius:10px}.lictw:focus-visible{outline:3px solid #1d6fd6;outline-offset:2px}
 .lict{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}.lict th,.lict td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}.lict th{color:var(--mut);font-weight:600;background:var(--soft);white-space:nowrap}.lict tr:last-child td{border-bottom:0}.lict td small{display:block;color:var(--mut)}
@@ -1200,6 +1202,7 @@ function abrir(pid,voar){
    <button class="btn" id="fechar">‹ Voltar</button>
    <div style="margin-top:16px">${tag(p.fase)}</div>
    <h2>${esc(p.p)}</h2><div class="tit">${esc(p.tit)}</div>
+   <section class="resumo" id="resumo" aria-labelledby="resT" data-notr><h3 id="resT">${T3('Resumo do processo','Right summary','Resumen del proceso')}</h3><p class="tip">${T3('Montando o resumo…','Building the summary…','Armando el resumen…')}</p></section>
    <dl>
     <dt>Substância</dt><dd>${esc(cap(p.subs))}</dd>
     <dt>Uso</dt><dd>${esc(cap(p.uso))}</dd>
@@ -1235,7 +1238,7 @@ function abrir(pid,voar){
    <p style="color:var(--mut);font-size:13px;margin-top:16px">Dados do SIGMINE de ${dataBR(META.atualizado)}. Confira a situação atual no Cadastro Mineiro da ANM.</p>`;
   $('#scroll').scrollTop=0;$('#aside').classList.add('lock');$('#ficha').classList.add('on');$('#ficha').scrollTop=0;
   if(innerWidth<=900)scrollTo(0,0);
-  $('#fechar').onclick=fechar;restricoesFicha(p.p);cfemFicha(p.p);licFicha(p.p);
+  $('#fechar').onclick=fechar;restricoesFicha(p.p);cfemFicha(p.p);licFicha(p.p);resumoFicha(p);
   {const h=$('#ficha h2');h.tabIndex=-1;if(eraSalvar)$('#bSalvar').focus();else if(!dentroFicha||true)h.focus({preventScroll:true})}
   $('#bSalvar').onclick=()=>{if(salvos[p.p])delete salvos[p.p];else salvos[p.p]={fase:p.fase,em:new Date().toLocaleDateString(LOC)};guardar();abrir(p.p)};
   $('#bTit').onclick=()=>{fechar();aba('explorar');F.tit=p.tit;aplicar(true)};
@@ -1764,6 +1767,74 @@ async function licFicha(pid){const el=$('#licF');if(!el)return;
   document.addEventListener('focusin',e=>{const b=e.target.closest&&e.target.closest('.hr');b?mostrar(b):esconder()});
   document.addEventListener('focusout',esconder);addEventListener('scroll',esconder,true);
   document.addEventListener('keydown',e=>{if(e.key==='Escape')esconder()})})();
+
+// ================= resumo automático do processo (ficha) =================
+const FASE_EXPL={
+ 'REQUERIMENTO DE PESQUISA':['pedido de autorização para pesquisar a área; ainda não pode extrair minério','application for an exploration permit; no extraction allowed yet','pedido de autorización para investigar el área; todavía no puede extraer mineral'],
+ 'AUTORIZAÇÃO DE PESQUISA':['pode pesquisar a área, mas ainda não pode explorar o minério comercialmente','exploration is allowed, but not commercial mining','puede investigar el área, pero aún no puede explotar el mineral comercialmente'],
+ 'DIREITO DE REQUERER A LAVRA':['a pesquisa foi aprovada e o titular tem prazo para pedir a concessão de lavra','exploration report approved; the holder may apply for a mining concession','la investigación fue aprobada y el titular tiene plazo para pedir la concesión de explotación'],
+ 'REQUERIMENTO DE LAVRA':['pedido de concessão de lavra em análise na ANM','mining concession application under review by ANM','pedido de concesión de explotación en análisis en la ANM'],
+ 'CONCESSÃO DE LAVRA':['título que autoriza explorar a mina','title that allows mining','título que autoriza explotar la mina'],
+ 'REQUERIMENTO DE LICENCIAMENTO':['pedido de registro de licença para minerais de uso imediato na construção (areia, brita, argila…)','application for a licence regime (construction materials)','pedido de registro de licencia para minerales de construcción (arena, grava, arcilla…)'],
+ 'LICENCIAMENTO':['registro de licença: permite extrair minerais de uso imediato na construção','licence regime: allows extraction of construction materials','registro de licencia: permite extraer minerales de construcción'],
+ 'REQUERIMENTO DE LAVRA GARIMPEIRA':['pedido de permissão de lavra garimpeira em análise','application for a small-scale mining permit','pedido de permiso de minería artesanal en análisis'],
+ 'LAVRA GARIMPEIRA':['permissão de lavra garimpeira (PLG) concedida','small-scale mining permit (PLG) granted','permiso de minería artesanal (PLG) concedido'],
+ 'REQUERIMENTO DE REGISTRO DE EXTRAÇÃO':['pedido de registro de extração (uso em obras públicas)','application for an extraction registry (public works)','pedido de registro de extracción (obras públicas)'],
+ 'REGISTRO DE EXTRAÇÃO':['registro de extração para obras públicas','extraction registry for public works','registro de extracción para obras públicas'],
+ 'DISPONIBILIDADE':['área que voltou para a ANM e pode ser oferecida em leilão','area returned to ANM, available for public offer','área que volvió a la ANM y puede ofrecerse en subasta'],
+ 'APTO PARA DISPONIBILIDADE':['área prestes a ficar disponível para oferta pela ANM','area about to become available for public offer','área a punto de quedar disponible para oferta por la ANM']};
+async function resumoFicha(p){const el=$('#resumo');if(!el)return;
+  await Promise.allSettled([RESTR?0:json('data/restricoes.json').then(d=>{RESTR=d}),carregarCfem(),carregarLic()]);
+  if($('#resumo')!==el)return;
+  const nf=x=>Number(x).toLocaleString(LOC,{maximumFractionDigits:1}),tr=x=>LANG==='pt'?x:(trTxt(x)||x),fase=tr(cap(p.fase)),subs=tr(cap(p.subs)),ex=FASE_EXPL[p.fase];
+  const P=[],TXT=[];const add=(html,txt)=>{P.push(html);TXT.push(txt)};
+  // 1. situação na ANM
+  const muns=p.mun.join(', ')||'–',reg=p._r.join(', ');
+  let a=T3(`Na ANM (SIGMINE), o processo está na fase de <b>${esc(fase)}</b>${ex?' ('+esc(T3(...ex))+')':''}, com <b>${esc(p.tit)}</b> como titular. Substância: ${esc(subs)}; área de ${fmt2(p.area)} ha em ${esc(muns)}${reg?' ('+esc(reg)+')':''}; protocolado em ${esc(p.ano)}.`,
+    `At ANM (SIGMINE), the right is in the <b>${esc(fase)}</b> phase${ex?' ('+esc(T3(...ex))+')':''}, held by <b>${esc(p.tit)}</b>. Substance: ${esc(subs)}; ${fmt2(p.area)} ha in ${esc(muns)}${reg?' ('+esc(reg)+')':''}; filed in ${esc(p.ano)}.`,
+    `En la ANM (SIGMINE), el proceso está en la fase de <b>${esc(fase)}</b>${ex?' ('+esc(T3(...ex))+')':''}, con <b>${esc(p.tit)}</b> como titular. Sustancia: ${esc(subs)}; área de ${fmt2(p.area)} ha en ${esc(muns)}${reg?' ('+esc(reg)+')':''}; protocolado en ${esc(p.ano)}.`);
+  const evm=String(p.ev||'').match(/^(\d+)\s*-\s*(.*)$/);
+  if(p.ev)a+=' '+T3('Último evento registrado: ','Latest recorded event: ','Último evento registrado: ')+`<b>${esc(evm?evm[2]:p.ev)}</b>${evm?' ('+T3('código','code','código')+' '+esc(evm[1])+')':''}.`;
+  add(a,a);
+  // 2. mina declarada / remineralizador
+  const ms=MINAPROC[p.p]||[];
+  if(ms.length){const t=T3(`Está ligado à mina declarada <b>${esc(ms.map(m=>m.properties.nome).join(', '))}</b> (RAL 2025).`,`Linked to the declared mine <b>${esc(ms.map(m=>m.properties.nome).join(', '))}</b> (RAL 2025).`,`Está vinculado a la mina declarada <b>${esc(ms.map(m=>m.properties.nome).join(', '))}</b> (RAL 2025).`);add(t,t)}
+  // 3. CFEM
+  if(CFEM){const d=CFEM.proc[p.p];
+    if(d){const anos=Object.keys(d).sort(),tot=anos.reduce((s,k)=>s+d[k],0),u=anos[anos.length-1];
+      const t=T3(`CFEM: recolheu ${fmtRc(tot)} desde ${anos[0]}; o último ano com recolhimento foi ${u} (${fmtRc(d[u])}).`,`CFEM: paid ${fmtRc(tot)} since ${anos[0]}; last year with payments: ${u} (${fmtRc(d[u])}).`,`CFEM: recaudó ${fmtRc(tot)} desde ${anos[0]}; el último año con pagos fue ${u} (${fmtRc(d[u])}).`);add(t,t)}
+    else{const t=T3(`CFEM: nenhum recolhimento com este número desde ${CFEM.meta.ano_detalhe}.`,`CFEM: no payment under this number since ${CFEM.meta.ano_detalhe}.`,`CFEM: ningún pago con este número desde ${CFEM.meta.ano_detalhe}.`);add(t,t)}}
+  // 4. licença ambiental (SEMAD)
+  if(LIC){const ls=LIC.porProc[p.p]||[];
+    if(ls.length){const i=ls[0];const t=T3(`Licença ambiental: a SEMAD emitiu <b>${esc(i.tipo)}</b> nº ${esc(i.n)} em ${dBR(i.em)}, válida até ${dBR(i.val)} (${esc(licSit(i))}), citando este processo${ls.length>1?` (e mais ${ls.length-1})`:''}.`,
+        `Environmental licence: SEMAD issued <b>${esc(i.tipo)}</b> no. ${esc(i.n)} on ${dBR(i.em)}, valid until ${dBR(i.val)} (${esc(licSit(i))}), quoting this right${ls.length>1?` (and ${ls.length-1} more)`:''}.`,
+        `Licencia ambiental: la SEMAD emitió <b>${esc(i.tipo)}</b> nº ${esc(i.n)} el ${dBR(i.em)}, válida hasta ${dBR(i.val)} (${esc(licSit(i))}), citando este proceso${ls.length>1?` (y ${ls.length-1} más)`:''}.`);add(t,t.replace(/<[^>]+>/g,''))}
+    else{const mset=new Set(p.mun.map(norm)),tn=norm(p.tit),mesmo=LIC.itens.filter(i=>i._t===tn&&mset.has(norm(i._m)));
+      let t;
+      if(mesmo.length)t=T3(`Licença ambiental: nenhuma licença da SEMAD emitida desde jan/2025 cita este número, mas há <b>${mesmo.length}</b> licença${mesmo.length>1?'s':''} de mineração em nome do mesmo titular em ${esc(muns)} (${mesmo.slice(0,3).map(i=>esc(i.tipo)+', '+dBR(i.em)).join('; ')}). Confira se se refere${mesmo.length>1?'m':''} a este processo.`,
+        `Environmental licence: no SEMAD licence issued since Jan 2025 quotes this number, but there ${mesmo.length>1?'are':'is'} <b>${mesmo.length}</b> mining licence${mesmo.length>1?'s':''} in the same holder's name in ${esc(muns)} (${mesmo.slice(0,3).map(i=>esc(i.tipo)+', '+dBR(i.em)).join('; ')}). Check whether ${mesmo.length>1?'they refer':'it refers'} to this right.`,
+        `Licencia ambiental: ninguna licencia de la SEMAD emitida desde ene/2025 cita este número, pero hay <b>${mesmo.length}</b> licencia${mesmo.length>1?'s':''} minera${mesmo.length>1?'s':''} a nombre del mismo titular en ${esc(muns)} (${mesmo.slice(0,3).map(i=>esc(i.tipo)+', '+dBR(i.em)).join('; ')}). Verifique si corresponde${mesmo.length>1?'n':''} a este proceso.`);
+      else t=T3(`Licença ambiental: não há licença de mineração emitida pela SEMAD desde jan/2025 que cite este processo ou que esteja em nome deste titular em ${esc(muns)}. Licenças anteriores a 2025 e pedidos em análise não estão nos dados abertos; para confirmar, consulte a Transparência Ambiental da SEMAD.`,
+        `Environmental licence: no mining licence issued by SEMAD since Jan 2025 quotes this right or is in this holder's name in ${esc(muns)}. Licences before 2025 and pending applications are not in the open data; to confirm, check SEMAD's Environmental Transparency portal.`,
+        `Licencia ambiental: no hay licencia minera emitida por la SEMAD desde ene/2025 que cite este proceso o que esté a nombre de este titular en ${esc(muns)}. Las licencias anteriores a 2025 y las solicitudes en análisis no están en los datos abiertos; para confirmar, consulte la Transparencia Ambiental de la SEMAD.`);
+      add(t,t.replace(/<[^>]+>/g,''))}}
+  // 5. restrições
+  if(RESTR){const it=RESTR.r[p.p]||[],sob=it.filter(r=>r[3]==null&&r[0]!=='cav'&&r[0]!=='sit'),perto=it.filter(r=>r[3]!=null),cs=it.filter(r=>r[0]==='cav'||r[0]==='sit');
+    const nome=r=>bonito(RESTR.n[r[0]][r[1]])+' ('+(r[2]>=99.95?T3('toda a área','whole area','toda el área'):nf(r[2])+'%')+')';
+    let t;
+    if(!it.length)t=T3('Restrições: nenhuma sobreposição com unidades de conservação, terras indígenas, quilombolas, bloqueios ou outras áreas mapeadas.','Restrictions: no overlap with protected areas, indigenous lands, quilombola territories, blocks or other mapped areas.','Restricciones: ninguna superposición con unidades de conservación, tierras indígenas, quilombolas, bloqueos u otras áreas mapeadas.');
+    else t=(sob.length?T3('Restrições: sobrepõe ','Restrictions: overlaps ','Restricciones: se superpone a ')+sob.slice(0,3).map(nome).join('; ')+(sob.length>3?T3(` e mais ${sob.length-3}`,` and ${sob.length-3} more`,` y ${sob.length-3} más`):'')+'.':T3('Restrições: sem sobreposição direta.','Restrictions: no direct overlap.','Restricciones: sin superposición directa.'))
+      +(perto.length?' '+T3(`${perto.length} área${perto.length>1?'s':''} sensível${perto.length>1?'is':''} nas proximidades.`,`${perto.length} sensitive area${perto.length>1?'s':''} nearby.`,`${perto.length} área${perto.length>1?'s':''} sensible${perto.length>1?'s':''} cerca.`):'')
+      +(cs.length?' '+T3('Há cavernas ou sítios arqueológicos próximos.','Caves or archaeological sites nearby.','Hay cuevas o sitios arqueológicos cerca.'):'');
+    add(esc(t),t)}
+  const hoje=dataBR(META.atualizado);
+  const fonte=T3(`Resumo automático com dados abertos da ANM (SIGMINE de ${hoje}, CFEM), da SEMAD (licenças emitidas desde jan/2025) e cruzamentos do Minera GO. Não inclui pedidos protocolados que ainda não constam no Cadastro Mineiro, documentos internos dos processos nem licenças antigas: para decisões, confirme no Cadastro Mineiro da ANM e na SEMAD.`,
+    `Automatic summary from ANM open data (SIGMINE of ${hoje}, CFEM), SEMAD (licences issued since Jan 2025) and Minera GO overlays. It does not include filings not yet in the Cadastro Mineiro, internal case documents or older licences: for decisions, confirm with ANM's Cadastro Mineiro and SEMAD.`,
+    `Resumen automático con datos abiertos de la ANM (SIGMINE del ${hoje}, CFEM), de la SEMAD (licencias emitidas desde ene/2025) y cruces del Minera GO. No incluye solicitudes que aún no constan en el Cadastro Mineiro, documentos internos de los procesos ni licencias antiguas: para decisiones, confirme en el Cadastro Mineiro de la ANM y en la SEMAD.`);
+  el.innerHTML=`<h3 id="resT">${T3('Resumo do processo','Right summary','Resumen del proceso')}</h3>${P.map(h=>`<p>${h}</p>`).join('')}
+   <button class="btn" id="bResumo">${T3('Copiar resumo','Copy summary','Copiar resumen')}</button><a class="btn" href="https://www.gov.br/anm/pt-br/assuntos/acesso-a-sistemas/cadastro-mineiro-1" target="_blank" rel="noopener">${T3('Cadastro Mineiro (ANM)','Cadastro Mineiro (ANM)','Cadastro Mineiro (ANM)')}</a><a class="btn" href="https://portal.meioambiente.go.gov.br/transparencia-web/informacoes" target="_blank" rel="noopener">${T3('Transparência Ambiental (SEMAD)','Environmental Transparency (SEMAD)','Transparencia Ambiental (SEMAD)')}</a>
+   <p class="fonte">${esc(fonte)}</p>`;
+  $('#bResumo').onclick=()=>copiar(`${T3('Processo','Right','Proceso')} ${p.p}\n\n`+TXT.map(t=>t.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'")).join('\n\n')+`\n\n${BASE_URL}${LANG!=='pt'?'?lang='+LANG:''}#p-${p._d}\n${fonte}`)}
 
 // ================= consulta no endereço (link com filtros) =================
 const QK=['q','reg','mun','fase','sub','uso','tit','a1','a2','ord'];
