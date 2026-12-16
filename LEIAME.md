@@ -71,3 +71,18 @@ python scripts/camadas.py --remin pasta_remineralizadores --rodo pasta_rodovias 
 ```
 
 Pode passar só a camada que mudou. Cores oficiais usadas: fases = legenda do SIGMINE (ANM); minas = camada Mina da ANM; geologia = arquivos de estilo (.qml) do SGB/CPRM; rodovias = arquivo SRE da GOINFRA; regiões = mapa oficial do IMB.
+
+## Acessibilidade
+
+O site segue o eMAG e o WCAG 2.1 AA: barra com atalhos Alt+1 (conteúdo), Alt+2 (menu), Alt+3 (busca) e Alt+4 (mapa), alto contraste, aumento de texto, VLibras (só fora de iframes de terceiros) e página "Acessibilidade". Para conferir depois de mudanças, rode o axe-core (por exemplo, a extensão axe DevTools) na página inicial e na ficha de um processo.
+
+## Contador de visitas (GoatCounter)
+
+O site conta visitas sem cookies e sem guardar IP (LGPD). Para ligar: crie uma conta gratuita em https://www.goatcounter.com com o código desejado (por exemplo `minerago`) e preencha `const CONTADOR='minerago';` no `index.html`. Os números ficam em https://minerago.goatcounter.com.
+
+## Funções da consulta
+
+- **Baixar planilha (Excel)**: baixa os processos filtrados, com restrições, numa planilha .xlsx (biblioteca SheetJS, carregada só quando o botão é usado).
+- **Copiar link desta consulta**: os filtros ficam no endereço (`?sub=FOSFATO&reg=Sudoeste+Goiano`, `raio=lat,lon,km`, `area=lat,lon;lat,lon;...`).
+- **Buscar por área**: raio a partir de um ponto ou área desenhada no mapa.
+- **Imprimir / salvar PDF**: na ficha do processo.

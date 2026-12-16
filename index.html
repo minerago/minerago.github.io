@@ -14,6 +14,7 @@
 :root{color-scheme:light;--bg:light-dark(#ffffff,#101815);--ink:light-dark(#1b2a26,#e5ece9);--mut:light-dark(#5e6b67,#97a5a0);--line:light-dark(#e1e5e2,#24302c);--soft:light-dark(#f5f6f4,#151f1c);--grey:light-dark(#eceeeb,#1a2521);--top:#173c34;--g1:light-dark(#24574a,#5fb39a);--g2:light-dark(#e6f0ec,#1b302a);--map:light-dark(#e9ede6,#0f1a17);--land:light-dark(#dfe8dc,#16251f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
 h1,h2,h3{line-height:1.15;margin:0;letter-spacing:-.015em}
@@ -21,6 +22,15 @@ button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid #5fb39a;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body.contraste{--bg:#000;--ink:#fff;--mut:#fff;--line:#fff;--soft:#000;--grey:#000;--g1:#ffeb3b;--g2:#000;--top:#000}
+body.contraste header,body.contraste .acbar{background:#000;border-bottom:1px solid #fff}
+body.contraste a{color:#ffeb3b!important}
+body.contraste :focus-visible{outline-color:#ffeb3b}
+body.contraste .btn,body.contraste .item,body.contraste .in,body.contraste select,body.contraste .box,body.contraste .chip,body.contraste .tabs,body.contraste .tabs button,body.contraste .leg,body.contraste .cpb,body.contraste .cpp,body.contraste .cp,body.contraste #sug,body.contraste #sug button,body.contraste .toast,body.contraste .leaflet-popup-content-wrapper,body.contraste .leaflet-popup-tip,body.contraste .leaflet-bar a,body.contraste .gu,body.contraste .rs .rl,body.contraste #ficha,body.contraste .bar0,body.contraste .status,body.contraste .coord{background:#000!important;color:#fff!important;border-color:#fff!important}
+body.contraste .btn.pri,body.contraste nav button[aria-current=true],body.contraste .tabs button[aria-selected=true]{background:#ffeb3b!important;color:#000!important}
+body.contraste .item:hover,body.contraste .btn:hover,body.contraste .rs .rl:hover{outline:2px solid #ffeb3b}
+body.contraste .src,body.contraste small,body.contraste .sub,body.contraste dt{color:#fff!important}
+body.contraste .brand h1 b{color:#ffeb3b}
 </style>
 </head>
 <body>
@@ -32,16 +42,45 @@ header{background:var(--top);color:#eef4f1;display:flex;align-items:center;gap:1
 .logo{width:42px;height:42px;flex:none;filter:drop-shadow(0 1px 2px #0005)}
 .brand .uf{border-left:1px solid #ffffff30;padding-left:12px;font-size:14px;color:#cfe0d9;font-weight:500}
 nav{display:flex;gap:4px;flex-wrap:wrap}
+.govh{display:flex;align-items:center;flex:none;margin-left:10px;padding:4px 0 4px 16px;border-left:1px solid #ffffff30;border-radius:0}
+.govh img{width:auto;display:block}
+.govh img{height:50px}
+@media(max-width:1200px){.govh{order:1}nav{order:2;width:100%}}
+@media(max-width:700px){.govh img{height:34px}}
+@media(max-width:480px){.brand .uf{display:none}.govh{padding:2px 0 2px 10px;margin-left:6px}.govh img{height:34px}}
 nav button{background:none;border:0;color:#d7e4df;padding:10px 14px;border-radius:9px;min-height:44px;font-weight:600;font-size:14px}
 nav button[aria-current=true]{background:#24574a;color:#fff}
 nav .ct{background:#8fd1b5;color:#173c34;border-radius:9px;padding:0 6px;font-size:12px;margin-left:6px}
 </style>
+<style>
+.acbar{background:#0f2a24;color:#cfe0d9;font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;padding:2px 14px}
+.acbar a,.acbar button{color:#eef4f1;background:none;border:0;padding:5px 8px;border-radius:6px;font-size:13px;text-decoration:none;min-height:30px;display:inline-flex;align-items:center;gap:5px}
+.acbar a:hover,.acbar button:hover{background:#ffffff1a;text-decoration:underline}
+.acbar kbd{font:600 11px/1 Inter,sans-serif;border:1px solid #ffffff55;border-radius:4px;padding:2px 4px}
+.acbar .sp{flex:1}
+.acbar button[aria-pressed=true]{background:#f9b233;color:#111}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:root{--z:1}
+header,aside,#leg,.cp{zoom:var(--z)}
+@media(max-width:600px){.acbar .lk{display:none}}
+</style>
+<div class="acbar" role="navigation" aria-label="Acessibilidade">
+  <a href="#conteudo" class="lk" accesskey="1" data-ir="conteudo">Ir para o conteúdo <kbd>1</kbd></a>
+  <a href="#nav" class="lk" accesskey="2" data-ir="menu">Ir para o menu <kbd>2</kbd></a>
+  <a href="#q" class="lk" accesskey="3" data-ir="busca">Ir para a busca <kbd>3</kbd></a>
+  <a href="#map" class="lk" accesskey="4" data-ir="mapa">Ir para o mapa <kbd>4</kbd></a>
+  <span class="sp"></span>
+  <button type="button" id="acAcess">Acessibilidade</button>
+  <button type="button" id="acContr" aria-pressed="false">Alto contraste</button>
+  <button type="button" id="acMenos">A−<span class="sr"> diminuir o texto</span></button>
+  <button type="button" id="acMais">A+<span class="sr"> aumentar o texto</span></button>
+</div>
 <header>
   <div class="brand">
     <svg class="logo" viewBox="-4 -4 107 108" aria-hidden="true"><path d="M0.0 86.6L2.9 84.1L2.0 83.3L3.5 78.6L10.4 76.2L9.7 75.7L10.6 74.4L8.4 72.1L8.6 70.9L6.1 70.0L7.5 69.4L9.4 69.6L10.8 71.0L12.2 70.6L11.1 69.2L6.6 68.5L4.9 64.3L2.0 63.3L1.9 61.4L3.5 59.7L3.2 59.1L5.1 57.6L3.9 55.2L5.8 54.4L6.2 52.7L9.0 51.7L10.0 49.2L15.3 48.3L17.0 45.6L16.7 44.2L17.8 43.5L18.5 39.2L20.1 37.6L22.9 36.3L24.2 37.2L26.5 35.5L28.2 30.0L28.0 26.7L28.8 24.2L30.0 23.6L29.5 18.8L32.4 14.7L33.5 12.0L33.4 8.5L34.3 8.2L35.0 4.4L35.6 4.1L35.5 3.6L37.2 1.6L39.7 0.0L37.5 4.0L37.6 6.2L43.0 8.0L50.6 12.3L52.5 6.9L54.1 5.6L54.7 7.1L56.2 7.9L57.8 5.8L59.6 8.4L61.4 9.4L61.6 13.0L62.7 10.3L63.7 12.6L67.4 10.6L67.6 12.8L69.0 11.8L70.4 12.9L72.4 12.9L74.4 15.1L75.2 13.7L75.0 10.0L77.2 11.1L78.0 12.6L78.7 11.7L80.0 12.2L80.8 11.2L82.8 11.1L87.5 8.1L91.6 8.1L92.2 6.0L92.9 8.4L96.4 7.4L93.5 9.9L94.1 13.4L97.5 12.4L94.6 14.6L94.7 16.4L95.8 16.8L94.4 18.2L94.3 21.8L95.1 22.8L94.3 24.0L97.2 25.3L99.3 27.9L97.8 28.5L98.4 30.2L97.7 32.1L95.8 31.9L92.7 28.9L92.9 30.8L91.2 31.6L90.1 33.7L90.8 37.5L89.0 37.9L86.4 36.8L85.0 37.5L85.5 38.2L84.8 39.9L86.3 41.3L84.7 44.5L86.0 45.4L86.6 49.1L82.7 50.2L82.1 49.7L79.5 51.3L78.6 49.1L79.5 45.0L78.1 43.7L67.1 43.7L67.0 47.1L65.9 48.5L66.0 51.5L79.6 51.5L79.4 54.2L77.5 57.9L80.4 60.1L82.2 64.6L79.0 67.2L77.8 69.7L76.8 69.5L76.4 71.1L77.0 72.2L79.3 72.2L80.2 73.4L78.7 76.5L80.0 79.7L76.0 81.8L75.2 83.6L70.5 85.9L66.2 83.6L65.6 84.3L62.0 83.5L58.4 84.2L56.7 83.2L54.7 84.8L52.9 84.7L50.3 88.0L48.3 85.8L44.8 87.9L41.3 87.4L40.6 88.4L37.4 88.7L34.6 92.1L34.1 94.5L32.2 95.0L30.3 97.0L29.4 98.9L29.9 100.0L26.4 97.3L21.7 95.3L18.4 94.9L14.4 92.5L12.4 92.3L11.0 90.8L8.9 90.6L7.3 88.6L1.7 88.3Z" fill="#000" opacity=".25" transform="translate(1.5 2.5)"/><path d="M10.2 50.2L10.2 50.1L9.9 49.5L9.4 50.6Z" fill="#a0703c"/><path d="M10.2 89.9L7.6 89.0L8.9 90.6L9.9 90.7ZM0.2 86.5L0.0 86.6L1.7 88.3L6.3 88.6Z" fill="#20b2aa"/><path d="M8.7 69.5L7.5 69.4L6.1 70.0L8.4 70.8ZM10.7 61.5L3.4 58.9L3.2 59.1L3.5 59.7L1.9 61.4L2.0 63.3L4.9 64.3L6.6 68.5L8.8 68.8Z" fill="#f4c430"/><path d="M11.8 89.8L10.2 89.9L9.9 90.7L11.0 90.8L12.4 92.3L12.8 92.3Z" fill="#f4c430"/><path d="M6.3 88.6L7.3 88.6L7.6 89.0L10.2 89.9L11.8 89.8L16.9 86.0L17.3 81.3L14.4 77.6L8.5 72.1L8.4 72.0L8.4 72.1L10.6 74.4L9.7 75.7L10.4 76.2L3.5 78.6L2.0 83.3L2.9 84.1L0.2 86.5Z" fill="#f08a24"/><path d="M10.2 50.1L11.9 48.9L10.0 49.2L9.9 49.5ZM17.4 44.8L17.2 44.0L16.7 44.2L16.9 45.2Z" fill="#8cc63f"/><path d="M9.4 50.6L9.0 51.7L6.2 52.7L5.8 54.4L3.9 55.2L5.1 57.6L3.4 58.9L10.7 61.5L16.1 57.9L10.2 50.2Z" fill="#e63b2e"/><path d="M10.7 61.5L8.8 68.8L11.1 69.2L11.9 70.1L19.2 65.9L19.7 65.1L17.1 58.4L16.1 57.9ZM8.4 70.8L8.6 70.9L8.4 72.0L8.5 72.1L10.7 70.8L9.4 69.6L8.7 69.5Z" fill="#b07cc6"/><path d="M10.2 50.2L16.1 57.9L17.1 58.4L28.5 51.0L27.2 47.0L17.4 44.8L16.9 45.2L17.0 45.6L15.3 48.3L11.9 48.9L10.2 50.1Z" fill="#ffd966"/><path d="M17.4 44.8L27.2 47.0L31.7 34.7L29.5 33.3L27.2 33.3L26.5 35.5L24.2 37.2L22.9 36.3L20.1 37.6L18.5 39.2L17.8 43.5L17.2 44.0Z" fill="#f08a24"/><path d="M12.8 92.3L14.4 92.5L18.4 94.9L21.7 95.3L26.4 97.3L29.9 100.0L29.8 99.9L23.2 89.0L16.9 86.0L11.8 89.8Z" fill="#f7a8b8"/><path d="M29.5 33.3L28.2 29.9L28.2 30.0L27.2 33.3Z" fill="#e63b2e"/><path d="M14.4 77.6L20.2 69.9L19.2 65.9L11.9 70.1L12.2 70.6L10.8 71.0L10.7 70.8L8.5 72.1Z" fill="#f08a24"/><path d="M20.2 69.9L24.0 76.5L35.5 74.7L37.3 72.2L36.3 66.1L36.1 65.8L19.7 65.1L19.2 65.9Z" fill="#a0703c"/><path d="M17.3 81.3L24.0 76.5L20.2 69.9L14.4 77.6Z" fill="#e63b2e"/><path d="M19.7 65.1L36.1 65.8L34.1 55.8L28.5 51.0L17.1 58.4Z" fill="#e7d27a"/><path d="M59.4 82.7L58.1 84.0L58.4 84.2L60.8 83.7Z" fill="#5aa469"/><path d="M16.9 86.0L23.2 89.0L35.0 80.0L35.5 74.7L24.0 76.5L17.3 81.3Z" fill="#5aa469"/><path d="M29.8 99.9L29.4 98.9L30.3 97.0L32.2 95.0L34.1 94.5L34.6 92.1L37.4 88.7L37.7 88.7L35.0 80.0L23.2 89.0Z" fill="#b07cc6"/><path d="M29.5 33.3L31.7 34.7L35.5 33.8L40.3 19.8L34.2 14.7L32.2 14.9L29.5 18.8L30.0 23.6L28.8 24.2L28.0 26.7L28.2 29.9Z" fill="#ffd966"/><path d="M28.5 51.0L34.1 55.8L46.3 46.6L46.0 38.9L35.5 33.8L31.7 34.7L27.2 47.0Z" fill="#f08a24"/><path d="M35.0 80.0L37.7 88.7L40.6 88.4L41.3 87.4L44.8 87.9L48.3 85.8L49.4 87.1L50.3 76.4L37.3 72.2L35.5 74.7Z" fill="#ffd966"/><path d="M34.2 14.7L37.5 1.4L37.2 1.6L35.5 3.6L35.6 4.1L35.0 4.4L34.3 8.2L33.4 8.5L33.5 12.0L32.4 14.7L32.2 14.9Z" fill="#f4c430"/><path d="M51.1 17.6L53.3 18.3L61.7 15.1L61.1 9.2L59.6 8.4L57.8 5.8L56.2 7.9L54.7 7.1L54.1 5.6L52.5 6.9L50.6 12.3L48.4 11.1Z" fill="#f4c430"/><path d="M36.3 66.1L45.3 62.0L50.9 51.0L46.3 46.6L34.1 55.8L36.1 65.8Z" fill="#a0703c"/><path d="M40.3 19.8L51.1 17.6L48.4 11.1L43.0 8.0L37.6 6.2L37.5 4.0L39.7 0.0L37.5 1.4L34.2 14.7Z" fill="#e63b2e"/><path d="M35.5 33.8L46.0 38.9L51.5 35.6L53.3 19.6L53.3 18.3L51.1 17.6L40.3 19.8Z" fill="#5aa469"/><path d="M49.4 87.1L50.3 88.0L52.9 84.7L54.7 84.8L56.7 83.2L58.1 84.0L59.4 82.7L53.3 75.5L50.3 76.4Z" fill="#8cc63f"/><path d="M45.3 62.0L47.2 62.2L57.7 60.0L58.9 53.9L50.9 51.0Z" fill="#f4c430"/><path d="M37.3 72.2L50.3 76.4L53.3 75.5L57.6 71.2L47.2 62.2L45.3 62.0L36.3 66.1Z" fill="#f4c430"/><path d="M58.9 53.9L65.9 50.0L65.9 48.5L66.9 47.2L65.0 38.9L51.5 35.6L46.0 38.9L46.3 46.6L50.9 51.0Z" fill="#ffd966"/><path d="M59.4 82.7L60.8 83.7L62.0 83.5L65.6 84.3L66.2 83.6L69.6 85.4L75.5 81.1L71.5 71.5L59.5 69.9L57.6 71.2L53.3 75.5Z" fill="#e7d27a"/><path d="M57.6 71.2L59.5 69.9L57.7 60.0L47.2 62.2Z" fill="#f7a8b8"/><path d="M61.7 15.1L66.5 16.6L71.4 12.9L70.4 12.9L69.0 11.8L67.6 12.8L67.4 10.6L63.7 12.6L62.7 10.3L61.6 13.0L61.4 9.4L61.1 9.2ZM75.2 10.1L75.0 10.0L75.1 10.2Z" fill="#a0703c"/><path d="M66.2 36.9L53.3 19.6L51.5 35.6L65.0 38.9Z" fill="#f7a8b8"/><path d="M65.0 38.9L66.9 47.2L67.0 47.1L67.1 43.7L78.1 43.7L79.5 45.0L78.6 49.1L79.5 51.2L81.4 47.2L79.6 36.8L67.2 35.7L66.2 36.9ZM75.9 53.6L79.3 51.6L79.4 51.5L71.8 51.5Z" fill="#5aa469"/><path d="M57.7 60.0L59.5 69.9L71.5 71.5L74.5 65.4L75.9 54.9L75.9 53.6L71.8 51.5L66.0 51.5L65.9 50.0L58.9 53.9Z" fill="#8cc63f"/><path d="M75.5 81.1L69.6 85.4L70.5 85.9L75.2 83.6L76.0 81.8L76.4 81.6Z" fill="#e63b2e"/><path d="M53.3 18.3L53.3 19.6L66.2 36.9L67.2 35.7L69.3 29.2L68.7 20.5L66.5 16.6L61.7 15.1Z" fill="#f08a24"/><path d="M75.5 81.1L76.4 81.6L80.0 79.7L78.7 76.5L80.2 73.4L79.3 72.2L77.0 72.2L76.4 71.1L76.8 69.5L77.8 69.7L79.0 67.2L79.8 66.6L74.5 65.4L71.5 71.5Z" fill="#f7a8b8"/><path d="M86.8 29.2L84.1 23.6L68.7 20.5L69.3 29.2L84.4 30.7Z" fill="#f7a8b8"/><path d="M84.4 30.7L79.6 36.8L81.4 47.2L84.9 44.6L84.7 44.5L86.3 41.3L84.8 39.9L85.5 38.2L85.0 37.5L86.4 36.8L89.0 37.9L90.8 37.5L90.1 33.7L91.2 31.6L91.3 31.6L91.4 31.0L86.8 29.2Z" fill="#a0703c"/><path d="M67.2 35.7L79.6 36.8L84.4 30.7L69.3 29.2Z" fill="#b07cc6"/><path d="M74.5 65.4L79.8 66.6L82.2 64.6L80.4 60.1L77.5 57.9L78.2 56.5L75.9 54.9Z" fill="#e63b2e"/><path d="M68.7 20.5L84.1 23.6L87.5 8.1L87.5 8.1L82.8 11.1L80.8 11.2L80.0 12.2L78.7 11.7L78.0 12.6L77.2 11.1L75.2 10.1L75.1 10.2L75.2 13.7L74.4 15.1L72.4 12.9L71.4 12.9L66.5 16.6Z" fill="#5aa469"/><path d="M84.1 23.6L86.8 29.2L91.4 31.0L92.8 30.5L92.7 28.9L94.0 30.1L97.9 28.9L97.8 28.5L99.3 27.9L97.2 25.3L94.3 24.0L95.1 22.8L94.3 21.8L94.4 18.2L95.8 16.8L94.7 16.4L94.6 14.6L97.5 12.4L94.1 13.4L93.5 9.9L96.4 7.4L92.9 8.4L92.2 6.0L91.6 8.1L87.5 8.1Z" fill="#f4c430"/><path d="M75.9 54.9L78.2 56.5L79.4 54.2L79.6 51.7L79.3 51.6L75.9 53.6Z" fill="#5aa469"/><path d="M81.4 47.2L79.5 51.2L79.5 51.3L82.1 49.7L82.7 50.2L86.6 49.1L86.0 45.4L84.9 44.6ZM79.3 51.6L79.6 51.7L79.6 51.5L79.4 51.5Z" fill="#5aa469"/><path d="M94.0 30.1L95.8 31.9L97.7 32.1L98.4 30.2L97.9 28.9ZM91.4 31.0L91.3 31.6L92.9 30.8L92.8 30.5Z" fill="#5aa469"/><path d="M0.0 86.6L2.9 84.1L2.0 83.3L3.5 78.6L10.4 76.2L9.7 75.7L10.6 74.4L8.4 72.1L8.6 70.9L6.1 70.0L7.5 69.4L9.4 69.6L10.8 71.0L12.2 70.6L11.1 69.2L6.6 68.5L4.9 64.3L2.0 63.3L1.9 61.4L3.5 59.7L3.2 59.1L5.1 57.6L3.9 55.2L5.8 54.4L6.2 52.7L9.0 51.7L10.0 49.2L15.3 48.3L17.0 45.6L16.7 44.2L17.8 43.5L18.5 39.2L20.1 37.6L22.9 36.3L24.2 37.2L26.5 35.5L28.2 30.0L28.0 26.7L28.8 24.2L30.0 23.6L29.5 18.8L32.4 14.7L33.5 12.0L33.4 8.5L34.3 8.2L35.0 4.4L35.6 4.1L35.5 3.6L37.2 1.6L39.7 0.0L37.5 4.0L37.6 6.2L43.0 8.0L50.6 12.3L52.5 6.9L54.1 5.6L54.7 7.1L56.2 7.9L57.8 5.8L59.6 8.4L61.4 9.4L61.6 13.0L62.7 10.3L63.7 12.6L67.4 10.6L67.6 12.8L69.0 11.8L70.4 12.9L72.4 12.9L74.4 15.1L75.2 13.7L75.0 10.0L77.2 11.1L78.0 12.6L78.7 11.7L80.0 12.2L80.8 11.2L82.8 11.1L87.5 8.1L91.6 8.1L92.2 6.0L92.9 8.4L96.4 7.4L93.5 9.9L94.1 13.4L97.5 12.4L94.6 14.6L94.7 16.4L95.8 16.8L94.4 18.2L94.3 21.8L95.1 22.8L94.3 24.0L97.2 25.3L99.3 27.9L97.8 28.5L98.4 30.2L97.7 32.1L95.8 31.9L92.7 28.9L92.9 30.8L91.2 31.6L90.1 33.7L90.8 37.5L89.0 37.9L86.4 36.8L85.0 37.5L85.5 38.2L84.8 39.9L86.3 41.3L84.7 44.5L86.0 45.4L86.6 49.1L82.7 50.2L82.1 49.7L79.5 51.3L78.6 49.1L79.5 45.0L78.1 43.7L67.1 43.7L67.0 47.1L65.9 48.5L66.0 51.5L79.6 51.5L79.4 54.2L77.5 57.9L80.4 60.1L82.2 64.6L79.0 67.2L77.8 69.7L76.8 69.5L76.4 71.1L77.0 72.2L79.3 72.2L80.2 73.4L78.7 76.5L80.0 79.7L76.0 81.8L75.2 83.6L70.5 85.9L66.2 83.6L65.6 84.3L62.0 83.5L58.4 84.2L56.7 83.2L54.7 84.8L52.9 84.7L50.3 88.0L48.3 85.8L44.8 87.9L41.3 87.4L40.6 88.4L37.4 88.7L34.6 92.1L34.1 94.5L32.2 95.0L30.3 97.0L29.4 98.9L29.9 100.0L26.4 97.3L21.7 95.3L18.4 94.9L14.4 92.5L12.4 92.3L11.0 90.8L8.9 90.6L7.3 88.6L1.7 88.3Z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>
     <h1>Minera<b>GO</b></h1><span class="uf">Goiás</span>
   </div>
-  <nav id="nav">
+  <nav id="nav" aria-label="Menu principal" tabindex="-1">
     <button data-v="explorar" aria-current="true">Explorar</button>
     <button data-v="minas">Minas</button>
     <button data-v="novidades">Novidades<span class="ct" id="ctNov" hidden></span></button>
@@ -49,6 +88,7 @@ nav .ct{background:#8fd1b5;color:#173c34;border-radius:9px;padding:0 6px;font-si
     <button data-v="remin">Remineralizadores</button>
     <button data-v="sobre">Sobre os dados</button>
   </nav>
+  <a class="govh" href="https://goias.gov.br/industriaecomercio/" target="_blank" rel="noopener"><img src="img/assinatura-sic-govgo-negativa.png" width="470" height="149" alt="SIC e Governo de Goiás (abre o site da Secretaria em nova aba)"></a>
 </header>
 
 <style>
@@ -74,6 +114,8 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--g2);color:var(--g1);border:0;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:600;min-height:32px}
 .chip b{font-weight:400}
 .chip.clear{background:none;text-decoration:underline}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;padding:10px 22px;border-bottom:1px solid var(--line)}
+.acoes .btn{min-height:38px;padding:4px 12px;font-size:13.5px;display:inline-flex;align-items:center;gap:7px}
 .bar0{display:flex;justify-content:space-between;align-items:center;background:var(--soft);border-block:1px solid var(--line);padding:10px 22px;font-size:14px}
 .bar0 b{font-size:15px}
 .bar0 select{border:0;background:none;font-size:14px;color:var(--mut);min-height:36px}
@@ -91,11 +133,20 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .status{border-top:1px solid var(--line);background:var(--soft);padding:9px 22px;font-size:12.5px;color:var(--mut)}
 .empty{color:var(--mut);padding:22px}
+.real{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-left:4px solid var(--g1);border-radius:10px;padding:12px 14px;margin:4px 0 18px;font-size:14px}
+.real .rt{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:600;margin-bottom:2px}
+.real .ass{width:240px;max-width:100%;height:auto;margin:4px 0 6px}
+.pe{display:flex;flex-direction:column;gap:8px}.pe .ass{width:190px;height:auto}
+body.contraste .govh{border-color:#fff}
+body.contraste .ass{background:#fff;border-radius:8px;padding:6px 8px}
+.pe{border-top:1px solid var(--line);padding:14px 22px 18px;font-size:12.5px;color:var(--mut);line-height:1.45}
+.pe b{color:var(--ink);font-weight:600}
 .prose p{margin:0 0 12px}.prose a{color:var(--g1)}
 </style>
+<div id="impCab" aria-hidden="true"><b>Minera <i>GO</i> · Ficha do processo</b><img src="img/assinatura-sic-govgo.png" alt=""></div>
 <main>
 <aside id="aside">
- <div id="scroll">
+ <div id="scroll" tabindex="-1"><span id="conteudo" class="sr" tabindex="-1">Início do conteúdo</span>
   <section class="view on" id="v-explorar">
    <div class="pad">
     <h2>Consultar processos</h2>
@@ -111,9 +162,11 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
     </div>
     <div class="chips" id="chips"></div>
    </div>
-   <div class="bar0"><b id="nRes">Carregando base…</b><select id="fOrd" aria-label="Ordenar"><option value="rec">Recentes</option><option value="ant">Antigos</option><option value="area">Maior área</option><option value="num">Número</option></select></div>
+   <div class="bar0"><b id="nRes" role="status">Carregando base…</b><select id="fOrd" aria-label="Ordenar"><option value="rec">Recentes</option><option value="ant">Antigos</option><option value="area">Maior área</option><option value="num">Número</option></select></div>
+   <div class="acoes"><button class="btn" id="bXlsx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg>Baixar planilha (Excel)</button><button class="btn" id="bLinkF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>Copiar link desta consulta</button></div>
    <div id="lista"></div>
    <div class="more"><button class="btn" id="mais" hidden>Mostrar mais</button></div>
+   <footer class="pe"><img class="ass" src="img/assinatura-sic-govgo.png" width="602" height="220" alt="Secretaria de Estado de Indústria, Comércio e Serviços (SIC) e Governo de Goiás"><span>Superintendência de Gestão Estratégica do Setor Produtivo · Gerência de Desenvolvimento do Setor de Minas</span></footer>
   </section>
 
   <section class="view" id="v-novidades"><div class="pad">
@@ -137,7 +190,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
    <label class="f" for="mSub">Substância</label><select class="in" id="mSub"></select>
    <div class="chips" id="mChips"></div>
   </div>
-  <div class="bar0"><b id="mRes">Carregando…</b><button class="btn" id="mVer" style="min-height:36px;padding:4px 12px">Enquadrar no mapa</button></div>
+  <div class="bar0"><b id="mRes" role="status">Carregando…</b><button class="btn" id="mVer" style="min-height:36px;padding:4px 12px">Enquadrar no mapa</button></div>
   <div id="mLista"></div>
   <div class="more"><button class="btn" id="mMais" hidden>Mostrar mais</button></div>
   <p class="sub" style="padding:0 22px 20px;font-size:13px">Produção declarada em 2025 não comprova atividade atual, e a lista não é um inventário completo de minas ativas. O titular não é necessariamente o operador atual.</p></section>
@@ -149,9 +202,39 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
   </div><div id="rLista"></div>
   <p class="sub" style="padding:0 22px 20px;font-size:13px">Registro ativo não comprova produção atual. As posições são referenciais (mina, cava, pedreira ou estabelecimento), sem levantamento de campo da portaria.</p></section>
 
+  <section class="view" id="v-acess"><div class="pad prose">
+   <h2>Acessibilidade</h2>
+   <p class="sub">O Minera GO segue as recomendações do eMAG (Modelo de Acessibilidade em Governo Eletrônico) e das diretrizes internacionais WCAG 2.1, nível AA.</p>
+   <h3>Atalhos de teclado</h3>
+   <p>No alto da página há atalhos para pular direto para cada parte. Use <b>Alt + número</b> no Chrome e no Edge, <b>Alt + Shift + número</b> no Firefox e <b>Control + Option + número</b> no Safari:</p>
+   <ul>
+    <li><b>1</b>: ir para o conteúdo</li>
+    <li><b>2</b>: ir para o menu</li>
+    <li><b>3</b>: ir para a busca de processos</li>
+    <li><b>4</b>: ir para o mapa (setas movem o mapa; <b>+</b> e <b>−</b> aproximam e afastam)</li>
+   </ul>
+   <p>A tecla <b>Tab</b> passa por todos os botões, filtros e listas, e <b>Esc</b> fecha a ficha, o painel de camadas e as janelas do mapa.</p>
+   <h3>Recursos</h3>
+   <ul>
+    <li><b>Alto contraste</b>: fundo preto com texto branco e destaques em amarelo. A escolha fica guardada neste aparelho.</li>
+    <li><b>A+ e A−</b>: aumentam ou diminuem o texto do site sem mexer no mapa.</li>
+    <li><b>VLibras</b>: o tradutor de Libras do governo federal, no botão azul na lateral da tela.</li>
+    <li>Toda informação do mapa também está em texto: a busca, a lista de processos e a ficha de cada um, com as restrições e a vizinhança.</li>
+   </ul>
+   <h3>Limites</h3>
+   <p>O mapa e as cores das camadas são visuais, e as cores seguem as legendas oficiais dos órgãos, por isso não mudam no alto contraste. Para quem usa leitor de tela, o caminho recomendado é a busca e a lista de processos.</p>
+   <p>Encontrou alguma barreira? Conte para a equipe do Minera GO para que possamos corrigir.</p>
+  </div></section>
+
   <section class="view" id="v-sobre"><div class="pad prose">
    <h2>Sobre os dados</h2>
    <p class="sub">Fonte, atualização e limites do que o Minera GO mostra.</p>
+   <div class="real" aria-label="Realização">
+    <span class="rt">Realização</span>
+    <img class="ass" src="img/assinatura-sic-govgo.png" width="602" height="220" alt="Secretaria de Estado de Indústria, Comércio e Serviços (SIC) e Governo de Goiás">
+    <span>Superintendência de Gestão Estratégica do Setor Produtivo</span>
+    <span>Gerência de Desenvolvimento do Setor de Minas</span>
+   </div>
    <p>Os processos vêm do <b>SIGMINE</b>, a base geográfica pública da Agência Nacional de Mineração (ANM), arquivo de Goiás. Quando um número tem mais de um polígono, eles são unidos e as áreas informadas pela ANM somadas.</p>
    <p>O município de cada processo é calculado pelo cruzamento do polígono com os limites do IBGE; se o processo cai em mais de um, aparecem todos, do que tem mais área para o que tem menos.</p>
    <p>As cores das fases seguem a legenda oficial do SIGMINE, da ANM.</p>
@@ -163,6 +246,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
    <p><b>Regiões de planejamento:</b> as 10 regiões do Instituto Mauro Borges (IMB), composição municipal de 2018 sobre a malha IBGE 2025, com as cores do mapa oficial do IMB.</p>
    <p><b>Áreas de bloqueio e reservas garimpeiras:</b> ANM/SIGMINE, com as cores do serviço oficial da ANM. <b>Assentamentos:</b> INCRA (distribuição SIGA/SEMAD), cor do SIGMINE. <b>Massas d'água e regiões hidrográficas:</b> ANA/SNIRH; massas d'água com a cor dos reservatórios no SIGMINE; as regiões hidrográficas não têm cor oficial e usam tons claros por região. <b>Linhas de transmissão e subestações:</b> EPE (Webmap EPE), com a cor oficial de cada tensão; as planejadas aparecem tracejadas/vermelhas.</p>
    <p><b>Restrições e vizinhança na ficha:</b> cada processo é cruzado todo dia com unidades de conservação, terras indígenas, quilombolas, áreas de bloqueio, reservas garimpeiras, assentamentos e massas d'água (sobreposição em % da área). Também mostra terras indígenas e quilombolas a até 10 km, unidades de conservação a até 3 km, cavernas a até 250 m e sítios arqueológicos dentro da área. É uma triagem automática sobre contornos simplificados e não substitui análise oficial.</p>
+   <p><b>Privacidade:</b> o Minera GO não pede cadastro e não usa cookies. Os processos salvos e as preferências (alto contraste, tamanho do texto, últimos filtros) ficam só no seu aparelho. A contagem de visitas, quando ligada, registra apenas o número de acessos por página, sem endereço IP, sem identificar quem acessou e sem cookies, de acordo com a LGPD.</p>
    <p>O desenho no mapa é simplificado (cerca de 30 m) para ficar leve. Para uso técnico ou jurídico, confirme sempre na ANM. O Minera GO não é um serviço oficial da ANM.</p>
    <p><a href="https://www.gov.br/anm/pt-br/assuntos/acesso-a-sistemas/portal-sigmine">Portal SIGMINE</a> · <a href="https://dadosabertos.anm.gov.br/SIGMINE/PROCESSOS_MINERARIOS/">Dados abertos da ANM</a> · <a href="https://www.gov.br/anm/pt-br/assuntos/exploracao-mineral/consulta-de-processos">Consulta de processos</a></p>
   </div></section>
@@ -181,7 +265,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--top);color:#fff;padding:10px 16px;border-radius:10px;z-index:9999;display:none}
 @media(max-width:900px){#ficha{position:fixed;top:28vh;z-index:1500;border-radius:16px 16px 0 0;box-shadow:0 -8px 30px #0004}}
 </style>
- <section id="ficha" aria-live="polite"></section>
+ <section id="ficha" aria-label="Ficha"></section>
 </aside>
 
 <style>
@@ -219,6 +303,31 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
 #legX .gu i{width:13px;height:13px;border-radius:2px;border:1px solid #0003;margin-top:1px}
 #legX .gu b{font-weight:700}
 .cp{position:relative}
+.ab{position:relative;margin-top:8px!important}
+.abp{position:absolute;right:0;top:48px;width:290px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px #0002;padding:10px 12px 12px;font-size:13.5px}
+.abp h3{font-size:14px;margin:0}.abp .cph{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.abp .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px}
+.abp .seg button{border:1px solid var(--line);background:var(--soft);border-radius:9px;padding:8px 6px;font-size:13px;font-weight:600;min-height:40px}
+.abp .seg button[aria-pressed=true]{background:var(--top);color:#fff;border-color:var(--top)}
+.abp p{margin:6px 0;color:var(--mut);font-size:13px}
+.abp .km{display:flex;align-items:center;gap:8px;margin:6px 0}.abp .km input{width:80px}
+.abp .bts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.abp .bts .btn{min-height:36px;padding:4px 10px;font-size:13px}
+.leaflet-container.desenhando{cursor:crosshair}
+@media(max-width:600px){.abp{position:fixed;left:10px;right:10px;width:auto;top:auto;bottom:10px;z-index:2000}}
+#impCab,#impRod{display:none}
+body.imp .acbar,body.imp header,body.imp #scroll,body.imp .tabs,body.imp .leaflet-control-container,body.imp #leg,body.imp #cap,body.imp .coord,body.imp .status,body.imp #ficha .btns,body.imp #fechar,body.imp #restr .ok:last-child,body.imp .rcopy,body.imp [vw]{display:none!important}
+body.imp{overflow:visible;height:auto;display:block;background:#fff}
+body.imp main{display:flex!important;flex-direction:column;max-width:720px;margin:0 auto}
+body.imp #impCab,body.imp #impRod{max-width:720px;margin-left:auto;margin-right:auto}
+body.imp #ficha>p:last-of-type{display:none}
+body.imp #right{order:-1;height:300px!important;flex:none;border:1px solid #ccc;border-radius:6px;overflow:hidden}
+body.imp aside{border:0}
+body.imp #ficha{position:static!important;display:block!important;padding:6px 0 0;box-shadow:none;border-radius:0;overflow:visible}
+body.imp #impCab{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #173c34;padding:0 0 8px;margin-bottom:10px}
+body.imp #impCab img{height:48px}body.imp #impCab b{font:900 22px Montserrat,Inter,sans-serif;color:#173c34}body.imp #impCab b i{color:#d99a12;font-style:normal}
+body.imp #impRod{display:block;border-top:1px solid #ccc;margin-top:14px;padding-top:6px;font-size:11px;color:#444}
+body.imp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media print{@page{size:A4;margin:12mm}body.imp #right{height:8cm!important}body.imp #ficha h2{font-size:26px}}
 .cpb{display:flex;align-items:center;gap:7px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 14px;min-height:42px;font-weight:600;font-size:14px;box-shadow:0 2px 8px #0000000f}
 .cpb span{color:var(--g1)}
 .se{display:inline-block;width:9px;height:9px;background:#000;border:1.5px solid #fff;outline:1px solid #000;flex:none}.se.pl{background:#ff0000;outline-color:#ff0000}
@@ -321,7 +430,8 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
  </div>
 </section>
 </main>
-<div class="toast" id="toast"></div>
+<div id="impRod" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -336,6 +446,9 @@ const pct=(a,b)=>b?(a/b*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'
 const dataBR=d=>{const [a,m,dd]=String(d).split('-');return dd?`${dd}/${m}/${a}`:d};
 const cap=s=>{s=String(s||'').toLowerCase();return s.charAt(0).toUpperCase()+s.slice(1)};
 const emFrame=window.self!==window.top;
+// no visualizador do Claude (link de teste) downloads não são liberados; no site oficial funcionam
+const SEM_DL=emFrame&&/claude|anthropic/i.test(location.hostname+' '+document.referrer);
+const BASE_URL=/claude|anthropic/i.test(location.hostname)||location.protocol==='file:'?'https://minerago.github.io/':location.origin+location.pathname;
 
 const GRUPOS=[
  {k:'pesq',n:'Pesquisa',c:'#3f9a82',bg:'#e2f1ec',t:f=>/PESQUISA|RECONHECIMENTO/.test(f)&&!/GARIMP/.test(f)},
@@ -356,12 +469,13 @@ const cor=f=>corPar(f)[0], borda=f=>corPar(f)[1];
 
 let TODOS=[],MUN=null,HIST=[],META={},res=[],pagina=1,selLayer=null;
 const F={q:'',reg:'',mun:'',fase:'',sub:'',uso:'',tit:'',a1:'',a2:'',ord:'rec'};
+let AREA=null,AREAHIT=null,AREALAY=null;
 let salvos={};try{salvos=JSON.parse(localStorage.getItem('minerago:salvos')||'{}')}catch(e){}
 const guardar=()=>{try{localStorage.setItem('minerago:salvos',JSON.stringify(salvos))}catch(e){};contaSalvos()};
 
 /* ---------- mapa ---------- */
-const map=L.map('map',{preferCanvas:true,zoomControl:false,attributionControl:false,zoomSnap:.25}).setView([-15.9,-49.6],6.5);
-L.control.zoom({position:'topright'}).addTo(map);window.mineraMapa=map;
+const map=L.map('map',{preferCanvas:true,keyboardPanDelta:120,zoomControl:false,attributionControl:false,zoomSnap:.25}).setView([-15.9,-49.6],6.5);
+L.control.zoom({position:'topright',zoomInTitle:'Aproximar o mapa',zoomOutTitle:'Afastar o mapa'}).addTo(map);window.mineraMapa=map;
 L.control.scale({imperial:false,position:'bottomright'}).addTo(map);
 const simples=L.layerGroup();
 const ruas=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19});
@@ -376,7 +490,7 @@ const minaPane=map.createPane('mina');minaPane.style.zIndex=430;minaPane.style.p
 const remPane=map.createPane('rem');remPane.style.zIndex=640;remPane.style.pointerEvents='none';
 const lblPane=map.createPane('lbl');lblPane.style.zIndex=650;lblPane.style.pointerEvents='none';
 const procLayer=L.geoJSON(null,{style:f=>{const [c,b]=corPar(f.properties.fase);return{color:b,weight:.8,fillColor:c,fillOpacity:.75}},
-  onEachFeature:(f,l)=>{l.on('click',()=>{cliqueCamada=Date.now();abrir(f.properties.p)});l.bindTooltip(()=>esc(f.properties.p+' · '+f.properties.tit),{sticky:true})}}).addTo(map);
+  onEachFeature:(f,l)=>{l.on('click',()=>{if(MODO)return;cliqueCamada=Date.now();abrir(f.properties.p)});l.bindTooltip(()=>esc(f.properties.p+' · '+f.properties.tit),{sticky:true})}}).addTo(map);
 // Cores oficiais: regiões = mapa do IMB; rodovias = arquivo SRE da GOINFRA
 const REGCOR={'Centro Goiano':'#d7191c','Entorno do Distrito Federal':'#e75437','Metropolitana de Goiânia':'#f69053','Nordeste Goiano':'#febe74','Noroeste Goiano':'#ffdf9a','Norte Goiano':'#ffffbf','Oeste Goiano':'#def2b4','Sudeste Goiano':'#bce4aa','Sudoeste Goiano':'#91cba9','Sul Goiano':'#5ea7b1'};
 const ROD=[['Estadual pavimentada / duplicada','#e00031'],['Federal','#33a02c'],['Em obras','#ff8d01'],['Não pavimentada','#ffbb01']];
@@ -405,9 +519,9 @@ const UCGRP={PI:['Proteção integral','#2b9c25'],US:['Uso sustentável','#b2e46
 // Outras camadas (pontos e linhas), também carregadas sob demanda
 const LTG=L.layerGroup(),SEG=L.layerGroup(),DRENG=L.layerGroup(),NASCG=L.layerGroup(),ESTRG=L.layerGroup(),CAVG=L.layerGroup(),SITG=L.layerGroup(),FERRG=L.layerGroup(),URBG=L.layerGroup();
 let REGL=null,REGSEL=null,RODL=null,REMS=[],REMPROC={},MUNREG={},MINAS=[],MINAPROC={},minaSel=null;
-const MINAG=L.layerGroup().addTo(map),minaSvg=L.svg({pane:'mina'});
+const MINAG=L.layerGroup(),minaSvg=L.svg({pane:'mina'});
 const MINACOR='#fbc4bb',MINABORDA='#a8432f'; // preenchimento oficial da camada Mina (ANM)
-const REGG=L.layerGroup(),REMG=L.layerGroup().addTo(map);
+const REGG=L.layerGroup(),REMG=L.layerGroup();
 const pin=(n,sel)=>L.divIcon({className:'',iconSize:[30,30],iconAnchor:[15,28],html:`<div class="rem${sel?' sel':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5c-4.3 0-7.5 3.2-7.5 7.4 0 5.4 7.5 13.6 7.5 13.6s7.5-8.2 7.5-13.6c0-4.2-3.2-7.4-7.5-7.4z" fill="#7a4a21" stroke="#fff" stroke-width="1.6"/><path d="M7.6 12.2 10.4 8l1.9 2.6 1.3-1.6 2.8 3.2z" fill="#fff"/></svg><span>${esc(n)}</span></div>`});
 let GOL=null,avisouTile=false;
 map.on('baselayerchange',e=>{if(GOL)GOL.setStyle({fillOpacity:e.layer===simples?1:0});sincPainel()});
@@ -592,6 +706,7 @@ function sincPainel(){if(!CAMADAS.length||!$('#cpp'))return;let n=0;
   document.querySelectorAll('#cpp [data-c]').forEach(i=>{const [gi,ii]=i.dataset.c.split('_').map(Number),on=map.hasLayer(CAMADAS[gi][1][ii][1]);i.checked=on;n+=on});
   document.querySelectorAll('#cpp [data-b]').forEach(i=>i.checked=map.hasLayer(BASES[+i.dataset.b][1]));$('#cpn').textContent=n?`(${n})`:''}
 map.on('click',e=>{
+  if(MODO)return;
   if(Date.now()-cliqueCamada<300)return;
   const ativos=GEO.filter(g=>g.dados&&map.hasLayer(g.grp));if(!ativos.length)return;
   const pt=[e.latlng.lng,e.latlng.lat],partes=[];
@@ -651,9 +766,9 @@ async function carregar(){
   map.fitBounds([[-19.5,-53.25],[-12.4,-45.9]],{padding:[30,30]});
   const nomes=m.features.map(f=>f.properties.nome).sort((a,b)=>a.localeCompare(b,'pt'));
   $('#nMun').insertAdjacentHTML('beforeend',nomes.map(n=>`<option>${esc(n)}</option>`).join(''));
-  try{Object.assign(F,JSON.parse(localStorage.getItem('minerago:f2')||'{}'))}catch(e){}
+  if(!lerConsultaURL()){try{Object.assign(F,JSON.parse(localStorage.getItem('minerago:f2')||'{}'))}catch(e){}}
   ['q','a1','a2','ord'].forEach(k=>{const el=$(ids[k]);if(el)el.value=F[k]||''});$('#fOrd').value=F.ord||'rec';
-  aplicar(false);contaSalvos();novidades();rota();
+  aplicar(!!(AREA||F.mun||F.reg));contaSalvos();novidades();rota();
 }
 
 /* ---------- filtros cruzados ---------- */
@@ -694,6 +809,7 @@ $('#q').addEventListener('keydown',e=>{const bs=[...document.querySelectorAll('#
 $('#sug').addEventListener('mousedown',e=>{const b=e.target.closest('[data-si]');if(b){e.preventDefault();escolherSug(+b.dataset.si)}});
 document.addEventListener('click',e=>{if(!e.target.closest('.srch'))fecharSug()});
 function passa(p,skip){
+  if(AREAHIT&&!AREAHIT.has(p.p))return false;
   if(F.q&&skip!=='q'){const qd=dig(F.q),qt=norm(F.q);if((qd.length>=3||qt.length>=2)&&!((qd.length>=3&&p._d.includes(qd))||(qt.length>=2&&(p._t.includes(qt)))))return false}
   if(F.reg&&skip!=='reg'&&!p._r.includes(F.reg))return false;
   if(F.mun&&skip!=='mun'&&!p.mun.includes(F.mun))return false;
@@ -714,6 +830,7 @@ function opcoes(key,get,todos,alfa,label=cap){
 }
 function aplicar(enquadrar){
   try{localStorage.setItem('minerago:f2',JSON.stringify(F))}catch(e){}
+  try{const qs=consultaQS();history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash)}catch(e){}
   res=TODOS.filter(f=>passa(f.properties));
   const o=F.ord;
   res.sort((A,B)=>{const a=A.properties,b=B.properties;
@@ -730,17 +847,20 @@ function aplicar(enquadrar){
 let tmr;
 Object.entries(ids).forEach(([k,s])=>{const el=$(s);el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{clearTimeout(tmr);tmr=setTimeout(()=>{F[k]=el.value.trim();aplicar(k==='mun'||k==='q'||k==='reg')},el.tagName==='SELECT'?0:250)})});
 function setF(k,v,enq){F[k]=F[k]===v?'':v;if(ids[k]&&$(ids[k]).tagName==='INPUT')$(ids[k]).value=F[k];aplicar(enq)}
-function limpar(){Object.keys(F).forEach(k=>F[k]=k==='ord'?F.ord:'');['q','a1','a2'].forEach(k=>$(ids[k]).value='');aplicar(false);map.fitBounds([[-19.5,-53.25],[-12.4,-45.9]],{padding:[30,30]})}
+function limpar(){Object.keys(F).forEach(k=>F[k]=k==='ord'?F.ord:'');if(AREA){AREA=null;AREAHIT=null;desenharArea()}['q','a1','a2'].forEach(k=>$(ids[k]).value='');aplicar(false);map.fitBounds([[-19.5,-53.25],[-12.4,-45.9]],{padding:[30,30]})}
 function chips(){
   const c=[];
   const qOk=F.q&&(norm(F.q).length>=2||dig(F.q).length>=3);
   for(const k of ['q','reg','mun','fase','sub','uso','tit'])if(F[k]&&(k!=='q'||qOk))c.push(`<button class="chip" data-k="${k}"><b>${NOMES[k]}:</b> ${esc(['mun','tit','q','reg'].includes(k)?F[k]:cap(F[k]))} ✕</button>`);
+  if(AREA)c.push(`<button class="chip" data-k="area"><b>Área:</b> ${AREA.t==='r'?'raio de '+String(AREA.km).replace('.',',')+' km':'desenhada no mapa'} ✕</button>`);
   if(F.a1||F.a2)c.push(`<button class="chip" data-k="ano"><b>Ano:</b> ${esc(F.a1||'…')}–${esc(F.a2||'…')} ✕</button>`);
   if(c.length>1)c.push('<button class="chip clear" data-k="all">Limpar tudo</button>');
+  if(typeof sincArea==='function')sincArea();
   $('#chips').innerHTML=c.join('');
 }
 $('#chips').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
   if(k==='all')return limpar();
+  if(k==='area'){definirArea(null);return}
   if(k==='ano'){F.a1=F.a2='';$('#fA1').value=$('#fA2').value=''}else{F[k]='';if(k==='q')$('#q').value=''}
   aplicar(false)};
 $('#pLimpar').onclick=limpar;
@@ -811,8 +931,11 @@ $('#painel').addEventListener('mouseover',e=>{const c=e.target.closest('.col[dat
 
 /* ---------- ficha ---------- */
 const achar=p=>TODOS.find(f=>f.properties.p===p)||TODOS.find(f=>f.properties._d===dig(p));
+let focoAntes=null;
 function abrir(pid,voar){
-  const f=achar(pid);if(!f)return;const p=f.properties,g=grupo(p.fase);
+  const f=achar(pid);if(!f)return;
+  const dentroFicha=$('#ficha').contains(document.activeElement),eraSalvar=document.activeElement&&document.activeElement.id==='bSalvar';
+  if(!dentroFicha)focoAntes=document.activeElement;const p=f.properties,g=grupo(p.fase);
   if(location.hash!=='#p-'+p._d)history.replaceState(null,'','#p-'+p._d);
   if(painelOn)document.querySelector('.tabs [data-t=mapa]').click();
   if(selLayer)map.removeLayer(selLayer);
@@ -844,9 +967,10 @@ function abrir(pid,voar){
    </div>
    <div class="btns">
     <button class="btn" id="bCopiar">Copiar número</button>
+    <button class="btn pri" id="bPdf">Imprimir / salvar PDF</button>
     <button class="btn" id="bLink">Copiar link</button>
     <button class="btn" id="bKml">Copiar KML</button>
-    ${emFrame?'':'<button class="btn" id="bBaixar">Baixar KML</button>'}
+    ${SEM_DL?'':'<button class="btn" id="bBaixar">Baixar KML</button>'}
    </div>
    <div class="btns">
     <a class="btn" href="https://www.gov.br/anm/pt-br/assuntos/exploracao-mineral/consulta-de-processos" target="_blank" rel="noopener">Consultar na ANM ↗</a>
@@ -856,11 +980,13 @@ function abrir(pid,voar){
   $('#scroll').scrollTop=0;$('#aside').classList.add('lock');$('#ficha').classList.add('on');$('#ficha').scrollTop=0;
   if(innerWidth<=900)scrollTo(0,0);
   $('#fechar').onclick=fechar;restricoesFicha(p.p);
+  {const h=$('#ficha h2');h.tabIndex=-1;if(eraSalvar)$('#bSalvar').focus();else if(!dentroFicha||true)h.focus({preventScroll:true})}
   $('#bSalvar').onclick=()=>{if(salvos[p.p])delete salvos[p.p];else salvos[p.p]={fase:p.fase,em:new Date().toLocaleDateString('pt-BR')};guardar();abrir(p.p)};
   $('#bTit').onclick=()=>{fechar();aba('explorar');F.tit=p.tit;aplicar(true)};
   $('#bCopiar').onclick=()=>copiar(p.p);
   $('#bKml').onclick=()=>copiar(kml(f));
-  $('#bLink').onclick=()=>copiar(location.href.split('#')[0]+'#p-'+p._d);
+  $('#bLink').onclick=()=>copiar(BASE_URL+'#p-'+p._d);
+  $('#bPdf').onclick=()=>imprimirFicha(p);
   const bb=$('#bBaixar');if(bb)bb.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([kml(f)],{type:'application/vnd.google-earth.kml+xml'}));a.download=`processo-${p._d}.kml`;a.click()};
 }
 // restrições e vizinhança (data/restricoes.json, recalculado junto com a base todo dia)
@@ -883,7 +1009,7 @@ async function restricoesFicha(pid){const el=$('#restr');if(!el)return;
   el.onclick=e=>{const b=e.target.closest('[data-rk]');if(!b)return;const k=b.dataset.rk;
     const lay=k==='cav'?CAVG:k==='sit'?SITG:(GEO.find(g=>g.k===k)||{}).grp;if(lay&&!map.hasLayer(lay)){map.addLayer(lay);map.fire('overlayadd',{layer:lay})}
     if(selLayer)map.fitBounds(selLayer.getBounds().pad(k==='ti'||k==='quil'||k==='ucs'?1.5:.3),{maxZoom:14})}}
-function fechar(){if(remSel){remSel._m.setIcon(pin(remSel.properties.nome_curto));remSel=null}$('#ficha').classList.remove('on');$('#aside').classList.remove('lock');if(selLayer){map.removeLayer(selLayer);selLayer=null}history.replaceState(null,'',location.pathname+location.search)}
+function fechar(){setTimeout(()=>{if(focoAntes&&document.body.contains(focoAntes)&&focoAntes!==document.body)focoAntes.focus();focoAntes=null},0);if(remSel){remSel._m.setIcon(pin(remSel.properties.nome_curto));remSel=null}$('#ficha').classList.remove('on');$('#aside').classList.remove('lock');if(selLayer){map.removeLayer(selLayer);selLayer=null}history.replaceState(null,'',location.pathname+location.search)}
 function kml(f){
   const p=f.properties,g=f.geometry,polys=g.type==='Polygon'?[g.coordinates]:g.coordinates;
   const ring=r=>r.map(c=>c.slice(0,2).join(',')).join(' ');
@@ -1069,6 +1195,168 @@ $('#nav').onclick=e=>{const b=e.target.closest('button[data-v]');if(b)aba(b.data
 function rota(){const m=location.hash.match(/^#p-(\d+)/);if(m)abrir(m[1],true)}
 window.addEventListener('hashchange',rota);
 new ResizeObserver(()=>map.invalidateSize()).observe($('#right'));
+
+// ================= consulta no endereço (link com filtros) =================
+const QK=['q','reg','mun','fase','sub','uso','tit','a1','a2','ord'];
+function consultaQS(){const u=new URLSearchParams();
+  QK.forEach(k=>{if(F[k]&&!(k==='ord'&&F[k]==='rec'))u.set(k,F[k])});
+  if(AREA){if(AREA.t==='r')u.set('raio',[AREA.lat.toFixed(5),AREA.lon.toFixed(5),AREA.km].join(','));
+    else u.set('area',AREA.pts.map(([a,b])=>a.toFixed(5)+','+b.toFixed(5)).join(';'))}
+  return u.toString()}
+function lerConsultaURL(){const u=new URLSearchParams(location.search);
+  if(![...QK,'raio','area'].some(k=>u.has(k)))return false;
+  QK.forEach(k=>F[k]=u.get(k)||(k==='ord'?'rec':''));
+  try{if(u.has('raio')){const [a,b,km]=u.get('raio').split(',').map(Number);if([a,b,km].every(isFinite))definirArea({t:'r',lat:a,lon:b,km},true)}
+    else if(u.has('area')){const pts=u.get('area').split(';').map(x=>x.split(',').map(Number)).filter(x=>x.length===2&&x.every(isFinite));if(pts.length>=3)definirArea({t:'p',pts},true)}}catch(e){}
+  return true}
+function descreverConsulta(){const d=[];
+  for(const k of ['q','reg','mun','fase','sub','uso','tit'])if(F[k])d.push(`${NOMES[k]}: ${['mun','tit','q','reg'].includes(k)?F[k]:cap(F[k])}`);
+  if(F.a1||F.a2)d.push(`Ano: ${F.a1||'…'} a ${F.a2||'…'}`);
+  if(AREA)d.push(AREA.t==='r'?`Área: raio de ${String(AREA.km).replace('.',',')} km a partir de ${AREA.lat.toFixed(5)}, ${AREA.lon.toFixed(5)}`:`Área desenhada no mapa (${AREA.pts.length} vértices)`);
+  return d.length?d.join(' · '):'Todos os processos'}
+$('#bLinkF').onclick=()=>{const qs=consultaQS();copiar(BASE_URL+(qs?'?'+qs:''));};
+
+// ================= processos num raio ou numa área =================
+let MODO=null,RASC=[],RASCLAY=null;
+const KMY=110.57,kmx=lat=>111.32*Math.cos(lat*Math.PI/180);
+function anelXY(anel,lat0){const kx=kmx(lat0);return anel.map(([lo,la])=>[lo*kx,la*KMY])}
+function dentroXY(p,an){let ok=false;for(let i=0,j=an.length-1;i<an.length;j=i++){const [xi,yi]=an[i],[xj,yj]=an[j];if(((yi>p[1])!==(yj>p[1]))&&(p[0]<(xj-xi)*(p[1]-yi)/(yj-yi)+xi))ok=!ok}return ok}
+function distSeg(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));const x=a[0]+t*dx-p[0],y=a[1]+t*dy-p[1];return Math.sqrt(x*x+y*y)}
+function cruza(a,b,c,d){const o=(p,q,r)=>Math.sign((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]));return o(a,b,c)!==o(a,b,d)&&o(c,d,a)!==o(c,d,b)}
+const poligonos=g=>g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];
+function calcularArea(){if(!AREA){AREAHIT=null;return}
+  const lat0=AREA.t==='r'?AREA.lat:AREA.pts.reduce((s,p)=>s+p[0],0)/AREA.pts.length,kx=kmx(lat0);
+  const hit=new Set();
+  if(AREA.t==='r'){const c=[AREA.lon*kx,AREA.lat*KMY],r=AREA.km,dLat=r/KMY,dLon=r/kx;
+    for(const f of TODOS){const [lo,la]=f.properties.c;if(Math.abs(la-AREA.lat)>dLat+0.6||Math.abs(lo-AREA.lon)>dLon+0.6)continue;
+      let ok=false;for(const pol of poligonos(f.geometry)){const an=anelXY(pol[0],lat0);if(dentroXY(c,an)){ok=true;break}
+        for(let i=0,j=an.length-1;i<an.length;j=i++)if(distSeg(c,an[j],an[i])<=r){ok=true;break}if(ok)break}
+      if(ok)hit.add(f.properties.p)}}
+  else{const P=AREA.pts.map(([la,lo])=>[lo*kx,la*KMY]);const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);
+    const bb=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
+    for(const f of TODOS){let ok=false;
+      for(const pol of poligonos(f.geometry)){const an=anelXY(pol[0],lat0);
+        const ax=an.map(p=>p[0]),ay=an.map(p=>p[1]);if(Math.max(...ax)<bb[0]||Math.min(...ax)>bb[2]||Math.max(...ay)<bb[1]||Math.min(...ay)>bb[3])continue;
+        if(an.some(p=>dentroXY(p,P))||P.some(p=>dentroXY(p,an))){ok=true;break}
+        for(let i=0,j=an.length-1;i<an.length&&!ok;j=i++)for(let k=0,m=P.length-1;k<P.length;m=k++)if(cruza(an[j],an[i],P[m],P[k])){ok=true;break}
+        if(ok)break}
+      if(ok)hit.add(f.properties.p)}}
+  AREAHIT=hit}
+function desenharArea(){if(AREALAY){map.removeLayer(AREALAY);AREALAY=null}if(!AREA)return;
+  const st={color:'#173c34',weight:2.5,dashArray:'7 5',fillColor:'#173c34',fillOpacity:.06,interactive:false};
+  AREALAY=(AREA.t==='r'?L.circle([AREA.lat,AREA.lon],{radius:AREA.km*1000,...st}):L.polygon(AREA.pts,st)).addTo(map)}
+function definirArea(a,semAplicar){AREA=a;calcularArea();desenharArea();
+  if(!semAplicar&&a&&$('#abp')&&!$('#abp').hidden){$('#abp').hidden=true;$('#abb').setAttribute('aria-expanded',false)}
+  if(!semAplicar){aplicar(false);if(AREALAY)map.fitBounds(AREALAY.getBounds(),{padding:[40,40]});
+    aviso(a?`${fmt(res.length)} processo${res.length===1?'':'s'} na área`:'Filtro de área removido')}}
+function limparRascunho(){RASC=[];if(RASCLAY){map.removeLayer(RASCLAY);RASCLAY=null}}
+function modoArea(m){MODO=m;limparRascunho();map.getContainer().classList.toggle('desenhando',!!m);
+  if(m==='p')map.doubleClickZoom.disable();else map.doubleClickZoom.enable();sincArea()}
+function kmAtual(){const v=parseFloat(String($('#abKm').value).replace(',','.'));return isFinite(v)&&v>0?Math.min(v,200):10}
+function sincArea(){const p=$('#abp');if(!p)return;
+  $('#abR').setAttribute('aria-pressed',MODO==='r');$('#abP').setAttribute('aria-pressed',MODO==='p');
+  $('#abDica').textContent=MODO==='r'?'Clique no mapa no ponto central. Mostra tudo que toca o círculo.':MODO==='p'?`Clique no mapa para marcar os cantos da área (${RASC.length} marcados). Clique duas vezes ou em “Concluir área” para terminar.`:'Escolha uma opção acima.';
+  $('#abKmW').hidden=MODO!=='r';$('#abCentro').hidden=MODO!=='r';$('#abOk').hidden=MODO!=='p';$('#abOk').disabled=RASC.length<3;$('#abDesf').hidden=MODO!=='p'||!RASC.length;
+  $('#abTirar').hidden=!AREA;$('#abb').classList.toggle('on',!!AREA);$('#abN').textContent=AREA?'(1)':''}
+map.on('click',e=>{if(!MODO)return;
+  if(MODO==='r'){definirArea({t:'r',lat:e.latlng.lat,lon:e.latlng.lng,km:kmAtual()});modoArea(null);return}
+  RASC.push([e.latlng.lat,e.latlng.lng]);
+  if(RASCLAY)map.removeLayer(RASCLAY);
+  RASCLAY=L.layerGroup([L.polyline(RASC.concat(RASC.length>2?[RASC[0]]:[]),{color:'#173c34',weight:2,dashArray:'4 4',interactive:false}),...RASC.map(p=>L.circleMarker(p,{radius:4,color:'#173c34',fillColor:'#fff',fillOpacity:1,weight:2,interactive:false}))]).addTo(map);sincArea()});
+map.on('dblclick',e=>{if(MODO==='p'&&RASC.length>=3){concluirArea()}});
+function concluirArea(){const pts=RASC.slice();modoArea(null);if(pts.length>=3)definirArea({t:'p',pts})}
+(function(){const A=L.Control.extend({options:{position:'topright'},onAdd(){const d=L.DomUtil.create('div','cp ab');L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
+  d.innerHTML=`<button class="cpb" id="abb" aria-expanded="false" aria-controls="abp"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="2"/></svg>Buscar por área <b id="abN"></b></button>
+   <div class="abp" id="abp" hidden><div class="cph"><h3>Buscar por área</h3><button class="btn" id="abx" aria-label="Fechar" style="min-height:32px;padding:2px 9px">✕</button></div>
+    <p style="margin-top:0">Mostra só os processos que tocam a área escolhida. Os outros filtros continuam valendo.</p>
+    <div class="seg"><button type="button" id="abR" aria-pressed="false">Raio a partir de um ponto</button><button type="button" id="abP" aria-pressed="false">Desenhar uma área</button></div>
+    <label class="km" id="abKmW" hidden>Raio <input class="in" id="abKm" type="number" min="0.5" max="200" step="0.5" value="10" inputmode="decimal"> km</label>
+    <p id="abDica" aria-live="polite">Escolha uma opção acima.</p>
+    <div class="bts"><button class="btn" id="abCentro" hidden>Usar o centro do mapa</button><button class="btn pri" id="abOk" hidden disabled>Concluir área</button><button class="btn" id="abDesf" hidden>Desfazer último ponto</button><button class="btn" id="abTirar" hidden>Tirar filtro de área</button></div>
+   </div>`;return d}});new A().addTo(map);
+  const abrirA=v=>{$('#abp').hidden=!v;$('#abb').setAttribute('aria-expanded',v);if(!v&&MODO)modoArea(null);sincArea()};
+  $('#abb').onclick=()=>abrirA($('#abp').hidden);$('#abx').onclick=()=>abrirA(false);
+  $('#abR').onclick=()=>modoArea(MODO==='r'?null:'r');$('#abP').onclick=()=>modoArea(MODO==='p'?null:'p');
+  $('#abCentro').onclick=()=>{const c=map.getCenter();definirArea({t:'r',lat:c.lat,lon:c.lng,km:kmAtual()});modoArea(null)};
+  $('#abKm').addEventListener('change',()=>{if(AREA&&AREA.t==='r')definirArea({...AREA,km:kmAtual()})});
+  $('#abOk').onclick=concluirArea;
+  $('#abDesf').onclick=()=>{RASC.pop();const r=RASC.slice();limparRascunho();RASC=r;if(r.length)map.fire('click',{latlng:L.latLng(r.pop())});sincArea()};
+  $('#abTirar').onclick=()=>{definirArea(null);sincArea()};
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MODO){modoArea(null);e.stopPropagation()}},true);
+  sincArea()})();
+
+// ================= planilha (Excel) =================
+let XLSXok=null;
+const carregarXLSX=()=>XLSXok||(XLSXok=new Promise((ok,erro)=>{if(window.XLSX)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=()=>{XLSXok=null;erro()};document.head.appendChild(s)}));
+function textoRestr(pid){const it=(RESTR&&RESTR.r[pid])||[],n=x=>Number(x).toLocaleString('pt-BR',{maximumFractionDigits:1});
+  return it.map(([k,i,pc,d])=>{const cam=(RCAM[k]||[k])[0];if(k==='cav')return `${pc} caverna(s) a até 250 m`;if(k==='sit')return `${pc} sítio(s) arqueológico(s) na área`;
+    return `${cam}: ${bonito(RESTR.n[k][i])} (${d==null?n(pc)+'% da área':'a '+n(d)+' km'})`}).join('; ')}
+$('#bXlsx').onclick=async()=>{
+  if(SEM_DL){aviso('No link de teste o download fica bloqueado. No site oficial a planilha baixa normalmente.');return}
+  if(!res.length){aviso('Nenhum processo para baixar');return}
+  const b=$('#bXlsx');b.disabled=true;aviso('Preparando a planilha…');
+  try{await carregarXLSX();try{RESTR=RESTR||await json('data/restricoes.json')}catch(e){}
+    const cab=['Processo','Titular','Fase','Substância','Uso','Ano','Área (ha)','Municípios','Regiões de planejamento','Último evento','Restrições e vizinhança','Latitude','Longitude','Link no Minera GO'];
+    const linhas=res.map(f=>{const p=f.properties;return[p.p,p.tit,cap(p.fase),cap(p.subs),cap(p.uso),p.ano||'',p.area,p.mun.join(', '),(p._r||[]).join(', '),p.ev,textoRestr(p.p),p.c[1],p.c[0],BASE_URL+'#p-'+p._d]});
+    const ws=XLSX.utils.aoa_to_sheet([cab,...linhas]);
+    ws['!cols']=[14,40,28,22,22,6,11,30,28,50,70,11,11,38].map(w=>({wch:w}));
+    ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:linhas.length,c:cab.length-1}})};
+    const qs=consultaQS();
+    const info=XLSX.utils.aoa_to_sheet([['Minera GO · processos minerários de Goiás'],[],['Consulta',descreverConsulta()],['Processos',res.length],['Base SIGMINE de',dataBR(META.atualizado)],['Gerado em',new Date().toLocaleString('pt-BR')],['Abrir esta consulta',BASE_URL+(qs?'?'+qs:'')],[],['Fonte','ANM, SIGMINE (dados abertos). Restrições: cruzamento automático e simplificado com camadas oficiais, para triagem.'],['Realização','Governo de Goiás · SIC · Superintendência de Gestão Estratégica do Setor Produtivo · Gerência de Desenvolvimento do Setor de Minas'],['Aviso','Confira sempre a situação atual no Cadastro Mineiro da ANM. O Minera GO não é um serviço oficial da ANM.']]);
+    info['!cols']=[{wch:20},{wch:110}];
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Processos');XLSX.utils.book_append_sheet(wb,info,'Consulta');
+    XLSX.writeFile(wb,`minera-go-processos-${new Date().toISOString().slice(0,10)}.xlsx`,{compression:true});
+    aviso(`Planilha com ${fmt(res.length)} processos baixada`);
+  }catch(e){console.error(e);aviso('Não foi possível gerar a planilha agora')}
+  b.disabled=false};
+
+// ================= ficha em PDF =================
+function imprimirFicha(p){
+  $('#impRod').textContent=`Gerado em ${new Date().toLocaleString('pt-BR')} pelo Minera GO (${BASE_URL}#p-${p._d}). Dados do SIGMINE/ANM de ${dataBR(META.atualizado)}. Restrições: cruzamento automático e simplificado, para triagem. Confira a situação atual no Cadastro Mineiro da ANM.`;
+  document.body.classList.add('imp');ajustarImp();
+  setTimeout(()=>{try{window.print()}catch(e){}
+    // navegadores em que a janela de impressão não trava a página: volta ao normal no próximo movimento depois de fechar
+    setTimeout(()=>{const v=()=>{sairImp();['pointerdown','keydown','wheel'].forEach(t=>removeEventListener(t,v,true))};['pointerdown','keydown','wheel'].forEach(t=>addEventListener(t,v,true))},1500)},700)}
+function ajustarImp(){map.invalidateSize({pan:false});if(selLayer)map.fitBounds(selLayer.getBounds(),{padding:[25,25],maxZoom:15,animate:false})}
+function sairImp(){if(!document.body.classList.contains('imp'))return;document.body.classList.remove('imp');setTimeout(()=>map.invalidateSize(),50)}
+window.addEventListener('afterprint',()=>setTimeout(sairImp,300));
+
+// ================= contador de visitas (sem cookies e sem dados pessoais) =================
+// GoatCounter: preencha com o código da conta (ex.: 'minerago' para minerago.goatcounter.com). Vazio = desligado.
+const CONTADOR='minerago';
+if(CONTADOR&&!SEM_DL&&!/^(localhost|127\.)/.test(location.hostname)){const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter=`https://${CONTADOR}.goatcounter.com/count`;document.head.appendChild(s)}
+
+// ---- acessibilidade ----
+(function(){
+  const ler=k=>{try{return localStorage.getItem(k)}catch(e){return null}},gravar=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+  const ZS=[.9,1,1.15,1.3,1.5];let zi=ZS.indexOf(+(ler('mgo-z')||1));if(zi<0)zi=1;
+  const aplicaZ=()=>{document.documentElement.style.setProperty('--z',ZS[zi]);$('#acMenos').disabled=zi===0;$('#acMais').disabled=zi===ZS.length-1;gravar('mgo-z',ZS[zi]);setTimeout(()=>map.invalidateSize(),50)};
+  $('#acMais').onclick=()=>{if(zi<ZS.length-1){zi++;aplicaZ();aviso('Texto maior')}};
+  $('#acMenos').onclick=()=>{if(zi>0){zi--;aplicaZ();aviso('Texto menor')}};
+  const aplicaC=on=>{document.body.classList.toggle('contraste',on);$('#acContr').setAttribute('aria-pressed',on);gravar('mgo-c',on?'1':'')};
+  $('#acContr').onclick=()=>{const on=!document.body.classList.contains('contraste');aplicaC(on);aviso(on?'Alto contraste ligado':'Alto contraste desligado')};
+  aplicaZ();aplicaC(ler('mgo-c')==='1');
+  $('#acAcess').onclick=()=>{aba('acess');setTimeout(()=>{const h=$('#v-acess h2');h.tabIndex=-1;h.focus()},30)};
+  const ir={conteudo:()=>{if($('#ficha').classList.contains('on')){const h=$('#ficha h2');h.tabIndex=-1;h.focus();return}const h=document.querySelector('.view.on h2');if(h){h.tabIndex=-1;h.focus()}},
+    menu:()=>document.querySelector('#nav button[aria-current=true]').focus(),
+    busca:()=>{if($('#ficha').classList.contains('on')){fechar();focoAntes=null}aba('explorar');$('#q').focus()},
+    mapa:()=>{if(painelOn)document.querySelector('.tabs [data-t=mapa]').click();map.getContainer().focus()}};
+  document.querySelector('.acbar').addEventListener('click',e=>{const a=e.target.closest('[data-ir]');if(!a)return;e.preventDefault();ir[a.dataset.ir]()});
+  // Alt+1..4 (padrão eMAG), também com Shift (Firefox) e Ctrl+Option (Mac)
+  document.addEventListener('keydown',e=>{if(!(e.altKey||(e.ctrlKey&&e.metaKey)))return;const n={Digit1:'conteudo',Digit2:'menu',Digit3:'busca',Digit4:'mapa'}[e.code];
+    if(!n)return;e.preventDefault();e.stopPropagation();ir[n]()},true);
+  // Esc fecha o painel de camadas e as janelas do mapa
+  document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;
+    const p=$('#cpp');if(p&&!p.hidden){p.hidden=true;$('#cpb').setAttribute('aria-expanded',false);$('#cpb').focus();return}
+    const ap=$('#abp');if(ap&&!ap.hidden){ap.hidden=true;$('#abb').setAttribute('aria-expanded',false);$('#abb').focus();return}
+    if(map._popup&&map.hasLayer(map._popup))map.closePopup()});
+  // VLibras (tradutor de Libras do governo federal); fora do ar ou bloqueado, o site segue normal
+  if(!emFrame||location.hostname.endsWith('github.io')){const d=document.createElement('div');d.setAttribute('vw','');d.className='enabled';
+    d.innerHTML='<div vw-access-button class="active"></div><div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>';document.body.appendChild(d);
+    const sc=document.createElement('script');sc.src='https://vlibras.gov.br/app/vlibras-plugin.js';
+    sc.onload=()=>{try{new window.VLibras.Widget('https://vlibras.gov.br/app');if(document.readyState==='complete')window.dispatchEvent(new Event('load'))}catch(e){}};
+    sc.onerror=()=>d.remove();document.head.appendChild(sc)}
+})();
 
 carregar().catch(err=>{$('#status').textContent='Não foi possível carregar a base';console.error(err)});
 }
