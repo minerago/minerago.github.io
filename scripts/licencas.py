@@ -3,8 +3,13 @@
 Minera GO - licenças ambientais da mineração emitidas pela SEMAD (Sistema Ipê) -> data/licencas.json
 
 Roda sozinho no fim de scripts/atualizar.py (todo dia, no GitHub) e também à mão:
-    python scripts/licencas.py                  # baixa do Portal Dados Abertos Goiás
+    python scripts/licencas.py                  # tenta baixar do Portal Dados Abertos Goiás
     python scripts/licencas.py --pasta PASTA    # usa CSVs já baixados (licencas*ipe_AAAAMM*.csv)
+
+O portal do governo não responde a acessos de fora do Brasil (os computadores do GitHub ficam
+nos EUA). Por isso, se o download falhar, o robô usa as planilhas guardadas em data/semad/:
+basta subir ali, todo mês, a planilha nova baixada do portal (GitHub: Add file > Upload files).
+Se a planilha mais recente ficar com mais de 2 meses de atraso, scripts/alerta.py avisa.
 
 Fonte: https://dadosabertos.go.gov.br/dataset/licencas-ambientais-ipe
 (uma planilha por mês, licenças emitidas desde jan/2025, atualização mensal).
@@ -24,6 +29,7 @@ import argparse, csv, datetime as dt, glob, io, json, os, re, unicodedata
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DADOS = os.path.join(RAIZ, "data")
+PASTA_LOCAL = os.path.join(DADOS, "semad")
 PAGINA = "https://dadosabertos.go.gov.br/dataset/licencas-ambientais-ipe"
 API = "https://dadosabertos.go.gov.br/api/3/action/package_show?id=licencas-ambientais-ipe"
 UA = {"User-Agent": "MineraGO/1.0 (+https://minerago.github.io)"}
@@ -52,7 +58,15 @@ def atividades(txt):
 def curta(desc):
     """descrição curta para gráficos: corta em ', inclusive', ';' e '('"""
     d = re.split(r",\s*inclusive|;|\s\(", desc)[0].strip().rstrip(".")
-    return d[:90]
+    if len(d) > 90:
+        d = d[:88].rsplit(" ", 1)[0].rstrip(",") + "…"
+    return d
+
+
+def tipo_lic(t):
+    """'REGISTRO ELETRÔNICO (INTEGRAÇÃO)' -> 'Registro eletrônico (integração)'"""
+    t = " ".join((t or "").split())
+    return t[:1] + t[1:].lower() if t.isupper() else t
 
 
 def ler_csv(dados):
@@ -70,7 +84,7 @@ def links_csv():
     import requests
     urls = []
     try:
-        r = requests.get(API, headers=UA, timeout=60)
+        r = requests.get(API, headers=UA, timeout=20)
         r.raise_for_status()
         for rec in r.json()["result"]["resources"]:
             u = rec.get("url") or ""
@@ -79,7 +93,7 @@ def links_csv():
     except Exception as erro:
         print("Licenças: API do portal indisponível, lendo a página do conjunto:", erro)
     if not urls:
-        r = requests.get(PAGINA, headers=UA, timeout=60)
+        r = requests.get(PAGINA, headers=UA, timeout=20)
         r.raise_for_status()
         for u in re.findall(r'href="([^"]+\.csv)"', r.text, flags=re.I):
             urls.append(u if u.startswith("http") else "https://dadosabertos.go.gov.br" + u)
@@ -95,10 +109,19 @@ def fontes(pasta=None):
             yield os.path.basename(c), open(c, "rb").read()
         return
     import requests
-    for u in links_csv():
-        r = requests.get(u, headers=UA, timeout=120)
-        r.raise_for_status()
-        yield u.rsplit("/", 1)[-1], r.content
+    try:
+        baixados = []
+        for u in links_csv():
+            r = requests.get(u, headers=UA, timeout=120)
+            r.raise_for_status()
+            baixados.append((u.rsplit("/", 1)[-1], r.content))
+    except Exception as erro:
+        if not glob.glob(os.path.join(PASTA_LOCAL, "*.csv")):
+            raise
+        print("Licenças: portal indisponível (" + type(erro).__name__ + "), usando as planilhas de data/semad/")
+        yield from fontes(PASTA_LOCAL)
+        return
+    yield from baixados
 
 
 def gerar(pasta=None):
@@ -136,7 +159,7 @@ def gerar(pasta=None):
                 "n": num, "v": versao, "emp": emp,
                 "tit": " ".join((r.get("nome_razao_social") or "").split()),
                 "mun": " ".join((r.get("municipio_empreendimento") or "").split()),
-                "at": list(mineracao), "tipo": " ".join((r.get("tipo_licenca") or "").split()),
+                "at": list(mineracao), "tipo": tipo_lic(r.get("tipo_licenca")),
                 "em": em, "val": (r.get("data_validade") or "")[:10],
                 "st": (r.get("status") or "").strip(), "anm": anm,
             }

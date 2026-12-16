@@ -600,7 +600,7 @@ body.imp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .cols.cf i{background:#d99a12}.cols.cf .parc i{background:repeating-linear-gradient(45deg,#d99a12 0 4px,#f3d79a 4px 8px)}
 .cfem .hr{grid-template-columns:minmax(0,1fr) 92px 0}
 .hr.nc{cursor:default}.hr.nc:hover{background:none}
-.cfem.lic{border-left-color:#3f9a82}.cols.lc i{background:#3f9a82}
+.cfem.lic{border-left-color:#3f9a82}.cols.lc i{background:#3f9a82}.cols.lc .sd i{height:100%;background:repeating-linear-gradient(45deg,#c9cfcb 0 3px,transparent 3px 8px)}
 .lictw{overflow-x:auto;margin-top:8px;border:1px solid var(--line);border-radius:10px}.lictw:focus-visible{outline:3px solid #1d6fd6;outline-offset:2px}
 .lict{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}.lict th,.lict td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}.lict th{color:var(--mut);font-weight:600;background:var(--soft);white-space:nowrap}.lict tr:last-child td{border-bottom:0}.lict td small{display:block;color:var(--mut)}
 .lict .lk{border:0;background:none;color:#1d5fb4;text-decoration:underline;cursor:pointer;padding:0;font:inherit;text-align:left;min-height:24px}
@@ -1699,7 +1699,7 @@ function licFiltro(){let L=LIC.itens;
 async function painelLic(){const el=$('#licC');if(!el)return;
   try{await carregarLic()}catch(e){el.innerHTML=`<div class="tip">${T3('Não foi possível carregar as licenças ambientais.','Could not load the environmental licences.','No fue posible cargar las licencias ambientales.')}</div>`;return}
   if(!painelOn)return;
-  const L=licFiltro(),M=LIC.meta,meses=M.meses||[],per=meses.length?licMes(meses[0])+' '+T3('a','to','a')+' '+licMes(meses[meses.length-1]):'';
+  const L=licFiltro(),M=LIC.meta,pub=new Set(M.meses||[]),meses=(()=>{const a=[...pub].sort();if(!a.length)return a;const o=[];let [y,m]=a[0].split('-').map(Number);const [y1,m1]=a[a.length-1].split('-').map(Number);while(y<y1||y===y1&&m<=m1){o.push(y+'-'+String(m).padStart(2,'0'));if(++m>12){m=1;y++}}return o})(),per=meses.length?licMes(meses[0])+' '+T3('a','to','a')+' '+licMes(meses[meses.length-1]):'';
   const recorte=F.mun||F.reg||'',outros=['fase','sub','uso','q','a1','a2'].some(k=>F[k])||typeof AREA!=='undefined'&&AREA;
   const pm={};L.forEach(i=>{const k=i.em.slice(0,7);pm[k]=(pm[k]||0)+1});
   const mx=Math.max(1,...meses.map(m=>pm[m]||0)),u12=meses.slice(-12).reduce((s,m)=>s+(pm[m]||0),0);
@@ -1720,9 +1720,9 @@ async function painelLic(){const el=$('#licC');if(!el)return;
     <div><span>${T3('Últimos 12 meses','Last 12 months','Últimos 12 meses')}</span><b>${fmt(u12)}</b><small>${T3('licenças emitidas','licences issued','licencias emitidas')}</small></div>
     <div><span>${T3('Citam processo ANM','Quote an ANM right','Citan proceso ANM')}</span><b>${fmt(lig)}</b><small>${T3('com link para a ficha','linked to the right sheet','con enlace a la ficha')}</small></div>
    </div>
-   <div class="cols cf lc" id="licCols">${meses.map(m=>`<button class="col" tabindex="-1" aria-label="${licMes(m)}: ${fmt(pm[m]||0)} ${T3('licenças','licences','licencias')}"><i style="height:${(pm[m]||0)/mx*100}%"></i></button>`).join('')}</div>
+   <div class="cols cf lc" id="licCols">${meses.map(m=>pub.has(m)?`<button class="col" tabindex="-1" aria-label="${licMes(m)}: ${fmt(pm[m]||0)} ${T3('licenças','licences','licencias')}"><i style="height:${(pm[m]||0)/mx*100}%"></i></button>`:`<button class="col sd" tabindex="-1" aria-label="${licMes(m)}: ${T3('sem dados publicados pela SEMAD','no data published by SEMAD','sin datos publicados por la SEMAD')}"><i></i></button>`).join('')}</div>
    <div class="xl"><span>${meses.length?licMes(meses[0]):''}</span><span>${meses.length?licMes(meses[meses.length-1]):''}</span></div>
-   <div class="tip" id="licTip">${T3('Licenças de mineração emitidas por mês. Passe o mouse numa coluna para ver o número.','Mining licences issued per month. Hover a column to see the number.','Licencias mineras emitidas por mes. Pase el ratón sobre una columna para ver el número.')}</div>
+   <div class="tip" id="licTip">${T3('Licenças de mineração emitidas por mês. Passe o mouse numa coluna para ver o número.','Mining licences issued per month. Hover a column to see the number.','Licencias mineras emitidas por mes. Pase el ratón sobre una columna para ver el número.')}${meses.length>pub.size?' '+T3('Colunas tracejadas: mês sem planilha publicada pela SEMAD.','Hatched columns: month with no spreadsheet published by SEMAD.','Columnas rayadas: mes sin planilla publicada por la SEMAD.'):''}</div>
    <div class="cfg">
     <div><h4>${T3('Atividade principal','Main activity','Actividad principal')}</h4><div class="hb">${hb(pa,k=>k+' · '+(LIC.at[k]||''))}</div></div>
     <div><h4>${T3('Tipo de licença','Licence type','Tipo de licencia')}</h4><div class="hb">${hb(pt,k=>k)}</div></div>

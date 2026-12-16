@@ -50,6 +50,17 @@ def problemas():
                              "a ANM pode ter parado de publicar ou mudado o endereço.")
         except Exception:
             pass
+        # planilhas da SEMAD (licenças ambientais): avisa se o último mês ficou para trás
+        try:
+            lic = json.load(open(os.path.join(RAIZ, "data", "licencas.json"), encoding="utf-8"))
+            ult = max(lic["meta"]["meses"])
+            hoje = dt.date.today()
+            atraso = (hoje.year * 12 + hoje.month) - (int(ult[:4]) * 12 + int(ult[5:7]))
+            if atraso > 2:
+                lista.append(f"As licenças ambientais da SEMAD vão só até {ult[5:7]}/{ult[:4]}. Baixe as planilhas novas em "
+                             "https://dadosabertos.go.gov.br/dataset/licencas-ambientais-ipe e suba na pasta data/semad/ do repositório.")
+        except Exception:
+            pass
     return lista
 
 
