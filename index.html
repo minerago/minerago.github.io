@@ -246,6 +246,7 @@ body.contraste .ass{background:#fff;border-radius:8px;padding:6px 8px}
    <p><b>Regiões de planejamento:</b> as 10 regiões do Instituto Mauro Borges (IMB), composição municipal de 2018 sobre a malha IBGE 2025, com as cores do mapa oficial do IMB.</p>
    <p><b>Áreas de bloqueio e reservas garimpeiras:</b> ANM/SIGMINE, com as cores do serviço oficial da ANM. <b>Assentamentos:</b> INCRA (distribuição SIGA/SEMAD), cor do SIGMINE. <b>Massas d'água e regiões hidrográficas:</b> ANA/SNIRH; massas d'água com a cor dos reservatórios no SIGMINE; as regiões hidrográficas não têm cor oficial e usam tons claros por região. <b>Linhas de transmissão e subestações:</b> EPE (Webmap EPE), com a cor oficial de cada tensão; as planejadas aparecem tracejadas/vermelhas.</p>
    <p><b>Restrições e vizinhança na ficha:</b> cada processo é cruzado todo dia com unidades de conservação, terras indígenas, quilombolas, áreas de bloqueio, reservas garimpeiras, assentamentos e massas d'água (sobreposição em % da área). Também mostra terras indígenas e quilombolas a até 10 km, unidades de conservação a até 3 km, cavernas a até 250 m e sítios arqueológicos dentro da área. É uma triagem automática sobre contornos simplificados e não substitui análise oficial.</p>
+   <p><b>Arrecadação de CFEM:</b> valores recolhidos de Compensação Financeira pela Exploração de Recursos Minerais em Goiás, dos dados abertos da ANM (desde 2003), atualizados todo dia pelo robô. Por município e substância desde 2003; por processo e por substância dentro do município desde 2017. Valores em reais da época, sem correção pela inflação. Quando o arquivo da ANM está incompleto nos meses mais recentes, o site mostra o ano em andamento só até o último mês completo.</p>
    <p><b>Privacidade:</b> o Minera GO não pede cadastro e não usa cookies. Os processos salvos e as preferências (alto contraste, tamanho do texto, últimos filtros) ficam só no seu aparelho. A contagem de visitas, quando ligada, registra apenas o número de acessos por página, sem endereço IP, sem identificar quem acessou e sem cookies, de acordo com a LGPD.</p>
    <p>O desenho no mapa é simplificado (cerca de 30 m) para ficar leve. Para uso técnico ou jurídico, confirme sempre na ANM. O Minera GO não é um serviço oficial da ANM.</p>
    <p><a href="https://www.gov.br/anm/pt-br/assuntos/acesso-a-sistemas/portal-sigmine">Portal SIGMINE</a> · <a href="https://dadosabertos.anm.gov.br/SIGMINE/PROCESSOS_MINERARIOS/">Dados abertos da ANM</a> · <a href="https://www.gov.br/anm/pt-br/assuntos/exploracao-mineral/consulta-de-processos">Consulta de processos</a></p>
@@ -386,6 +387,17 @@ body.imp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .ph h2{font-size:26px;font-weight:700}
 .ph p{margin:4px 0 0;color:var(--mut);font-size:14px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}
+.cfem{background:var(--bg);border:1px solid var(--line);border-left:4px solid #d99a12;border-radius:12px;padding:14px 16px;margin:0 0 14px}
+.cfh{font-size:17px;margin:0 0 2px}.cfh small{font-size:13px;color:var(--mut);font-weight:500}
+.cfk{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0 4px}
+.cfk div{background:var(--soft);border-radius:10px;padding:10px 12px}.cfk span{display:block;font-size:12.5px;color:var(--mut)}.cfk b{font-size:22px;letter-spacing:-.01em}.cfk small{display:block;font-size:12px;color:var(--mut)}
+.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:10px}
+.cfg h4{font-size:14px;margin:0 0 4px}.cfg h4 small{color:var(--mut);font-weight:500}
+.cols.cf i{background:#d99a12}.cols.cf .parc i{background:repeating-linear-gradient(45deg,#d99a12 0 4px,#f3d79a 4px 8px)}
+.cfem .hr{grid-template-columns:minmax(0,1fr) 92px 0}
+.hr.nc{cursor:default}.hr.nc:hover{background:none}
+.cfa{font-size:12.5px;color:var(--mut);margin-top:10px}
+#ficha .cfx{margin-top:4px}#ficha .cfx h3{font-size:15px;margin:18px 0 6px}#ficha .cfx table{border-collapse:collapse;font-size:14px;width:100%}#ficha .cfx td{padding:4px 6px;border-top:1px solid var(--line)}#ficha .cfx td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .kpi{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .kpi span{font-size:13px;color:var(--mut);font-weight:500}
 .kpi b{display:block;font:700 28px/1.15 Inter,sans-serif;letter-spacing:-.02em;margin-top:4px}
@@ -417,6 +429,7 @@ body.imp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  <div id="painel">
   <div class="ph"><div><h2 id="pTit">Painel de processos</h2><p id="pSub">Clique em qualquer barra para filtrar todo o app. Clique de novo para tirar o filtro.</p></div><button class="btn" id="pLimpar">Limpar filtros</button></div>
   <div class="kpis" id="kpis"></div>
+  <section class="cfem" id="cfem" aria-labelledby="cfemT"><h3 id="cfemT" class="cfh">Arrecadação de CFEM <small>royalties da mineração</small></h3><div id="cfemC"><div class="tip">Carregando…</div></div></section>
   <div class="cards">
    <div class="card"><h3>Fases <small>processos · %</small></h3><div class="hb" id="cFase"></div></div>
    <div class="card"><h3>Substâncias <small>top 12</small></h3><div class="hb" id="cSub"></div></div>
@@ -923,8 +936,10 @@ function painel(){
   const mx=Math.max(1,...anos.map(a=>a[1])),selA=F.a1&&F.a1===F.a2?+F.a1:0;
   $('#cAno').innerHTML=anos.map(([y,n])=>`<button class="col${selA===y?' on':selA?' off':''}" data-y="${y}" aria-label="${y}: ${fmt(n)} processos"><i style="height:${n/mx*100}%"></i></button>`).join('');
   $('#cAnoX').innerHTML=`<span>${y0}</span><span>${y0+10}</span><span>${y0+20}</span><span>${y0+30}</span><span>${y1}</span>`;
+  painelCfem();
 }
 $('#painel').addEventListener('click',e=>{
+  const pc=e.target.closest('[data-cfp]');if(pc){abrir(pc.dataset.cfp,true);return}
   const b=e.target.closest('.hr[data-k]');if(b)return setF(b.dataset.k,b.dataset.v,b.dataset.k==='mun'||b.dataset.k==='reg');
   const c=e.target.closest('.col[data-y]');if(c){const y=c.dataset.y;if(F.a1===y&&F.a2===y){F.a1=F.a2=''}else{F.a1=F.a2=y}$('#fA1').value=F.a1;$('#fA2').value=F.a2;aplicar(false)}});
 $('#painel').addEventListener('mouseover',e=>{const c=e.target.closest('.col[data-y]');if(c)$('#cAnoTip').textContent=c.getAttribute('aria-label')+' · clique para filtrar'});
@@ -958,6 +973,7 @@ function abrir(pid,voar){
     <dt>Ponto central</dt><dd>${lat.toFixed(5)}, ${lon.toFixed(5)}</dd>
    </dl>
    <div class="rs" id="restr"></div>
+   <div class="cfx" id="cfemF"></div>
    ${(MINAPROC[p.p]||[]).length?`<div class="box" style="background:#fde3de;border-color:#f3b8ad">Processo citado na mina declarada (RAL 2025): ${MINAPROC[p.p].map(m=>`<button data-mina="${m.properties.id}">${esc(m.properties.nome)}</button>`).join(', ')}</div>`:''}
    ${REMPROC[p.p]?`<div class="box">Área citada como referência do remineralizador <b>${esc(REMPROC[p.p].properties.empresa)}</b>, registrado no MAPA. <button data-rem="${REMPROC[p.p].properties.id}">Ver remineralizador</button></div>`:''}
    ${ev.length?`<h3 style="font-size:15px">Mudanças registradas</h3>${ev.map(e=>`<div class="hist"><b>${dataBR(e.d)}</b> · ${esc(rotulo(e))}</div>`).join('')}`:''}
@@ -979,7 +995,7 @@ function abrir(pid,voar){
    <p style="color:var(--mut);font-size:13px;margin-top:16px">Dados do SIGMINE de ${dataBR(META.atualizado)}. Confira a situação atual no Cadastro Mineiro da ANM.</p>`;
   $('#scroll').scrollTop=0;$('#aside').classList.add('lock');$('#ficha').classList.add('on');$('#ficha').scrollTop=0;
   if(innerWidth<=900)scrollTo(0,0);
-  $('#fechar').onclick=fechar;restricoesFicha(p.p);
+  $('#fechar').onclick=fechar;restricoesFicha(p.p);cfemFicha(p.p);
   {const h=$('#ficha h2');h.tabIndex=-1;if(eraSalvar)$('#bSalvar').focus();else if(!dentroFicha||true)h.focus({preventScroll:true})}
   $('#bSalvar').onclick=()=>{if(salvos[p.p])delete salvos[p.p];else salvos[p.p]={fase:p.fase,em:new Date().toLocaleDateString('pt-BR')};guardar();abrir(p.p)};
   $('#bTit').onclick=()=>{fechar();aba('explorar');F.tit=p.tit;aplicar(true)};
@@ -1196,6 +1212,66 @@ function rota(){const m=location.hash.match(/^#p-(\d+)/);if(m)abrir(m[1],true)}
 window.addEventListener('hashchange',rota);
 new ResizeObserver(()=>map.invalidateSize()).observe($('#right'));
 
+// ================= CFEM (arrecadação; data/cfem.json, atualizado pelo robô) =================
+let CFEM=null,CFEMp=null;
+const carregarCfem=()=>CFEMp||(CFEMp=json('data/cfem.json').then(d=>{CFEM=d;return d}).catch(e=>{CFEMp=null;throw e}));
+const fmtR=v=>{v=+v||0;const a=Math.abs(v);return a>=1e9?'R$ '+(v/1e9).toLocaleString('pt-BR',{maximumFractionDigits:1})+' bi':a>=1e6?'R$ '+(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi':a>=1e3?'R$ '+(v/1e3).toLocaleString('pt-BR',{maximumFractionDigits:0})+' mil':'R$ '+fmt(v)};
+const fmtRc=v=>'R$ '+(+v||0).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0});
+const MESES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function cfemRef(){const c=(CFEM.meta.completo_ate||'').split('-').map(Number);const anoC=c[0]&&c[1]===12?c[0]:(c[0]||new Date().getFullYear())-1;return{anoC,parc:c[0]&&c[1]<12?c[0]:0,mesP:c[1]||0}}
+function munInfo(){if(munInfo.v)return munInfo.v;const cod={},nome={},reg={};if(MUN)MUN.getLayers().forEach(l=>{const p=l.feature.properties;nome[p.cod]=p.nome;cod[p.nome]=p.cod;reg[p.cod]=p.reg});return munInfo.v={cod,nome,reg}}
+const somaAnos=(dst,src)=>{for(const [a,v] of Object.entries(src||{}))dst[a]=(dst[a]||0)+v;return dst};
+function cfemContexto(){const M=munInfo(),C=CFEM;let serie={},nome='Goiás',desde=0,aviso='';
+  const sub=F.sub&&C.sub[F.sub]?F.sub:'',subSemDado=F.sub&&!C.sub[F.sub];
+  const muns=F.mun?[M.cod[F.mun]].filter(Boolean):F.reg?Object.keys(M.reg).filter(c=>M.reg[c]===F.reg):null;
+  if(muns&&sub){muns.forEach(c=>somaAnos(serie,(C.ms[c]||{})[sub]));desde=C.meta.ano_detalhe;nome=(F.mun||F.reg)+' · '+cap(sub)}
+  else if(muns){muns.forEach(c=>somaAnos(serie,C.mun[c]));nome=F.mun||F.reg}
+  else if(sub){serie=somaAnos({},C.sub[sub]);nome=cap(sub)}
+  else serie=somaAnos({},C.est);
+  if(subSemDado)aviso=`Não há CFEM registrada com o nome exato “${cap(F.sub)}”; os valores abaixo não consideram a substância.`;
+  return{serie,nome,desde,muns,sub,aviso}}
+async function painelCfem(){const el=$('#cfemC');
+  try{await carregarCfem()}catch(e){el.innerHTML='<div class="tip">Não foi possível carregar a arrecadação de CFEM.</div>';return}
+  if(!painelOn)return;
+  const C=CFEM,M=munInfo(),{anoC,parc,mesP}=cfemRef(),ctx=cfemContexto(),S=ctx.serie;
+  const y1=parc||anoC,y0=ctx.desde||2003,anos=[];for(let y=y0;y<=y1;y++)anos.push([y,S[y]||0]);
+  const mx=Math.max(1,...anos.map(a=>a[1]));
+  const vC=S[anoC]||0,vA=S[anoC-1]||0,vP=parc?S[parc]||0:0,var_=vA?((vC/vA-1)*100):null;
+  const tot10=anos.filter(([y])=>y>y1-10).reduce((s,a)=>s+a[1],0);
+  // rankings do ano completo
+  const ano=String(anoC);
+  let rm=[];if(!F.mun){const lista=ctx.muns||Object.keys(C.mun);rm=lista.map(c=>[c,ctx.sub?((C.ms[c]||{})[ctx.sub]||{})[ano]||0:(C.mun[c]||{})[ano]||0]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10)}
+  let rs=[];{const base=ctx.muns?ctx.muns.reduce((o,c)=>{for(const [sb,an] of Object.entries(C.ms[c]||{}))o[sb]=(o[sb]||0)+(an[ano]||0);return o},{}):Object.fromEntries(Object.entries(C.sub).map(([k,v])=>[k,v[ano]||0]));
+    rs=Object.entries(base).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10)}
+  const subsSig=new Set(TODOS.map(f=>f.properties.subs));
+  // processos do filtro que mais recolheram (desde ano_detalhe)
+  const rp=[];if(res.length<TODOS.length||true){for(const f of res){const d=C.proc[f.properties.p];if(!d)continue;const t=Object.values(d).reduce((a,b)=>a+b,0);rp.push([f.properties.p,f.properties.tit,t])}rp.sort((a,b)=>b[2]-a[2])}
+  const hb=(ent,key,lab,click)=>{const m=Math.max(1,...ent.map(e=>e[1]));return ent.length?ent.map(([k,v])=>{const ok=click(k);return`<button class="hr${ok?'':' nc'}" ${ok?`data-k="${key}" data-v="${esc(ok)}"`:'tabindex="-1" aria-disabled="true"'} title="${esc(lab(k))}: ${fmtRc(v)}"><span class="l">${esc(lab(k))}</span><span class="v">${fmtR(v)}</span><span class="p"></span><span class="t"><i style="width:${v/m*100}%;background:#d99a12"></i></span></button>`}).join(''):'<div class="tip">Sem arrecadação registrada.</div>'};
+  el.innerHTML=`${ctx.aviso?`<div class="tip">${esc(ctx.aviso)}</div>`:''}
+   <div class="cfk">
+    <div><span>${esc(ctx.nome)} · ${anoC}</span><b title="${fmtRc(vC)}">${fmtR(vC)}</b><small>${var_==null?'':(var_>=0?'+':'')+var_.toLocaleString('pt-BR',{maximumFractionDigits:1})+'% sobre '+(anoC-1)}</small></div>
+    ${parc?`<div><span>${parc} (jan a ${MESES[mesP-1]})</span><b title="${fmtRc(vP)}">${fmtR(vP)}</b><small>dados completos até ${MESES[mesP-1]}/${parc}</small></div>`:''}
+    <div><span>Últimos 10 anos</span><b title="${fmtRc(tot10)}">${fmtR(tot10)}</b><small>${y1-9} a ${y1}${parc?' (parcial)':''}</small></div>
+    ${ctx.muns||F.sub?`<div><span>Peso em Goiás · ${anoC}</span><b>${pct(vC,C.est[ano]||0)}</b><small>do total do estado (${fmtR(C.est[ano])})</small></div>`:''}
+   </div>
+   <div class="cols cf" id="cfCols">${anos.map(([y,v])=>`<button class="col${y===parc?' parc':''}" tabindex="-1" aria-label="${y}${y===parc?' (até '+MESES[mesP-1]+')':''}: ${fmtRc(v)}"><i style="height:${v/mx*100}%"></i></button>`).join('')}</div>
+   <div class="xl"><span>${y0}</span><span>${Math.round((y0+y1)/2)}</span><span>${y1}</span></div>
+   <div class="tip" id="cfTip">Passe o mouse numa coluna para ver o valor do ano.${parc?' A última coluna (listrada) é o ano em andamento.':''}</div>
+   <div class="cfg">
+    ${F.mun?'':`<div><h4>Municípios que mais arrecadam <small>${anoC}</small></h4><div class="hb">${hb(rm,'mun',c=>M.nome[c]||'Município não identificado',c=>M.nome[c]||'')}</div></div>`}
+    <div><h4>Substâncias que mais arrecadam <small>${anoC}${ctx.muns?' · '+esc(ctx.nome):''}</small></h4><div class="hb">${hb(rs,'sub',cap,k=>subsSig.has(k)?k:'')}</div></div>
+    <div><h4>Processos do filtro que mais recolheram <small>${C.meta.ano_detalhe} a ${y1}</small></h4><div class="hb">${rp.length?rp.slice(0,10).map(([p,t,v])=>`<button class="hr" data-cfp="${esc(p)}" title="${esc(p+' · '+t)}: ${fmtRc(v)}"><span class="l">${esc(p)} · ${esc(t)}</span><span class="v">${fmtR(v)}</span><span class="p"></span><span class="t"><i style="width:${v/Math.max(1,rp[0][2])*100}%;background:#d99a12"></i></span></button>`).join(''):'<div class="tip">Nenhum processo do filtro com CFEM registrada.</div>'}</div></div>
+   </div>
+   <p class="cfa">Fonte: ANM, CFEM (dados abertos), arquivo de ${esc(C.meta.base)}. Valores recolhidos, em reais da época (sem correção pela inflação). Por substância e por processo, o detalhe começa em ${C.meta.ano_detalhe}. Clique num município ou substância para filtrar o site.</p>`;
+  $('#cfCols').onmouseover=e=>{const c=e.target.closest('.col');if(c)$('#cfTip').textContent=c.getAttribute('aria-label')}}
+async function cfemFicha(pid){const el=$('#cfemF');if(!el)return;
+  try{await carregarCfem()}catch(e){return}
+  if($('#cfemF')!==el)return;
+  const d=CFEM.proc[pid],{parc,mesP}=cfemRef();
+  if(!d){el.innerHTML=`<h3>Arrecadação de CFEM</h3><div class="ok" style="color:var(--mut);font-size:14px">Nenhum recolhimento de CFEM registrado com este número de processo desde ${CFEM.meta.ano_detalhe}.</div>`;return}
+  const anos=Object.keys(d).sort(),tot=anos.reduce((s,a)=>s+d[a],0);
+  el.innerHTML=`<h3>Arrecadação de CFEM</h3><table><tbody>${anos.slice(-6).map(a=>`<tr><td>${a}${+a===parc?` (até ${MESES[mesP-1]})`:''}</td><td>${fmtRc(d[a])}</td></tr>`).join('')}<tr><td><b>Total desde ${anos[0]}</b></td><td><b>${fmtRc(tot)}</b></td></tr></tbody></table><div class="ok" style="color:var(--mut);font-size:12.5px;margin-top:4px">Fonte: ANM, CFEM (dados abertos). Valores recolhidos, sem correção pela inflação.</div>`}
+
 // ================= consulta no endereço (link com filtros) =================
 const QK=['q','reg','mun','fase','sub','uso','tit','a1','a2','ord'];
 function consultaQS(){const u=new URLSearchParams();
@@ -1295,11 +1371,12 @@ $('#bXlsx').onclick=async()=>{
   if(SEM_DL){aviso('No link de teste o download fica bloqueado. No site oficial a planilha baixa normalmente.');return}
   if(!res.length){aviso('Nenhum processo para baixar');return}
   const b=$('#bXlsx');b.disabled=true;aviso('Preparando a planilha…');
-  try{await carregarXLSX();try{RESTR=RESTR||await json('data/restricoes.json')}catch(e){}
-    const cab=['Processo','Titular','Fase','Substância','Uso','Ano','Área (ha)','Municípios','Regiões de planejamento','Último evento','Restrições e vizinhança','Latitude','Longitude','Link no Minera GO'];
-    const linhas=res.map(f=>{const p=f.properties;return[p.p,p.tit,cap(p.fase),cap(p.subs),cap(p.uso),p.ano||'',p.area,p.mun.join(', '),(p._r||[]).join(', '),p.ev,textoRestr(p.p),p.c[1],p.c[0],BASE_URL+'#p-'+p._d]});
+  try{await carregarXLSX();try{RESTR=RESTR||await json('data/restricoes.json')}catch(e){}try{await carregarCfem()}catch(e){}
+    const cfA=CFEM?cfemRef().anoC:0,cfP=(p,a)=>CFEM&&CFEM.proc[p]?(a?CFEM.proc[p][a]||0:Object.values(CFEM.proc[p]).reduce((x,y)=>x+y,0)):0;
+    const cab=['Processo','Titular','Fase','Substância','Uso','Ano','Área (ha)','Municípios','Regiões de planejamento','Último evento','Restrições e vizinhança',...(CFEM?[`CFEM ${cfA} (R$)`,`CFEM desde ${CFEM.meta.ano_detalhe} (R$)`]:[]),'Latitude','Longitude','Link no Minera GO'];
+    const linhas=res.map(f=>{const p=f.properties;return[p.p,p.tit,cap(p.fase),cap(p.subs),cap(p.uso),p.ano||'',p.area,p.mun.join(', '),(p._r||[]).join(', '),p.ev,textoRestr(p.p),...(CFEM?[Math.round(cfP(p.p,cfA)),Math.round(cfP(p.p))]:[]),p.c[1],p.c[0],BASE_URL+'#p-'+p._d]});
     const ws=XLSX.utils.aoa_to_sheet([cab,...linhas]);
-    ws['!cols']=[14,40,28,22,22,6,11,30,28,50,70,11,11,38].map(w=>({wch:w}));
+    ws['!cols']=[14,40,28,22,22,6,11,30,28,50,70,...(CFEM?[14,16]:[]),11,11,38].map(w=>({wch:w}));
     ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:linhas.length,c:cab.length-1}})};
     const qs=consultaQS();
     const info=XLSX.utils.aoa_to_sheet([['Minera GO · processos minerários de Goiás'],[],['Consulta',descreverConsulta()],['Processos',res.length],['Base SIGMINE de',dataBR(META.atualizado)],['Gerado em',new Date().toLocaleString('pt-BR')],['Abrir esta consulta',BASE_URL+(qs?'?'+qs:'')],[],['Fonte','ANM, SIGMINE (dados abertos). Restrições: cruzamento automático e simplificado com camadas oficiais, para triagem.'],['Realização','Governo de Goiás · SIC · Superintendência de Gestão Estratégica do Setor Produtivo · Gerência de Desenvolvimento do Setor de Minas'],['Aviso','Confira sempre a situação atual no Cadastro Mineiro da ANM. O Minera GO não é um serviço oficial da ANM.']]);
