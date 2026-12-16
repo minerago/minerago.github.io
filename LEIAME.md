@@ -86,3 +86,16 @@ O site conta visitas sem cookies e sem guardar IP (LGPD). Para ligar: crie uma c
 - **Copiar link desta consulta**: os filtros ficam no endereço (`?sub=FOSFATO&reg=Sudoeste+Goiano`, `raio=lat,lon,km`, `area=lat,lon;lat,lon;...`).
 - **Buscar por área**: raio a partir de um ponto ou área desenhada no mapa.
 - **Imprimir / salvar PDF**: na ficha do processo.
+
+## Robô: o que roda todo dia (scripts/atualizar.py)
+
+1. Baixa o SIGMINE de Goiás e atualiza `data/processos.json` e `data/mudancas.json`.
+2. `scripts/restricoes.py`: cruza os processos com as camadas de restrição (`data/restricoes.json`).
+3. `scripts/resumos.py`: alertas RSS (`data/feeds/`) e histórico diário (`data/historico.json`).
+4. `scripts/cfem.py`: arrecadação de CFEM em Goiás, dos dados abertos da ANM (`data/cfem.json`).
+
+Se uma etapa falhar, as outras continuam, e o aviso aparece no registro da execução em Actions.
+
+## Fale conosco
+
+As mensagens dos botões "Fale conosco" e "Reportar erro" vão para o e-mail em `const CONTATO_EMAIL` no `index.html`.

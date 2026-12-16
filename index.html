@@ -70,6 +70,8 @@ header,aside,#leg,.cp{zoom:var(--z)}
   <a href="#q" class="lk" accesskey="3" data-ir="busca">Ir para a busca <kbd>3</kbd></a>
   <a href="#map" class="lk" accesskey="4" data-ir="mapa">Ir para o mapa <kbd>4</kbd></a>
   <span class="sp"></span>
+  <button type="button" id="acTour">Como usar</button>
+  <button type="button" id="acFale">Fale conosco</button>
   <button type="button" id="acAcess">Acessibilidade</button>
   <button type="button" id="acContr" aria-pressed="false">Alto contraste</button>
   <button type="button" id="acMenos">A−<span class="sr"> diminuir o texto</span></button>
@@ -141,6 +143,16 @@ body.contraste .govh{border-color:#fff}
 body.contraste .ass{background:#fff;border-radius:8px;padding:6px 8px}
 .pe{border-top:1px solid var(--line);padding:14px 22px 18px;font-size:12.5px;color:var(--mut);line-height:1.45}
 .pe b{color:var(--ink);font-weight:600}
+.acomp{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--soft)}
+.acomp summary{cursor:pointer;font-weight:600;font-size:14.5px}.acomp p{font-size:13.5px;margin:8px 0}.acomp .mini{font-size:12.5px;color:var(--mut)}
+.acomp .btns{display:flex;flex-wrap:wrap;gap:8px}.acomp .btn{min-height:38px;padding:4px 12px;font-size:13.5px;text-decoration:none;display:inline-flex;align-items:center}
+.tour{position:fixed;inset:0;z-index:5000;pointer-events:none}
+.tour .spot{position:fixed;border-radius:12px;box-shadow:0 0 0 4px #f9b233,0 0 0 9999px #0008;transition:all .25s;pointer-events:none}
+.tour .bal{position:fixed;width:min(340px,calc(100vw - 24px));background:var(--bg);color:var(--ink);border-radius:14px;padding:16px 16px 12px;box-shadow:0 12px 40px #0006;pointer-events:auto}
+.tour .bal h3{font-size:16px;margin:0 0 6px}.tour .bal p{font-size:14px;margin:0 0 12px;color:var(--ink)}
+.tour .bal .nav{display:flex;align-items:center;gap:8px}.tour .bal .nav span{flex:1;font-size:12.5px;color:var(--mut)}
+.tour .bal .btn{min-height:36px;padding:4px 12px;font-size:13.5px}
+@media (prefers-reduced-motion:reduce){.tour .spot{transition:none}}
 .prose p{margin:0 0 12px}.prose a{color:var(--g1)}
 </style>
 <div id="impCab" aria-hidden="true"><b>Minera <i>GO</i> · Ficha do processo</b><img src="img/assinatura-sic-govgo.png" alt=""></div>
@@ -174,6 +186,14 @@ body.contraste .ass{background:#fff;border-radius:8px;padding:6px 8px}
    <p class="sub">O que mudou no SIGMINE desde a atualização anterior: processos novos, mudanças de fase, novos eventos e processos que saíram da base ativa.</p>
    <div class="chips" id="nTipos"></div>
    <label class="f" for="nMun">Município</label><select class="in" id="nMun"><option value="">Todos</option></select>
+   <details class="acomp" id="acomp"><summary>Receber alertas de novidades</summary>
+    <p>Escolha o que acompanhar. Você recebe um endereço de alerta (RSS) para colocar num leitor de notícias ou transformar em e-mail.</p>
+    <div class="grid2"><div><label class="f" for="aTipo">Acompanhar</label><select class="in" id="aTipo"><option value="todos">Tudo em Goiás</option><option value="mun">Um município</option><option value="sub">Uma substância</option></select></div>
+    <div id="aQualW" hidden><label class="f" for="aQual">Qual</label><select class="in" id="aQual"></select></div></div>
+    <label class="f" for="aUrl">Endereço do alerta</label><input class="in" id="aUrl" readonly>
+    <div class="btns" style="margin-top:8px"><button class="btn pri" id="aCopiar">Copiar endereço</button><a class="btn" id="aFeedly" target="_blank" rel="noopener">Abrir no Feedly ↗</a><a class="btn" id="aEmail" target="_blank" rel="noopener">Receber por e-mail ↗</a></div>
+    <p class="mini">“Receber por e-mail” usa o serviço gratuito Blogtrottr, fora do governo: ele pede só o e-mail onde você quer receber. Também funciona no Outlook (Configurações → Feeds RSS), Inoreader ou Thunderbird. Os alertas saem uma vez por dia, depois da atualização da base.</p>
+   </details>
   </div><div id="nLista"></div></section>
 
   <section class="view" id="v-salvos"><div class="pad">
@@ -223,7 +243,7 @@ body.contraste .ass{background:#fff;border-radius:8px;padding:6px 8px}
    </ul>
    <h3>Limites</h3>
    <p>O mapa e as cores das camadas são visuais, e as cores seguem as legendas oficiais dos órgãos, por isso não mudam no alto contraste. Para quem usa leitor de tela, o caminho recomendado é a busca e a lista de processos.</p>
-   <p>Encontrou alguma barreira? Conte para a equipe do Minera GO para que possamos corrigir.</p>
+   <p>Encontrou alguma barreira? Use o botão <b>Fale conosco</b>, no alto da página, para que possamos corrigir.</p>
   </div></section>
 
   <section class="view" id="v-sobre"><div class="pad prose">
@@ -437,6 +457,7 @@ body.imp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
    <div class="card"><h3>Municípios <small>top 12</small></h3><div class="hb" id="cMun"></div></div>
    <div class="card"><h3>Titulares <small>top 12</small></h3><div class="hb" id="cTit"></div></div>
    <div class="card wide"><h3>Processos por ano de protocolo <small>últimos 40 anos</small></h3><div class="cols" id="cAno"></div><div class="xl" id="cAnoX"></div><div class="tip" id="cAnoTip">Clique numa coluna para ver só aquele ano.</div></div>
+   <div class="card wide"><h3>Evolução da base <small id="hSub">histórico diário</small></h3><div id="cHist"><div class="tip">Carregando…</div></div></div>
    <div class="card"><h3>Uso <small>processos · %</small></h3><div class="hb" id="cUso"></div></div>
    <div class="card"><h3>Área por fase <small>hectares</small></h3><div class="hb" id="cArea"></div></div>
   </div>
@@ -782,6 +803,7 @@ async function carregar(){
   if(!lerConsultaURL()){try{Object.assign(F,JSON.parse(localStorage.getItem('minerago:f2')||'{}'))}catch(e){}}
   ['q','a1','a2','ord'].forEach(k=>{const el=$(ids[k]);if(el)el.value=F[k]||''});$('#fOrd').value=F.ord||'rec';
   aplicar(!!(AREA||F.mun||F.reg));contaSalvos();novidades();rota();
+  try{if(!localStorage.getItem('mgo-tour')&&!location.hash&&!location.search&&!emFrame)setTimeout(tourIniciar,900)}catch(e){}
 }
 
 /* ---------- filtros cruzados ---------- */
@@ -936,7 +958,7 @@ function painel(){
   const mx=Math.max(1,...anos.map(a=>a[1])),selA=F.a1&&F.a1===F.a2?+F.a1:0;
   $('#cAno').innerHTML=anos.map(([y,n])=>`<button class="col${selA===y?' on':selA?' off':''}" data-y="${y}" aria-label="${y}: ${fmt(n)} processos"><i style="height:${n/mx*100}%"></i></button>`).join('');
   $('#cAnoX').innerHTML=`<span>${y0}</span><span>${y0+10}</span><span>${y0+20}</span><span>${y0+30}</span><span>${y1}</span>`;
-  painelCfem();
+  painelCfem();painelHist();
 }
 $('#painel').addEventListener('click',e=>{
   const pc=e.target.closest('[data-cfp]');if(pc){abrir(pc.dataset.cfp,true);return}
@@ -985,6 +1007,7 @@ function abrir(pid,voar){
     <button class="btn" id="bCopiar">Copiar número</button>
     <button class="btn pri" id="bPdf">Imprimir / salvar PDF</button>
     <button class="btn" id="bLink">Copiar link</button>
+    <button class="btn" id="bErro">Reportar erro neste processo</button>
     <button class="btn" id="bKml">Copiar KML</button>
     ${SEM_DL?'':'<button class="btn" id="bBaixar">Baixar KML</button>'}
    </div>
@@ -1003,6 +1026,7 @@ function abrir(pid,voar){
   $('#bKml').onclick=()=>copiar(kml(f));
   $('#bLink').onclick=()=>copiar(BASE_URL+'#p-'+p._d);
   $('#bPdf').onclick=()=>imprimirFicha(p);
+  $('#bErro').onclick=()=>faleConosco(`Erro no processo ${p.p}`,`Processo: ${p.p} (${p.tit})\nLink: ${BASE_URL}#p-${p._d}\n\nO que está errado ou faltando?\n`);
   const bb=$('#bBaixar');if(bb)bb.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([kml(f)],{type:'application/vnd.google-earth.kml+xml'}));a.download=`processo-${p._d}.kml`;a.click()};
 }
 // restrições e vizinhança (data/restricoes.json, recalculado junto com a base todo dia)
@@ -1211,6 +1235,70 @@ $('#nav').onclick=e=>{const b=e.target.closest('button[data-v]');if(b)aba(b.data
 function rota(){const m=location.hash.match(/^#p-(\d+)/);if(m)abrir(m[1],true)}
 window.addEventListener('hashchange',rota);
 new ResizeObserver(()=>map.invalidateSize()).observe($('#right'));
+
+// ================= fale conosco =================
+// Para onde vão as mensagens do botão "Fale conosco" e "Reportar erro"
+const CONTATO_EMAIL='francisco.neto@goias.gov.br';
+function faleConosco(assunto,corpo){
+  const pag=location.href.replace(/^https?:\/\/[^/]*claude[^/]*\/.*/,BASE_URL);
+  const b=corpo||`Página: ${BASE_URL}${location.search}${location.hash}\n\nEscreva sua mensagem, sugestão ou o erro que encontrou:\n`;
+  location.href=`mailto:${CONTATO_EMAIL}?subject=${encodeURIComponent('[Minera GO] '+(assunto||'Contato'))}&body=${encodeURIComponent(b)}`;
+  setTimeout(()=>aviso('Se o e-mail não abriu, escreva para '+CONTATO_EMAIL),900)}
+$('#acFale').onclick=()=>faleConosco('Contato');
+
+// ================= alertas de novidades (RSS gerado pelo robô) =================
+let FEEDS=null;
+async function montarAcomp(){try{FEEDS=FEEDS||await json('data/feeds/indice.json')}catch(e){$('#acomp').hidden=true;return}
+  const t=$('#aTipo').value,q=$('#aQual');$('#aQualW').hidden=t==='todos';
+  if(t!=='todos'&&q.dataset.t!==t){q.dataset.t=t;q.innerHTML=Object.keys(FEEDS[t]).sort((a,b)=>a.localeCompare(b,'pt')).map(n=>`<option value="${esc(n)}">${esc(t==='sub'?cap(n):n)}</option>`).join('');
+    const pref=t==='mun'?($('#nMun').value||F.mun):F.sub;if(pref&&FEEDS[t][pref])q.value=pref}
+  const arq=t==='todos'?'todos.xml':FEEDS[t][q.value];const url=BASE_URL.replace(/[^/]*$/,'')+'data/feeds/'+arq;
+  $('#aUrl').value=url;$('#aFeedly').href='https://feedly.com/i/subscription/feed/'+encodeURIComponent(url);$('#aEmail').href='https://blogtrottr.com/?subscribe='+encodeURIComponent(url)}
+$('#acomp').addEventListener('toggle',()=>{if($('#acomp').open)montarAcomp()});
+$('#aTipo').onchange=montarAcomp;$('#aQual').onchange=montarAcomp;
+$('#aCopiar').onclick=()=>copiar($('#aUrl').value);
+
+// ================= histórico diário (data/historico.json, guardado pelo robô) =================
+let HISTD=null;
+async function painelHist(){const el=$('#cHist');try{HISTD=HISTD||await json('data/historico.json')}catch(e){el.innerHTML='<div class="tip">Histórico indisponível.</div>';return}
+  if(!painelOn)return;const dias=Object.entries(HISTD.dias);if(!dias.length){el.innerHTML='<div class="tip">Sem histórico ainda.</div>';return}
+  const k=F.sub?['s',F.sub,cap(F.sub)]:F.fase?['f',F.fase,cap(F.fase)]:F.reg?['r',F.reg,F.reg]:null;
+  const val=d=>k?(d[k[0]][k[1]]||0):d.t,nome=k?k[2]:'Todos os processos';
+  $('#hSub').textContent=nome+' · histórico diário';
+  const pts=dias.map(([d,v])=>[d,val(v)]),ini=pts[0],fim=pts[pts.length-1];
+  if(pts.length<2){el.innerHTML=`<div class="tip">O histórico começou com a base de ${dataBR(ini[0])}: <b>${fmt(ini[1])}</b> processos (${esc(nome)}). A cada atualização diária o robô guarda um novo ponto, e o gráfico de evolução aparece aqui a partir do segundo dia.</div>`;return}
+  const W=640,H=150,mn=Math.min(...pts.map(p=>p[1])),mx=Math.max(...pts.map(p=>p[1])),rg=Math.max(1,mx-mn),t0=+new Date(ini[0]),t1=+new Date(fim[0]),tx=d=>((+new Date(d)-t0)/Math.max(1,t1-t0))*(W-20)+10,ty=v=>H-12-((v-mn)/rg)*(H-30);
+  const dif=fim[1]-ini[1],novos=dias.reduce((s,[,v])=>s+(v.n||0),0);
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="${esc(nome)}: de ${fmt(ini[1])} em ${dataBR(ini[0])} para ${fmt(fim[1])} em ${dataBR(fim[0])}"><polyline fill="none" stroke="var(--g1)" stroke-width="2.5" points="${pts.map(([d,v])=>tx(d)+','+ty(v)).join(' ')}"/>${pts.map(([d,v])=>`<circle cx="${tx(d)}" cy="${ty(v)}" r="3" fill="var(--g1)"><title>${dataBR(d)}: ${fmt(v)}</title></circle>`).join('')}<text x="10" y="12" font-size="11" fill="var(--mut)">${fmt(mx)}</text><text x="10" y="${H-1}" font-size="11" fill="var(--mut)">${fmt(mn)}</text></svg>
+   <div class="tip">${dataBR(ini[0])}: ${fmt(ini[1])} → ${dataBR(fim[0])}: ${fmt(fim[1])} (${dif>=0?'+':''}${fmt(dif)}).${k?'':` Processos novos registrados no período: ${fmt(novos)}.`} Filtre uma substância, fase ou região para ver a evolução dela.</div>`}
+
+// ================= guia de primeira visita =================
+const PASSOS=[
+  ['#q','Busque um processo ou empresa','Digite o número do processo ou o nome do titular. Ao digitar, aparecem sugestões.'],
+  ['#fReg','Filtre do seu jeito','Região, município, fase, substância, uso e ano. Os números entre parênteses mostram quantos processos sobram em cada opção.'],
+  ['#cpb','Ligue as camadas','Geologia, solos, água, unidades de conservação, terras indígenas, energia e muito mais. Só os processos vêm ligados.'],
+  ['#abb','Busque por área','Veja tudo num raio a partir de um ponto ou desenhe uma área no mapa.'],
+  ['#bXlsx','Leve para o Excel','Baixe a lista filtrada numa planilha, ou copie o link da consulta para mandar a alguém.'],
+  ['.tabs [data-t=painel]','Veja o Painel','Gráficos que filtram o site com um clique, arrecadação de CFEM e a evolução da base.'],
+  ['#lista .item','Abra a ficha','Cada processo tem ficha com restrições, CFEM, PDF para imprimir e botão para reportar erro.']];
+let tourI=-1,tourEl=null;
+function tourMostrar(){const [sel,tit,txt]=PASSOS[tourI];let alvo=document.querySelector(sel);
+  if(!alvo||!alvo.getClientRects().length){if(tourI<PASSOS.length-1){tourI++;return tourMostrar()}return tourFim()}
+  alvo.scrollIntoView({block:'nearest'});const r=alvo.getBoundingClientRect(),pad=6;
+  const sp=tourEl.querySelector('.spot');Object.assign(sp.style,{left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+pad*2+'px',height:r.height+pad*2+'px'});
+  const b=tourEl.querySelector('.bal');b.querySelector('h3').textContent=tit;b.querySelector('p').textContent=txt;b.querySelector('.nav span').textContent=`${tourI+1} de ${PASSOS.length}`;
+  b.querySelector('[data-tv]').hidden=tourI===0;b.querySelector('[data-tp]').textContent=tourI===PASSOS.length-1?'Concluir':'Próximo';
+  const bw=b.offsetWidth,bh=b.offsetHeight,vw=innerWidth,vh=innerHeight;let top=r.bottom+14,left=Math.min(Math.max(12,r.left),vw-bw-12);
+  if(top+bh>vh-12)top=r.top-bh-14;if(top<12)top=Math.min(vh-bh-12,Math.max(12,r.top+r.height/2-bh/2)),left=r.right+14+bw<vw?r.right+14:Math.max(12,r.left-bw-14);
+  Object.assign(b.style,{left:left+'px',top:top+'px'});b.querySelector('[data-tp]').focus()}
+function tourIniciar(){if(tourEl)tourFim(true);aba('explorar');if(painelOn)document.querySelector('.tabs [data-t=mapa]').click();
+  tourEl=document.createElement('div');tourEl.className='tour';tourEl.innerHTML=`<div class="spot"></div><div class="bal" role="dialog" aria-modal="false" aria-labelledby="tourT"><h3 id="tourT"></h3><p aria-live="polite"></p><div class="nav"><span></span><button class="btn" data-tx>Pular</button><button class="btn" data-tv>Voltar</button><button class="btn pri" data-tp>Próximo</button></div></div>`;
+  document.body.appendChild(tourEl);tourEl.addEventListener('click',e=>{if(e.target.closest('[data-tx]'))tourFim();else if(e.target.closest('[data-tv]')){tourI=Math.max(0,tourI-1);tourMostrar()}else if(e.target.closest('[data-tp]')){if(tourI>=PASSOS.length-1)tourFim();else{tourI++;tourMostrar()}}});
+  tourI=0;tourMostrar()}
+function tourFim(silencioso){if(tourEl){tourEl.remove();tourEl=null}tourI=-1;try{localStorage.setItem('mgo-tour','1')}catch(e){}if(!silencioso)$('#acTour').focus()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tourEl){tourFim();e.stopPropagation()}},true);
+addEventListener('resize',()=>{if(tourEl&&tourI>=0)tourMostrar()});
+$('#acTour').onclick=tourIniciar;
 
 // ================= CFEM (arrecadação; data/cfem.json, atualizado pelo robô) =================
 let CFEM=null,CFEMp=null;

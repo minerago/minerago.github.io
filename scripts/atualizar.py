@@ -156,14 +156,14 @@ def main():
         for p, pr in agora.items():
             v = antes.get(p)
             if v is None:
-                eventos.append({"d": hoje, "t": "novo", "p": p, "fase": pr["fase"], "tit": pr["tit"], "mun": pr["mun"][:1]})
+                eventos.append({"d": hoje, "t": "novo", "p": p, "fase": pr["fase"], "tit": pr["tit"], "mun": pr["mun"][:1], "sub": pr["subs"]})
             elif v.get("fase") != pr["fase"]:
-                eventos.append({"d": hoje, "t": "fase", "p": p, "de": v.get("fase"), "fase": pr["fase"], "tit": pr["tit"], "mun": pr["mun"][:1]})
+                eventos.append({"d": hoje, "t": "fase", "p": p, "de": v.get("fase"), "fase": pr["fase"], "tit": pr["tit"], "mun": pr["mun"][:1], "sub": pr["subs"]})
             elif v.get("ev") != pr["ev"]:
-                eventos.append({"d": hoje, "t": "evento", "p": p, "ev": pr["ev"], "fase": pr["fase"], "tit": pr["tit"], "mun": pr["mun"][:1]})
+                eventos.append({"d": hoje, "t": "evento", "p": p, "ev": pr["ev"], "fase": pr["fase"], "tit": pr["tit"], "mun": pr["mun"][:1], "sub": pr["subs"]})
         for p, v in antes.items():
             if p not in agora:
-                eventos.append({"d": hoje, "t": "saiu", "p": p, "fase": v.get("fase"), "tit": v.get("tit"), "mun": (v.get("mun") or [])[:1]})
+                eventos.append({"d": hoje, "t": "saiu", "p": p, "fase": v.get("fase"), "tit": v.get("tit"), "mun": (v.get("mun") or [])[:1], "sub": v.get("subs")})
 
     hpath = os.path.join(DADOS, "mudancas.json")
     hist = json.load(open(hpath, encoding="utf-8")) if (os.path.exists(hpath) and antes) else []
@@ -184,6 +184,13 @@ def main():
         restricoes.gerar()
     except Exception as erro:  # não impede a atualização dos processos
         print("Aviso: restrições não recalculadas:", erro)
+
+    # feeds de novidades (RSS) e histórico diário
+    try:
+        import resumos
+        resumos.gerar()
+    except Exception as erro:  # não impede a atualização dos processos
+        print("Aviso: feeds/histórico não gerados:", erro)
 
     # arrecadação de CFEM em Goiás (ANM, dados abertos)
     try:
