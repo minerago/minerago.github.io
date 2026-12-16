@@ -185,6 +185,7 @@ def main():
         ("restricoes", "restricoes", "cruzamento com as camadas de restrição (UCs, terras indígenas, bloqueios...)"),
         ("feeds", "resumos", "feeds de novidades (RSS) e histórico diário"),
         ("cfem", "cfem", "arrecadação de CFEM em Goiás (ANM, dados abertos)"),
+        ("licencas", "licencas", "licenças ambientais da mineração (SEMAD, dados abertos)"),
     ):
         try:
             __import__(modulo).gerar()

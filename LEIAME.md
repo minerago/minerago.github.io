@@ -93,6 +93,7 @@ O site conta visitas sem cookies e sem guardar IP (LGPD). Para ligar: crie uma c
 2. `scripts/restricoes.py`: cruza os processos com as camadas de restrição (`data/restricoes.json`).
 3. `scripts/resumos.py`: alertas RSS (`data/feeds/`) e histórico diário (`data/historico.json`).
 4. `scripts/cfem.py`: arrecadação de CFEM em Goiás, dos dados abertos da ANM (`data/cfem.json`).
+5. `scripts/licencas.py`: licenças ambientais de mineração emitidas pela SEMAD (Sistema Ipê), do Portal Dados Abertos Goiás (`data/licencas.json`). A planilha da SEMAD é mensal e não traz o número do processo da ANM: a ligação com o processo só é feita quando o empreendedor citou o número no nome do empreendimento.
 
 Se uma etapa falhar, as outras continuam. O resultado de cada etapa fica em `data/status.json`.
 
