@@ -1,5 +1,5 @@
 {
- "execucao": "2026-12-16T11:15:09+00:00",
+ "execucao": "2026-12-16T13:51:44+00:00",
  "base_anm": "2026-12-15",
  "total": 17112,
  "etapas": {
@@ -7,6 +7,6 @@
   "restricoes": "ok",
   "feeds": "ok",
   "cfem": "ok",
-  "licencas": "erro: ConnectTimeout: HTTPSConnectionPool(host='dadosabertos.go.gov.br', port=443): Max retries exceeded with url: /dataset/licencas-ambientais-ipe (Caused by ConnectTimeoutError(<HTTPSConnection(host='dadosabertos.go.gov.br', port=443) at 0x7aee5c9d3b60>, 'Connection to dadosabertos.go.gov.br timed out. (connect timeout=60)'))"
+  "licencas": "ok"
  }
 }
