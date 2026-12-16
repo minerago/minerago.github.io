@@ -16,6 +16,13 @@ A base se atualiza **sozinha todo dia** com os dados abertos do SIGMINE (ANM), p
 | `data/rodovias.json` | Malha rodoviária estadual (SRE/GOINFRA, out/2026), simplificada |
 | `data/regioes.json` | 10 regiões de planejamento (IMB) |
 | `data/minas.json` | 376 minas declaradas no RAL 2025 (camada Mina da ANM) |
+| `data/geo_goias2008.json` | Litologia do Mapa Geológico de Goiás 2008 (SGB/CPRM, 1:500.000), cores oficiais |
+| `data/solos.json`, `aquiferos.json`, `geomorfologia.json`, `biomas.json`, `ucs.json`, `prioritarias.json`, `urbanas.json`, `ferrovias.json`, `estruturas.json`, `cavernas.json`, `sitios.json` | Camadas ambientais e de território (ver aba Sobre os dados) |
+| `data/drenagem_principal.json`, `data/drenagem/`, `data/nascentes/` | Drenagem IBGE 1:100.000 e nascentes FBDS, em blocos de 1 grau carregados com o zoom |
+| `scripts/camadas_ambiente.py` | Converte essas camadas (`--pasta` com os shapes extraídos) |
+| `scripts/restricoes.py` | Cruza os processos com as camadas de restrição e grava `data/restricoes.json` (roda sozinho no fim do `atualizar.py`) |
+| `scripts/camadas_infra.py` | Converte bloqueios e reservas garimpeiras (ANM), assentamentos (INCRA), massas d'água e regiões hidrográficas (ANA), linhas de transmissão e subestações (EPE) |
+| `data/geo_oeste.json` | Litologia do Projeto Oeste de Goiás (SGB/CPRM, 1:250.000), cores oficiais |
 | `scripts/camadas.py` | Converte os shapes dessas três camadas para o site |
 | `scripts/atualizar.py` | Baixa o SIGMINE de GO, converte e compara com o dia anterior |
 | `.github/workflows/atualizar.yml` | Agenda o robô para rodar todo dia às 06:17 |
@@ -60,7 +67,7 @@ Se a ANM mudar o endereço do arquivo, defina a variável `SIGMINE_URL` (no GitH
 Quando sair uma versão nova dos shapes (remineralizadores, rodovias, regiões ou minas), extraia cada .zip numa pasta e rode:
 
 ```
-python scripts/camadas.py --remin pasta_remineralizadores --rodo pasta_rodovias --regioes pasta_regioes --minas pasta_minas
+python scripts/camadas.py --remin pasta_remineralizadores --rodo pasta_rodovias --regioes pasta_regioes --minas pasta_minas --geo2008 pasta_sig_goias --geooeste pasta_sig_oeste
 ```
 
-Pode passar só a camada que mudou. Cores oficiais usadas: fases = legenda do SIGMINE (ANM); minas = camada Mina da ANM; rodovias = arquivo SRE da GOINFRA; regiões = mapa oficial do IMB.
+Pode passar só a camada que mudou. Cores oficiais usadas: fases = legenda do SIGMINE (ANM); minas = camada Mina da ANM; geologia = arquivos de estilo (.qml) do SGB/CPRM; rodovias = arquivo SRE da GOINFRA; regiões = mapa oficial do IMB.

@@ -62,7 +62,13 @@ aside.lock #scroll{overflow:hidden}
 .sub{color:var(--mut);margin:6px 0 16px}
 label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
 .in{width:100%;min-height:44px;border:1px solid light-dark(#cfd6d2,#2c3a35);background:var(--bg);border-radius:9px;padding:8px 12px;font-size:16px}
-.srch{position:relative}.srch svg{position:absolute;left:13px;top:14px;color:var(--mut)}.srch .in{padding-left:40px}
+.srch{position:relative}
+.sug{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:50;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px #0002;max-height:340px;overflow-y:auto;padding:4px}
+.sug button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:7px;padding:9px 10px;font-size:14px;min-height:40px;align-items:center}
+.sug button:hover,.sug button.on{background:var(--g2)}
+.sug button b{font-weight:700;color:var(--g1)}
+.sug small{color:var(--mut);font-size:12px;white-space:nowrap}
+.sug .h{font-size:11.5px;font-weight:700;color:var(--mut);padding:6px 10px 2px}.srch svg{position:absolute;left:13px;top:14px;color:var(--mut)}.srch .in{padding-left:40px}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--g2);color:var(--g1);border:0;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:600;min-height:32px}
@@ -94,7 +100,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
    <div class="pad">
     <h2>Consultar processos</h2>
     <p class="sub">Busque pelo número do processo ou pelo nome da empresa ou titular.</p>
-    <div class="srch"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="in" id="q" type="search" placeholder="Nº do processo ou titular" aria-label="Número do processo ou titular" autocomplete="off"></div>
+    <div class="srch"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="in" id="q" type="search" placeholder="Nº do processo ou titular" aria-label="Número do processo ou titular" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="sug" aria-expanded="false"><div class="sug" id="sug" role="listbox" hidden></div></div>
     <label class="f" for="fReg">Região de planejamento</label><select class="in" id="fReg"></select>
     <label class="f" for="fMun">Município</label><select class="in" id="fMun"></select>
     <label class="f" for="fFase">Fase do processo</label><select class="in" id="fFase"></select>
@@ -149,10 +155,14 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
    <p>Os processos vêm do <b>SIGMINE</b>, a base geográfica pública da Agência Nacional de Mineração (ANM), arquivo de Goiás. Quando um número tem mais de um polígono, eles são unidos e as áreas informadas pela ANM somadas.</p>
    <p>O município de cada processo é calculado pelo cruzamento do polígono com os limites do IBGE; se o processo cai em mais de um, aparecem todos, do que tem mais área para o que tem menos.</p>
    <p>As cores das fases seguem a legenda oficial do SIGMINE, da ANM.</p>
+   <p><b>Geologia:</b> litologia de dois mapas do Serviço Geológico do Brasil (SGB/CPRM), com as cores dos arquivos de estilo oficiais que acompanham cada SIG: <i>Mapa Geológico e de Recursos Minerais do Estado de Goiás</i> (SIG 2008, escala 1:500.000, 355 unidades) e <i>Projeto Geologia e Metalogenia do Oeste de Goiás</i> (2020, escala 1:250.000, 184 unidades). Contornos simplificados para o mapa ficar leve (cerca de 150 m e 80 m). Onde os dois se sobrepõem, o do Oeste, mais detalhado, fica por cima.</p>
+   <p><b>Solos:</b> IBGE/BDiA, pedologia 1:250.000 (2026), com as cores dos estilos oficiais do IBGE para as folhas SD22, SD23, SE22 e SE23; onde as folhas divergem no tom, foi usada a cor que se repete entre elas. <b>Biomas</b> e <b>drenagem</b> (base 1:100.000) com as cores do IBGE. <b>Aquíferos, geomorfologia, unidades de conservação, RPPNs, áreas urbanas, nascentes, ferrovias e sítios arqueológicos</b>: dados distribuídos pelo SIGA/SEMAD-GO, com as cores dos estilos publicados no servidor de mapas do SIGA. <b>Cavernas</b>: ICMBio/CECAV (CANIE). <b>Estruturas geológicas</b>: IMB/SIEG 2009, desenhadas como símbolos estruturais. <b>Terras indígenas</b> (FUNAI, 6 áreas) e <b>territórios quilombolas</b> (INCRA, 9 territórios com perímetro delimitado): dados e cores do SIGA/SEMAD-GO; comunidades quilombolas apenas certificadas, sem perímetro, não aparecem. <b>Áreas prioritárias</b>: MMA, 2ª atualização; não foi encontrado arquivo de estilo oficial, então as cores seguem a escala de importância biológica (vermelho = extremamente alta, laranja = muito alta, amarelo = alta).</p>
    <p><b>Minas:</b> 376 minas declaradas à ANM no Relatório Anual de Lavra, ano-base 2025 (camada Mina do serviço de Produção da ANM). 369 têm polígono declarado; 6 sem polígono foram posicionadas pelo processo ANM citado; 1 ficou sem localização. Cor de preenchimento oficial da ANM; o contorno e o ponto na visão geral foram acrescentados para dar para enxergar no mapa do estado.</p>
    <p><b>Remineralizadores:</b> 13 estabelecimentos com registro ativo no cadastro MAPA/SIPEAGRO (base de 01/11/2026), com posição referencial levantada em documentos públicos; cada ficha mostra a fonte e a qualidade da localização. Símbolo próprio do Minera GO (não há padrão oficial de cor para esta camada).</p>
    <p><b>Rodovias:</b> Sistema Rodoviário Estadual (SRE) da GOINFRA, outubro de 2026, com as mesmas cores do arquivo oficial: estaduais pavimentadas em vermelho, federais em verde, em obras em laranja e não pavimentadas em amarelo.</p>
    <p><b>Regiões de planejamento:</b> as 10 regiões do Instituto Mauro Borges (IMB), composição municipal de 2018 sobre a malha IBGE 2025, com as cores do mapa oficial do IMB.</p>
+   <p><b>Áreas de bloqueio e reservas garimpeiras:</b> ANM/SIGMINE, com as cores do serviço oficial da ANM. <b>Assentamentos:</b> INCRA (distribuição SIGA/SEMAD), cor do SIGMINE. <b>Massas d'água e regiões hidrográficas:</b> ANA/SNIRH; massas d'água com a cor dos reservatórios no SIGMINE; as regiões hidrográficas não têm cor oficial e usam tons claros por região. <b>Linhas de transmissão e subestações:</b> EPE (Webmap EPE), com a cor oficial de cada tensão; as planejadas aparecem tracejadas/vermelhas.</p>
+   <p><b>Restrições e vizinhança na ficha:</b> cada processo é cruzado todo dia com unidades de conservação, terras indígenas, quilombolas, áreas de bloqueio, reservas garimpeiras, assentamentos e massas d'água (sobreposição em % da área). Também mostra terras indígenas e quilombolas a até 10 km, unidades de conservação a até 3 km, cavernas a até 250 m e sítios arqueológicos dentro da área. É uma triagem automática sobre contornos simplificados e não substitui análise oficial.</p>
    <p>O desenho no mapa é simplificado (cerca de 30 m) para ficar leve. Para uso técnico ou jurídico, confirme sempre na ANM. O Minera GO não é um serviço oficial da ANM.</p>
    <p><a href="https://www.gov.br/anm/pt-br/assuntos/acesso-a-sistemas/portal-sigmine">Portal SIGMINE</a> · <a href="https://dadosabertos.anm.gov.br/SIGMINE/PROCESSOS_MINERARIOS/">Dados abertos da ANM</a> · <a href="https://www.gov.br/anm/pt-br/assuntos/exploracao-mineral/consulta-de-processos">Consulta de processos</a></p>
   </div></section>
@@ -169,7 +179,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
 #ficha dd{margin:0;font-size:14.5px}
 .hist{border-left:3px solid var(--g1);padding:4px 0 4px 10px;margin:6px 0;font-size:14px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--top);color:#fff;padding:10px 16px;border-radius:10px;z-index:9999;display:none}
-@media(max-width:900px){#ficha{position:fixed;top:28vh;border-radius:16px 16px 0 0;box-shadow:0 -8px 30px #0004}}
+@media(max-width:900px){#ficha{position:fixed;top:28vh;z-index:1500;border-radius:16px 16px 0 0;box-shadow:0 -8px 30px #0004}}
 </style>
  <section id="ficha" aria-live="polite"></section>
 </aside>
@@ -201,6 +211,32 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
 #legX .row{display:flex;align-items:center;gap:8px;line-height:1.7}
 #legX .ln{width:18px;height:0;border-top:3px solid;flex:none}
 #legX .sq{width:13px;height:13px;border-radius:3px;border:1px solid #0003;flex:none}
+#legX details{margin-top:4px}#legX summary{cursor:pointer;color:var(--g1);font-weight:600;padding:2px 0}
+#legX .gf{width:100%;min-height:34px;border:1px solid var(--line);border-radius:7px;padding:4px 8px;font-size:13px;margin:6px 0}
+#legX .gl{max-height:220px;overflow-y:auto;display:grid;gap:1px}
+#legX .gu{display:grid;grid-template-columns:14px minmax(0,1fr);gap:7px;align-items:start;background:none;border:0;border-radius:5px;padding:3px 4px;text-align:left;font-size:12px;line-height:1.3}
+#legX .gu:hover{background:var(--soft)}#legX .gu.on{background:var(--g2);font-weight:700}
+#legX .gu i{width:13px;height:13px;border-radius:2px;border:1px solid #0003;margin-top:1px}
+#legX .gu b{font-weight:700}
+.cp{position:relative}
+.cpb{display:flex;align-items:center;gap:7px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 14px;min-height:42px;font-weight:600;font-size:14px;box-shadow:0 2px 8px #0000000f}
+.cpb span{color:var(--g1)}
+.se{display:inline-block;width:9px;height:9px;background:#000;border:1.5px solid #fff;outline:1px solid #000;flex:none}.se.pl{background:#ff0000;outline-color:#ff0000}
+.mk{display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:2px solid #fff;color:#fff;font:700 9px/1 system-ui,sans-serif;box-shadow:0 1px 4px #0006}
+.rs{margin:4px 0 0}.rs h3{font-size:15px;margin:18px 0 6px}.rs .rl{display:flex;gap:9px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:8px 2px;font:inherit;font-size:14px;cursor:pointer;color:inherit}
+.rs .rl:hover{background:#0000000a}.rs .rl i{flex:none;width:12px;height:12px;border-radius:3px;margin-top:4px}.rs .rl b{font-weight:600}.rs .rl small{display:block;color:var(--mut);font-size:12.5px}.rs .ok{color:var(--mut);font-size:14px}
+.cpp{position:absolute;right:0;top:48px;width:300px;max-height:min(72vh,640px);overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px #0002;padding:6px 6px 10px;font-size:13.5px}
+.cph{display:flex;justify-content:space-between;align-items:center;padding:6px 8px}.cph button{border:0;background:none;font-size:16px;min-width:36px;min-height:36px}
+.cpg{border-top:1px solid var(--line);padding:6px 4px 4px}.cpt{font-size:12px;font-weight:700;color:var(--mut);padding:4px 6px}
+.cpi{display:flex;gap:9px;align-items:center;padding:5px 6px;border-radius:7px;cursor:pointer;line-height:1.3}.cpi:hover{background:var(--soft)}
+.cpi input{width:17px;height:17px;accent-color:#24574a;flex:none;margin:0}.cpi em{font-style:normal;color:var(--mut);font-size:11.5px}
+@media(max-width:600px){.cpp{position:fixed;left:10px;right:10px;width:auto;top:auto;bottom:10px;max-height:70vh;z-index:2000}}
+.gpop{font:13px/1.45 Inter,sans-serif;min-width:220px;max-width:300px}
+.gpop h4{margin:0 0 2px;font-size:14px;display:flex;gap:7px;align-items:center}
+.gpop h4 i{width:14px;height:14px;border-radius:3px;border:1px solid #0004;flex:none}
+.gpop .src{color:#667;font-size:11.5px;margin-bottom:6px}
+.gpop dl{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:2px 8px;margin:4px 0 0}.gpop dt{color:#667}.gpop dd{margin:0}
+.gpop hr{border:0;border-top:1px solid #ddd;margin:8px 0}
 .rem{display:flex;align-items:flex-start;gap:3px;pointer-events:auto}
 .rem svg{width:30px;height:30px;flex:none;filter:drop-shadow(0 1px 2px #0006)}
 .rem span{font-size:11.5px;font-weight:700;color:#4a2a10;white-space:nowrap;margin-top:6px;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
@@ -325,7 +361,7 @@ const guardar=()=>{try{localStorage.setItem('minerago:salvos',JSON.stringify(sal
 
 /* ---------- mapa ---------- */
 const map=L.map('map',{preferCanvas:true,zoomControl:false,attributionControl:false,zoomSnap:.25}).setView([-15.9,-49.6],6.5);
-L.control.zoom({position:'topright'}).addTo(map);
+L.control.zoom({position:'topright'}).addTo(map);window.mineraMapa=map;
 L.control.scale({imperial:false,position:'bottomright'}).addTo(map);
 const simples=L.layerGroup();
 const ruas=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19});
@@ -333,29 +369,51 @@ const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Worl
 simples.addTo(map);
 const munPane=map.createPane('mun');munPane.style.zIndex=410;munPane.style.pointerEvents='none';
 const basePane=map.createPane('base');basePane.style.zIndex=350;basePane.style.pointerEvents='none';
-const regPane=map.createPane('reg');regPane.style.zIndex=355;regPane.style.pointerEvents='none';
+[['bioma',351],['bacia',355],['anm',363],['agua',394],['geo1',352],['geo2',353],['solos',354],['aquif',356],['geomorf',357],['prior',359],['ucs',360],['urb',361],['tiq',362],['dren',395],['estr',425],['pontos',440]].forEach(([n,z])=>{const p=map.createPane(n);p.style.zIndex=z;p.style.pointerEvents='none'});
+const regPane=map.createPane('reg');regPane.style.zIndex=358;regPane.style.pointerEvents='none';
 const rodPane=map.createPane('rod');rodPane.style.zIndex=420;rodPane.style.pointerEvents='none';
 const minaPane=map.createPane('mina');minaPane.style.zIndex=430;minaPane.style.pointerEvents='none';
 const remPane=map.createPane('rem');remPane.style.zIndex=640;remPane.style.pointerEvents='none';
 const lblPane=map.createPane('lbl');lblPane.style.zIndex=650;lblPane.style.pointerEvents='none';
 const procLayer=L.geoJSON(null,{style:f=>{const [c,b]=corPar(f.properties.fase);return{color:b,weight:.8,fillColor:c,fillOpacity:.75}},
-  onEachFeature:(f,l)=>{l.on('click',()=>abrir(f.properties.p));l.bindTooltip(()=>esc(f.properties.p+' · '+f.properties.tit),{sticky:true})}}).addTo(map);
-const ctl=L.control.layers({'Mapa simples':simples,'Ruas (OpenStreetMap)':ruas,'Satélite':sat},{'Processos minerários (ANM)':procLayer},{position:'topright'}).addTo(map);
+  onEachFeature:(f,l)=>{l.on('click',()=>{cliqueCamada=Date.now();abrir(f.properties.p)});l.bindTooltip(()=>esc(f.properties.p+' · '+f.properties.tit),{sticky:true})}}).addTo(map);
 // Cores oficiais: regiões = mapa do IMB; rodovias = arquivo SRE da GOINFRA
 const REGCOR={'Centro Goiano':'#d7191c','Entorno do Distrito Federal':'#e75437','Metropolitana de Goiânia':'#f69053','Nordeste Goiano':'#febe74','Noroeste Goiano':'#ffdf9a','Norte Goiano':'#ffffbf','Oeste Goiano':'#def2b4','Sudeste Goiano':'#bce4aa','Sudoeste Goiano':'#91cba9','Sul Goiano':'#5ea7b1'};
 const ROD=[['Estadual pavimentada / duplicada','#e00031'],['Federal','#33a02c'],['Em obras','#ff8d01'],['Não pavimentada','#ffbb01']];
 const SIT={PAV:'Pavimentada',DUP:'Duplicada',LEN:'Leito natural',IMP:'Implantada',EOP:'Em obras de pavimentação',EOD:'Em obras de duplicação'};
 const rodCor=p=>p.jur==='Federal'?'#33a02c':/^EO/.test(p.sit)?'#ff8d01':/^(LEN|IMP)$/.test(p.sit)?'#ffbb01':'#e00031';
+// Geologia (SGB/CPRM): carregada só quando a camada é ligada; cores = estilo oficial (.qml) de cada SIG
+// Temas de polígonos: carregados só quando ligados; clique no mapa identifica o que há no ponto.
+const tema=(k,arq,pane,nome,tipo,op)=>({k,arq,pane,nome,tipo,op,grp:L.layerGroup(),dados:null,lay:null,sel:''});
+const GEO=[tema('biomas','data/biomas.json','bioma','Biomas (IBGE)','bioma',.8),
+           tema('g2008','data/geo_goias2008.json','geo1','Geologia de Goiás 2008 (SGB)','geo',.85),
+           tema('goeste','data/geo_oeste.json','geo2','Geologia do Oeste de Goiás (SGB)','geo',.85),
+           tema('solos','data/solos.json','solos','Solos (IBGE)','solo',.85),
+           tema('aquif','data/aquiferos.json','aquif','Sistemas aquíferos (SIGA)','aquif',.85),
+           tema('geomorf','data/geomorfologia.json','geomorf','Geomorfologia (SIGA)','geomorf',.85),
+           tema('prior','data/prioritarias.json','prior','Áreas prioritárias para a biodiversidade (MMA)','prior',.55),
+           tema('ucs','data/ucs.json','ucs','Unidades de conservação (SIGA)','uc',.65),
+           tema('quil','data/quilombolas.json','tiq','Territórios quilombolas (INCRA)','quil',.6),
+           tema('ti','data/terras_indigenas.json','tiq','Terras indígenas (FUNAI)','ti',.55),
+           tema('bacia','data/bacias.json','bacia','Regiões hidrográficas (ANA)','bacia',.5),
+           tema('agua','data/massas_agua.json','agua',"Massas d'água (ANA)",'agua',.85),
+           tema('assent','data/assentamentos.json','tiq','Assentamentos (INCRA)','assent',.6),
+           tema('garimp','data/garimpeiras.json','anm','Reservas garimpeiras (ANM)','garimp',.6),
+           tema('bloq','data/bloqueios.json','anm','Áreas de bloqueio (ANM)','bloq',.65)];
+const AREAS=['uc','prior','ti','quil','bloq','garimp','assent','agua'];
+const UCGRP={PI:['Proteção integral','#2b9c25'],US:['Uso sustentável','#b2e466'],RPPN:['RPPN','#207401']};
+// Outras camadas (pontos e linhas), também carregadas sob demanda
+const LTG=L.layerGroup(),SEG=L.layerGroup(),DRENG=L.layerGroup(),NASCG=L.layerGroup(),ESTRG=L.layerGroup(),CAVG=L.layerGroup(),SITG=L.layerGroup(),FERRG=L.layerGroup(),URBG=L.layerGroup();
 let REGL=null,REGSEL=null,RODL=null,REMS=[],REMPROC={},MUNREG={},MINAS=[],MINAPROC={},minaSel=null;
 const MINAG=L.layerGroup().addTo(map),minaSvg=L.svg({pane:'mina'});
 const MINACOR='#fbc4bb',MINABORDA='#a8432f'; // preenchimento oficial da camada Mina (ANM)
 const REGG=L.layerGroup(),REMG=L.layerGroup().addTo(map);
 const pin=(n,sel)=>L.divIcon({className:'',iconSize:[30,30],iconAnchor:[15,28],html:`<div class="rem${sel?' sel':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5c-4.3 0-7.5 3.2-7.5 7.4 0 5.4 7.5 13.6 7.5 13.6s7.5-8.2 7.5-13.6c0-4.2-3.2-7.4-7.5-7.4z" fill="#7a4a21" stroke="#fff" stroke-width="1.6"/><path d="M7.6 12.2 10.4 8l1.9 2.6 1.3-1.6 2.8 3.2z" fill="#fff"/></svg><span>${esc(n)}</span></div>`});
 let GOL=null,avisouTile=false;
-map.on('baselayerchange',e=>{if(GOL)GOL.setStyle({fillOpacity:e.layer===simples?1:0})});
+map.on('baselayerchange',e=>{if(GOL)GOL.setStyle({fillOpacity:e.layer===simples?1:0});sincPainel()});
 function semTiles(){if(avisouTile)return;avisouTile=true;
   aviso(emFrame?'Ruas e satélite só aparecem na versão publicada no seu site':'Não foi possível carregar esse mapa agora');
-  setTimeout(()=>{map.removeLayer(ruas);map.removeLayer(sat);simples.addTo(map);if(GOL)GOL.setStyle({fillOpacity:1});avisouTile=false},400)}
+  setTimeout(()=>{map.removeLayer(ruas);map.removeLayer(sat);simples.addTo(map);if(GOL)GOL.setStyle({fillOpacity:1});avisouTile=false;sincPainel()},400)}
 ruas.on('tileerror',semTiles);sat.on('tileerror',semTiles);
 map.on('mousemove',e=>{$('#xy').textContent=`${Math.abs(e.latlng.lat).toFixed(3).replace('.',',')}° S · ${Math.abs(e.latlng.lng).toFixed(3).replace('.',',')}° O`});
 function legenda(){
@@ -370,11 +428,183 @@ function legExtra(){
   if(map.hasLayer(MINAG))s.push(`<div class="sec"><div class="row"><i class="sq" style="background:${MINACOR};border-color:${MINABORDA}"></i><b style="margin:0">Minas declaradas (RAL 2025)</b></div></div>`);
   if(map.hasLayer(REMG))s.push(`<div class="sec"><div class="row"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 1.5c-4.3 0-7.5 3.2-7.5 7.4 0 5.4 7.5 13.6 7.5 13.6s7.5-8.2 7.5-13.6c0-4.2-3.2-7.4-7.5-7.4z" fill="#7a4a21"/></svg><b style="margin:0">Remineralizadores (MAPA)</b></div></div>`);
   if(RODL&&map.hasLayer(RODL))s.push(`<div class="sec"><b>Rodovias (GOINFRA)</b>${ROD.map(([n,c])=>`<div class="row"><i class="ln" style="border-color:${c}"></i>${n}</div>`).join('')}</div>`);
+  if(map.hasLayer(FERRG))s.push(`<div class="sec"><div class="row"><i class="ln" style="border-top:3px dashed #333"></i><b style="margin:0">Ferrovias (SIGA)</b></div></div>`);
+  if(map.hasLayer(URBG))s.push(`<div class="sec"><div class="row"><i class="sq" style="background:#AAAAAA"></i><b style="margin:0">Áreas urbanas 2025 (SIGA)</b></div></div>`);
+  if(map.hasLayer(DRENG))s.push(`<div class="sec"><div class="row"><i class="ln" style="border-color:#0000cd"></i><b style="margin:0">Drenagem (IBGE 1:100.000)</b></div><span style="color:var(--mut)">${map.getZoom()<11?'Rios e ribeirões. Aproxime o zoom para ver todos os córregos.':'Todos os cursos d’água da área visível.'}</span></div>`);
+  if(map.hasLayer(NASCG))s.push(`<div class="sec"><div class="row"><i class="sq" style="background:#0000ff;border-radius:50%;width:9px;height:9px"></i><b style="margin:0">Nascentes (FBDS)</b></div><span style="color:var(--mut)">${map.getZoom()<12?'Aproxime bem o zoom para ver as nascentes (são 158 mil no estado).':'Nascentes da área visível.'}</span></div>`);
+  if(map.hasLayer(CAVG))s.push(`<div class="sec"><div class="row"><i class="sq" style="background:#0e0d0d;border-radius:50%;border:2px solid #fff;outline:1px solid #0e0d0d"></i><b style="margin:0">Cavernas (ICMBio/CECAV)</b></div></div>`);
+  if(map.hasLayer(LTG))s.push(`<div class="sec"><b>Linhas de transmissão (EPE)</b>${KV.filter(([k])=>[800,600,500,345,230,132].includes(k)).map(([k,c])=>`<div class="row"><i class="ln" style="border-top:3px solid ${c}"></i>${k===500?'500 / 525':k} kV</div>`).join('')}<div class="row"><i class="ln" style="border-top:3px dashed #666"></i>Planejada</div></div>`);
+  if(map.hasLayer(SEG))s.push(`<div class="sec"><b>Subestações (EPE)</b><div class="row"><i class="se"></i>Em operação</div><div class="row"><i class="se pl"></i>Planejada</div></div>`);
+  if(map.hasLayer(SITG))s.push(`<div class="sec"><div class="row"><i class="sq" style="background:#FF9F36;border-radius:50%;border:2px solid #fff;outline:1px solid #FF9F36"></i><b style="margin:0">Sítios arqueológicos (IPHAN)</b></div></div>`);
+  if(map.hasLayer(ESTRG))s.push(`<div class="sec"><b>Estruturas geológicas (SIEG 2009)</b>${ESTRCOR.map(([n,c])=>`<div class="row"><i class="ln" style="border-color:${c}"></i>${n}</div>`).join('')}<span style="color:var(--mut)">${map.getZoom()<9?'Aproxime o zoom para ver os símbolos.':'Traço na direção da estrutura; tique no sentido do mergulho; seta na lineação.'}</span></div>`);
+  GEO.slice().reverse().forEach(g=>{if(!map.hasLayer(g.grp))return;
+    if(!g.dados){s.push(`<div class="sec"><b>${esc(g.nome)}</b>Carregando…</div>`);return}
+    const d=g.dados,n=Object.keys(d.unidades).length;
+    const cats=g.tipo==='uc'?Object.values(UCGRP).map(([a,c])=>[a,c]):d.categorias?Object.entries(d.categorias):null;
+    s.push(`<div class="sec"><b>${esc(d.titulo)}</b><span style="color:var(--mut)">${esc(d.fonte)}${d.escala?' · '+esc(d.escala):''} · clique no mapa para ver detalhes</span>
+      ${cats?cats.map(([a,c])=>`<div class="row"><i class="sq" style="background:${c}"></i>${esc(a)}</div>`).join(''):''}
+      <details data-g="${g.k}"${g.sel?' open':''}><summary>${AREAS.includes(g.tipo)?'Áreas':'Unidades'} (${n})</summary>
+      <input class="gf" type="search" placeholder="Buscar" data-gf="${g.k}">
+      <div class="gl" data-gl="${g.k}">${listaGeo(g,'')}</div></details></div>`)});
   if(map.hasLayer(REGG))s.push(`<div class="sec"><b>Regiões de planejamento (IMB)</b>${Object.entries(REGCOR).map(([n,c])=>`<div class="row"><i class="sq" style="background:${c}"></i>${esc(n)}</div>`).join('')}</div>`);
   $('#legX').innerHTML=s.join('');
   $('#legL').style.display=map.hasLayer(procLayer)?'':'none';
+  sincPainel();
 }
 map.on('overlayadd overlayremove',legExtra);
+function listaGeo(g,q){q=norm(q);const sig=!['bioma','aquif','bacia',...AREAS].includes(g.tipo);
+  return Object.entries(g.dados.unidades).filter(([sg,u])=>!q||norm(sg+' '+(u.nome||u.leg)+' '+(u.lito||'')+' '+(u.comp||'')+' '+(u.cat||'')).includes(q))
+    .sort((a,b)=>sig?a[0].localeCompare(b[0],'pt',{numeric:true}):(a[1].nome||a[1].leg).localeCompare(b[1].nome||b[1].leg,'pt'))
+    .map(([sg,u])=>`<button class="gu${g.sel===sg?' on':''}" data-gk="${g.k}" data-gs="${esc(sg)}"><i style="background:${u.cor}"></i><span>${sig||g.tipo==='aquif'?`<b>${esc(sg)}</b> `:''}${esc(u.nome||u.leg)}</span></button>`).join('')}
+$('#leg').addEventListener('input',e=>{const f=e.target.closest('[data-gf]');if(!f)return;const g=GEO.find(x=>x.k===f.dataset.gf);$(`[data-gl="${g.k}"]`).innerHTML=listaGeo(g,f.value)});
+$('#leg').addEventListener('click',e=>{const b=e.target.closest('[data-gs]');if(!b)return;const g=GEO.find(x=>x.k===b.dataset.gk);
+  g.sel=g.sel===b.dataset.gs?'':b.dataset.gs;estiloGeo(g);
+  if(g.sel){const l=g.lay.getLayers().find(l=>l.feature.properties.s===g.sel);if(l)map.fitBounds(l.getBounds(),{padding:[40,40],maxZoom:12})}
+  const f=$(`[data-gf="${g.k}"]`);$(`[data-gl="${g.k}"]`).innerHTML=listaGeo(g,f?f.value:'')});
+function estiloGeo(g){if(!g.lay)return;const u=g.dados.unidades;
+  g.lay.setStyle(f=>{const s=f.properties.s,on=!g.sel||g.sel===s;return{color:g.sel===s?'#111':(u[s]||{}).borda||(g.tipo==='uc'?'#1b5e20':'#00000055'),weight:g.sel===s?2:g.tipo==='bacia'?1.6:AREAS.includes(g.tipo)?1.2:.4,fillColor:(u[s]||{}).cor||'#ccc',fillOpacity:on?g.op:.12}})}
+// áreas pequenas ganham um marcador para aparecer no mapa do estado inteiro
+const MARCAR={ti:'TI',quil:'Q',garimp:'G'};
+function marcadores(g){const vistos=new Set();
+  g.dados.features.forEach(f=>{const s=f.properties.s;if(vistos.has(s))return;vistos.add(s);const u=g.dados.unidades[s]||{},b=f._b;
+    L.marker([(b[0]+b[2])/2,(b[1]+b[3])/2],{pane:'pontos',icon:L.divIcon({className:'',html:`<i class="mk" style="background:${u.cor};border-color:${u.borda||'#fff'}">${MARCAR[g.tipo]}</i>`,iconSize:[20,20],iconAnchor:[10,10]})})
+      .bindTooltip(esc(u.leg||s)).bindPopup(()=>`<div class="gpop">${popTema(g,s,u)}</div>`,{maxWidth:320}).on('click',()=>cliqueCamada=Date.now()).addTo(g.grp)})}
+async function carregarGeo(g){
+  if(g.dados||g.carregando)return;g.carregando=true;aviso('Carregando '+g.nome.replace(/ \(.*/,'').toLowerCase()+'…');
+  try{g.dados=await fetch(g.arq).then(r=>r.json());
+    g.dados.features.forEach(f=>{const b=L.geoJSON(f).getBounds();f._b=[b.getSouth(),b.getWest(),b.getNorth(),b.getEast()]});
+    g.lay=L.geoJSON(g.dados,{pane:g.pane,interactive:false}).addTo(g.grp);estiloGeo(g);
+    if(MARCAR[g.tipo])marcadores(g);
+  }catch(err){aviso('Não foi possível carregar a camada')}
+  g.carregando=false;legExtra();processosModo();
+}
+function processosModo(){const geo=GEO.some(g=>map.hasLayer(g.grp));procLayer.setStyle(f=>{const [c,b]=corPar(f.properties.fase);return{color:b,weight:geo?.9:.8,opacity:geo?.8:1,fillColor:c,fillOpacity:geo?.1:.75}})}
+map.on('overlayadd',e=>{const g=GEO.find(x=>x.grp===e.layer);if(g)carregarGeo(g);const f=CARGA.get(e.layer);if(f)f();processosModo()});
+map.on('overlayremove',processosModo);
+function popTema(g,s,u){
+  const d=g.dados,L2=(a,b)=>b?`<dt>${a}</dt><dd>${esc(b)}</dd>`:'',cab=(t)=>`<h4><i style="background:${u.cor}"></i>${esc(t)}</h4><div class="src">${esc(d.titulo)}${d.escala?' · '+esc(d.escala):''}</div>`;
+  if(g.tipo==='solo')return cab(s+' · '+u.leg)+`<dl>${L2('Componente',u.comp)}${L2('Textura',u.textura)}${L2('Relevo',u.relevo)}${L2('Horizonte',u.horiz)}${L2('Pedregosidade',u.pedreg)}${L2('Rochosidade',u.rochos)}${u.incl?L2('Inclusões',u.incl.slice(0,220)+(u.incl.length>220?'…':'')):''}</dl>`;
+  if(g.tipo==='aquif')return cab(u.leg)+`<dl>${L2('Símbolo',s)}${L2('Província',u.prov)}${L2('Domínio',u.dom)}${L2('Litologias',u.lito)}</dl>`;
+  if(g.tipo==='geomorf')return cab(s)+`<div><b>${esc(u.leg)}</b></div><dl>${L2('Categoria',u.cat)}${L2('Sistema',u.sist)}${L2('Dissecação',u.dis)}</dl>`;
+  if(g.tipo==='bioma')return cab('Bioma '+u.leg);
+  if(g.tipo==='prior')return cab(u.leg)+`<dl>${L2('Código',u.cod)}${L2('Importância',u.imp)}${L2('Prioridade',u.pri)}${L2('Ações',u.acoes)}${L2('Bioma',u.bioma)}</dl>`;
+  const ha=x=>x?Number(x).toLocaleString('pt-BR',{maximumFractionDigits:0})+' ha':'';
+  if(g.tipo==='ti')return cab(u.leg)+`<dl>${L2('Etnia',u.etnia)}${L2('Fase',u.fase)}${L2('Modalidade',u.mod)}${L2('Municípios',u.mun)}${L2('Área',ha(u.area))}${L2('Coordenação',u.cr)}${L2('Atualização',u.atual)}</dl>`;
+  if(g.tipo==='quil')return cab(u.leg)+`<dl>${L2('Municípios',u.mun)}${L2('Famílias',u.fam?String(u.fam):'')}${L2('Área',ha(u.area))}${L2('Fase',u.fase)}${L2('Processo INCRA',u.proc)}${L2('Publicação',u.publ)}${L2('Titulação',u.tit)}</dl>`;
+  if(g.tipo==='bloq')return cab(u.leg)+`<dl>${L2('Restrição',u.restr)}${L2('Categoria',u.cat)}${L2('Instituição',u.inst)}${L2('Data do bloqueio',u.data)}${L2('Área',ha(u.area))}</dl>`;
+  if(g.tipo==='garimp')return cab(u.leg)+`<dl>${L2('Restrição',u.restr)}${L2('Documento',u.doc)}${L2('Área',ha(u.area))}</dl>`;
+  if(g.tipo==='assent')return cab(u.leg)+`<dl>${L2('Código SIPRA',u.cod)}${L2('Município',u.mun)}${L2('Fase',u.fase)}${L2('Famílias',u.fam!=null?String(u.fam):'')}${L2('Capacidade',u.cap!=null?String(u.cap):'')}${L2('Área',ha(u.area))}${L2('Criação',u.criacao)}${L2('Obtenção',u.obt)}</dl>`;
+  if(g.tipo==='agua')return cab(u.leg)+(u.area?`<dl>${L2('Área aprox.',u.area.toLocaleString('pt-BR',{maximumFractionDigits:1})+' km²')}</dl>`:'');
+  if(g.tipo==='bacia')return cab(u.leg)+`<dl>${L2('Região',u.meso)}${L2('Código ANA',u.cod)}${L2('Área total',u.area?u.area.toLocaleString('pt-BR')+' km²':'')}</dl>`;
+  if(g.tipo==='uc')return cab(u.leg)+`<dl>${L2('Categoria',u.cat)}${L2('Grupo',(UCGRP[u.grp]||[u.grp])[0])}${L2('Esfera',u.esf)}${L2('Município',u.mun)}${L2('Ato legal',u.ato)}</dl>`;
+  return cab(u.leg||s);
+}
+// identificar o que há no ponto clicado (ponto-em-polígono)
+function dentro(pt,anel){let x=pt[0],y=pt[1],ok=false;for(let i=0,j=anel.length-1;i<anel.length;j=i++){const [xi,yi]=anel[i],[xj,yj]=anel[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))ok=!ok}return ok}
+function noPoligono(pt,geom){const ps=geom.type==='Polygon'?[geom.coordinates]:geom.coordinates;return ps.some(p=>dentro(pt,p[0])&&!p.slice(1).some(h=>dentro(pt,h)))}
+let cliqueCamada=0;
+const CARGA=new Map();const svgPontos=L.svg({pane:'pontos'}),svgDren=L.svg({pane:'dren'}),cvDren=L.canvas({pane:'dren'}),cvEstr=L.canvas({pane:'estr'}),svgRod=L.svg({pane:'rod'});
+const json=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.json()});
+const umaVez=f=>{let p=null;return()=>p||(p=f().catch(e=>{p=null;aviso('Não foi possível carregar a camada');throw e}))};
+// cavernas (IBGE: ponto preto) e sítios arqueológicos (SIGA: laranja #FF9F36)
+CARGA.set(CAVG,umaVez(async()=>{const d=await json('data/cavernas.json');
+  d.forEach(([la,lo,[n,m,c,v]])=>L.circleMarker([la,lo],{renderer:svgPontos,radius:4,color:'#fff',weight:1.5,fillColor:'#0e0d0d',fillOpacity:1})
+    .bindPopup(`<div class="gpop"><h4>${esc(n||'Caverna')}</h4><div class="src">ICMBio / CECAV · CANIE</div><dl><dt>Município</dt><dd>${esc(m)}</dd><dt>Nº CANIE</dt><dd>${esc(c)}</dd><dt>Validação</dt><dd>${esc(v)}</dd></dl></div>`)
+    .on('click',()=>cliqueCamada=Date.now()).addTo(CAVG));legExtra()}));
+CARGA.set(SITG,umaVez(async()=>{const d=await json('data/sitios.json');
+  d.forEach(([la,lo,[n,c,t,cod,sint]])=>L.circleMarker([la,lo],{renderer:svgPontos,radius:5,color:'#fff',weight:1.5,fillColor:'#FF9F36',fillOpacity:1})
+    .bindPopup(`<div class="gpop"><h4>${esc(n||'Sítio arqueológico')}</h4><div class="src">IPHAN · CNSA</div><dl><dt>Classificação</dt><dd>${esc(c)}</dd><dt>Tipo</dt><dd>${esc(t)}</dd><dt>Código</dt><dd>${esc(cod)}</dd></dl>${sint?`<p style="margin:6px 0 0;font-size:12px">${esc(sint)}</p>`:''}</div>`)
+    .on('click',()=>cliqueCamada=Date.now()).addTo(SITG));legExtra()}));
+// energia (EPE, Webmap: cor por tensão; planejadas tracejadas; subestações quadrado preto/vermelho)
+const KV=[[800,'#73dfff',2],[765,'#000000',2.5],[600,'#ffff00',2],[500,'#ff0000',2.5],[440,'#b05dab',2],[345,'#0a50a1',2],[230,'#008837',2],[132,'#c1e800',1]];
+const kvCor=v=>(KV.find(([k])=>v>=k-5)||KV[KV.length-1]);
+CARGA.set(LTG,umaVez(async()=>{const d=await json('data/linhas_transmissao.json');
+  L.geoJSON(d,{renderer:svgRod,style:f=>{const [,c,w]=kvCor(f.properties.kv);return{color:c,weight:w+.5,opacity:.95,dashArray:f.properties.sit==='P'?'8 6':null}},
+    onEachFeature:(f,l)=>{const p=f.properties;l.bindTooltip(esc(p.nome),{sticky:true});l.bindPopup(`<div class="gpop"><h4>${esc(p.nome)}</h4><div class="src">EPE · Webmap</div><dl><dt>Situação</dt><dd>${p.sit==='P'?'Planejada':'Em operação'}</dd><dt>Tensão</dt><dd>${p.kv} kV</dd>${p.ano?`<dt>${p.sit==='P'?'Ano previsto':'Em operação desde'}</dt><dd>${esc(p.ano)}</dd>`:''}${p.conc?`<dt>Concessionária</dt><dd>${esc(p.conc)}</dd>`:''}${p.km?`<dt>Extensão</dt><dd>${p.km.toLocaleString('pt-BR')} km</dd>`:''}</dl></div>`);l.on('click',()=>cliqueCamada=Date.now())}}).addTo(LTG);legExtra()}));
+CARGA.set(SEG,umaVez(async()=>{const d=await json('data/subestacoes.json');
+  d.forEach(([la,lo,n,t,sit,ano,conc])=>L.marker([la,lo],{pane:'pontos',icon:L.divIcon({className:'',html:`<i class="se${sit==='P'?' pl':''}"></i>`,iconSize:[12,12],iconAnchor:[6,6]})})
+    .bindTooltip(esc(n)).bindPopup(`<div class="gpop"><h4>${esc(n)}</h4><div class="src">EPE · Webmap</div><dl><dt>Situação</dt><dd>${sit==='P'?'Planejada':'Em operação'}</dd><dt>Tensão</dt><dd>${esc(t)} kV</dd>${ano?`<dt>${sit==='P'?'Ano previsto':'Em operação desde'}</dt><dd>${esc(ano)}</dd>`:''}${conc?`<dt>Concessionária</dt><dd>${esc(conc)}</dd>`:''}</dl></div>`)
+    .on('click',()=>cliqueCamada=Date.now()).addTo(SEG));legExtra()}));
+// ferrovias (SIGA: #333333 com dormentes) e áreas urbanas (SIGA: #AAAAAA)
+CARGA.set(FERRG,umaVez(async()=>{const d=await json('data/ferrovias.json');
+  L.geoJSON(d,{renderer:svgRod,style:{color:'#333333',weight:2},onEachFeature:(f,l)=>l.bindTooltip(esc(f.properties.nome+(f.properties.conc?' · '+f.properties.conc:'')),{sticky:true})}).addTo(FERRG);
+  L.geoJSON(d,{renderer:svgRod,interactive:false,style:{color:'#333333',weight:7,dashArray:'1 9',lineCap:'butt'}}).addTo(FERRG)}));
+CARGA.set(URBG,umaVez(async()=>{const d=await json('data/urbanas.json');L.geoJSON(d,{pane:'urb',interactive:false,style:{color:'#888',weight:.3,fillColor:'#AAAAAA',fillOpacity:.6}}).addTo(URBG)}));
+// estruturas geológicas: símbolos desenhados conforme o zoom
+const ESTRCOR=[['Foliação','#000000'],['Acamamento','#1f4e9c'],['Lineação','#000000'],['Zona milonítica','#5a5a5a'],['Dique','#7b3294'],['Falha / zona de cisalhamento','#d7191c']];
+let ESTR=null;const corEstr=g=>/Falha/.test(g)?'#d7191c':/Dique/.test(g)?'#7b3294':/Acam/.test(g)?'#1f4e9c':/milon/.test(g)?'#5a5a5a':'#000000';
+const RUMO={N:0,NE:45,E:90,SE:135,S:180,SW:225,W:270,NW:315};
+function desenharEstr(){ESTRG.clearLayers();if(!ESTR||!map.hasLayer(ESTRG))return;const z=map.getZoom();if(z<9){legExtra();return}
+  const b=map.getBounds().pad(.1),gpx=360/(256*2**z),porCor={};
+  for(const [la,lo,az,mg,gr,tp,se] of ESTR){if(!b.contains([la,lo]))continue;
+    const k=Math.cos(la*Math.PI/180),L0=9*gpx,pt=(ang,len)=>[la+Math.cos(ang*Math.PI/180)*len,lo+Math.sin(ang*Math.PI/180)*len/k];
+    const c=corEstr(gr),ls=(porCor[c]=porCor[c]||[]);
+    if(/Linea/.test(gr)){const p2=pt(az,L0*1.6);ls.push([[la,lo],p2]);const h1=[p2[0]+Math.cos((az+150)*Math.PI/180)*L0*.5,p2[1]+Math.sin((az+150)*Math.PI/180)*L0*.5/k],h2=[p2[0]+Math.cos((az-150)*Math.PI/180)*L0*.5,p2[1]+Math.sin((az-150)*Math.PI/180)*L0*.5/k];ls.push([h1,p2,h2])}
+    else{ls.push([pt(az,L0),pt(az+180,L0)]);
+      if(se&&RUMO[se]!=null){const a1=az+90,a2=az-90,d=(a,r)=>Math.abs(((a-r)%360+540)%360-180),t=d(a1,RUMO[se])<d(a2,RUMO[se])?a1:a2;ls.push([[la,lo],pt(t,L0*.55)])}}}
+  Object.entries(porCor).forEach(([c,ls])=>L.polyline(ls,{renderer:cvEstr,interactive:false,color:c,weight:1.4}).addTo(ESTRG));legExtra()}
+CARGA.set(ESTRG,umaVez(async()=>{ESTR=await json('data/estruturas.json');desenharEstr()}));
+// drenagem (IBGE #0000cd): rios principais sempre; todos os cursos em blocos com zoom >= 11
+let DRENP=null,DRENI=null;const blocosDren=new Map(),blocosNasc=new Map();let NASCI=null;const DRENDET=L.layerGroup().addTo(DRENG),NASCDET=L.layerGroup().addTo(NASCG);
+CARGA.set(DRENG,umaVez(async()=>{const [p,i]=await Promise.all([json('data/drenagem_principal.json'),json('data/drenagem/indice.json')]);DRENI=i;
+  DRENP=L.geoJSON(p,{renderer:svgDren,style:f=>({color:'#0000cd',weight:f.properties.rio?1.6:1,opacity:.9}),onEachFeature:(f,l)=>l.bindTooltip(esc(f.properties.n),{sticky:true})}).addTo(DRENG);atualizarBlocos()}));
+CARGA.set(NASCG,umaVez(async()=>{NASCI=await json('data/nascentes/indice.json');atualizarBlocos()}));
+function blocosNaTela(idx){if(!idx)return[];const b=map.getBounds(),p=idx.passo,ok=new Set(idx.blocos.map(x=>x[0]+'_'+x[1])),out=[];
+  for(let x=Math.floor(b.getWest()/p);x<=Math.floor(b.getEast()/p);x++)for(let y=Math.floor(b.getSouth()/p);y<=Math.floor(b.getNorth()/p);y++)if(ok.has(x+'_'+y))out.push(x+'_'+y);return out}
+async function atualizarBlocos(){const z=map.getZoom();
+  if(map.hasLayer(DRENG)&&DRENI){DRENDET.clearLayers();if(z>=11){const ks=blocosNaTela(DRENI).slice(0,6);
+    for(const k of ks){if(!blocosDren.has(k))blocosDren.set(k,json(`data/drenagem/${k}.json`).then(d=>L.polyline(d.map(([n,c])=>Array.isArray(c[0][0])?c.map(l=>l.map(([x,y])=>[y,x])):c.map(([x,y])=>[y,x])),{renderer:cvDren,interactive:false,color:'#0000cd',weight:.7,opacity:.75})));
+      blocosDren.get(k).then(l=>{if(map.getZoom()>=11&&blocosNaTela(DRENI).includes(k))DRENDET.addLayer(l)}).catch(()=>{})}}}
+  if(map.hasLayer(NASCG)&&NASCI){NASCDET.clearLayers();if(z>=12){const ks=blocosNaTela(NASCI).slice(0,6);
+    for(const k of ks){if(!blocosNasc.has(k))blocosNasc.set(k,json(`data/nascentes/${k}.json`));
+      blocosNasc.get(k).then(pts=>{if(map.getZoom()<12)return;const b=map.getBounds().pad(.2);const g=L.layerGroup();pts.forEach(([la,lo])=>{if(b.contains([la,lo]))L.circleMarker([la,lo],{renderer:cvDren,interactive:false,radius:2.6,stroke:false,fillColor:'#0000ff',fillOpacity:.9}).addTo(g)});NASCDET.addLayer(g)}).catch(()=>{})}}}
+  legExtra()}
+let tmrMapa;map.on('moveend zoomend',()=>{clearTimeout(tmrMapa);tmrMapa=setTimeout(()=>{atualizarBlocos();desenharEstr()},150)});
+
+/* ---------- painel de camadas ---------- */
+const BASES=[['Mapa simples',simples],['Ruas (OpenStreetMap)',ruas],['Satélite',sat]];
+let CAMADAS=[];
+function montarPainel(){
+  const G=n=>GEO.find(x=>x.k===n).grp;
+  CAMADAS=[
+   ['Mineração',[['Processos minerários (ANM)',procLayer],['Minas declaradas (RAL 2025)',MINAG],['Remineralizadores (MAPA)',REMG],['Áreas de bloqueio (ANM)',G('bloq')],['Reservas garimpeiras (ANM)',G('garimp')]]],
+   ['Povos e comunidades tradicionais',[['Terras indígenas (FUNAI)',G('ti')],['Territórios quilombolas (INCRA)',G('quil')]]],
+   ['Geologia e solos',[['Geologia de Goiás 2008 (SGB)',G('g2008')],['Geologia do Oeste de Goiás (SGB)',G('goeste')],['Estruturas geológicas (SIEG)',ESTRG,'zoom'],['Solos (IBGE)',G('solos')],['Geomorfologia (SIGA)',G('geomorf')],['Sistemas aquíferos (SIGA)',G('aquif')],['Cavernas (ICMBio)',CAVG]]],
+   ['Água',[['Drenagem (IBGE 1:100 mil)',DRENG],['Nascentes (FBDS)',NASCG,'zoom'],["Massas d'água (ANA)",G('agua')],['Regiões hidrográficas (ANA)',G('bacia')]]],
+   ['Meio ambiente',[['Biomas (IBGE)',G('biomas')],['Unidades de conservação (SIGA)',G('ucs')],['Áreas prioritárias p/ biodiversidade (MMA)',G('prior')],['Sítios arqueológicos (IPHAN)',SITG]]],
+   ['Território',[['Rodovias estaduais (GOINFRA)',RODL],['Ferrovias (SIGA)',FERRG],['Áreas urbanas 2025 (SIGA)',URBG],['Regiões de planejamento (IMB)',REGG],['Assentamentos (INCRA)',G('assent')]]],
+   ['Energia',[['Linhas de transmissão (EPE)',LTG],['Subestações (EPE)',SEG]]]];
+  const C=L.Control.extend({options:{position:'topright'},onAdd(){const d=L.DomUtil.create('div','cp');L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
+    d.innerHTML=`<button class="cpb" id="cpb" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg>Camadas <span id="cpn"></span></button>
+      <div class="cpp" id="cpp" hidden><div class="cph"><b>Camadas</b><button id="cpx" aria-label="Fechar">✕</button></div>
+      <div class="cpg"><div class="cpt">Mapa de fundo</div>${BASES.map(([n],i)=>`<label class="cpi"><input type="radio" name="cpbase" data-b="${i}"><span>${n}</span></label>`).join('')}</div>
+      ${CAMADAS.map(([g,its],gi)=>`<div class="cpg"><div class="cpt">${g}</div>${its.map(([n,l,z],i)=>`<label class="cpi"><input type="checkbox" data-c="${gi}_${i}"><span>${n}${z?' <em>com zoom</em>':''}</span></label>`).join('')}</div>`).join('')}</div>`;return d}});
+  new C().addTo(map);
+  const abrirP=v=>{const p=$('#cpp');if(v&&innerWidth>600){const r=map.getContainer().getBoundingClientRect(),b=$('#cpb').getBoundingClientRect();p.style.maxHeight=Math.max(220,r.bottom-b.bottom-16)+'px'}p.hidden=!v;$('#cpb').setAttribute('aria-expanded',v)};
+  $('#cpb').onclick=()=>abrirP($('#cpp').hidden);$('#cpx').onclick=()=>abrirP(false);
+  $('#cpp').addEventListener('change',e=>{const i=e.target;
+    if(i.dataset.b!=null){BASES.forEach(([,l])=>map.removeLayer(l));const l=BASES[+i.dataset.b][1];l.addTo(map);map.fire('baselayerchange',{layer:l});return}
+    const [gi,ii]=i.dataset.c.split('_').map(Number),l=CAMADAS[gi][1][ii][1];
+    if(i.checked){l.addTo(map);map.fire('overlayadd',{layer:l})}else{map.removeLayer(l);map.fire('overlayremove',{layer:l})}});
+  sincPainel();
+}
+function sincPainel(){if(!CAMADAS.length||!$('#cpp'))return;let n=0;
+  document.querySelectorAll('#cpp [data-c]').forEach(i=>{const [gi,ii]=i.dataset.c.split('_').map(Number),on=map.hasLayer(CAMADAS[gi][1][ii][1]);i.checked=on;n+=on});
+  document.querySelectorAll('#cpp [data-b]').forEach(i=>i.checked=map.hasLayer(BASES[+i.dataset.b][1]));$('#cpn').textContent=n?`(${n})`:''}
+map.on('click',e=>{
+  if(Date.now()-cliqueCamada<300)return;
+  const ativos=GEO.filter(g=>g.dados&&map.hasLayer(g.grp));if(!ativos.length)return;
+  const pt=[e.latlng.lng,e.latlng.lat],partes=[];
+  ativos.slice().reverse().forEach(g=>{const f=g.dados.features.find(f=>{const b=f._b;return pt[1]>=b[0]&&pt[1]<=b[2]&&pt[0]>=b[1]&&pt[0]<=b[3]&&noPoligono(pt,f.geometry)});
+    if(!f)return;const s=f.properties.s,u=g.dados.unidades[s]||{};
+    if(g.tipo!=='geo'){partes.push(popTema(g,s,u));return}
+    const fM=x=>Number(x).toLocaleString('pt-BR',{maximumFractionDigits:1}),ok=x=>x&&Number(x)>0;
+    const ma=ok(u.ma&&u.ma[0])?`${fM(u.ma[0])}${ok(u.ma[1])&&u.ma[1]!==u.ma[0]?' a '+fM(u.ma[1]):''} Ma`:'';
+    partes.push(`<h4><i style="background:${u.cor}"></i>${esc(s)}</h4><div><b>${esc(u.nome)}</b></div><div class="src">${esc(g.dados.titulo)} · ${esc(g.dados.escala)}</div>
+      <dl>${u.era?`<dt>Era</dt><dd>${esc(u.era)}</dd>`:''}${u.periodo?`<dt>Período</dt><dd>${esc(u.periodo)}</dd>`:''}${ma?`<dt>Idade</dt><dd>${ma}</dd>`:''}
+      ${u.lito?`<dt>Rochas</dt><dd>${esc(u.lito)}</dd>`:''}${u.classe?`<dt>Classe</dt><dd>${esc(u.classe)}${u.sub?' · '+esc(u.sub):''}</dd>`:''}${u.hier&&u.hier!=='Não definida'?`<dt>Hierarquia</dt><dd>${esc(u.hier)}</dd>`:''}</dl>`)});
+  if(partes.length)L.popup({maxWidth:320}).setLatLng(e.latlng).setContent(`<div class="gpop">${partes.join('<hr>')}</div>`).openOn(map);
+});
 $('#legT').onclick=()=>{const l=$('#leg'),f=l.classList.toggle('fechada');$('#legT').setAttribute('aria-expanded',!f);$('#legT span').textContent=f?'+':'−'};
 $('#legL').onclick=e=>{const b=e.target.closest('[data-f]');if(b)setF('fase',b.dataset.f,false)};
 const rot=(lat,lon,t,cls)=>L.marker([lat,lon],{pane:'lbl',interactive:false,icon:L.divIcon({className:'lbl '+cls,html:cls==='uf'?esc(t):`<span>${esc(t)}</span>`,iconSize:null})}).addTo(map);
@@ -407,15 +637,14 @@ async function carregar(){
     onEachFeature:(f,l)=>{const q=f.properties;l.bindTooltip(()=>esc(`GO-${q.go}${q.fed?' / '+q.fed:''} · ${SIT[q.sit]||q.sit} · ${q.jur}`)+'<br>'+esc(`${q.ini} → ${q.fim} (km ${q.km[0]}–${q.km[1]})`),{sticky:true})}});
   REMS=rm.features;
   REMS.forEach(f=>{const q=f.properties;if(q.proc_anm)REMPROC[q.proc_anm]=f;
-    f._m=L.marker([f.geometry.coordinates[1],f.geometry.coordinates[0]],{pane:'rem',icon:pin(q.nome_curto),title:q.empresa}).on('click',()=>abrirRem(q.id)).addTo(REMG)});
+    f._m=L.marker([f.geometry.coordinates[1],f.geometry.coordinates[0]],{pane:'rem',icon:pin(q.nome_curto),title:q.empresa}).on('click',()=>{cliqueCamada=Date.now();abrirRem(q.id)}).addTo(REMG)});
   MINAS=mn.features;
   MINAS.forEach(f=>{const q=f.properties;q._r=MUNREG[q.mun]||'';q._t=norm(q.nome+' '+q.tit+' '+q.procs.join(' '));q._d=q.procs.map(dig).join(' ');
     q.procs.forEach(x=>(MINAPROC[x]=MINAPROC[x]||[]).push(f))});
   ['mReg','mMun','mSub'].forEach(k=>$('#'+k).onchange=()=>{FM[k]=$('#'+k).value;aplicarMinas(true)});
   $('#mq').oninput=()=>{clearTimeout(tmr);tmr=setTimeout(()=>{FM.q=$('#mq').value.trim();aplicarMinas(false)},250)};
   aplicarMinas(false);
-  ctl.addOverlay(MINAG,'Minas declaradas (RAL 2025)');
-  ctl.addOverlay(REMG,'Remineralizadores (MAPA)');ctl.addOverlay(RODL,'Rodovias estaduais (GOINFRA)');ctl.addOverlay(REGG,'Regiões de planejamento (IMB)');
+  montarPainel();
   const regs=Object.keys(REGCOR).sort((a,b)=>a.localeCompare(b,'pt'));
   $('#rReg').insertAdjacentHTML('beforeend',regs.map(n=>`<option>${esc(n)}</option>`).join(''));
   listaRem();legExtra();
@@ -430,8 +659,42 @@ async function carregar(){
 /* ---------- filtros cruzados ---------- */
 const ids={q:'#q',reg:'#fReg',mun:'#fMun',fase:'#fFase',sub:'#fSub',uso:'#fUso',a1:'#fA1',a2:'#fA2',ord:'#fOrd'};
 const NOMES={reg:'Região',mun:'Município',fase:'Fase',sub:'Substância',uso:'Uso',tit:'Titular',q:'Busca'};
+/* ---------- sugestões da busca (titulares e números) ---------- */
+let sugIt=[],sugSel=-1;
+function sugerir(){
+  const el=$('#q'),v=el.value.trim(),qt=norm(v),qd=dig(v),box=$('#sug');
+  if(!v){fecharSug();return}
+  const tit=F.tit;F.tit='';const cont=new Map(),nums=[];
+  for(const f of TODOS){const p=f.properties;if(!passa(p,'q'))continue;cont.set(p.tit,(cont.get(p.tit)||0)+1);
+    if(qd.length>=3&&nums.length<6&&p._d.startsWith(qd))nums.push(p)}
+  F.tit=tit;
+  const inicio=[],palavra=[];
+  if(/[a-zà-ú]/i.test(v))for(const [t,n] of cont){const nt=norm(t);if(nt.startsWith(qt))inicio.push([t,n]);else if(qt.length>=2&&nt.includes(' '+qt))palavra.push([t,n])}
+  const ord=(a,b)=>a[0].localeCompare(b[0],'pt',{sensitivity:'base'});inicio.sort(ord);palavra.sort(ord);
+  const tits=inicio.concat(palavra).slice(0,15);
+  sugIt=[...nums.map(p=>({t:'p',v:p.p,txt:p.p,sub:p.tit})),...tits.map(([t,n])=>({t:'t',v:t,txt:t,sub:`${fmt(n)} processo${n>1?'s':''}`}))];
+  if(!sugIt.length){fecharSug();return}
+  const marca=t=>{const i=norm(t).indexOf(qt);return i<0||!qt?esc(t):esc(t.slice(0,i))+'<b>'+esc(t.slice(i,i+qt.length))+'</b>'+esc(t.slice(i+qt.length))};
+  let h='',ult='';sugSel=-1;
+  sugIt.forEach((it,i)=>{if(it.t!==ult){h+=`<div class="h">${it.t==='p'?'Processos':'Titulares'}</div>`;ult=it.t}
+    h+=`<button type="button" role="option" data-si="${i}"><span>${it.t==='p'?esc(it.txt):marca(it.txt)}</span><small>${esc(it.sub)}</small></button>`});
+  if(inicio.length+palavra.length>15)h+=`<div class="h">Continue digitando para ver mais</div>`;
+  box.innerHTML=h;box.hidden=false;el.setAttribute('aria-expanded','true');
+}
+function fecharSug(){const b=$('#sug');if(b){b.hidden=true;b.innerHTML=''}$('#q')&&$('#q').setAttribute('aria-expanded','false');sugIt=[];sugSel=-1}
+function escolherSug(i){const it=sugIt[i];if(!it)return;fecharSug();
+  if(it.t==='p'){abrir(it.v,true);return}
+  $('#q').value='';F.q='';F.tit=it.v;aplicar(true)}
+$('#q').addEventListener('input',()=>{clearTimeout(window._tSug);window._tSug=setTimeout(sugerir,120)});
+$('#q').addEventListener('focus',()=>{if($('#q').value.trim())sugerir()});
+$('#q').addEventListener('keydown',e=>{const bs=[...document.querySelectorAll('#sug [data-si]')];if(!bs.length)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sugSel=(sugSel+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length;bs.forEach((b,i)=>b.classList.toggle('on',i===sugSel));bs[sugSel].scrollIntoView({block:'nearest'})}
+  else if(e.key==='Enter'&&sugSel>=0){e.preventDefault();escolherSug(sugSel)}
+  else if(e.key==='Escape')fecharSug()});
+$('#sug').addEventListener('mousedown',e=>{const b=e.target.closest('[data-si]');if(b){e.preventDefault();escolherSug(+b.dataset.si)}});
+document.addEventListener('click',e=>{if(!e.target.closest('.srch'))fecharSug()});
 function passa(p,skip){
-  if(F.q&&skip!=='q'){const qd=dig(F.q),qt=norm(F.q);if(!((qd.length>=3&&p._d.includes(qd))||(qt.length>=2&&(p._t.includes(qt)))))return false}
+  if(F.q&&skip!=='q'){const qd=dig(F.q),qt=norm(F.q);if((qd.length>=3||qt.length>=2)&&!((qd.length>=3&&p._d.includes(qd))||(qt.length>=2&&(p._t.includes(qt)))))return false}
   if(F.reg&&skip!=='reg'&&!p._r.includes(F.reg))return false;
   if(F.mun&&skip!=='mun'&&!p.mun.includes(F.mun))return false;
   if(F.fase&&skip!=='fase'&&p.fase!==F.fase)return false;
@@ -470,7 +733,8 @@ function setF(k,v,enq){F[k]=F[k]===v?'':v;if(ids[k]&&$(ids[k]).tagName==='INPUT'
 function limpar(){Object.keys(F).forEach(k=>F[k]=k==='ord'?F.ord:'');['q','a1','a2'].forEach(k=>$(ids[k]).value='');aplicar(false);map.fitBounds([[-19.5,-53.25],[-12.4,-45.9]],{padding:[30,30]})}
 function chips(){
   const c=[];
-  for(const k of ['q','reg','mun','fase','sub','uso','tit'])if(F[k])c.push(`<button class="chip" data-k="${k}"><b>${NOMES[k]}:</b> ${esc(['mun','tit','q','reg'].includes(k)?F[k]:cap(F[k]))} ✕</button>`);
+  const qOk=F.q&&(norm(F.q).length>=2||dig(F.q).length>=3);
+  for(const k of ['q','reg','mun','fase','sub','uso','tit'])if(F[k]&&(k!=='q'||qOk))c.push(`<button class="chip" data-k="${k}"><b>${NOMES[k]}:</b> ${esc(['mun','tit','q','reg'].includes(k)?F[k]:cap(F[k]))} ✕</button>`);
   if(F.a1||F.a2)c.push(`<button class="chip" data-k="ano"><b>Ano:</b> ${esc(F.a1||'…')}–${esc(F.a2||'…')} ✕</button>`);
   if(c.length>1)c.push('<button class="chip clear" data-k="all">Limpar tudo</button>');
   $('#chips').innerHTML=c.join('');
@@ -502,7 +766,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('.item[data-p]');
 
 const LIM=20000;
 function desenhar(){
-  procLayer.clearLayers();procLayer.addData(res.slice(0,LIM));
+  procLayer.clearLayers();procLayer.addData(res.slice(0,LIM));if(GEO.some(g=>map.hasLayer(g.grp)))processosModo();
   const c=$('#cap');if(res.length>LIM){c.style.display='block';c.textContent=`Mostrando ${fmt(LIM)} de ${fmt(res.length)}: filtre para ver todos`}else c.style.display='none';
 }
 
@@ -570,6 +834,7 @@ function abrir(pid,voar){
     <dt>Último evento</dt><dd>${esc(p.ev)}</dd>
     <dt>Ponto central</dt><dd>${lat.toFixed(5)}, ${lon.toFixed(5)}</dd>
    </dl>
+   <div class="rs" id="restr"></div>
    ${(MINAPROC[p.p]||[]).length?`<div class="box" style="background:#fde3de;border-color:#f3b8ad">Processo citado na mina declarada (RAL 2025): ${MINAPROC[p.p].map(m=>`<button data-mina="${m.properties.id}">${esc(m.properties.nome)}</button>`).join(', ')}</div>`:''}
    ${REMPROC[p.p]?`<div class="box">Área citada como referência do remineralizador <b>${esc(REMPROC[p.p].properties.empresa)}</b>, registrado no MAPA. <button data-rem="${REMPROC[p.p].properties.id}">Ver remineralizador</button></div>`:''}
    ${ev.length?`<h3 style="font-size:15px">Mudanças registradas</h3>${ev.map(e=>`<div class="hist"><b>${dataBR(e.d)}</b> · ${esc(rotulo(e))}</div>`).join('')}`:''}
@@ -590,7 +855,7 @@ function abrir(pid,voar){
    <p style="color:var(--mut);font-size:13px;margin-top:16px">Dados do SIGMINE de ${dataBR(META.atualizado)}. Confira a situação atual no Cadastro Mineiro da ANM.</p>`;
   $('#scroll').scrollTop=0;$('#aside').classList.add('lock');$('#ficha').classList.add('on');$('#ficha').scrollTop=0;
   if(innerWidth<=900)scrollTo(0,0);
-  $('#fechar').onclick=fechar;
+  $('#fechar').onclick=fechar;restricoesFicha(p.p);
   $('#bSalvar').onclick=()=>{if(salvos[p.p])delete salvos[p.p];else salvos[p.p]={fase:p.fase,em:new Date().toLocaleDateString('pt-BR')};guardar();abrir(p.p)};
   $('#bTit').onclick=()=>{fechar();aba('explorar');F.tit=p.tit;aplicar(true)};
   $('#bCopiar').onclick=()=>copiar(p.p);
@@ -598,6 +863,26 @@ function abrir(pid,voar){
   $('#bLink').onclick=()=>copiar(location.href.split('#')[0]+'#p-'+p._d);
   const bb=$('#bBaixar');if(bb)bb.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([kml(f)],{type:'application/vnd.google-earth.kml+xml'}));a.download=`processo-${p._d}.kml`;a.click()};
 }
+// restrições e vizinhança (data/restricoes.json, recalculado junto com a base todo dia)
+const RCAM={ucs:['Unidade de conservação','#2b9c25'],ti:['Terra indígena','#000088'],quil:['Território quilombola','#DD8452'],bloq:['Área de bloqueio (ANM)','#de9e66'],
+  garimp:['Reserva garimpeira (ANM)','#4c0073'],assent:['Assentamento (INCRA)','#e69800'],agua:["Massa d'água (ANA)",'#4065eb'],cav:['Cavernas (ICMBio)','#0e0d0d'],sit:['Sítios arqueológicos (IPHAN)','#FF9F36']};
+let RESTR=null;
+const bonito=t=>t===t.toUpperCase()?t.toLowerCase().replace(/(^|[\s(\/-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).replace(/ (D[aeo]s?|E) /g,m=>m.toLowerCase()).replace(/\b(Apa|Rppn|Pa|Uhe|Pch|Ti|Rds)\b/g,m=>m.toUpperCase()):t;
+async function restricoesFicha(pid){const el=$('#restr');if(!el)return;
+  try{RESTR=RESTR||await json('data/restricoes.json')}catch(e){return}
+  if(!$('#restr')||$('#restr')!==el)return;
+  const it=RESTR.r[pid]||[],n=x=>Number(x).toLocaleString('pt-BR',{maximumFractionDigits:1});
+  const linha=([k,i,pc,d])=>{const [cam,cor]=RCAM[k]||[k,'#999'];
+    if(k==='cav')return [cor,`${pc} caverna${pc>1?'s':''} a até 250 m`,cam];
+    if(k==='sit')return [cor,`${pc} sítio${pc>1?'s':''} arqueológico${pc>1?'s':''} dentro da área`,cam];
+    const nome=bonito(RESTR.n[k][i]);
+    return [cor,nome,d==null?`${cam} · sobrepõe ${pc>=99.95?'toda a área':n(pc)+'% da área'}`:`${cam} · a ${n(d)} km`]};
+  el.innerHTML=`<h3>Restrições e vizinhança</h3>${it.length?it.map((r,j)=>{const [c,a,b]=linha(r);return`<button class="rl" data-rk="${r[0]}"><i style="background:${c}"></i><span><b>${esc(a)}</b><small>${esc(b)}</small></span></button>`}).join('')
+    :'<div class="ok">Nenhuma sobreposição com UCs, terras indígenas, quilombolas, bloqueios, reservas garimpeiras, assentamentos ou massas d\'água, nem cavernas ou sítios arqueológicos próximos.</div>'}
+    <div class="ok" style="font-size:12.5px;margin-top:6px">Cruzamento automático e simplificado, para triagem. Clique num item para ligar a camada no mapa.</div>`;
+  el.onclick=e=>{const b=e.target.closest('[data-rk]');if(!b)return;const k=b.dataset.rk;
+    const lay=k==='cav'?CAVG:k==='sit'?SITG:(GEO.find(g=>g.k===k)||{}).grp;if(lay&&!map.hasLayer(lay)){map.addLayer(lay);map.fire('overlayadd',{layer:lay})}
+    if(selLayer)map.fitBounds(selLayer.getBounds().pad(k==='ti'||k==='quil'||k==='ucs'?1.5:.3),{maxZoom:14})}}
 function fechar(){if(remSel){remSel._m.setIcon(pin(remSel.properties.nome_curto));remSel=null}$('#ficha').classList.remove('on');$('#aside').classList.remove('lock');if(selLayer){map.removeLayer(selLayer);selLayer=null}history.replaceState(null,'',location.pathname+location.search)}
 function kml(f){
   const p=f.properties,g=f.geometry,polys=g.type==='Polygon'?[g.coordinates]:g.coordinates;
@@ -648,10 +933,10 @@ function desenharMinas(){
   MINAG.clearLayers();
   const comGeo=minasRes.filter(f=>f.geometry);
   minaPoly=L.geoJSON(comGeo,{pane:'mina',renderer:minaSvg,style:{fillColor:MINACOR,fillOpacity:.9,color:MINABORDA,weight:1.2},
-    onEachFeature:(f,l)=>{l.on('click',()=>abrirMina(f.properties.id));l.bindTooltip(esc(f.properties.nome+' · '+f.properties.mun),{sticky:true})}});
+    onEachFeature:(f,l)=>{l.on('click',()=>{cliqueCamada=Date.now();abrirMina(f.properties.id)});l.bindTooltip(esc(f.properties.nome+' · '+f.properties.mun),{sticky:true})}});
   minaPts=L.layerGroup(minasRes.filter(f=>f.properties.c).map(f=>{const q=f.properties;
     return L.circleMarker(q.c,{pane:'mina',renderer:minaSvg,radius:q.loc==='poligono'?5:4.5,fillColor:MINACOR,fillOpacity:1,color:MINABORDA,weight:1.6,dashArray:q.loc==='poligono'?null:'2 2'})
-      .on('click',()=>abrirMina(q.id)).bindTooltip(esc(q.nome+' · '+q.mun))}));
+      .on('click',()=>{cliqueCamada=Date.now();abrirMina(q.id)}).bindTooltip(esc(q.nome+' · '+q.mun))}));
   MINAG.addLayer(minaPoly);minaZoom();
 }
 function minaZoom(){
@@ -671,7 +956,7 @@ function abrirMina(id){
   if(selLayer){map.removeLayer(selLayer);selLayer=null}
   if(f.geometry){selLayer=L.geoJSON(f,{pane:'mina',renderer:minaSvg,interactive:false,style:{color:'#173c34',weight:3.5,fillColor:MINACOR,fillOpacity:.5}}).addTo(map);map.fitBounds(selLayer.getBounds(),{padding:[60,60],maxZoom:15})}
   else if(q.c)map.setView(q.c,13);
-  const loc=q.loc==='poligono'?`${q.n} polígono${q.n>1?'s':''} declarado${q.n>1?'s':''} no RAL 2025 (ID RAL ${esc(q.ral.join(', '))})`:q.loc==='processo'?'Sem polígono no RAL. Posição aproximada pelo processo ANM citado.':'Sem polígono no RAL e processo fora da base ativa: sem localização no mapa.';
+  const loc=q.fora?`O polígono declarado no RAL 2025 (ID ${esc(q.ral.join(', '))}) fica fora de Goiás, provável erro de declaração. ${q.loc==='processo'?'Posição aproximada pelos processos ANM citados.':'Sem localização no mapa.'}`:q.loc==='poligono'?`${q.n} polígono${q.n>1?'s':''} declarado${q.n>1?'s':''} no RAL 2025 (ID RAL ${esc(q.ral.join(', '))})`:q.loc==='processo'?'Sem polígono no RAL. Posição aproximada pelo processo ANM citado.':'Sem polígono no RAL e processo fora da base ativa: sem localização no mapa.';
   const procs=q.procs.map(x=>{const pr=achar(x);return pr?`<button data-pp="${esc(x)}"><b>${esc(x)}</b><span>${esc(cap(pr.properties.fase))}</span></button>`:`<button disabled><b>${esc(x)}</b><span>fora da base ativa do SIGMINE</span></button>`}).join('');
   $('#ficha').innerHTML=`
    <button class="btn" id="fechar">‹ Voltar</button>

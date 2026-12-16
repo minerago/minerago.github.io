@@ -91,7 +91,8 @@ def main():
     print(len(linhas), "poligonos lidos")
 
     mun = json.load(open(os.path.join(DADOS, "municipios.json"), encoding="utf-8"))
-    mgeo = [shape(f["geometry"]) for f in mun["features"]]
+    from shapely.validation import make_valid
+    mgeo = [make_valid(shape(f["geometry"])) for f in mun["features"]]
     mnome = [f["properties"]["nome"] for f in mun["features"]]
     arvore = STRtree(mgeo)
 
@@ -175,6 +176,14 @@ def main():
     json.dump({"type": "FeatureCollection", "meta": meta, "features": itens},
               open(caminho, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"OK: {len(itens)} processos, {len(eventos)} mudancas hoje")
+
+    # cruza os processos com as camadas de restrição (UCs, terras indígenas, bloqueios...)
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import restricoes
+        restricoes.gerar()
+    except Exception as erro:  # não impede a atualização dos processos
+        print("Aviso: restrições não recalculadas:", erro)
 
 
 if __name__ == "__main__":

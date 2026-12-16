@@ -7,6 +7,7 @@ Entradas (pastas extraídas dos .zip):
   --rodo    pasta com malha_rodoviaria_go.shp          (GOINFRA / SRE)
   --regioes pasta com regioes_planejamento_go.shp e municipios_por_regiao.csv (IMB)
   --minas   pasta com minas_RAL_2025.shp e minas_sem_poligono_RAL.csv (ANM, RAL 2025)
+  --geo2008 / --geooeste  pastas dos SIGs de geologia do SGB/CPRM (litologia + estilo .qml)
 
 Saídas em data/: remineralizadores.json, rodovias.json, regioes.json, minas.json,
 e o campo "reg" (região de planejamento) em municipios.json.
@@ -116,10 +117,27 @@ def minas(pasta):
     procs = {f["properties"]["p"]: f for f in
              json.load(open(os.path.join(DADOS, "processos.json"), encoding="utf-8"))["features"]}
     lista = lambda t, sep: [x.strip() for x in (t or "").split(sep) if x.strip()]
+    from shapely.validation import make_valid
+    goias = unary_union([make_valid(shape(f["geometry"])) for f in
+                         json.load(open(os.path.join(DADOS, "municipios.json"), encoding="utf-8"))["features"]]).buffer(0.02)
     out = []
     for rid, partes in grupos.items():
         p = partes[0][0]
         geom = unary_union([g for _, g in partes]).simplify(0.00008, preserve_topology=True)
+        if not goias.intersects(geom):
+            # polígono declarado fora de Goiás (erro de declaração): posiciona pelos processos citados
+            ps = lista(p["PROCESSOS"], ",")
+            gs = [shape(procs[x]["geometry"]) for x in ps if x in procs]
+            c = unary_union(gs).representative_point() if gs else None
+            subs = sorted({s for pp, _ in partes for s in lista(pp["SUBSTANCIA"], ";")})
+            props = {"id": rid, "nome": p["MINA"], "mun": p["MUNICIPIO"], "tit": p["TITULAR"], "subs": subs,
+                     "procs": ps, "evid": p["EVIDENCIA"], "n": 0, "ral": [pp["ID_RAL"] for pp, _ in partes],
+                     "loc": "processo" if gs else "sem", "fora": True}
+            if c is not None:
+                props["c"] = [round(c.y, 5), round(c.x, 5)]
+            print("polígono fora de Goiás:", p["MINA"], "->", props["loc"])
+            out.append({"type": "Feature", "properties": props, "geometry": None})
+            continue
         c = geom.representative_point()
         subs = sorted({s for pp, _ in partes for s in lista(pp["SUBSTANCIA"], ";")})
         out.append({"type": "Feature",
@@ -144,11 +162,69 @@ def minas(pasta):
     salvar("minas.json", {"type": "FeatureCollection", "features": out})
 
 
+def geologia(shp, qml, encoding, saida, tolerancia, titulo, escala, fonte):
+    """Litologia (SGB/CPRM) com as cores do estilo oficial (.qml) que vem no SIG."""
+    import xml.etree.ElementTree as ET
+    from shapely.ops import unary_union
+    rend = ET.parse(qml).getroot().find(".//renderer-v2")
+    cor_sym = {}
+    for sym in rend.findall("./symbols/symbol"):
+        for lay in sym.findall("./layer"):
+            if lay.get("class") == "SimpleFill":
+                prop = {p.get("k"): p.get("v") for p in lay.findall("./prop")}
+                if "color" not in prop:  # QGIS novo guarda em <Option>
+                    prop = {o.get("name"): o.get("value") for o in lay.findall(".//Option[@name]")}
+                r, g, b = [int(x) for x in prop["color"].split(",")[:3]]
+                cor_sym[sym.get("name")] = f"#{r:02x}{g:02x}{b:02x}"
+                break
+    cor = {c.get("value"): cor_sym[c.get("symbol")] for c in rend.findall(".//categories/category")}
+    sf = shapefile.Reader(shp, encoding=encoding, encodingErrors="replace")
+    nomes = [f[0] for f in sf.fields[1:]]
+    geoms, info = {}, {}
+    t = lambda v: str(v or "").strip()
+    for rec in sf.iterShapeRecords():
+        p = dict(zip(nomes, rec.record))
+        sg = t(p["SIGLA_UNID"])
+        g = shape(rec.shape.__geo_interface__)
+        geoms.setdefault(sg, []).append(g if g.is_valid else g.buffer(0))
+        if sg not in info:
+            idade = lambda a, b: " – ".join(x for x in dict.fromkeys([t(a), t(b)]) if x)
+            info[sg] = {"nome": t(p["NOME_UNIDA"]), "hier": t(p["HIERARQUIA"]),
+                        "era": idade(p["ERA_MAXIMA"], p["ERA_MINIMA"]),
+                        "periodo": idade(p["PERIODO_MA"], p["PERIODO_MI"]),
+                        "ma": [t(p["IDADE_MAX"]), t(p["IDADE_MIN"])],
+                        "lito": ", ".join(x for x in [t(p["LITOTIPO1"]), t(p["LITOTIPO2"])] if x),
+                        "classe": t(p["CLASSE_R_1"]) or t(p["CLASSE_ROC"]),
+                        "sub": t(p["BB_SUBCL_1"]) or t(p["BB_SUBCLAS"]),
+                        "cor": cor.get(sg, "#cccccc")}
+    feats = []
+    for sg, gs in geoms.items():
+        u = unary_union(gs).simplify(tolerancia, preserve_topology=True)
+        if u.is_empty:
+            continue
+        feats.append({"type": "Feature", "properties": {"s": sg},
+                      "geometry": {"type": mapping(u)["type"], "coordinates": arred(mapping(u)["coordinates"])}})
+    salvar(saida, {"type": "FeatureCollection", "titulo": titulo, "escala": escala, "fonte": fonte,
+                   "unidades": info, "features": feats})
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--remin"); ap.add_argument("--rodo"); ap.add_argument("--regioes"); ap.add_argument("--minas")
+    ap.add_argument("--geo2008", help="pasta do SIG Geologia de Goiás 2008 (SGB/CPRM)")
+    ap.add_argument("--geooeste", help="pasta do SIG Oeste de Goiás integrado (SGB/CPRM)")
     a = ap.parse_args()
     if a.remin: remineralizadores(a.remin)
     if a.rodo: rodovias(a.rodo)
     if a.regioes: regioes(a.regioes)
     if a.minas: minas(a.minas)
+    if a.geo2008:
+        b = achar(a.geo2008, "goias_lito.shp")[:-4]
+        geologia(b + ".shp", b + ".qml", "latin1", "geo_goias2008.json", 0.0015,
+                 "Geologia de Goiás (2008)", "1:500.000",
+                 "SGB/CPRM - Mapa Geológico e de Recursos Minerais do Estado de Goiás, SIG 2008")
+    if a.geooeste:
+        b = achar(a.geooeste, "oeste_de_goias_lito.shp")[:-4]
+        geologia(b + ".shp", b + ".qml", "utf-8", "geo_oeste.json", 0.0008,
+                 "Geologia e Metalogenia do Oeste de Goiás", "1:250.000",
+                 "SGB/CPRM - Projeto Geologia e Metalogenia do Oeste de Goiás, 2020")
