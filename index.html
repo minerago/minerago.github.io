@@ -925,7 +925,7 @@ function montarPainel(){
    ['Geologia e solos',[['Geologia de Goiás 2008 (SGB)',G('g2008')],['Geologia do Oeste de Goiás (SGB)',G('goeste')],['Estruturas geológicas (SIEG)',ESTRG,'zoom'],['Solos (IBGE)',G('solos')],['Geomorfologia (SIGA)',G('geomorf')],['Sistemas aquíferos (SIGA)',G('aquif')],['Cavernas (ICMBio)',CAVG]]],
    ['Água',[['Drenagem (IBGE 1:100 mil)',DRENG],['Nascentes (FBDS)',NASCG,'zoom'],["Massas d'água (ANA)",G('agua')],['Regiões hidrográficas (ANA)',G('bacia')]]],
    ['Meio ambiente',[['Biomas (IBGE)',G('biomas')],['Unidades de conservação (SIGA)',G('ucs')],['Áreas prioritárias p/ biodiversidade (MMA)',G('prior')],['Sítios arqueológicos (IPHAN)',SITG]]],
-   ['Território',[['Rodovias estaduais (GOINFRA)',RODL],['Ferrovias (SIGA)',FERRG],['Áreas urbanas 2025 (SIGA)',URBG],['Regiões de planejamento (IMB)',REGG],['Assentamentos (INCRA)',G('assent')]]],
+   ['Território',[['Rodovias (GOINFRA)',RODL],['Ferrovias (SIGA)',FERRG],['Áreas urbanas 2025 (SIGA)',URBG],['Regiões de planejamento (IMB)',REGG],['Assentamentos (INCRA)',G('assent')]]],
    ['Energia',[['Linhas de transmissão (EPE)',LTG],['Subestações (EPE)',SEG]]]];
   const C=L.Control.extend({options:{position:'topright'},onAdd(){const d=L.DomUtil.create('div','cp');L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
     d.innerHTML=`<button class="cpb" id="cpb" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg>Camadas <span id="cpn"></span></button>
