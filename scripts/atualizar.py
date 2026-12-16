@@ -186,6 +186,7 @@ def main():
         ("feeds", "resumos", "feeds de novidades (RSS) e histórico diário"),
         ("cfem", "cfem", "arrecadação de CFEM em Goiás (ANM, dados abertos)"),
         ("licencas", "licencas", "licenças ambientais da mineração (SEMAD, dados abertos)"),
+        ("sgb", "sgb", "barragens, grupamentos, ocorrências e distritos auríferos (SGB/P3M)"),
     ):
         try:
             __import__(modulo).gerar()

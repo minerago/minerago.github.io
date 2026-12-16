@@ -545,6 +545,7 @@ body.imp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .se{display:inline-block;width:9px;height:9px;background:#000;border:1.5px solid #fff;outline:1px solid #000;flex:none}.se.pl{background:#ff0000;outline-color:#ff0000}
 .mk{display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:2px solid #fff;color:#fff;font:700 9px/1 system-ui,sans-serif;box-shadow:0 1px 4px #0006}
 .rs{margin:4px 0 0}.rs h3{font-size:15px;margin:18px 0 6px}.rs .rl{display:flex;gap:9px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:8px 2px;font:inherit;font-size:14px;cursor:pointer;color:inherit}
+.bargi{background:none;border:0}path.distau{pointer-events:visibleStroke!important}
 .rs .rl small.peq{color:#8a5a00;font-style:italic}.rs .rl:hover{background:#0000000a}.rs .rl i{flex:none;width:12px;height:12px;border-radius:3px;margin-top:4px}.rs .rl b{font-weight:600}.rs .rl small{display:block;color:var(--mut);font-size:12.5px}.rs .ok{color:var(--mut);font-size:14px}
 .cpp{position:absolute;right:0;top:48px;width:300px;max-height:min(72vh,640px);overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px #0002;padding:6px 6px 10px;font-size:13.5px}
 .cph{display:flex;justify-content:space-between;align-items:center;padding:6px 8px}.cph button{border:0;background:none;font-size:16px;min-width:36px;min-height:36px}
@@ -739,7 +740,7 @@ const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Worl
 const BASE_INICIAL=SEM_DL?simples:ruas;BASE_INICIAL.addTo(map);
 const munPane=map.createPane('mun');munPane.style.zIndex=410;munPane.style.pointerEvents='none';
 const basePane=map.createPane('base');basePane.style.zIndex=350;basePane.style.pointerEvents='none';
-[['bioma',351],['bacia',355],['anm',363],['agua',394],['geo1',352],['geo2',353],['solos',354],['aquif',356],['geomorf',357],['prior',359],['ucs',360],['urb',361],['tiq',362],['dren',395],['estr',425],['pontos',440]].forEach(([n,z])=>{const p=map.createPane(n);p.style.zIndex=z;p.style.pointerEvents='none'});
+[['bioma',351],['bacia',355],['anm',363],['agua',394],['geo1',352],['geo2',353],['solos',354],['aquif',356],['geomorf',357],['prior',359],['ucs',360],['urb',361],['tiq',362],['dren',395],['estr',425],['dist',364],['pontos',440]].forEach(([n,z])=>{const p=map.createPane(n);p.style.zIndex=z;p.style.pointerEvents='none'});
 const regPane=map.createPane('reg');regPane.style.zIndex=358;regPane.style.pointerEvents='none';
 const rodPane=map.createPane('rod');rodPane.style.zIndex=420;rodPane.style.pointerEvents='none';
 const minaPane=map.createPane('mina');minaPane.style.zIndex=430;minaPane.style.pointerEvents='none';
@@ -773,7 +774,7 @@ const GEO=[tema('biomas','data/biomas.json','bioma','Biomas (IBGE)','bioma',.8),
 const AREAS=['uc','prior','ti','quil','bloq','garimp','assent','agua'];
 const UCGRP={PI:['Proteção integral','#2b9c25'],US:['Uso sustentável','#b2e466'],RPPN:['RPPN','#207401']};
 // Outras camadas (pontos e linhas), também carregadas sob demanda
-const LTG=L.layerGroup(),SEG=L.layerGroup(),DRENG=L.layerGroup(),NASCG=L.layerGroup(),ESTRG=L.layerGroup(),CAVG=L.layerGroup(),SITG=L.layerGroup(),FERRG=L.layerGroup(),URBG=L.layerGroup();
+const BARG=L.layerGroup(),OCOG=L.layerGroup(),DISTG=L.layerGroup(),LTG=L.layerGroup(),SEG=L.layerGroup(),DRENG=L.layerGroup(),NASCG=L.layerGroup(),ESTRG=L.layerGroup(),CAVG=L.layerGroup(),SITG=L.layerGroup(),FERRG=L.layerGroup(),URBG=L.layerGroup();
 let REGL=null,REGSEL=null,RODL=null,REMS=[],REMPROC={},MUNREG={},MINAS=[],MINAPROC={},minaSel=null;
 const MINAG=L.layerGroup(),minaSvg=L.svg({pane:'mina'});
 const MINACOR='#fbc4bb',MINABORDA='#a8432f'; // preenchimento oficial da camada Mina (ANM)
@@ -804,6 +805,9 @@ function legExtra(){
   if(map.hasLayer(URBG))s.push(`<div class="sec"><div class="row"><i class="sq" style="background:#AAAAAA"></i><b style="margin:0">Áreas urbanas 2025 (SIGA)</b></div></div>`);
   if(map.hasLayer(DRENG))s.push(`<div class="sec"><div class="row"><i class="ln" style="border-color:#0000cd"></i><b style="margin:0">Drenagem (IBGE 1:100.000)</b></div><span style="color:var(--mut)">${map.getZoom()<11?'Rios e ribeirões. Aproxime o zoom para ver todos os córregos.':'Todos os cursos d’água da área visível.'}</span></div>`);
   if(map.hasLayer(NASCG))s.push(`<div class="sec"><div class="row"><i class="sq" style="background:#0000ff;border-radius:50%;width:9px;height:9px"></i><b style="margin:0">Nascentes (FBDS)</b></div><span style="color:var(--mut)">${map.getZoom()<12?'Aproxime bem o zoom para ver as nascentes (são 158 mil no estado).':'Nascentes da área visível.'}</span></div>`);
+  if(map.hasLayer(BARG))s.push(`<div class="sec"><b>Barragens de mineração (ANM)</b>${[['Dano potencial alto',DPA_COR.Alta],['Dano potencial médio',DPA_COR['Média']],['Dano potencial baixo',DPA_COR.Baixa],['Não classificada','#6b7a75']].map(([n,c])=>`<div class="row"><svg width="16" height="13" viewBox="0 0 20 16" aria-hidden="true"><path d="M1 15 L5 2 H15 L19 15 Z" fill="${c}"/></svg>${n}</div>`).join('')}</div>`);
+  if(map.hasLayer(OCOG))s.push(`<div class="sec"><b>Ocorrências minerais (SGB)</b>${Object.entries(OCO_COR).map(([n,c])=>`<div class="row"><i class="sq" style="background:${c};border-radius:50%"></i>${n}</div>`).join('')}</div>`);
+  if(map.hasLayer(DISTG))s.push(`<div class="sec"><div class="row"><i class="sq" style="background:#e6b80033;border:2px dashed #a67c00"></i><b style="margin:0">Distritos auríferos (SGB)</b></div></div>`);
   if(map.hasLayer(CAVG))s.push(`<div class="sec"><div class="row"><i class="sq" style="background:#0e0d0d;border-radius:50%;border:2px solid #fff;outline:1px solid #0e0d0d"></i><b style="margin:0">Cavernas (ICMBio/CECAV)</b></div></div>`);
   if(map.hasLayer(LTG))s.push(`<div class="sec"><b>Linhas de transmissão (EPE)</b>${KV.filter(([k])=>[800,600,500,345,230,132].includes(k)).map(([k,c])=>`<div class="row"><i class="ln" style="border-top:3px solid ${c}"></i>${k===500?'500 / 525':k} kV</div>`).join('')}<div class="row"><i class="ln" style="border-top:3px dashed #666"></i>Planejada</div></div>`);
   if(map.hasLayer(SEG))s.push(`<div class="sec"><b>Subestações (EPE)</b><div class="row"><i class="se"></i>Em operação</div><div class="row"><i class="se pl"></i>Planejada</div></div>`);
@@ -887,6 +891,25 @@ CARGA.set(SITG,umaVez(async()=>{const d=await json('data/sitios.json');
   d.forEach(([la,lo,[n,c,t,cod,sint]])=>L.circleMarker([la,lo],{renderer:svgPontos,radius:5,color:'#fff',weight:1.5,fillColor:'#FF9F36',fillOpacity:1})
     .bindPopup(`<div class="gpop"><h4>${esc(n||'Sítio arqueológico')}</h4><div class="src">IPHAN · CNSA</div><dl><dt>Classificação</dt><dd>${esc(c)}</dd><dt>Tipo</dt><dd>${esc(t)}</dd><dt>Código</dt><dd>${esc(cod)}</dd></dl>${sint?`<p style="margin:6px 0 0;font-size:12px">${esc(sint)}</p>`:''}</div>`)
     .on('click',()=>cliqueCamada=Date.now()).addTo(SITG));legExtra()}));
+
+// barragens de mineração (ANM/SIGBM), ocorrências minerais e distritos auríferos (SGB) — servidor aberto do SGB (P3M)
+const DPA_COR={Alta:'#c0392b','Média':'#e67e22',Baixa:'#d4ac0d'};
+const iconeBarg=c=>L.divIcon({className:'bargi',html:`<svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true"><path d="M1 15 L5 2 H15 L19 15 Z" fill="${c}" stroke="#fff" stroke-width="1.6"/><path d="M6 9h8" stroke="#fff" stroke-width="1.4"/></svg>`,iconSize:[20,16],iconAnchor:[10,15]});
+let BARRAGENS=null;
+const carregarBarg=umaVez(async()=>{const d=await json('data/barragens.json');BARRAGENS=d.itens;return d});
+CARGA.set(BARG,umaVez(async()=>{const d=await carregarBarg();
+  d.itens.forEach(b=>{const c=DPA_COR[b.dpa]||'#6b7a75';
+    L.marker([b.c[1],b.c[0]],{icon:iconeBarg(c),pane:'pontos',keyboard:false,title:b.nome||'Barragem'})
+    .bindPopup(`<div class="gpop"><h4>${esc(b.nome||'Barragem de mineração')}</h4><div class="src">ANM · SIGBM (via SGB/P3M)</div><dl><dt>Empreendedor</dt><dd>${esc(b.emp||'–')}</dd><dt>Município</dt><dd>${esc(cap(b.mun||''))}</dd><dt>Tipo</dt><dd>${esc(b.tipo||'–')}</dd>${b.min?`<dt>Minério</dt><dd>${esc(b.min)}</dd>`:''}<dt>Categoria de risco</dt><dd>${esc(b.cri||'não classificada')}</dd><dt>Dano potencial associado</dt><dd>${esc(b.dpa||'não classificado')}</dd>${b.cls?`<dt>Classe</dt><dd>${esc(b.cls)}</dd>`:''}<dt>Nível de emergência</dt><dd>${esc(b.emg||'–')}</dd><dt>Na Política Nacional de Segurança de Barragens</dt><dd>${esc(b.pnsb||'–')}</dd>${b.vol?`<dt>Volume atual (m³)</dt><dd>${esc(b.vol)}</dd>`:''}${b.alt?`<dt>Altura (m)</dt><dd>${esc(b.alt)}</dd>`:''}</dl></div>`)
+    .on('click',()=>cliqueCamada=Date.now()).addTo(BARG)});legExtra()}));
+const OCO_COR={Mina:'#7b1e1e',Garimpo:'#e08a00','Não explotado':'#4f79a8'};
+CARGA.set(OCOG,umaVez(async()=>{const d=await json('data/ocorrencias.json');
+  d.itens.forEach(([lo,la,n,s1,s2,st,gr,cl,tp])=>L.circleMarker([la,lo],{renderer:svgPontos,radius:4,color:'#fff',weight:1,fillColor:OCO_COR[st]||'#888',fillOpacity:1})
+    .bindPopup(`<div class="gpop"><h4>${esc(n||'Ocorrência mineral')}</h4><div class="src">SGB · Recursos Minerais de Goiás</div><dl><dt>Substância</dt><dd>${esc(s1||'–')}${s2?` <span style="color:var(--mut)">(+ ${esc(s2)})</span>`:''}</dd><dt>Situação</dt><dd>${esc(st||'–')}</dd><dt>Importância</dt><dd>${esc(gr||'–')}</dd>${cl?`<dt>Classe</dt><dd>${esc(cl.replace(/;$/,''))}</dd>`:''}${tp?`<dt>Tipologia</dt><dd>${esc(tp)}</dd>`:''}</dl></div>`)
+    .on('click',()=>cliqueCamada=Date.now()).addTo(OCOG));legExtra()}));
+CARGA.set(DISTG,umaVez(async()=>{const d=await json('data/distritos_au.json');
+  L.geoJSON(d,{pane:'dist',style:{color:'#a67c00',weight:2.5,dashArray:'6 4',fillColor:'#e6b800',fillOpacity:.12,className:'distau'},
+    onEachFeature:(f,l)=>{const p=f.properties;l.bindPopup(`<div class="gpop"><h4>${esc(p.nome||'Distrito aurífero')}</h4><div class="src">SGB · Distritos auríferos do Brasil</div><dl><dt>Província aurífera</dt><dd>${esc(p.prov||'–')}</dd><dt>Unidade geotectônica</dt><dd>${esc(p.unid||'–')}</dd><dt>Substâncias</dt><dd>${esc(p.subst||'–')}</dd></dl></div>`);l.on('click',()=>cliqueCamada=Date.now())}}).addTo(DISTG);legExtra()}));
 // energia (EPE, Webmap: cor por tensão; planejadas tracejadas; subestações quadrado preto/vermelho)
 const KV=[[800,'#73dfff',2],[765,'#000000',2.5],[600,'#ffff00',2],[500,'#ff0000',2.5],[440,'#b05dab',2],[345,'#0a50a1',2],[230,'#008837',2],[132,'#c1e800',1]];
 const kvCor=v=>(KV.find(([k])=>v>=k-5)||KV[KV.length-1]);
@@ -939,9 +962,9 @@ let CAMADAS=[];
 function montarPainel(){
   const G=n=>GEO.find(x=>x.k===n).grp;
   CAMADAS=[
-   ['Mineração',[['Processos minerários (ANM)',procLayer],['Minas declaradas (RAL 2025)',MINAG],['Remineralizadores (MAPA)',REMG],['Áreas de bloqueio (ANM)',G('bloq')],['Reservas garimpeiras (ANM)',G('garimp')]]],
+   ['Mineração',[['Processos minerários (ANM)',procLayer],['Minas declaradas (RAL 2025)',MINAG],['Barragens de mineração (ANM)',BARG],['Remineralizadores (MAPA)',REMG],['Áreas de bloqueio (ANM)',G('bloq')],['Reservas garimpeiras (ANM)',G('garimp')]]],
    ['Povos e comunidades tradicionais',[['Terras indígenas (FUNAI)',G('ti')],['Territórios quilombolas (INCRA)',G('quil')]]],
-   ['Geologia e solos',[['Geologia de Goiás 2008 (SGB)',G('g2008')],['Geologia do Oeste de Goiás (SGB)',G('goeste')],['Estruturas geológicas (SIEG)',ESTRG,'zoom'],['Solos (IBGE)',G('solos')],['Geomorfologia (SIGA)',G('geomorf')],['Sistemas aquíferos (SIGA)',G('aquif')],['Cavernas (ICMBio)',CAVG]]],
+   ['Geologia e solos',[['Geologia de Goiás 2008 (SGB)',G('g2008')],['Geologia do Oeste de Goiás (SGB)',G('goeste')],['Estruturas geológicas (SIEG)',ESTRG,'zoom'],['Solos (IBGE)',G('solos')],['Geomorfologia (SIGA)',G('geomorf')],['Sistemas aquíferos (SIGA)',G('aquif')],['Cavernas (ICMBio)',CAVG],['Ocorrências minerais (SGB)',OCOG],['Distritos auríferos (SGB)',DISTG]]],
    ['Água',[['Drenagem (IBGE 1:100 mil)',DRENG],['Nascentes (FBDS)',NASCG,'zoom'],["Massas d'água (ANA)",G('agua')],['Regiões hidrográficas (ANA)',G('bacia')]]],
    ['Meio ambiente',[['Biomas (IBGE)',G('biomas')],['Unidades de conservação (SIGA)',G('ucs')],['Áreas prioritárias p/ biodiversidade (MMA)',G('prior')],['Sítios arqueológicos (IPHAN)',SITG]]],
    ['Território',[['Rodovias (GOINFRA)',RODL],['Ferrovias (SIGA)',FERRG],['Áreas urbanas 2025 (SIGA)',URBG],['Regiões de planejamento (IMB)',REGG],['Assentamentos (INCRA)',G('assent')]]],
@@ -1649,7 +1672,8 @@ $('#acTour').onclick=tourIniciar;
 
 // ================= CFEM (arrecadação; data/cfem.json, atualizado pelo robô) =================
 let CFEM=null,CFEMp=null;
-const carregarCfem=()=>CFEMp||(CFEMp=json('data/cfem.json').then(d=>{CFEM=d;return d}).catch(e=>{CFEMp=null;throw e}));
+let GRP=null;
+const carregarCfem=()=>CFEMp||(CFEMp=Promise.all([json('data/cfem.json'),json('data/grupamentos.json').catch(()=>null)]).then(([d,g])=>{CFEM=d;GRP=g;SCFG=null;return d}).catch(e=>{CFEMp=null;throw e}));
 const fmtR=v=>{v=+v||0;const a=Math.abs(v);return a>=1e9?'R$ '+(v/1e9).toLocaleString(LOC,{maximumFractionDigits:1})+T3(' bi',' B',' mil M'):a>=1e6?'R$ '+(v/1e6).toLocaleString(LOC,{maximumFractionDigits:1})+T3(' mi',' M',' M'):a>=1e3?'R$ '+(v/1e3).toLocaleString(LOC,{maximumFractionDigits:0})+T3(' mil','k',' mil'):'R$ '+fmt(v)};
 const fmtRc=v=>'R$ '+(+v||0).toLocaleString(LOC,{minimumFractionDigits:0,maximumFractionDigits:0});
 const MESES=LANG==='es'?['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']:LANG==='en'?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']:['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
@@ -1791,6 +1815,9 @@ async function licFicha(pid){const el=$('#licF');if(!el)return;
   document.addEventListener('focusout',esconder);addEventListener('scroll',esconder,true);
   document.addEventListener('keydown',e=>{if(e.key==='Escape')esconder()})})();
 
+// ponto (lon,lat) dentro do polígono de um processo (feature GeoJSON)
+function pontoNoProc(lo,la,f){for(const pol of poligonos(f.geometry)){const dentro=r=>{let ok=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [xi,yi]=r[i],[xj,yj]=r[j];if((yi>la)!==(yj>la)&&lo<(xj-xi)*(la-yi)/(yj-yi)+xi)ok=!ok}return ok};
+  if(dentro(pol[0])&&!pol.slice(1).some(dentro))return true}return false}
 // ================= resumo automático do processo (ficha) =================
 const FASE_EXPL={
  'REQUERIMENTO DE PESQUISA':['pedido de autorização para pesquisar a área; ainda não pode extrair minério','application for an exploration permit; no extraction allowed yet','pedido de autorización para investigar el área; todavía no puede extraer mineral'],
@@ -1807,7 +1834,7 @@ const FASE_EXPL={
  'DISPONIBILIDADE':['área que voltou para a ANM e pode ser oferecida em leilão','area returned to ANM, available for public offer','área que volvió a la ANM y puede ofrecerse en subasta'],
  'APTO PARA DISPONIBILIDADE':['área prestes a ficar disponível para oferta pela ANM','area about to become available for public offer','área a punto de quedar disponible para oferta por la ANM']};
 async function resumoFicha(p){const el=$('#resumo');if(!el)return;
-  await Promise.allSettled([RESTR?0:json('data/restricoes.json').then(d=>{RESTR=d}),carregarCfem(),carregarLic()]);
+  await Promise.allSettled([RESTR?0:json('data/restricoes.json').then(d=>{RESTR=d}),carregarCfem(),carregarLic(),carregarBarg()]);
   if($('#resumo')!==el)return;
   const nf=x=>Number(x).toLocaleString(LOC,{maximumFractionDigits:1}),tr=x=>LANG==='pt'?x:(trTxt(x)||x),fase=tr(cap(p.fase)),subs=tr(cap(p.subs)),ex=FASE_EXPL[p.fase];
   const P=[],TXT=[];const add=(html,txt)=>{P.push(html);TXT.push(txt)};
@@ -1822,6 +1849,12 @@ async function resumoFicha(p){const el=$('#resumo');if(!el)return;
   // 2. mina declarada / remineralizador
   const ms=MINAPROC[p.p]||[];
   if(ms.length){const t=T3(`Está ligado à mina declarada <b>${esc(ms.map(m=>m.properties.nome).join(', '))}</b> (RAL 2025).`,`Linked to the declared mine <b>${esc(ms.map(m=>m.properties.nome).join(', '))}</b> (RAL 2025).`,`Está vinculado a la mina declarada <b>${esc(ms.map(m=>m.properties.nome).join(', '))}</b> (RAL 2025).`);add(t,t)}
+  // 2b. grupamento mineiro (ANM) e barragens de mineração dentro da área
+  const gr=grupoDe(p.p);
+  if(gr){const t=T3(`Faz parte de um grupamento mineiro (ANM) com ${gr.m.length} processos, liderado pelo ${esc(gr.l)}: a produção e a CFEM podem ser declaradas pelo processo líder.`,`Part of a mining group (ANM) of ${gr.m.length} rights led by ${esc(gr.l)}: production and CFEM may be reported under the lead right.`,`Forma parte de un agrupamiento minero (ANM) de ${gr.m.length} procesos, liderado por ${esc(gr.l)}: la producción y la CFEM pueden declararse por el proceso líder.`);add(t,t)}
+  if(BARRAGENS){const fe=achar(p.p),bs=fe?BARRAGENS.filter(b=>pontoNoProc(b.c[0],b.c[1],fe)):[];
+    if(bs.length){const lista=bs.slice(0,4).map(b=>esc(b.nome||'barragem')+(b.dpa?` (${T3('dano potencial','potential damage','daño potencial')} ${esc(b.dpa.toLowerCase())})`:'')).join('; ');
+      const t=T3(`Barragens de mineração cadastradas na ANM dentro da área: <b>${bs.length}</b> — ${lista}${bs.length>4?' e outras':''}.`,`Mining dams registered with ANM inside the area: <b>${bs.length}</b> — ${lista}${bs.length>4?' and others':''}.`,`Represas mineras registradas en la ANM dentro del área: <b>${bs.length}</b> — ${lista}${bs.length>4?' y otras':''}.`);add(t,t.replace(/<[^>]+>/g,''))}}
   // 3. CFEM
   if(CFEM){const d=CFEM.proc[p.p];
     if(d){const anos=Object.keys(d).sort(),tot=anos.reduce((s,k)=>s+d[k],0),u=anos[anos.length-1];
@@ -1901,8 +1934,13 @@ let SCFG=null;
 function scfPrep(){if(SCFG)return SCFG;const tm=new Set(),mi=new Set();
   for(const f of TODOS){const q=f.properties;if(pagou(q.p))q.mun.forEach(m=>tm.add(q._t+'|'+m))}
   for(const m of MINAS||[]){if((m.properties.procs||[]).some(pagou))mi.add(m.properties.id)}
-  return SCFG={tm,mi}}
+  // grupamentos mineiros oficiais (ANM, via SGB/P3M): líder -> membros
+  const gm={},gp=new Set();if(GRP)for(const [a,b] of Object.entries(GRP.grp)){(gm[b]=gm[b]||new Set([b])).add(a)}
+  for(const [l,set] of Object.entries(gm))if([...set].some(pagou))set.forEach(x=>gp.add(x));
+  return SCFG={tm,mi,gm,gp}}
+const grupoDe=pid=>{if(!GRP)return null;const l=GRP.grp[pid]||(Object.values(GRP.grp).includes(pid)?pid:null);if(!l)return null;const m=[l,...Object.keys(GRP.grp).filter(k=>GRP.grp[k]===l)];return{l,m:[...new Set(m)]}};
 function semCfem(p){if(!ehTitulo(p)||!CFEM||pagou(p.p))return false;const G=scfPrep();
+  if(G.gp.has(p.p))return false;
   if(p.mun.some(m=>G.tm.has(p._t+'|'+m)))return false;
   if((MINAPROC[p.p]||[]).some(m=>G.mi.has(m.properties.id)))return false;
   return true}
@@ -1927,9 +1965,9 @@ async function painelScf(){const el=$('#scfC');if(!el)return;
    <div class="cfg"><div><h4>${T3('Por fase','By phase','Por fase')} <small>${T3('sem CFEM / total','no CFEM / total','sin CFEM / total')}</small></h4><div class="hb">${porF.map(([fs,a,b])=>`<button class="hr" data-k="fase" data-v="${esc(fs)}" title="${esc(cap(fs))}: ${fmt(b)} de ${fmt(a)}"><span class="l">${esc(cap(fs))}</span><span class="v">${fmt(b)} / ${fmt(a)}</span><span class="p"></span><span class="t"><i style="width:${b/Math.max(1,a)*100}%;background:#b5523b"></i></span></button>`).join('')}</div></div>
     <div><h4>${T3('Maiores áreas sem CFEM','Largest areas with no CFEM','Mayores áreas sin CFEM')}</h4><div class="hb">${top.map(f=>{const q=f.properties,u=ultCfem(q);return`<button class="hr" data-cfp="${esc(q.p)}" title="${esc(q.p+' · '+q.tit)} · ${u?T3('último recolhimento: ','last payment: ','último pago: ')+u:T3('sem recolhimento desde ','no payment since ','sin pago desde ')+CFEM.meta.ano_detalhe}"><span class="l">${esc(q.p)} · ${esc(q.tit)}</span><span class="v">${fmt(q.area)} ha</span><span class="p"></span><span class="t"><i style="width:${q.area/Math.max(1,top[0].properties.area)*100}%;background:#b5523b"></i></span></button>`}).join('')||'<div class="tip">–</div>'}</div></div></div>
    <div class="bts" style="margin-top:8px"><button class="btn ${F.scf?'':'pri'}" id="scfBt">${F.scf?T3('Mostrar todos os processos de novo','Show all rights again','Mostrar todos los procesos de nuevo'):T3(`Ver só esses ${fmt(sm.length)} no mapa e na lista`,`Show only these ${fmt(sm.length)} on the map and list`,`Ver solo estos ${fmt(sm.length)} en el mapa y la lista`)}</button></div>
-   <p class="cfa">${T3(`Cruzamento do SIGMINE com a CFEM recolhida (ANM, dados abertos) pelo número do processo. Ficam de fora os títulos cujo titular recolhe CFEM com outro processo no mesmo município ou que fazem parte de uma mina declarada que recolhe (provável grupamento mineiro). Não ter CFEM não significa irregularidade: o título pode estar em implantação, paralisado, ter sido concedido há pouco, ou a CFEM pode ter sido recolhida com outro número. Serve como ponto de partida para verificação.`,
-    `SIGMINE crossed with CFEM payments (ANM open data) by right number. Titles whose holder pays CFEM under another right in the same municipality, or that belong to a declared mine that pays, are left out (likely mining group). No CFEM does not mean irregularity: the title may be under development, idle, recently granted, or CFEM may have been paid under another number. Use it as a starting point for checks.`,
-    `Cruce del SIGMINE con la CFEM recaudada (ANM, datos abiertos) por número de proceso. Quedan fuera los títulos cuyo titular paga CFEM con otro proceso en el mismo municipio o que forman parte de una mina declarada que paga (probable agrupamiento minero). No tener CFEM no significa irregularidad: el título puede estar en implantación, paralizado, haber sido otorgado hace poco, o la CFEM pudo pagarse con otro número. Sirve como punto de partida para verificación.`)}</p>`;
+   <p class="cfa">${T3(`Cruzamento do SIGMINE com a CFEM recolhida (ANM, dados abertos) pelo número do processo. Ficam de fora os títulos de grupamentos mineiros (ANM) que recolhem, e os cujo titular recolhe CFEM com outro processo no mesmo município ou que fazem parte de uma mina declarada que recolhe (provável grupamento). Não ter CFEM não significa irregularidade: o título pode estar em implantação, paralisado, ter sido concedido há pouco, ou a CFEM pode ter sido recolhida com outro número. Serve como ponto de partida para verificação.`,
+    `SIGMINE crossed with CFEM payments (ANM open data) by right number. Titles in official mining groups (ANM) that pay are left out, as are titles whose holder pays CFEM under another right in the same municipality or that belong to a declared mine that pays (likely group). No CFEM does not mean irregularity: the title may be under development, idle, recently granted, or CFEM may have been paid under another number. Use it as a starting point for checks.`,
+    `Cruce del SIGMINE con la CFEM recaudada (ANM, datos abiertos) por número de proceso. Quedan fuera los títulos de agrupamientos mineros (ANM) que pagan, y los cuyo titular paga CFEM con otro proceso en el mismo municipio o que forman parte de una mina declarada que paga (probable agrupamiento). No tener CFEM no significa irregularidad: el título puede estar en implantación, paralizado, haber sido otorgado hace poco, o la CFEM pudo pagarse con otro número. Sirve como punto de partida para verificación.`)}</p>`;
   $('#scfBt').onclick=()=>{ligarScf(!F.scf)}}
 
 // ================= consulta no endereço (link com filtros) =================
@@ -1955,7 +1993,7 @@ function descreverConsulta(){const d=[];
 $('#bLinkF').onclick=async()=>{const qs=consultaQS();await copiar(BASE_URL+(qs?'?'+qs:''));if(AREA&&AREA.t==='f')setTimeout(()=>aviso('Link copiado sem a área do arquivo: o arquivo fica só no seu computador'),1200)};
 
 // ================= processos num raio ou numa área =================
-let MODO=null,RASC=[],RASCLAY=null;
+let MODO=null,RASC=[],RASCLAY=null,MODO_MED_FIM=null;
 const KMY=110.57,kmx=lat=>111.32*Math.cos(lat*Math.PI/180);
 function anelXY(anel,lat0){const kx=kmx(lat0);return anel.map(([lo,la])=>[lo*kx,la*KMY])}
 function dentroXY(p,an){let ok=false;for(let i=0,j=an.length-1;i<an.length;j=i++){const [xi,yi]=an[i],[xj,yj]=an[j];if(((yi>p[1])!==(yj>p[1]))&&(p[0]<(xj-xi)*(p[1]-yi)/(yj-yi)+xi))ok=!ok}return ok}
@@ -1992,6 +2030,7 @@ function definirArea(a,semAplicar){AREA=a;AREAPCT=null;calcularArea();desenharAr
     aviso(a?`${fmt(res.length)} processo${res.length===1?'':'s'} na área`:'Filtro de área removido')}}
 function limparRascunho(){RASC=[];if(RASCLAY){map.removeLayer(RASCLAY);RASCLAY=null}}
 function modoArea(m){MODO=m;limparRascunho();map.getContainer().classList.toggle('desenhando',!!m);
+  if(MODO_MED_FIM)MODO_MED_FIM();
   if(m==='p')map.doubleClickZoom.disable();else map.doubleClickZoom.enable();map.getContainer().classList.toggle('desenhando',m==='r'||m==='p');sincArea()}
 function kmAtual(){const v=parseFloat(String($('#abKm').value).replace(',','.'));return isFinite(v)&&v>0?Math.min(v,200):10}
 function sincArea(){const p=$('#abp');if(!p)return;
@@ -2000,7 +2039,7 @@ function sincArea(){const p=$('#abp');if(!p)return;
   $('#abDica').textContent=MODO==='r'?'Clique no mapa no ponto central. Mostra tudo que toca o círculo.':MODO==='p'?`Clique no mapa para marcar os cantos da área (${RASC.length} marcados). Clique duas vezes ou em “Concluir área” para terminar.`:MODO==='f'?(AREA&&AREA.t==='f'?`Área carregada: ${AREA.nome} (${AREA.polys.length} polígono${AREA.polys.length>1?'s':''}).`:'Escolha o arquivo com o contorno da área (polígono).'):'Escolha uma opção acima.';
   $('#abKmW').hidden=MODO!=='r';$('#abCentro').hidden=MODO!=='r';$('#abOk').hidden=MODO!=='p';$('#abOk').disabled=RASC.length<3;$('#abDesf').hidden=MODO!=='p'||!RASC.length;
   $('#abTirar').hidden=!AREA;$('#abb').classList.toggle('on',!!AREA);$('#abN').textContent=AREA?'(1)':''}
-map.on('click',e=>{if(!MODO||MODO==='f')return;
+map.on('click',e=>{if(!MODO||MODO==='f'||MODO==='m')return;
   if(MODO==='r'){definirArea({t:'r',lat:e.latlng.lat,lon:e.latlng.lng,km:kmAtual()});modoArea(null);return}
   RASC.push([e.latlng.lat,e.latlng.lng]);
   if(RASCLAY)map.removeLayer(RASCLAY);
@@ -2031,6 +2070,36 @@ function concluirArea(){const pts=RASC.slice();modoArea(null);if(pts.length>=3)d
   $('#abTirar').onclick=()=>{definirArea(null);sincArea()};
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MODO){modoArea(null);e.stopPropagation()}},true);
   sincArea()})();
+
+// ================= medir distância e área =================
+(function(){let pts=[],lay=null;
+  const M=L.Control.extend({options:{position:'topright'},onAdd(){const d=L.DomUtil.create('div','cp med');L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
+    d.innerHTML=`<button class="cpb" id="medb" aria-pressed="false" aria-controls="medp"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></svg>Medir</button>
+     <div class="abp" id="medp" hidden><div class="cph"><h3>Medir distância e área</h3><button class="btn" id="medx" aria-label="Fechar" style="min-height:32px;padding:2px 9px">✕</button></div>
+      <p id="medT" aria-live="polite">Clique no mapa para marcar os pontos. Com 3 pontos ou mais, aparece também a área.</p>
+      <div class="bts"><button class="btn" id="medDesf" disabled>Desfazer último ponto</button><button class="btn" id="medLimpa" disabled>Limpar</button></div></div>`;return d}});
+  new M().addTo(map);
+  const nf=(x,d)=>x.toLocaleString(LOC,{maximumFractionDigits:d});
+  function desenhar(){if(lay){map.removeLayer(lay);lay=null}
+    const n=pts.length;$('#medDesf').disabled=$('#medLimpa').disabled=!n;
+    if(!n){$('#medT').textContent='Clique no mapa para marcar os pontos. Com 3 pontos ou mais, aparece também a área.';return}
+    lay=L.layerGroup().addTo(map);
+    if(n>=3)L.polygon(pts,{pane:'pontos',color:'#173c34',weight:0,fillColor:'#2a6fdb',fillOpacity:.12,interactive:false}).addTo(lay);
+    L.polyline(pts,{pane:'pontos',color:'#173c34',weight:3,dashArray:'7 5',interactive:false}).addTo(lay);
+    pts.forEach(p=>L.circleMarker(p,{pane:'pontos',radius:5,color:'#fff',weight:2,fillColor:'#173c34',fillOpacity:1,interactive:false}).addTo(lay));
+    let dist=0;for(let i=1;i<n;i++)dist+=map.distance(pts[i-1],pts[i]);
+    let t=`Distância: ${dist>=1000?nf(dist/1000,2)+' km':nf(dist,0)+' m'} (${n} ponto${n>1?'s':''}).`;
+    if(n>=3){const lat0=pts.reduce((a,p)=>a+p.lat,0)/n,kx=kmx(lat0),q=pts.map(p=>[p.lng*kx,p.lat*KMY]);let a=0;for(let i=0,j=n-1;i<n;j=i++)a+=q[j][0]*q[i][1]-q[i][0]*q[j][1];a=Math.abs(a/2);
+      const per=dist+map.distance(pts[n-1],pts[0]);t+=` Área do polígono: ${nf(a*100,a*100<10?2:1)} ha (${nf(a,3)} km²); perímetro ${per>=1000?nf(per/1000,2)+' km':nf(per,0)+' m'}.`}
+    $('#medT').textContent=t}
+  function ligar(v){if(v&&MODO&&MODO!=='m')modoArea(null);
+    MODO=v?'m':(MODO==='m'?null:MODO);$('#medp').hidden=!v;$('#medb').setAttribute('aria-pressed',v);map.getContainer().classList.toggle('desenhando',v);
+    if(v)map.doubleClickZoom.disable();else{map.doubleClickZoom.enable();pts=[];desenhar()}}
+  MODO_MED_FIM=()=>{if(!$('#medp').hidden){$('#medp').hidden=true;$('#medb').setAttribute('aria-pressed',false);pts=[];desenhar()}};
+  $('#medb').onclick=()=>ligar(MODO!=='m');$('#medx').onclick=()=>ligar(false);
+  $('#medDesf').onclick=()=>{pts.pop();desenhar()};$('#medLimpa').onclick=()=>{pts=[];desenhar()};
+  map.on('click',e=>{if(MODO!=='m')return;pts.push(e.latlng);desenhar()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MODO==='m')ligar(false)})})();
 
 // ================= área a partir de arquivo (KML, KMZ, GeoJSON, shapefile .zip) =================
 // Tudo roda no navegador: o arquivo não sai do computador da pessoa.
@@ -2139,6 +2208,7 @@ const TRR=[
  [/^(\d+) de (\d+)$/,(m,a,b)=>X(`${a} of ${b}`,`${a} de ${b}`)],
  [/^(<?[\d.,]+)% dentro da área \(([\d.,]+) ha\)$/,(m,a,b)=>X(`${a}% inside the area (${b} ha)`,`${a}% dentro del área (${b} ha)`)],
  [/^Títulos sem CFEM$/,()=>X('Titles with no CFEM','Títulos sin CFEM')],
+ [/^Distância: (.+?) \((\d+) pontos?\)\.(?: Área do polígono: (.+?) ha \((.+?) km²\); perímetro (.+?)\.)?$/,(m,d,n,a,k,pe)=>X(`Distance: ${d} (${n} point${n==='1'?'':'s'}).`+(a?` Polygon area: ${a} ha (${k} km²); perimeter ${pe}.`:''),`Distancia: ${d} (${n} punto${n==='1'?'':'s'}).`+(a?` Área del polígono: ${a} ha (${k} km²); perímetro ${pe}.`:''))],
  [/^Área carregada: (.+?) \((\d+) polígonos?\)\. ([\d.,]+) processos? tocam essa área\.( Atenção: a área fica fora de Goiás\.)?$/,(m,n,k,q,f)=>X(`Area loaded: ${n} (${k} polygon${k==='1'?'':'s'}). ${q} right${q==='1'?'':'s'} touch this area.${f?' Note: the area is outside Goiás.':''}`,`Área cargada: ${n} (${k} polígono${k==='1'?'':'s'}). ${q} proceso${q==='1'?'':'s'} tocan esta área.${f?' Atención: el área está fuera de Goiás.':''}`)],
  [/^Área carregada: (.+?) \((\d+) polígonos?\)\.$/,(m,n,k)=>X(`Area loaded: ${n} (${k} polygon${k==='1'?'':'s'}).`,`Área cargada: ${n} (${k} polígono${k==='1'?'':'s'}).`)],
  [/^Não foi possível usar o arquivo: (.*)$/,(m,e)=>X(`Could not use the file: ${e}`,`No fue posible usar el archivo: ${e}`)],
