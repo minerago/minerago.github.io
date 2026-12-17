@@ -1246,6 +1246,7 @@ function abrir(pid,voar){
    <div style="margin-top:16px">${tag(p.fase)}</div>
    <h2>${esc(p.p)}</h2><div class="tit">${esc(p.tit)}</div>
    <section class="resumo" id="resumo" aria-labelledby="resT" data-notr><h3 id="resT">${T3('Resumo do processo','Right summary','Resumen del proceso')}</h3><p class="tip">${T3('Montando o resumo…','Building the summary…','Armando el resumen…')}</p></section>
+   <div class="box" id="notasFicha" style="font-size:12.5px;line-height:1.4" data-notr hidden></div>
    <dl>
     <dt>Substância</dt><dd>${esc(cap(p.subs))}</dd>
     <dt>Uso</dt><dd>${esc(cap(p.uso))}</dd>
@@ -1847,40 +1848,40 @@ const FASE_EXPL={
 async function resumoFicha(p){const el=$('#resumo');if(!el)return;
   await Promise.allSettled([RESTR?0:json('data/restricoes.json').then(d=>{RESTR=d}),carregarCfem(),carregarLic(),carregarBarg()]);
   if($('#resumo')!==el)return;
-  const nf=x=>Number(x).toLocaleString(LOC,{maximumFractionDigits:1}),tr=x=>LANG==='pt'?x:(trTxt(x)||x),fase=tr(cap(p.fase)),subs=tr(cap(p.subs)),ex=FASE_EXPL[p.fase];
+  const nf=x=>Number(x).toLocaleString(LOC,{maximumFractionDigits:1}),tr=x=>LANG==='pt'?x:(trTxt(x)||x),fase=tr(cap(p.fase)),subs=tr(cap(p.subs));
   const P=[],TXT=[];const add=(html,txt)=>{P.push(html);TXT.push(txt)};
-  // 1. situação na ANM
+  // 1. situação na ANM: síntese descritiva; notas de qualidade ficam fora do resumo.
   const muns=p.mun.join(', ')||'–',reg=p._r.join(', ');
   const fases=fasesOriginais(p),alertas=p.alertas_dados||[],legado=fases.length>1&&!p.fases_sigmine;
-  let a=T3(`No SIGMINE (base de ${dataBR(META.atualizado)}), consta <b>${esc(fase)}</b>${ex?' ('+esc(T3(...ex))+')':''}, com <b>${esc(p.tit||'não informado')}</b> como titular. Substância: ${esc(subs)}; área informada: ${esc(areaTexto(p))} em ${esc(muns)}${reg?' ('+esc(reg)+')':''}; protocolado em ${esc(p.ano)}.`,
-    `In SIGMINE (data of ${dataBR(META.atualizado)}), the recorded phase is <b>${esc(fase)}</b>${ex?' ('+esc(T3(...ex))+')':''}, with <b>${esc(p.tit||'unknown')}</b> as holder. Substance: ${esc(subs)}; recorded area: ${esc(areaTexto(p))} in ${esc(muns)}${reg?' ('+esc(reg)+')':''}; filed in ${esc(p.ano)}.`,
-    `En SIGMINE (base de ${dataBR(META.atualizado)}), consta <b>${esc(fase)}</b>${ex?' ('+esc(T3(...ex))+')':''}, con <b>${esc(p.tit||'no informado')}</b> como titular. Sustancia: ${esc(subs)}; área informada: ${esc(areaTexto(p))} en ${esc(muns)}${reg?' ('+esc(reg)+')':''}; presentado en ${esc(p.ano)}.`);
-  if(legado)a=T3(`A base anterior do SIGMINE reúne registros de fases diferentes: <b>${esc(fases.map(cap).join(' / '))}</b>. A área somada de ${esc(areaTexto(p))} não deve ser usada como área administrativa do processo. Confira o Cadastro Mineiro.`,
-    `The previous SIGMINE data combine different phases: <b>${esc(fases.map(cap).join(' / '))}</b>. The combined ${esc(areaTexto(p))} must not be used as the administrative area. Check Cadastro Mineiro.`,
-    `La base anterior de SIGMINE combina fases diferentes: <b>${esc(fases.map(cap).join(' / '))}</b>. El área sumada de ${esc(areaTexto(p))} no debe usarse como área administrativa. Consulte Cadastro Mineiro.`);
-  const evm=String(p.ev||'').match(/^(\d+)\s*-\s*(.*)$/);
-  if(p.ev)a+=' '+T3('Último evento registrado no SIGMINE: ','Latest event recorded in SIGMINE: ','Último evento registrado en SIGMINE: ')+`<b>${esc(evm?evm[2]:p.ev)}</b>${evm?' ('+T3('código','code','código')+' '+esc(evm[1])+')':''}.`;
-  add(a,a);
+  const conf=CADASTRO[p.p],dif=conf&&(p.fase!==conf.fase||p.area==null||Math.abs(p.area-conf.area)>0.01);
+  const usarConf=conf&&legado&&(!META.atualizado||conf.data>=META.atualizado);
+  const faseRes=usarConf?tr(cap(conf.fase)):fase;
+  const areaRes=usarConf?fmt2(conf.area)+' ha':legado?T3('a confirmar','to be confirmed','por confirmar'):areaTexto(p);
+  const ref=usarConf?T3('Cadastro Mineiro ('+dataBR(conf.data)+')','Cadastro Mineiro ('+dataBR(conf.data)+')','Cadastro Mineiro ('+dataBR(conf.data)+')'):T3('SIGMINE/ANM','SIGMINE/ANM','SIGMINE/ANM');
+  const faseSegura=legado&&!usarConf?T3('a confirmar','to be confirmed','por confirmar'):faseRes;
+  let a=T3(`Segundo o ${esc(ref)}, o processo está na fase de <b>${esc(faseSegura)}</b>${usarConf&&conf.ativo?', ativo':''}, com <b>${esc(p.tit||'não informado')}</b> como titular. Substância: ${esc(subs)}; área: ${esc(areaRes)} em ${esc(muns)}${reg?' ('+esc(reg)+')':''}; protocolado em ${esc(p.ano)}.`,
+    `According to ${esc(ref)}, the recorded phase is <b>${esc(faseSegura)}</b>${usarConf&&conf.ativo?', active':''}, with <b>${esc(p.tit||'unknown')}</b> as holder. Substance: ${esc(subs)}; area: ${esc(areaRes)} in ${esc(muns)}${reg?' ('+esc(reg)+')':''}; filed in ${esc(p.ano)}.`,
+    `Según ${esc(ref)}, la fase registrada es <b>${esc(faseSegura)}</b>${usarConf&&conf.ativo?', activo':''}, con <b>${esc(p.tit||'no informado')}</b> como titular. Sustancia: ${esc(subs)}; área: ${esc(areaRes)} en ${esc(muns)}${reg?' ('+esc(reg)+')':''}; presentado en ${esc(p.ano)}.`);
+  const evm=String(p.ev||'').match(/^(\d+)\s*-\s*(.*)$/),dtEv=String(p.ev||'').match(/\b\d{2}\/\d{2}\/\d{4}\b/);
   if(evm&&evm[1]==='1045'){
-    const t=T3('O evento 1045 refere-se à negativa da cessão total dos direitos minerários na fase de requerimento de lavra, não à negativa do próprio requerimento de lavra.','Event 1045 denies the full transfer of mining rights during the mining application phase, not the mining application itself.','El evento 1045 deniega la cesión total de derechos en fase de solicitud de explotación, no la propia solicitud de explotación.');add(t,t);
+    a+=' '+T3('Último evento: <b>negativa da cessão total dos direitos minerários</b>','Latest event: <b>full transfer of mining rights denied</b>','Último evento: <b>denegación de la cesión total de derechos mineros</b>')+(dtEv?' ('+dtEv[0]+')':'')+'. '+T3('A negativa não se refere ao próprio requerimento de lavra.','The denial does not concern the mining application itself.','La denegación no se refiere a la propia solicitud de explotación.');
   }else if(evm&&evm[1]==='351'){
-    const t=T3('O evento 351 registra o protocolo de desistência do requerimento de lavra; isoladamente não comprova o encerramento do processo.','Event 351 records a filed withdrawal request; alone it does not prove the case was closed.','El evento 351 registra la presentación de un desistimiento; por sí solo no acredita el cierre del proceso.');add(t,t);
-  }
-  if(p.disponibilidade){
-    const t=T3(`<b>Atenção:</b> o mesmo número tem registro(s) de disponibilidade (${esc(areaTexto(p.disponibilidade))}), mantidos separados da fase e área acima. O contorno tracejado aparece somente na ficha e não integra a poligonal usada nos cálculos, restrições ou KML. Confirme a fase e a área administrativa no Cadastro Mineiro.`,
-      `<b>Note:</b> availability records (${esc(areaTexto(p.disponibilidade))}) under the same number are shown separately. The dashed outline appears only on this sheet and is excluded from calculations, restrictions and KML. Confirm the administrative phase and area in Cadastro Mineiro.`,
-      `<b>Atención:</b> los registros de disponibilidad (${esc(areaTexto(p.disponibilidade))}) del mismo número se muestran por separado. El contorno discontinuo aparece solo en esta ficha y no se incluye en cálculos, restricciones ni KML. Confirme fase y área administrativa en Cadastro Mineiro.`);add(t,t);
-  }
-  if(alertas.some(x=>x!=='disponibilidade_associada')){
-    const t=T3('Há divergência ou ausência de dados nos registros do SIGMINE. Não se deve interpretar a geometria como confirmação da área administrativa; confira os dados no Cadastro Mineiro.','SIGMINE records contain conflicting or missing data. The displayed geometry does not confirm the administrative area; check Cadastro Mineiro.','Los registros SIGMINE contienen datos divergentes o ausentes. La geometría no confirma el área administrativa; consulte Cadastro Mineiro.');add(t,t);
-  }
-  const conf=CADASTRO[p.p];
-  if(conf){
-    const dif=p.fase!==conf.fase||p.area==null||Math.abs(p.area-conf.area)>0.01;
-    const t=T3(`<b>Cadastro Mineiro (consulta manual de ${dataBR(conf.data)}):</b> ${esc(cap(conf.fase))}, ${fmt2(conf.area)} ha; ${conf.ativo?'ativo':'inativo'}. ${dif?'Há divergência com a base SIGMINE exibida.':'A fase e área coincidem com o registro SIGMINE exibido.'} Informação histórica, não é confirmação em tempo real.`,
-      `<b>Cadastro Mineiro (manual check of ${dataBR(conf.data)}):</b> ${esc(cap(conf.fase))}, ${fmt2(conf.area)} ha; ${conf.ativo?'active':'inactive'}. ${dif?'Differs from the displayed SIGMINE data.':'Phase and area match the displayed SIGMINE record.'} Historical information, not real-time verification.`,
-      `<b>Cadastro Mineiro (consulta manual de ${dataBR(conf.data)}):</b> ${esc(cap(conf.fase))}, ${fmt2(conf.area)} ha; ${conf.ativo?'activo':'inactivo'}. ${dif?'Hay divergencia con SIGMINE.':'Fase y área coinciden con SIGMINE.'} Información histórica, no verificación en tiempo real.`);add(t,t);
-  }
+    a+=' '+T3('Último evento: <b>protocolo de desistência do requerimento de lavra</b>','Latest event: <b>withdrawal request filed</b>','Último evento: <b>presentación del desistimiento de la solicitud de explotación</b>')+(dtEv?' ('+dtEv[0]+')':'')+'. '+T3('O protocolo não confirma o encerramento do processo.','Filing alone does not confirm closure.','La presentación no confirma el cierre del proceso.');
+  }else if(p.ev)a+=' '+T3('Último evento: ','Latest event: ','Último evento: ')+`<b>${esc(evm?evm[2]:p.ev)}</b>${evm?' ('+T3('código','code','código')+' '+esc(evm[1])+')':''}.`;
+  add(a,a);
+  const notas=[];
+  if(legado)notas.push(T3(`A fase combinada e os ${esc(areaTexto(p))} do SIGMINE ainda correspondem à base não reprocessada; mapa, área SIGMINE e filtros aguardam atualização. Não use a soma como área administrativa.`,
+    `The combined phase and ${esc(areaTexto(p))} still reflect SIGMINE data awaiting reprocessing; the map, SIGMINE area and filters await refresh. Do not use the sum as the administrative area.`,
+    `La fase combinada y los ${esc(areaTexto(p))} aún corresponden a datos SIGMINE pendientes de reprocesar; mapa, área SIGMINE y filtros esperan actualización. No use la suma como área administrativa.`));
+  if(p.disponibilidade)notas.push(T3(`Disponibilidade associada: ${esc(areaTexto(p.disponibilidade))}, separada da área principal (contorno tracejado, excluída dos cálculos, restrições e KML).`,
+    `Associated availability: ${esc(areaTexto(p.disponibilidade))}, separate from the main area (dashed outline; excluded from calculations, restrictions and KML).`,
+    `Disponibilidad asociada: ${esc(areaTexto(p.disponibilidade))}, separada del área principal (contorno discontinuo; excluida de cálculos, restricciones y KML).`));
+  if(alertas.some(x=>x!=='disponibilidade_associada'))notas.push(T3('Os registros do SIGMINE têm dados ausentes ou divergentes. Confira a área e a fase no Cadastro Mineiro.','SIGMINE records have missing or conflicting data. Check the area and phase in Cadastro Mineiro.','Los registros SIGMINE contienen datos ausentes o divergentes. Consulte el área y la fase en Cadastro Mineiro.'));
+  if(conf&&!usarConf)notas.push(T3(`Cadastro Mineiro (${dataBR(conf.data)}): ${esc(cap(conf.fase))}, ${fmt2(conf.area)} ha; ${conf.ativo?'ativo':'inativo'}. ${dif?'Diverge do SIGMINE.':'Coincide com fase e área do SIGMINE.'} Consulta pontual.`,
+    `Cadastro Mineiro (${dataBR(conf.data)}): ${esc(cap(conf.fase))}, ${fmt2(conf.area)} ha; ${conf.ativo?'active':'inactive'}. ${dif?'Differs from SIGMINE.':'Phase and area match SIGMINE.'} One-time check.`,
+    `Cadastro Mineiro (${dataBR(conf.data)}): ${esc(cap(conf.fase))}, ${fmt2(conf.area)} ha; ${conf.ativo?'activo':'inactivo'}. ${dif?'Difiere de SIGMINE.':'Fase y área coinciden con SIGMINE.'} Consulta puntual.`));
+  const notaEl=$('#notasFicha');
+  if(notaEl){notaEl.hidden=!notas.length;notaEl.innerHTML=notas.length?`<strong>${T3('Observações dos dados','Data notes','Observaciones de los datos')}</strong>${notas.map(n=>`<p style="margin:4px 0 0">${n}</p>`).join('')}`:''}
   // 2. mina declarada / remineralizador
   const ms=MINAPROC[p.p]||[];
   if(ms.length){const t=T3(`Está ligado à mina declarada <b>${esc(ms.map(m=>m.properties.nome).join(', '))}</b> (RAL 2025).`,`Linked to the declared mine <b>${esc(ms.map(m=>m.properties.nome).join(', '))}</b> (RAL 2025).`,`Está vinculado a la mina declarada <b>${esc(ms.map(m=>m.properties.nome).join(', '))}</b> (RAL 2025).`);add(t,t)}
@@ -1906,7 +1907,7 @@ async function resumoFicha(p){const el=$('#resumo');if(!el)return;
       if(mesmo.length)t=T3(`Licença ambiental: nenhuma licença da SEMAD emitida desde jan/2025 cita este número, mas há <b>${mesmo.length}</b> licença${mesmo.length>1?'s':''} de mineração em nome do mesmo titular em ${esc(muns)} (${mesmo.slice(0,3).map(i=>esc(i.tipo)+', '+dBR(i.em)).join('; ')}). Confira se se refere${mesmo.length>1?'m':''} a este processo.`,
         `Environmental licence: no SEMAD licence issued since Jan 2025 quotes this number, but there ${mesmo.length>1?'are':'is'} <b>${mesmo.length}</b> mining licence${mesmo.length>1?'s':''} in the same holder's name in ${esc(muns)} (${mesmo.slice(0,3).map(i=>esc(i.tipo)+', '+dBR(i.em)).join('; ')}). Check whether ${mesmo.length>1?'they refer':'it refers'} to this right.`,
         `Licencia ambiental: ninguna licencia de la SEMAD emitida desde ene/2025 cita este número, pero hay <b>${mesmo.length}</b> licencia${mesmo.length>1?'s':''} minera${mesmo.length>1?'s':''} a nombre del mismo titular en ${esc(muns)} (${mesmo.slice(0,3).map(i=>esc(i.tipo)+', '+dBR(i.em)).join('; ')}). Verifique si corresponde${mesmo.length>1?'n':''} a este proceso.`);
-      else t=T3(`Licença ambiental: a base consultada não contém licença de mineração emitida pela SEMAD desde jan/2025 que cite este processo ou esteja em nome deste titular em ${esc(muns)}. Licenças anteriores a 2025 e pedidos em análise não estão nos dados abertos; para confirmar, consulte a Transparência Ambiental da SEMAD.`,
+      else t=T3(`Licença ambiental: não foi localizada licença da SEMAD emitida desde jan/2025 vinculada ao processo ou ao titular em ${esc(muns)}. Licenças anteriores e pedidos em análise não estão incluídos.`,
         `Environmental licence: no mining licence issued by SEMAD since Jan 2025 quotes this right or is in this holder's name in ${esc(muns)}. Licences before 2025 and pending applications are not in the open data; to confirm, check SEMAD's Environmental Transparency portal.`,
         `Licencia ambiental: no hay licencia minera emitida por la SEMAD desde ene/2025 que cite este proceso o que esté a nombre de este titular en ${esc(muns)}. Las licencias anteriores a 2025 y las solicitudes en análisis no están en los datos abiertos; para confirmar, consulte la Transparencia Ambiental de la SEMAD.`);
       add(t,t.replace(/<[^>]+>/g,''))}}
@@ -1914,7 +1915,7 @@ async function resumoFicha(p){const el=$('#resumo');if(!el)return;
   if(restricoesValidas()){const it=RESTR.r[p.p]||[],sob=it.filter(r=>r[3]==null&&r[0]!=='cav'&&r[0]!=='sit'),perto=it.filter(r=>r[3]!=null),cs=it.filter(r=>r[0]==='cav'||r[0]==='sit');
     const nome=r=>bonito(RESTR.n[r[0]][r[1]])+' ('+haTxt(sobHa(r,p))+' ha · '+(r[2]>=99.95?T3('toda a área','whole area','toda el área'):nf(r[2])+T3('% do processo','% of the right','% del proceso'))+(sobPeq(r,p)?T3('; pequena, na borda: pode ser diferença de mapeamento, confira','; small, at the edge: may be a mapping difference, check it','; pequeña, en el borde: puede ser diferencia de mapeo, verifique'):'')+')';
     let t;
-    if(!it.length)t=T3('Restrições: o cruzamento automático não detectou sobreposição com as camadas mapeadas. Isso não comprova a ausência de restrições.','Restrictions: no overlap with protected areas, indigenous lands, quilombola territories, blocks or other mapped areas.','Restricciones: ninguna superposición con unidades de conservación, tierras indígenas, quilombolas, bloqueos u otras áreas mapeadas.');
+    if(!it.length)t=T3('Restrições: nenhuma sobreposição identificada nas camadas consultadas.','Restrictions: no overlap with protected areas, indigenous lands, quilombola territories, blocks or other mapped areas.','Restricciones: ninguna superposición con unidades de conservación, tierras indígenas, quilombolas, bloqueos u otras áreas mapeadas.');
     else t=(sob.length?T3('Restrições: sobrepõe ','Restrictions: overlaps ','Restricciones: se superpone a ')+sob.slice(0,3).map(nome).join('; ')+(sob.length>3?T3(` e mais ${sob.length-3}`,` and ${sob.length-3} more`,` y ${sob.length-3} más`):'')+'.':T3('Restrições: sem sobreposição direta.','Restrictions: no direct overlap.','Restricciones: sin superposición directa.'))
       +(perto.length?' '+T3(`${perto.length} área${perto.length>1?'s':''} sensível${perto.length>1?'is':''} nas proximidades.`,`${perto.length} sensitive area${perto.length>1?'s':''} nearby.`,`${perto.length} área${perto.length>1?'s':''} sensible${perto.length>1?'s':''} cerca.`):'')
       +(cs.length?' '+T3('Há cavernas ou sítios arqueológicos próximos.','Caves or archaeological sites nearby.','Hay cuevas o sitios arqueológicos cerca.'):'');
@@ -1927,7 +1928,7 @@ async function resumoFicha(p){const el=$('#resumo');if(!el)return;
   el.innerHTML=`<h3 id="resT">${T3('Resumo do processo','Right summary','Resumen del proceso')}</h3>${P.map(h=>`<p>${h}</p>`).join('')}
    <button class="btn" id="bResumo">${T3('Copiar resumo','Copy summary','Copiar resumen')}</button><a class="btn" href="https://www.gov.br/anm/pt-br/assuntos/acesso-a-sistemas/cadastro-mineiro-1" target="_blank" rel="noopener">${T3('Cadastro Mineiro (ANM)','Cadastro Mineiro (ANM)','Cadastro Mineiro (ANM)')}</a><a class="btn" href="https://portal.meioambiente.go.gov.br/transparencia-web/informacoes" target="_blank" rel="noopener">${T3('Transparência Ambiental (SEMAD)','Environmental Transparency (SEMAD)','Transparencia Ambiental (SEMAD)')}</a>
    <p class="fonte">${esc(fonte)}</p>`;
-  $('#bResumo').onclick=()=>copiar(`${T3('Processo','Right','Proceso')} ${p.p}\n\n`+TXT.map(t=>t.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'")).join('\n\n')+`\n\n${BASE_URL}${LANG!=='pt'?'?lang='+LANG:''}#p-${p._d}\n${fonte}`)}
+  $('#bResumo').onclick=()=>copiar(`${T3('Processo','Right','Proceso')} ${p.p}\n\n`+TXT.concat(notas).map(t=>t.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'")).join('\n\n')+`\n\n${BASE_URL}${LANG!=='pt'?'?lang='+LANG:''}#p-${p._d}\n${fonte}`)}
 
 // ================= etapas (fases da ANM agrupadas, como no P3M/SGB) =================
 const ETAPAS=[
