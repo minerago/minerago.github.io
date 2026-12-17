@@ -530,7 +530,7 @@ body.impP *{-webkit-print-color-adjust:exact;print-color-adjust:exact}body.impP 
 .leaflet-container.desenhando{cursor:crosshair}
 @media(max-width:600px){.abp{position:fixed;left:10px;right:10px;width:auto;top:auto;bottom:10px;z-index:2000}}
 #impCab,#impRod{display:none}
-body.imp .acbar,body.imp header,body.imp #scroll,body.imp .tabs,body.imp .leaflet-control-container,body.imp #leg,body.imp #cap,body.imp .coord,body.imp .status,body.imp #ficha .btns,body.imp #fechar,body.imp #restr .ok:last-child,body.imp .rcopy,body.imp [vw]{display:none!important}
+body.imp .acbar,body.imp header,body.imp #scroll,body.imp .tabs,body.imp #mapToolsDock,body.imp .leaflet-control-container,body.imp #leg,body.imp #cap,body.imp .coord,body.imp .status,body.imp #ficha .btns,body.imp #fechar,body.imp #restr .ok:last-child,body.imp .rcopy,body.imp [vw]{display:none!important}
 body.imp{overflow:visible;height:auto;display:block;background:#fff}
 body.imp main{display:flex!important;flex-direction:column;max-width:720px;margin:0 auto}
 body.imp #impCab,body.imp #impRod{max-width:720px;margin-left:auto;margin-right:auto}
@@ -556,6 +556,19 @@ body.imp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .cpi{display:flex;gap:9px;align-items:center;padding:5px 6px;border-radius:7px;cursor:pointer;line-height:1.3}.cpi:hover{background:var(--soft)}
 .cpi input{width:17px;height:17px;accent-color:#24574a;flex:none;margin:0}.cpi em{font-style:normal;color:var(--mut);font-size:11.5px}
 @media(max-width:600px){.cpp{position:fixed;left:10px;right:10px;width:auto;top:auto;bottom:10px;max-height:70vh;z-index:2000}}
+/* Painéis das ferramentas: uma área independente dos botões do mapa. */
+#mapToolsDock{position:absolute;z-index:1001;pointer-events:none}
+#mapToolsDock>.abp,#mapToolsDock>.cpp{position:static;inset:auto;width:100%;max-height:var(--dock-height,50vh);overflow-y:auto;pointer-events:auto;overscroll-behavior:contain}
+#mapToolsDock[hidden]{display:none}
+#mapToolsDock .cph{position:sticky;top:0;background:var(--bg);z-index:1}
+@media(max-width:600px){
+ #map .leaflet-top.leaflet-right{width:100%;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:5px;padding:6px}
+ #map .leaflet-top.leaflet-right>.leaflet-control{float:none;clear:none;margin:0!important}
+ #map .leaflet-top.leaflet-right .cpb{min-height:38px;padding:0 9px;font-size:13px}
+ #map .leaflet-top.leaflet-right .leaflet-bar{display:flex}
+ #map .leaflet-top.leaflet-right .leaflet-bar a{border-bottom:0}
+ #map .leaflet-top.leaflet-right .leaflet-bar a:first-child{border-right:1px solid var(--line)}
+}
 .gpop{font:13px/1.45 Inter,sans-serif;min-width:220px;max-width:300px}
 .gpop h4{margin:0 0 2px;font-size:14px;display:flex;gap:7px;align-items:center}
 .gpop h4 i{width:14px;height:14px;border-radius:3px;border:1px solid #0004;flex:none}
@@ -597,7 +610,7 @@ body.imp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 <style>
 #painel{position:absolute;inset:0;z-index:700;background:var(--soft);overflow-y:auto;padding:72px 22px 30px;display:none}
 #painel.on{display:block}
-#right.pn .leaflet-control-container,#right.pn .leg,#right.pn .cap{display:none}
+#right.pn #mapToolsDock,#right.pn .leaflet-control-container,#right.pn .leg,#right.pn .cap{display:none}
 .kpi b small{font-size:15px;font-weight:600;color:var(--mut)}
 .ph{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .ph h2{font-size:26px;font-weight:700}
@@ -1003,6 +1016,41 @@ let tmrMapa;map.on('moveend zoomend',()=>{clearTimeout(tmrMapa);tmrMapa=setTimeo
 /* ---------- painel de camadas ---------- */
 const BASES=[['Mapa simples',simples],['Ruas (OpenStreetMap)',ruas],['Satélite',sat]];
 let CAMADAS=[];
+// A janela fica fora da pilha Leaflet, evitando sobreposição entre controles.
+function montarDockMapa(){
+ let dock=$('#mapToolsDock');if(dock)return dock;
+ dock=document.createElement('div');dock.id='mapToolsDock';dock.hidden=true;
+ map.getContainer().appendChild(dock);L.DomEvent.disableClickPropagation(dock);L.DomEvent.disableScrollPropagation(dock);
+ new ResizeObserver(posicionarDockMapa).observe(map.getContainer());
+ const stack=map.getContainer().querySelector('.leaflet-top.leaflet-right');if(stack)new ResizeObserver(posicionarDockMapa).observe(stack);
+ return dock;
+}
+function posicionarDockMapa(){
+ const dock=$('#mapToolsDock');if(!dock||dock.hidden)return;
+ const m=map.getContainer().getBoundingClientRect(),t=map.getContainer().querySelector('.leaflet-top.leaflet-right')?.getBoundingClientRect();
+ if(!t||!m.width||!m.height)return;
+ const lateral=t.left-m.left>=310;
+ const right=lateral?Math.ceil(m.right-t.left+8):(innerWidth<=600?54:10);
+ const top=lateral?10:Math.ceil(t.bottom-m.top+8);
+ dock.style.right=right+'px';dock.style.top=top+'px';
+ dock.style.width=Math.max(140,Math.min(300,m.width-right-10))+'px';
+ dock.style.setProperty('--dock-height',Math.max(80,m.height-top-12)+'px');
+}
+function abrirDockMapa(id,visivel){
+ const painel=$('#'+id);if(!painel)return;
+ const dock=montarDockMapa();
+ if(visivel){
+  // Fechar as demais janelas e cancelar somente o modo de desenho anterior.
+  if(id!=='medp'&&MODO==='m')modoArea(null);
+  if(id!=='abp'&&MODO&&MODO!=='m')modoArea(null);
+  for(const [p,b,a] of [['cpp','cpb','aria-expanded'],['abp','abb','aria-expanded'],['medp','medb','aria-pressed']]){
+   const el=$('#'+p);if(el&&p!==id){el.hidden=true;$('#'+b)?.setAttribute(a,'false')}
+  }
+  dock.appendChild(painel);painel.hidden=false;dock.hidden=false;posicionarDockMapa();
+ }else{
+  painel.hidden=true;dock.hidden=!Array.from(dock.children).some(p=>!p.hidden);
+ }
+}
 function montarPainel(){
   const G=n=>GEO.find(x=>x.k===n).grp;
   CAMADAS=[
@@ -1019,7 +1067,7 @@ function montarPainel(){
       <div class="cpg"><div class="cpt">Mapa de fundo</div>${BASES.map(([n],i)=>`<label class="cpi"><input type="radio" name="cpbase" data-b="${i}"><span>${n}</span></label>`).join('')}</div>
       ${CAMADAS.map(([g,its],gi)=>`<div class="cpg"><div class="cpt">${g}</div>${its.map(([n,l,z],i)=>`<label class="cpi"><input type="checkbox" data-c="${gi}_${i}"><span>${n}${z?' <em>com zoom</em>':''}</span></label>`).join('')}</div>`).join('')}</div>`;return d}});
   new C().addTo(map);
-  const abrirP=v=>{const p=$('#cpp');if(v&&innerWidth>600){const r=map.getContainer().getBoundingClientRect(),b=$('#cpb').getBoundingClientRect();p.style.maxHeight=Math.max(220,r.bottom-b.bottom-16)+'px'}p.hidden=!v;$('#cpb').setAttribute('aria-expanded',v)};
+  const abrirP=v=>{abrirDockMapa('cpp',v);$('#cpb').setAttribute('aria-expanded',v)};
   $('#cpb').onclick=()=>abrirP($('#cpp').hidden);$('#cpx').onclick=()=>abrirP(false);
   $('#cpp').addEventListener('change',e=>{const i=e.target;
     if(i.dataset.b!=null){BASES.forEach(([,l])=>map.removeLayer(l));const l=BASES[+i.dataset.b][1];l.addTo(map);map.fire('baselayerchange',{layer:l});return}
@@ -2116,7 +2164,7 @@ function desenharArea(){if(AREALAY){map.removeLayer(AREALAY);AREALAY=null}if(!AR
   const st={color:'#173c34',weight:2.5,dashArray:'7 5',fillColor:'#173c34',fillOpacity:.06,interactive:false};
   AREALAY=(AREA.t==='r'?L.circle([AREA.lat,AREA.lon],{radius:AREA.km*1000,...st}):L.polygon(AREA.t==='f'?AREA.polys:AREA.pts,st)).addTo(map)}
 function definirArea(a,semAplicar){AREA=a;AREAPCT=null;calcularArea();desenharArea();calcSobreposicao();
-  if(!semAplicar&&a&&$('#abp')&&!$('#abp').hidden){$('#abp').hidden=true;$('#abb').setAttribute('aria-expanded',false)}
+  if(!semAplicar&&a&&$('#abp')&&!$('#abp').hidden){abrirDockMapa('abp',false);$('#abb').setAttribute('aria-expanded',false)}
   if(!semAplicar){aplicar(false);if(AREALAY)map.fitBounds(AREALAY.getBounds(),{padding:[40,40]});
     aviso(a?`${fmt(res.length)} processo${res.length===1?'':'s'} na área`:'Filtro de área removido')}}
 function limparRascunho(){RASC=[];if(RASCLAY){map.removeLayer(RASCLAY);RASCLAY=null}}
@@ -2148,7 +2196,7 @@ function concluirArea(){const pts=RASC.slice();modoArea(null);if(pts.length>=3)d
     <p id="abDica" aria-live="polite">Escolha uma opção acima.</p>
     <div class="bts"><button class="btn" id="abCentro" hidden>Usar o centro do mapa</button><button class="btn pri" id="abOk" hidden disabled>Concluir área</button><button class="btn" id="abDesf" hidden>Desfazer último ponto</button><button class="btn" id="abTirar" hidden>Tirar filtro de área</button></div>
    </div>`;return d}});new A().addTo(map);
-  const abrirA=v=>{$('#abp').hidden=!v;$('#abb').setAttribute('aria-expanded',v);if(!v&&MODO)modoArea(null);sincArea()};
+  const abrirA=v=>{abrirDockMapa('abp',v);$('#abb').setAttribute('aria-expanded',v);if(!v&&MODO&&MODO!=='m')modoArea(null);sincArea()};
   $('#abb').onclick=()=>abrirA($('#abp').hidden);$('#abx').onclick=()=>abrirA(false);
   $('#abR').onclick=()=>modoArea(MODO==='r'?null:'r');$('#abP').onclick=()=>modoArea(MODO==='p'?null:'p');$('#abF').onclick=()=>modoArea(MODO==='f'?null:'f');
   $('#abFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)lerArquivoArea(f)};
@@ -2184,9 +2232,9 @@ function concluirArea(){const pts=RASC.slice();modoArea(null);if(pts.length>=3)d
       const per=dist+map.distance(pts[n-1],pts[0]);t+=` Área do polígono: ${nf(a*100,a*100<10?2:1)} ha (${nf(a,3)} km²); perímetro ${per>=1000?nf(per/1000,2)+' km':nf(per,0)+' m'}.`}
     $('#medT').textContent=t}
   function ligar(v){if(v&&MODO&&MODO!=='m')modoArea(null);
-    MODO=v?'m':(MODO==='m'?null:MODO);$('#medp').hidden=!v;$('#medb').setAttribute('aria-pressed',v);map.getContainer().classList.toggle('desenhando',v);
+    abrirDockMapa('medp',v);MODO=v?'m':(MODO==='m'?null:MODO);$('#medb').setAttribute('aria-pressed',v);map.getContainer().classList.toggle('desenhando',v);
     if(v)map.doubleClickZoom.disable();else{map.doubleClickZoom.enable();pts=[];desenhar()}}
-  MODO_MED_FIM=()=>{if(!$('#medp').hidden){$('#medp').hidden=true;$('#medb').setAttribute('aria-pressed',false);pts=[];desenhar()}};
+  MODO_MED_FIM=()=>{if(!$('#medp').hidden){abrirDockMapa('medp',false);$('#medb').setAttribute('aria-pressed',false);pts=[];desenhar()}};
   $('#medb').onclick=()=>ligar(MODO!=='m');$('#medx').onclick=()=>ligar(false);
   $('#medDesf').onclick=()=>{pts.pop();desenhar()};$('#medLimpa').onclick=()=>{pts=[];desenhar()};
   map.on('click',e=>{if(MODO!=='m')return;pts.push(e.latlng);desenhar()});
@@ -2380,8 +2428,8 @@ if(LANG!=='pt'){document.documentElement.style.opacity='0';setTimeout(()=>docume
     if(!n)return;e.preventDefault();e.stopPropagation();ir[n]()},true);
   // Esc fecha o painel de camadas e as janelas do mapa
   document.addEventListener('keydown',e=>{if(e.key!=='Escape'||document.querySelector('dialog[open]'))return;
-    const p=$('#cpp');if(p&&!p.hidden){p.hidden=true;$('#cpb').setAttribute('aria-expanded',false);$('#cpb').focus();return}
-    const ap=$('#abp');if(ap&&!ap.hidden){ap.hidden=true;$('#abb').setAttribute('aria-expanded',false);$('#abb').focus();return}
+    const p=$('#cpp');if(p&&!p.hidden){abrirDockMapa('cpp',false);$('#cpb').setAttribute('aria-expanded',false);$('#cpb').focus();return}
+    const ap=$('#abp');if(ap&&!ap.hidden){abrirDockMapa('abp',false);$('#abb').setAttribute('aria-expanded',false);$('#abb').focus();return}
     if(map._popup&&map.hasLayer(map._popup))map.closePopup()});
   // VLibras (tradutor de Libras do governo federal); fora do ar ou bloqueado, o site segue normal
   if(!emFrame||location.hostname.endsWith('github.io')){const d=document.createElement('div');d.setAttribute('vw','');d.className='enabled';
