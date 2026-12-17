@@ -1,11 +1,15 @@
 {
- "execucao": "2026-12-17T11:09:33+00:00",
+ "execucao": "2026-12-17T12:27:02+00:00",
  "base_anm": "2026-12-16",
  "total": 17139,
+ "metodo": "reprocessamento manual de GO.zip fornecido pelo responsável do site",
  "etapas": {
   "processos": "ok",
   "restricoes": "ok",
-  "feeds": "ok",
+  "feeds": "ok"
+ },
+ "etapas_preservadas": {
+  "data_execucao_anterior": "2026-12-17T11:09:33+00:00",
   "cfem": "ok",
   "licencas": "ok",
   "sgb": "ok"
