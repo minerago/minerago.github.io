@@ -594,5 +594,7 @@
 "Medir distância e área": "Measure distance and area",
 "Medir": "Measure",
 "Clique no mapa para marcar os pontos. Com 3 pontos ou mais, aparece também a área.": "Click on the map to mark points. With 3 or more points, the area is shown too.",
-"Limpar": "Clear"
+"Limpar": "Clear",
+"Soma das áreas por fase": "Sum of areas by phase",
+"As áreas podem se sobrepor; não representam cobertura territorial única.": "Areas may overlap; they do not represent unique territorial coverage."
 }

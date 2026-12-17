@@ -407,7 +407,7 @@ body.impP *{-webkit-print-color-adjust:exact;print-color-adjust:exact}body.impP 
     <span>Superintendência de Gestão Estratégica do Setor Produtivo</span>
     <span>Gerência de Desenvolvimento do Setor de Minas</span>
    </div>
-   <p>Os processos vêm do <b>SIGMINE</b>, a base geográfica pública da Agência Nacional de Mineração (ANM), arquivo de Goiás. Quando um número aparece com registros de disponibilidade e uma única outra fase conhecida, a disponibilidade é mantida separada da poligonal principal. Registros incompatíveis ficam sinalizados para conferência. Duplicatas exatas são tratadas uma única vez; áreas ausentes ou conflitantes não são apresentadas como zero. As áreas do painel são somas dos valores determinados nos registros selecionados do SIGMINE, não a área administrativa confirmada no Cadastro Mineiro.</p>
+   <p>Os processos vêm do <b>SIGMINE</b>, a base geográfica pública da Agência Nacional de Mineração (ANM), arquivo de Goiás. Quando um número aparece com registros de disponibilidade e uma única outra fase conhecida, a disponibilidade é mantida separada da poligonal principal. Registros incompatíveis ficam sinalizados para conferência. Duplicatas exatas são tratadas uma única vez; áreas ausentes ou conflitantes não são apresentadas como zero. As áreas do painel são somas dos valores determinados nos registros selecionados do SIGMINE. Podem incluir sobreposições entre processos e não representam cobertura territorial única nem a área administrativa confirmada no Cadastro Mineiro.</p>
    <p>O município de cada processo é calculado pelo cruzamento do polígono com os limites do IBGE; se o processo cai em mais de um, aparecem todos, do que tem mais área para o que tem menos.</p>
    <p>As cores das fases seguem a legenda oficial do SIGMINE, da ANM.</p>
    <p><b>Geologia:</b> litologia de dois mapas do Serviço Geológico do Brasil (SGB/CPRM), com as cores dos arquivos de estilo oficiais que acompanham cada SIG: <i>Mapa Geológico e de Recursos Minerais do Estado de Goiás</i> (SIG 2008, escala 1:500.000, 355 unidades) e <i>Projeto Geologia e Metalogenia do Oeste de Goiás</i> (2020, escala 1:250.000, 184 unidades). Contornos simplificados para o mapa ficar leve (cerca de 150 m e 80 m). Onde os dois se sobrepõem, o do Oeste, mais detalhado, fica por cima.</p>
@@ -426,7 +426,7 @@ body.impP *{-webkit-print-color-adjust:exact;print-color-adjust:exact}body.impP 
    <h2>About the data</h2>
    <p class="sub">Sources, updates and limits of what Minera GO shows. See also the <a href="#" data-ir-aba="termos">Terms of use and how to cite</a>.</p>
    <div class="real"><span class="rt">An initiative of</span><img class="ass" src="img/govgo.png" width="250" height="149" alt="Government of Goiás"><span>Superintendence for Strategic Management of the Productive Sector</span><span>Mining Sector Development Management Unit</span></div>
-   <p>Mining rights come from <b>SIGMINE</b>, the public geographic database of Brazil's National Mining Agency (ANM), Goiás file. When a number has availability records and one other known phase, the availability geometry is kept separate from the main geometry. Conflicting records are flagged, exact duplicates are counted once, and undetermined areas are not shown as zero. Dashboard areas add the determined SIGMINE record areas; they are not confirmed administrative areas. Phase colours follow ANM's official SIGMINE legend.</p>
+   <p>Mining rights come from <b>SIGMINE</b>, the public geographic database of Brazil's National Mining Agency (ANM), Goiás file. When a number has availability records and one other known phase, the availability geometry is kept separate from the main geometry. Conflicting records are flagged, exact duplicates are counted once, and undetermined areas are not shown as zero. Dashboard areas add the determined SIGMINE record areas. They may include overlaps between rights and do not represent unique territorial coverage or confirmed administrative areas. Phase colours follow ANM's official SIGMINE legend.</p>
    <p>The municipality of each right is computed by overlaying its polygon with IBGE municipal boundaries; if a right falls in more than one, all are listed, from largest to smallest share.</p>
    <p><b>Geology:</b> lithology from two Geological Survey of Brazil (SGB/CPRM) maps, with the colours of the official style files of each GIS: <i>Geological and Mineral Resources Map of the State of Goiás</i> (2008, 1:500,000, 355 units) and <i>Geology and Metallogeny of Western Goiás Project</i> (2020, 1:250,000, 184 units). Where they overlap, the more detailed western map is shown on top.</p>
    <p><b>Soils:</b> IBGE/BDiA pedology 1:250,000 (2026), with IBGE's official colours. <b>Biomes</b> and <b>rivers</b> (1:100,000) with IBGE colours. <b>Aquifers, geomorphology, protected areas, private reserves, urban areas, springs, railways and archaeological sites</b>: data distributed by SIGA/SEMAD-GO, with the colours of SIGA's map server. <b>Caves</b>: ICMBio/CECAV (CANIE). <b>Geological structures</b>: IMB/SIEG 2009. <b>Indigenous lands</b> (FUNAI, 6 areas) and <b>quilombola territories</b> (INCRA, 9 territories with a defined perimeter): SIGA/SEMAD-GO. <b>Biodiversity priority areas</b>: Ministry of the Environment (MMA), 2nd update.</p>
@@ -495,7 +495,9 @@ body.impP *{-webkit-print-color-adjust:exact;print-color-adjust:exact}body.impP 
 .lh{display:flex;justify-content:space-between;width:100%;background:none;border:0;padding:6px 8px;min-height:36px;font-size:13px}
 #legL{}
 .leg{max-height:calc(100% - 150px);overflow-y:auto}
-.leg.fechada #legL,.leg.fechada #legX{display:none}
+.leg.fechada #legL,.leg.fechada #legA,.leg.fechada #legX{display:none}
+#legA:not([hidden]){display:flex;align-items:flex-start;gap:8px;border-top:1px solid var(--line);margin-top:6px;padding:8px;font-size:12.5px;line-height:1.4}
+#legA i{flex:none;width:14px;height:14px;border:2px dashed #8b642d;border-radius:3px;background:#d7c29e26;margin-top:2px}
 #legX .sec{border-top:1px solid var(--line);margin-top:6px;padding:8px 8px 2px;font-size:12.5px}
 #legX .sec b{display:block;margin-bottom:4px;font-size:13px}
 #legX .row{display:flex;align-items:center;gap:8px;line-height:1.7}
@@ -663,7 +665,7 @@ body.contraste #ficha .resumo{background:#000;border-color:#fff}
    <div class="card wide"><h3>Processos por ano de protocolo <small>últimos 40 anos</small></h3><div class="cols" id="cAno"></div><div class="xl" id="cAnoX"></div><div class="tip" id="cAnoTip">Clique numa coluna para ver só aquele ano.</div></div>
    <div class="card wide"><h3>Evolução da base <small id="hSub">histórico diário</small></h3><div id="cHist"><div class="tip">Carregando…</div></div></div>
    <div class="card"><h3>Uso <small>processos · %</small></h3><div class="hb" id="cUso"></div></div>
-   <div class="card"><h3>Área por fase <small>hectares</small></h3><div class="hb" id="cArea"></div></div>
+   <div class="card"><h3>Soma das áreas por fase <small>hectares</small></h3><div class="hb" id="cArea"></div><div class="tip">As áreas podem se sobrepor; não representam cobertura territorial única.</div></div>
   </div>
  </div>
 </section>
@@ -683,6 +685,11 @@ const fmt2=n=>Number(n).toLocaleString(LOC,{maximumFractionDigits:2});
 const areaTexto=p=>p.area==null?T3('não determinada','undetermined','no determinada'):fmt2(p.area)+' ha';
 const areaConhecida=f=>Number.isFinite(f.properties.area)?f.properties.area:0;
 const areaIncerta=lista=>lista.filter(f=>f.properties.area==null).length;
+// A mesma lista alimenta os indicadores, perfis e o agrupamento de fases.
+// Requerimentos são expectativas de outorga, nunca títulos concedidos.
+const FASES_LAVRA=['CONCESSÃO DE LAVRA','LICENCIAMENTO','LAVRA GARIMPEIRA','REGISTRO DE EXTRAÇÃO'];
+const temTituloLavra=p=>FASES_LAVRA.includes(p.fase);
+const areaKpiNota=(area,semArea)=>fmt(area/100)+' km² · '+T3('pode haver sobreposição','may overlap','puede haber superposición')+(semArea?' · '+fmt(semArea)+' '+T3('sem área determinada','with undetermined area','sin área determinada'):'');
 const fasesOriginais=p=>p.fases_sigmine||String(p.fase||'').split(' / ');
 const pct=(a,b)=>b?(a/b*100).toLocaleString(LOC,{maximumFractionDigits:1})+'%':'';
 // aviso quando o robô não atualiza a base há mais de 2 dias (META.processado = dia em que o robô rodou)
@@ -799,7 +806,12 @@ function legenda(){
   const ent=[...c.entries()].sort((a,b)=>cap(a[0]).localeCompare(cap(b[0]),'pt',{sensitivity:'base'}));
   $('#legL').innerHTML=ent.map(([f,n])=>`<button class="li${F.fase===f?' on':''}${F.fase&&F.fase!==f?' off':''}" data-f="${esc(f)}"><i style="background:${cor(f)};border-color:${borda(f)}"></i><span>${esc(cap(f))}</span><em>${fmt(n)}</em></button>`).join('');
 }
-$('#leg').innerHTML='<button class="lh" id="legT" aria-expanded="true"><b>Legenda</b><span>−</span></button><div id="legL"></div><div id="legX"></div>';
+$('#leg').innerHTML='<button class="lh" id="legT" aria-expanded="true"><b>Legenda</b><span>−</span></button><div id="legL"></div><div id="legA" hidden></div><div id="legX"></div>';
+function legendaDisponibilidade(visivel){
+  const el=$('#legA');
+  el.hidden=!visivel;
+  el.innerHTML=visivel?`<i aria-hidden="true"></i><span>${esc(T3('Disponibilidade associada (fora da área principal)','Associated availability (outside the main area)','Disponibilidad asociada (fuera del área principal)'))}</span>`:'';
+}
 function legExtra(){
   const s=[];
   if(map.hasLayer(MINAG))s.push(`<div class="sec"><div class="row"><i class="sq" style="background:${MINACOR};border-color:${MINABORDA}"></i><b style="margin:0">Minas declaradas (RAL 2025)</b></div></div>`);
@@ -1200,8 +1212,8 @@ function topN(get,skip,n){const {c,tot}=contar(skip,get);return{ent:[...c.entrie
 function painel(){
   const area=res.reduce((s,f)=>s+areaConhecida(f),0),semArea=areaIncerta(res);
   const tits=new Set(),muns=new Set();res.forEach(({properties:p})=>{tits.add(p.tit);p.mun.forEach(m=>muns.add(m))});
-  const lavra=res.filter(f=>/CONCESS|LICENCIAMENTO$|^LAVRA GARIMPEIRA|^REGISTRO DE EXTRA/.test(f.properties.fase)).length;
-  $('#kpis').innerHTML=[['Processos',fmt(res.length),pct(res.length,TODOS.length)+' da base de GO'],['Área informada no SIGMINE',fmt(area)+'<small> ha</small>',fmt(area/100)+' km²'+(semArea?' · '+fmt(semArea)+' sem área determinada':'')],['Titulares',fmt(tits.size),'empresas e pessoas'],['Municípios',fmt(muns.size),'com processo no filtro'],['Com título de lavra',fmt(lavra),'concessão, licença, PLG ou registro']].map(([a,b,c])=>`<div class="kpi"><span>${a}</span><b>${b}</b><small>${esc(c)}</small></div>`).join('');
+  const lavra=res.filter(f=>temTituloLavra(f.properties)).length;
+  $('#kpis').innerHTML=[['Processos',fmt(res.length),pct(res.length,TODOS.length)+' da base de GO'],[T3('Soma das áreas (SIGMINE)','Sum of areas (SIGMINE)','Suma de áreas (SIGMINE)'),fmt(area)+'<small> ha</small>',areaKpiNota(area,semArea)],['Titulares',fmt(tits.size),'empresas e pessoas'],['Municípios',fmt(muns.size),'com processo no filtro'],['Com título de lavra',fmt(lavra),'concessão, licença, PLG ou registro']].map(([a,b,c])=>`<div class="kpi"><span>${a}</span><b>${b}</b><small>${esc(c)}</small></div>`).join('');
   const ativos=['reg','mun','fase','sub','uso','tit'].filter(k=>F[k]).map(k=>['reg','mun','tit'].includes(k)?F[k]:cap(F[k]));if(F.eta)ativos.push(etaNome(F.eta));
   $('#pTit').innerHTML=esc(ativos.length?ativos.join(' · '):'Todos os processos de Goiás')+(F.mun?` <button class="btn" data-pf="mun" data-pv="${slugify(F.mun)}" style="min-height:32px;padding:2px 10px;font-size:13px;vertical-align:middle">Ver perfil de ${esc(F.mun)}</button>`:'');
   let t=topN(p=>p.fase,'fase',30);hbars('#cFase',t.ent,'fase',t.tot,cor,cap,F.fase);
@@ -1237,7 +1249,9 @@ function abrir(pid,voar){
   if(selLayer)map.removeLayer(selLayer);
   selLayer=L.geoJSON(f,{style:{color:'#173c34',weight:3.5,fillColor:g.c,fillOpacity:.25},interactive:false}).addTo(map);
   // A disponibilidade associada é só uma referência cartográfica, não integra a área principal.
-  if(p.disponibilidade&&p.disponibilidade.geometry)selLayer.addLayer(L.geoJSON(p.disponibilidade.geometry,{style:{color:'#8b642d',weight:2.5,dashArray:'6 5',fillColor:'#d7c29e',fillOpacity:.15},interactive:false}));
+  const dispVisivel=!!p.disponibilidade?.geometry;
+  if(dispVisivel)selLayer.addLayer(L.geoJSON(p.disponibilidade.geometry,{style:{color:'#8b642d',weight:2.5,dashArray:'6 5',fillColor:'#d7c29e',fillOpacity:.15},interactive:false}));
+  legendaDisponibilidade(dispVisivel);
   if(voar)map.fitBounds(selLayer.getBounds(),{padding:[60,60],maxZoom:14});
   const ev=HIST.filter(e=>e.p===p.p).slice(-6).reverse();
   const [lon,lat]=p.c;
@@ -1320,7 +1334,7 @@ async function restricoesFicha(pid){const el=$('#restr');if(!el)return;const pp=
   el.onclick=e=>{const b=e.target.closest('[data-rk]');if(!b)return;const k=b.dataset.rk;
     const lay=k==='cav'?CAVG:k==='sit'?SITG:(GEO.find(g=>g.k===k)||{}).grp;if(lay&&!map.hasLayer(lay)){map.addLayer(lay);map.fire('overlayadd',{layer:lay})}
     if(selLayer)map.fitBounds(selLayer.getBounds().pad(k==='ti'||k==='quil'||k==='ucs'?1.5:.3),{maxZoom:14})}}
-function fechar(){setTimeout(()=>{if(focoAntes&&document.body.contains(focoAntes)&&focoAntes!==document.body)focoAntes.focus();focoAntes=null},0);if(remSel){remSel._m.setIcon(pin(remSel.properties.nome_curto));remSel=null}$('#ficha').classList.remove('on');$('#aside').classList.remove('lock');if(selLayer){map.removeLayer(selLayer);selLayer=null}history.replaceState(null,'',location.pathname+location.search)}
+function fechar(){setTimeout(()=>{if(focoAntes&&document.body.contains(focoAntes)&&focoAntes!==document.body)focoAntes.focus();focoAntes=null},0);if(remSel){remSel._m.setIcon(pin(remSel.properties.nome_curto));remSel=null}$('#ficha').classList.remove('on');$('#aside').classList.remove('lock');if(selLayer){map.removeLayer(selLayer);selLayer=null}legendaDisponibilidade(false);history.replaceState(null,'',location.pathname+location.search)}
 function kml(f){
   const p=f.properties,g=f.geometry,polys=g.type==='Polygon'?[g.coordinates]:g.coordinates;
   const ring=r=>r.map(c=>c.slice(0,2).join(',')).join(' ');
@@ -1390,7 +1404,7 @@ function abrirMina(id){
   const f=MINAS.find(x=>x.properties.id===id);if(!f)return;const q=f.properties;
   if(!map.hasLayer(MINAG)){MINAG.addTo(map);legExtra()}
   if(painelOn)document.querySelector('.tabs [data-t=mapa]').click();
-  if(selLayer){map.removeLayer(selLayer);selLayer=null}
+  if(selLayer){map.removeLayer(selLayer);selLayer=null}legendaDisponibilidade(false);
   if(f.geometry){selLayer=L.geoJSON(f,{pane:'mina',renderer:minaSvg,interactive:false,style:{color:'#173c34',weight:3.5,fillColor:MINACOR,fillOpacity:.5}}).addTo(map);map.fitBounds(selLayer.getBounds(),{padding:[60,60],maxZoom:15})}
   else if(q.c)map.setView(q.c,13);
   const loc=q.fora?`O polígono declarado no RAL 2025 (ID ${esc(q.ral.join(', '))}) fica fora de Goiás, provável erro de declaração. ${q.loc==='processo'?'Posição aproximada pelos processos ANM citados.':'Sem localização no mapa.'}`:q.loc==='poligono'?`${q.n} polígono${q.n>1?'s':''} declarado${q.n>1?'s':''} no RAL 2025 (ID RAL ${esc(q.ral.join(', '))})`:q.loc==='processo'?'Sem polígono no RAL. Posição aproximada pelo processo ANM citado.':'Sem polígono no RAL e processo fora da base ativa: sem localização no mapa.';
@@ -1434,7 +1448,7 @@ function abrirRem(id){
   if(!map.hasLayer(REMG)){REMG.addTo(map);legExtra()}
   if(painelOn)document.querySelector('.tabs [data-t=mapa]').click();
   if(remSel)remSel._m.setIcon(pin(remSel.properties.nome_curto));remSel=f;f._m.setIcon(pin(q.nome_curto,true));
-  if(selLayer){map.removeLayer(selLayer);selLayer=null}
+  if(selLayer){map.removeLayer(selLayer);selLayer=null}legendaDisponibilidade(false);
   map.setView([lat,lon],Math.max(map.getZoom(),12));
   const pr=q.proc_anm&&achar(q.proc_anm);
   const reg=String(q.RG_PLAN||'').replace(/^Região /,'');
@@ -1496,10 +1510,12 @@ function contaSalvos(){
 
 /* ---------- abas e link direto ---------- */
 function aba(v){
+  if($('#ficha').classList.contains('on'))fechar();
   document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   if(v==='salvos')contaSalvos();
   if(v==='minas'&&!map.hasLayer(MINAG)){MINAG.addTo(map);legExtra()}
+  if((v==='minas'||v==='remin')&&painelOn)document.querySelector('.tabs [data-t=mapa]').click();
   $('#ficha').classList.remove('on');$('#aside').classList.remove('lock');$('#scroll').scrollTop=0;
 }
 $('#nav').onclick=e=>{const b=e.target.closest('button[data-v]');if(b)aba(b.dataset.v)};
@@ -1545,7 +1561,7 @@ async function abrirPerfil(tipo,chave,voar){
   ['q','a1','a2'].forEach(k=>$(ids[k]).value='');aplicar(!!voar||true);
   aba('perfil');if(location.hash!=='#'+tipo+'/'+chave)history.replaceState(null,'',location.pathname+'#'+tipo+'/'+chave);
   const tot=lista.length,area=lista.reduce((s,f)=>s+areaConhecida(f),0),semArea=areaIncerta(lista),tits=new Set(lista.map(f=>f.properties.tit));
-  const lavra=lista.filter(f=>/CONCESS|LICENCIAMENTO$|^LAVRA GARIMPEIRA|^REGISTRO DE EXTRA/.test(f.properties.fase)).length;
+  const lavra=lista.filter(f=>temTituloLavra(f.properties)).length;
   const munsSet=new Set();lista.forEach(f=>f.properties.mun.forEach(m=>munsSet.add(m)));
   const minas=MINAS.filter(f=>tipo==='mun'?f.properties.mun===nome:f.properties.subs.some(x=>est.s.includes(x)));
   const rems=tipo==='mun'?REMS.filter(f=>f.properties.municipio===nome):[];
@@ -1558,7 +1574,7 @@ async function abrirPerfil(tipo,chave,voar){
    <div class="tx">${tipo==='mun'?`Região de planejamento: <b>${esc(MUNREG[nome]||'–')}</b>.`:esc(T3(est.t,est.te,est.ts))}</div>
    <div class="pk">
     <div><span>Processos minerários</span><b>${fmt(tot)}</b><small>${pct(tot,TODOS.length)} de Goiás</small></div>
-    <div><span>Área informada no SIGMINE</span><b>${fmt(area)}<small style="display:inline"> ha</small></b><small>${fmt(area/100)} km²${semArea?' · '+fmt(semArea)+' sem área determinada':''}</small></div>
+    <div><span>${T3('Soma das áreas (SIGMINE)','Sum of areas (SIGMINE)','Suma de áreas (SIGMINE)')}</span><b>${fmt(area)}<small style="display:inline"> ha</small></b><small>${esc(areaKpiNota(area,semArea))}</small></div>
     <div><span>Titulares</span><b>${fmt(tits.size)}</b><small>empresas e pessoas</small></div>
     <div><span>${tipo==='mun'?'Com título de lavra':'Municípios'}</span><b>${fmt(tipo==='mun'?lavra:munsSet.size)}</b><small>${tipo==='mun'?'concessão, licença, PLG ou registro':'com processos'}</small></div>
     ${minas.length?`<div><span>Minas declaradas</span><b>${fmt(minas.length)}</b><small>RAL 2025 (ANM)</small></div>`:''}
@@ -1936,33 +1952,32 @@ const ETAPAS=[
  ['pesq',['Pesquisa autorizada','Exploration permit','Investigación autorizada'],'#2a6fdb',['AUTORIZAÇÃO DE PESQUISA','RECONHECIMENTO GEOLÓGICO']],
  ['expc',['Expectativa de lavra · concessão','Awaiting mining title · concession','Expectativa de explotación · concesión'],'#f5a25d',['REQUERIMENTO DE LAVRA','DIREITO DE REQUERER A LAVRA']],
  ['expo',['Expectativa de lavra · outros regimes','Awaiting mining title · other regimes','Expectativa de explotación · otros regímenes'],'#c58be0',['REQUERIMENTO DE LICENCIAMENTO','REQUERIMENTO DE LAVRA GARIMPEIRA','REQUERIMENTO DE REGISTRO DE EXTRAÇÃO']],
- ['lav',['Com título de lavra','Mining title granted','Con título de explotación'],'#d7301f',['CONCESSÃO DE LAVRA','LICENCIAMENTO','LAVRA GARIMPEIRA','REGISTRO DE EXTRAÇÃO']],
+ ['lav',['Com título de lavra','Mining title granted','Con título de explotación'],'#d7301f',FASES_LAVRA],
  ['disp',['Disponibilidade','Available for bidding','Disponibilidad'],'#b8a27a',['DISPONIBILIDADE','APTO PARA DISPONIBILIDADE']],
  ['div',['Fases divergentes','Conflicting phases','Fases divergentes'],'#888',['FASES DIVERGENTES - CONFERIR ANM','DISPONIBILIDADE / REQUERIMENTO DE LAVRA']],
  ['nd',['Dado não cadastrado','No data','Dato no registrado'],'#888',['DADO NÃO CADASTRADO']]];
 const ETAF={};ETAPAS.forEach(([k,,,fs])=>fs.forEach(f=>ETAF[f]=k));
 const etapa=f=>ETAF[f]||'nd';
 const etaNome=k=>{const e=ETAPAS.find(x=>x[0]===k);return e?T3(...e[1]):k};
-const AREA_GO_HA=34024200; // 340.242 km² (IBGE)
 function painelEta(){const el=$('#etaC');if(!el)return;
   const base=TODOS.filter(f=>passa(f.properties,'eta')),c={},a={};
   base.forEach(f=>{const k=etapa(f.properties.fase);c[k]=(c[k]||0)+1;a[k]=(a[k]||0)+areaConhecida(f)});
   const tot=base.length||1,mx=Math.max(1,...Object.values(c));
   const mun=k=>{const s=new Set();base.forEach(f=>{if(k.includes(etapa(f.properties.fase)))f.properties.mun.forEach(m=>s.add(m))});return s.size};
-  const nMun=Object.keys(MUNREG).length||246,haLav=a.lav||0;
+  const nMun=Object.keys(MUNREG).length||246,haLav=a.lav||0,semAreaLav=areaIncerta(base.filter(f=>temTituloLavra(f.properties)));
   const barras=ETAPAS.filter(([k])=>c[k]).map(([k,n,cor])=>`<button class="hr${F.eta===k?' on':''}" data-k="eta" data-v="${k}" title="${esc(T3(...n))}: ${fmt(c[k])}"><span class="l">${esc(T3(...n))}</span><span class="v">${fmt(c[k])}</span><span class="p">${pct(c[k],tot)}</span><span class="t"><i style="width:${c[k]/mx*100}%;background:${cor}"></i></span></button>`).join('');
   const mk=F.mun?'':`<div class="cfk etk">
     <div><span>${T3('Municípios com pesquisa','Municipalities with exploration','Municipios con investigación')}</span><b>${fmt(mun(['pesq']))}</b><small>${T3('de','of','de')} ${fmt(nMun)} (${pct(mun(['pesq']),nMun)})</small></div>
-    <div><span>${T3('Municípios produtores','Producing municipalities','Municipios productores')}</span><b>${fmt(mun(['lav']))}</b><small>${T3('com título de lavra','with a mining title','con título de explotación')} (${pct(mun(['lav']),nMun)})</small></div>
+    <div><span>${T3('Municípios com título de lavra','Municipalities with mining titles','Municipios con título de explotación')}</span><b>${fmt(mun(['lav']))}</b><small>${T3('de','of','de')} ${fmt(nMun)} (${pct(mun(['lav']),nMun)})</small></div>
     <div><span>${T3('Municípios com áreas em disponibilidade','Municipalities with areas available','Municipios con áreas en disponibilidad')}</span><b>${fmt(mun(['disp']))}</b><small>${pct(mun(['disp']),nMun)} ${T3('dos municípios','of municipalities','de los municipios')}</small></div>
-    <div><span>${T3('Território de Goiás com título de lavra','Share of Goiás under mining titles','Territorio de Goiás con título de explotación')}</span><b>${(haLav/AREA_GO_HA*100).toLocaleString(LOC,{minimumFractionDigits:2,maximumFractionDigits:2})}%</b><small>${fmt(haLav)} ha ${T3('de','of','de')} 34 ${T3('milhões','million','millones')} ha</small></div></div>`;
+    <div><span>${T3('Soma das áreas com título de lavra','Sum of areas with mining titles','Suma de áreas con título de explotación')}</span><b>${fmt(haLav)} ha</b><small>${esc(areaKpiNota(haLav,semAreaLav))}</small></div></div>`;
   el.innerHTML=`<div class="etg"><div class="hb">${barras}</div>${mk}</div>
-   <p class="cfa">${T3('Agrupamento das fases do SIGMINE no mesmo critério da Plataforma P3M (SGB): pesquisa, expectativa de outorga de lavra (regime de concessão ou outros regimes: licenciamento, lavra garimpeira, registro de extração), título de lavra e disponibilidade. Os números de municípios contam cada processo em todos os municípios que ele toca.','SIGMINE phases grouped as in the P3M platform (SGB): exploration, awaiting a mining title (concession or other regimes: licence, small-scale mining, extraction registry), mining title and availability. Municipality counts include every municipality a right touches.','Fases del SIGMINE agrupadas con el mismo criterio de la Plataforma P3M (SGB): investigación, expectativa de título de explotación (régimen de concesión u otros regímenes: licenciamiento, minería artesanal, registro de extracción), título de explotación y disponibilidad. Los municipios cuentan cada proceso en todos los municipios que toca.')}</p>`}
+   <p class="cfa">${T3('Agrupamento das fases do SIGMINE no mesmo critério da Plataforma P3M (SGB): pesquisa, expectativa de outorga de lavra (regime de concessão ou outros regimes: licenciamento, lavra garimpeira, registro de extração), título de lavra e disponibilidade. Os municípios são contados onde há processos; título de lavra não comprova produção mineral. A soma das áreas pode incluir sobreposições e não é uma medida de cobertura territorial única.','SIGMINE phases grouped as in the P3M platform (SGB): exploration, awaiting a mining title (concession or other regimes: licence, small-scale mining, extraction registry), mining title and availability. Municipality counts include every municipality a right touches; a mining title is not proof of mineral production. Area sums may include overlaps and do not measure unique territorial coverage.','Fases del SIGMINE agrupadas con el mismo criterio de la Plataforma P3M (SGB): investigación, expectativa de título de explotación (régimen de concesión u otros regímenes: licenciamiento, minería artesanal, registro de extracción), título de explotación y disponibilidad. Se cuentan todos los municipios que toca cada proceso; un título de explotación no demuestra producción mineral. Las sumas de áreas pueden incluir superposiciones y no miden una cobertura territorial única.')}</p>`}
 
 // ================= títulos de lavra sem CFEM =================
 // Título de lavra = concessão de lavra, lavra garimpeira (PLG) ou licenciamento. Registro de extração fica de fora (uso em obra pública).
 // "Sem CFEM" = nenhum recolhimento com o número do processo nos 3 últimos anos completos da base da ANM.
-const FASES_TIT=new Set(['CONCESSÃO DE LAVRA','LAVRA GARIMPEIRA','LICENCIAMENTO']);
+const FASES_TIT=new Set(FASES_LAVRA.filter(f=>f!=='REGISTRO DE EXTRAÇÃO'));
 const ehTitulo=p=>FASES_TIT.has(p.fase);
 function scfAnos(){const {anoC}=cfemRef();return[anoC-2,anoC-1,anoC]}
 const scfJanela=()=>{const a=scfAnos();return a[0]+'–'+a[2]};

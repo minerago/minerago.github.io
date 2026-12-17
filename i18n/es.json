@@ -582,5 +582,7 @@
 "Medir distância e área": "Medir distancia y área",
 "Medir": "Medir",
 "Clique no mapa para marcar os pontos. Com 3 pontos ou mais, aparece também a área.": "Haga clic en el mapa para marcar los puntos. Con 3 puntos o más, aparece también el área.",
-"Limpar": "Limpiar"
+"Limpar": "Limpiar",
+"Soma das áreas por fase": "Suma de áreas por fase",
+"As áreas podem se sobrepor; não representam cobertura territorial única.": "Las áreas pueden superponerse; no representan una cobertura territorial única."
 }
