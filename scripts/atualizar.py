@@ -13,7 +13,7 @@ Uso:
 
 Dependencias: pip install shapely pyshp requests
 """
-import argparse, io, json, os, sys, zipfile, datetime as dt
+import argparse, io, json, os, sys, time, zipfile, datetime as dt
 from collections import defaultdict
 
 import requests
@@ -36,14 +36,24 @@ DIAS_HISTORICO = 90   # quanto tempo guardar no feed de novidades
 
 
 def baixar():
-    for url in [u for u in URLS if u]:
-        try:
-            print("Baixando", url)
-            r = requests.get(url, timeout=300, headers={"User-Agent": "MineraGO/1.0"})
-            r.raise_for_status()
-            return r.content
-        except Exception as e:
-            print("  falhou:", e)
+    urls = [u for u in URLS if u]
+    # A ANM pode responder com 504/503 ou interromper a conexão temporariamente.
+    # Tenta os dois endereços novamente sem alterar a base caso ambos falhem.
+    for rodada in range(2):
+        if rodada:
+            print("Nova tentativa em 15 segundos...", flush=True)
+            time.sleep(15)
+        for url in urls:
+            try:
+                print(f"Baixando (rodada {rodada + 1})", url, flush=True)
+                r = requests.get(url, timeout=300, headers={"User-Agent": "MineraGO/1.0"})
+                r.raise_for_status()
+                # Não tratar uma resposta HTML de erro como shapefile válido.
+                if not zipfile.is_zipfile(io.BytesIO(r.content)):
+                    raise ValueError("Resposta da ANM não é um arquivo ZIP válido.")
+                return r.content
+            except (requests.RequestException, ValueError) as e:
+                print("  falhou:", e, flush=True)
     sys.exit("Nao consegui baixar o SIGMINE de nenhum endereco.")
 
 
