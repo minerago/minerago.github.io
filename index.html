@@ -696,11 +696,17 @@ const pct=(a,b)=>b?(a/b*100).toLocaleString(LOC,{maximumFractionDigits:1})+'%':'
 function avisoBase(){
   const d=META&&(META.processado||META.atualizado);if(!d||META.exemplo)return;
   const dias=Math.floor((Date.now()-new Date(d+'T12:00:00Z'))/864e5);
+  const diasFonte=Math.floor((Date.now()-new Date((META.atualizado||d)+'T12:00:00Z'))/864e5);
   const el=$('#avisoBase');if(!el)return;
   if(dias>2){
     el.textContent=T3(`Atenção: a base não é atualizada há ${dias} dias. Confira a situação atual no Cadastro Mineiro da ANM.`,
       `Note: the data has not been updated for ${dias} days. Check the current status in ANM's Cadastro Mineiro.`,
       `Atención: la base no se actualiza desde hace ${dias} días. Verifique la situación actual en el Cadastro Mineiro de la ANM.`);
+    el.hidden=false;
+  }else if(diasFonte>4){
+    el.textContent=T3(`Atenção: o último arquivo disponível da ANM é de ${dataBR(META.atualizado||d)}. Confira a situação atual no Cadastro Mineiro.`,
+      `Note: the latest available ANM file is dated ${dataBR(META.atualizado||d)}. Check the current status in Cadastro Mineiro.`,
+      `Atención: el último archivo disponible de la ANM es del ${dataBR(META.atualizado||d)}. Consulte la situación actual en Cadastro Mineiro.`);
     el.hidden=false;
   }else el.hidden=true;
 }
@@ -1312,7 +1318,7 @@ function abrir(pid,voar){
 const RCAM={ucs:['Unidade de conservação','#2b9c25'],ti:['Terra indígena','#000088'],quil:['Território quilombola','#DD8452'],bloq:['Área de bloqueio (ANM)','#de9e66'],
   garimp:['Reserva garimpeira (ANM)','#4c0073'],assent:['Assentamento (INCRA)','#e69800'],agua:["Massa d'água (ANA)",'#4065eb'],cav:['Cavernas (ICMBio)','#0e0d0d'],sit:['Sítios arqueológicos (IPHAN)','#FF9F36']};
 let RESTR=null;
-const restricoesValidas=()=>RESTR&&RESTR.base===META.atualizado&&(!META.metodologia||RESTR.metodologia===META.metodologia);
+const restricoesValidas=()=>RESTR&&RESTR.base===META.atualizado&&(!META.metodologia||RESTR.metodologia===META.metodologia)&&(!META.assinatura||RESTR.assinatura===META.assinatura);
 const bonito=t=>t===t.toUpperCase()?t.toLowerCase().replace(/(^|[\s(\/-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).replace(/ (D[aeo]s?|E) /g,m=>m.toLowerCase()).replace(/\b(Apa|Rppn|Pa|Uhe|Pch|Ti|Rds)\b/g,m=>m.toUpperCase()):t;
 // sobreposição: hectares (do robô, ou estimados pelo % e a área do processo) e aviso de sobreposição pequena na borda
 const sobHa=(r,p)=>r[4]!=null?r[4]:(r[2]||0)*((p&&p.area)||0)/100;

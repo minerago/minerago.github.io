@@ -15,6 +15,7 @@ import json
 import os
 import subprocess
 import sys
+from pathlib import Path
 
 TITULO = "Robô com problema"
 DIAS_BASE_PARADA = 10  # a ANM costuma publicar o SIGMINE em dias úteis
@@ -32,6 +33,10 @@ def problemas():
     lista = []
     if os.environ.get("ROBO_RESULTADO", "success") != "success":
         lista.append("A atualização dos processos (SIGMINE) **falhou**: o site continua com a base anterior.")
+        if os.environ.get("RUNNER_TEMP"):
+            erro = Path(os.environ["RUNNER_TEMP"], "minerago_erro.txt")
+            if erro.is_file():
+                lista.append("Motivo da rejeição: " + erro.read_text(encoding="utf-8")[:1000])
     if os.environ.get("SALVAR_RESULTADO", "success") not in ("success", "skipped"):
         lista.append("O robô atualizou os dados mas **não conseguiu salvar** no repositório (git push).")
     try:

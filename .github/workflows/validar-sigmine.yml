@@ -7,6 +7,12 @@ on:
       - 'scripts/atualizar.py'
       - 'scripts/restricoes.py'
       - 'tests/test_processos.py'
+      - 'tests/test_seguranca.py'
+      - 'tests/test_indicadores.js'
+      - 'scripts/seguranca.py'
+      - 'scripts/alerta.py'
+      - 'scripts/cfem.py'
+      - 'scripts/sgb.py'
       - 'data/conferencias_cadastro.json'
       - 'index.html'
       - '.github/workflows/validar-sigmine.yml'
@@ -26,7 +32,9 @@ jobs:
           python-version: '3.12'
       - run: pip install shapely pyshp requests
       - name: Testes de regressão
-        run: python -m unittest discover -s tests -v
+        run: |
+          python -m unittest discover -s tests -v
+          node tests/test_indicadores.js
       - name: Conferir a base real sem publicar
         run: python scripts/atualizar.py --somente-processos
       - name: Mostrar diagnóstico

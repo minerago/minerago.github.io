@@ -68,8 +68,8 @@ def gerar():
     camadas = []
     for k, arq, dist in POLIGONOS:
         d = abrir(arq)
-        if not d:
-            continue
+        if not d or "features" not in d or "unidades" not in d:
+            raise ValueError(f"Camada de restrição ausente/inválida: {arq}")
         lista, geoms, idx = [], [], []
         for f in d["features"]:
             s = f["properties"]["s"]
@@ -85,8 +85,10 @@ def gerar():
         nomes[k] = lista
         camadas.append((k, dist, STRtree(geoms), geoms, idx))
 
-    cav = abrir("cavernas.json") or []
-    sit = abrir("sitios.json") or []
+    cav = abrir("cavernas.json")
+    sit = abrir("sitios.json")
+    if not isinstance(cav, list) or not isinstance(sit, list):
+        raise ValueError("Camadas de cavernas ou sítios ausentes/inválidas.")
     nomes["cav"] = ["Cavernas a até 250 m"]
     nomes["sit"] = ["Sítios arqueológicos no polígono"]
     cav_g = [km(Point(lo, la)) for la, lo, _ in cav]
@@ -130,6 +132,7 @@ def gerar():
             saida[p] = lst
     out = {"base": procs.get("meta", {}).get("atualizado", ""),
            "metodologia": procs.get("meta", {}).get("metodologia"),
+           "assinatura": procs.get("meta", {}).get("assinatura"),
            "n": nomes, "r": dict(sorted(saida.items()))}
     caminho = os.path.join(DADOS, "restricoes.json")
     json.dump(out, open(caminho, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

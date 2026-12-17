@@ -62,3 +62,11 @@ assert.equal(elementos['#legA'].hidden,true);
 assert.equal(elementos['#legA'].innerHTML,'');
 assert(html.includes('lista.filter(f=>temTituloLavra(f.properties))'),'perfis usam mesma classificação');
 console.log('OK:',base.length,'processos;',n,'títulos de lavra;',req.length,'requerimentos de licenciamento excluídos dos títulos.');
+
+// Uma restrição do mesmo dia, mas de outra versão, não pode parecer atual.
+vm.runInContext(trecho('const restricoesValidas=',';')+';',ctx);
+ctx.META={atualizado:'2026-12-16',metodologia:2,assinatura:'atual'};
+ctx.RESTR={base:'2026-12-16',metodologia:2,assinatura:'anterior'};
+assert.equal(run('restricoesValidas()'),false);
+ctx.RESTR.assinatura='atual';
+assert.equal(run('restricoesValidas()'),true);

@@ -13,14 +13,15 @@ Uso:
 
 Dependencias: pip install shapely pyshp requests
 """
-import argparse, io, json, os, sys, time, zipfile, datetime as dt
-from collections import defaultdict
+import argparse, hashlib, io, json, os, sys, time, zipfile, datetime as dt
+from pathlib import Path
 
 import requests
 import shapefile
 from shapely.geometry import shape, mapping
 from shapely.strtree import STRtree
 from processos import consolidar, mudanca_metodologica, METODOLOGIA
+from seguranca import BaseInsegura, ler_anterior, agrupar_validado, validar_consolidada, salvar_jsons, proteger_etapa
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DADOS = os.path.join(RAIZ, "data")
@@ -35,10 +36,11 @@ TOLERANCIA = 0.0003   # simplificacao em graus (~30 m), so para o mapa
 DIAS_HISTORICO = 90   # quanto tempo guardar no feed de novidades
 
 
-def baixar():
+def baixar(antigo):
     urls = [u for u in URLS if u]
     # A ANM pode responder com 504/503 ou interromper a conexão temporariamente.
     # Tenta os dois endereços novamente sem alterar a base caso ambos falhem.
+    falhas = []
     for rodada in range(2):
         if rodada:
             print("Nova tentativa em 15 segundos...", flush=True)
@@ -48,13 +50,14 @@ def baixar():
                 print(f"Baixando (rodada {rodada + 1})", url, flush=True)
                 r = requests.get(url, timeout=300, headers={"User-Agent": "MineraGO/1.0"})
                 r.raise_for_status()
-                # Não tratar uma resposta HTML de erro como shapefile válido.
-                if not zipfile.is_zipfile(io.BytesIO(r.content)):
-                    raise ValueError("Resposta da ANM não é um arquivo ZIP válido.")
-                return r.content
-            except (requests.RequestException, ValueError) as e:
-                print("  falhou:", e, flush=True)
-    sys.exit("Nao consegui baixar o SIGMINE de nenhum endereco.")
+                return validar_arquivo(r.content, antigo)
+            except Exception as e:
+                # O próximo endereço também é testado se o download abrir,
+                # mas contiver uma base incompleta ou anterior à publicada.
+                motivo = f"{type(e).__name__}: {e}"
+                falhas.append(motivo)
+                print("  rejeitado:", motivo, flush=True)
+    raise BaseInsegura("Nenhum endereço forneceu base válida. " + " | ".join(falhas[-2:]))
 
 
 DATA_ARQUIVO = None
@@ -62,24 +65,55 @@ DATA_ARQUIVO = None
 
 def ler_shapefile(zbytes):
     global DATA_ARQUIVO
-    z = zipfile.ZipFile(io.BytesIO(zbytes))
-    y, m, d = max(i.date_time for i in z.infolist())[:3]
-    DATA_ARQUIVO = f"{y:04d}-{m:02d}-{d:02d}"
-    nomes = {os.path.splitext(n)[1].lower(): n for n in z.namelist()}
-    shp, dbf = io.BytesIO(z.read(nomes[".shp"])), io.BytesIO(z.read(nomes[".dbf"]))
-    shx = io.BytesIO(z.read(nomes[".shx"])) if ".shx" in nomes else None
-    cpg = z.read(nomes[".cpg"]).decode().strip() if ".cpg" in nomes else "latin1"
-    for enc in (cpg, "utf-8", "latin1"):
+    DATA_ARQUIVO = None
+    if len(zbytes) > 256 * 1024**2:
+        raise BaseInsegura("ZIP muito maior que o esperado para Goiás.")
+    if not zipfile.is_zipfile(io.BytesIO(zbytes)):
+        raise BaseInsegura("Resposta não é um ZIP válido.")
+    with zipfile.ZipFile(io.BytesIO(zbytes)) as z:
+        if sum(i.file_size for i in z.infolist()) > 512 * 1024**2:
+            raise BaseInsegura("Conteúdo descompactado excede o limite de segurança.")
+        nomes = {}
+        for info in z.infolist():
+            ext = os.path.splitext(info.filename)[1].lower()
+            if ext in (".shp", ".shx", ".dbf", ".cpg"):
+                if ext in nomes:
+                    raise BaseInsegura(f"ZIP contém mais de um arquivo {ext}.")
+                nomes[ext] = info
+        if not {".shp", ".shx", ".dbf"} <= nomes.keys():
+            raise BaseInsegura("ZIP incompleto: requer SHP, SHX e DBF.")
+        if len({os.path.splitext(nomes[e].filename)[0].lower() for e in (".shp", ".shx", ".dbf")}) != 1:
+            raise BaseInsegura("SHP, SHX e DBF não pertencem ao mesmo conjunto.")
+        if z.testzip() is not None:
+            raise BaseInsegura("ZIP com arquivo corrompido (CRC).")
+        data = max(nomes[e].date_time for e in (".shp", ".dbf"))[:3]
+        shp, dbf, shx = (io.BytesIO(z.read(nomes[e])) for e in (".shp", ".dbf", ".shx"))
+        cpg = z.read(nomes[".cpg"]).decode("utf-8-sig").strip() if ".cpg" in nomes else "latin1"
+    for enc in dict.fromkeys((cpg, "utf-8", "latin1")):
         try:
             sf = shapefile.Reader(shp=shp, dbf=dbf, shx=shx, encoding=enc)
             campos = [f[0].upper() for f in sf.fields[1:]]
+            obrigatorios = {"ANO", "FASE", "AREA_HA", "NOME", "SUBS", "USO", "ULT_EVENTO"}
+            if not obrigatorios <= set(campos) or not {"PROCESSO", "DSPROCESSO", "NUMERO"}.intersection(campos):
+                raise BaseInsegura("Campos essenciais do SIGMINE ausentes: " + ", ".join(sorted(obrigatorios-set(campos))))
+            if sf.shapeType not in (5, 15, 25):
+                raise BaseInsegura("Shapefile não contém polígonos.")
+            if not sf.numRecords or sf.numShapes != sf.numRecords:
+                raise BaseInsegura(f"Quantidade SHX/DBF inconsistente: {sf.numShapes} / {sf.numRecords}.")
             linhas = [(dict(zip(campos, rec.record)), rec.shape.__geo_interface__)
                       for rec in sf.iterShapeRecords()]
+            if len(linhas) != sf.numRecords:
+                raise BaseInsegura(f"Leitura incompleta: {len(linhas)} de {sf.numRecords} registros.")
+            DATA_ARQUIVO = dt.date(*data).isoformat()
             return linhas
-        except UnicodeDecodeError:
-            shp.seek(0); dbf.seek(0)
-            if shx: shx.seek(0)
-    sys.exit("Nao consegui ler o shapefile.")
+        except (UnicodeDecodeError, LookupError):
+            shp.seek(0); dbf.seek(0); shx.seek(0)
+    raise BaseInsegura("Não foi possível decodificar o shapefile.")
+
+
+def validar_arquivo(zbytes, antigo):
+    linhas = ler_shapefile(zbytes)
+    return linhas, agrupar_validado(linhas, DATA_ARQUIVO, antigo)
 
 
 def txt(v):
@@ -98,22 +132,15 @@ def main():
     ap.add_argument("--somente-processos", action="store_true",
                     help="gera processos e auditoria, sem executar etapas complementares")
     a = ap.parse_args()
-    zbytes = open(a.zip, "rb").read() if a.zip else baixar()
-    linhas = ler_shapefile(zbytes)
+    antigo = ler_anterior(DADOS)
+    linhas, grupos = validar_arquivo(Path(a.zip).read_bytes(), antigo) if a.zip else baixar(antigo)
     print(len(linhas), "poligonos lidos")
 
-    mun = json.load(open(os.path.join(DADOS, "municipios.json"), encoding="utf-8"))
+    mun = json.loads(Path(DADOS, "municipios.json").read_text(encoding="utf-8"))
     from shapely.validation import make_valid
     mgeo = [make_valid(shape(f["geometry"])) for f in mun["features"]]
     mnome = [f["properties"]["nome"] for f in mun["features"]]
     arvore = STRtree(mgeo)
-
-    grupos = defaultdict(list)
-    for props, geo in linhas:
-        if not geo or not geo.get("coordinates"):
-            continue
-        p = txt(props.get("DSPROCESSO")) or txt(props.get("PROCESSO")) or f'{txt(props.get("NUMERO"))}/{txt(props.get("ANO"))}'
-        grupos[p].append((props, shape(geo)))
 
     itens, auditoria = [], {}
     for p, partes in grupos.items():
@@ -163,17 +190,9 @@ def main():
 
     # ---- compara com a versao anterior ----
     hoje = dt.date.today().isoformat()
-    caminho = os.path.join(DADOS, "processos.json")
-    antes, metodologia_anterior = {}, None
-    if os.path.exists(caminho):
-        try:
-            velho = json.load(open(caminho, encoding="utf-8"))
-            metodologia_anterior = velho.get("meta", {}).get("metodologia")
-            if not velho.get("meta", {}).get("exemplo"):   # base de exemplo nao conta
-                for f in velho["features"]:
-                    antes[f["properties"]["p"]] = f["properties"]
-        except Exception:
-            pass
+    validar_consolidada(itens, grupos, antigo)
+    antes = {f["properties"]["p"]: f["properties"] for f in (antigo or {}).get("features", [])}
+    metodologia_anterior = (antigo or {}).get("meta", {}).get("metodologia")
     eventos = []
     if antes:
         agora = {f["properties"]["p"]: f["properties"] for f in itens}
@@ -193,7 +212,7 @@ def main():
                 eventos.append({"d": hoje, "t": "saiu", "p": p, "fase": v.get("fase"), "tit": v.get("tit"), "mun": (v.get("mun") or [])[:1], "sub": v.get("subs")})
 
     hpath = os.path.join(DADOS, "mudancas.json")
-    hist = json.load(open(hpath, encoding="utf-8")) if (os.path.exists(hpath) and antes) else []
+    hist = json.loads(Path(hpath).read_text(encoding="utf-8")) if (os.path.exists(hpath) and antes) else []
     limite = (dt.date.today() - dt.timedelta(days=DIAS_HISTORICO)).isoformat()
     # Uma nova execução no mesmo dia não apaga eventos reais de execuções anteriores.
     hist = [e for e in hist if e["d"] >= limite]
@@ -204,11 +223,12 @@ def main():
             hist.append(evento)
             vistos.add(chave)
     mudancas_hoje = sum(e["d"] == hoje for e in hist)
-    json.dump(hist, open(hpath, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
     meta = {"atualizado": DATA_ARQUIVO or hoje, "processado": hoje, "total": len(itens), "poligonos": len(linhas),
             "mudancas_hoje": mudancas_hoje, "fonte": "ANM - SIGMINE (dados abertos)",
-            "metodologia": METODOLOGIA}
+            "metodologia": METODOLOGIA,
+            "assinatura": hashlib.sha256(json.dumps(itens, ensure_ascii=False, separators=(",", ":"),
+                                                   sort_keys=True, allow_nan=False).encode()).hexdigest()}
     resumo_auditoria = {
         "base": meta["atualizado"], "metodologia": METODOLOGIA,
         "total_processos": len(itens), "processos_com_multiplos_registros_ou_alertas": len(auditoria),
@@ -217,13 +237,11 @@ def main():
         "areas_indeterminadas": sum(f["properties"]["area"] is None for f in itens),
         "processos": dict(sorted(auditoria.items())),
     }
-    json.dump(resumo_auditoria, open(os.path.join(DADOS, "auditoria_processos.json"), "w", encoding="utf-8"),
-              ensure_ascii=False, separators=(",", ":"))
     print("Auditoria:", resumo_auditoria["fases_mistas"], "fases mistas;",
           resumo_auditoria["disponibilidade_associada"], "disponibilidades separadas;",
           resumo_auditoria["areas_indeterminadas"], "áreas indeterminadas")
-    json.dump({"type": "FeatureCollection", "meta": meta, "features": itens},
-              open(caminho, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    salvar_jsons(DADOS, {"mudancas.json": hist, "auditoria_processos.json": resumo_auditoria,
+                         "processos.json": {"type": "FeatureCollection", "meta": meta, "features": itens}})
     print(f"OK: {len(itens)} processos, {mudancas_hoje} mudancas hoje")
 
     if a.somente_processos:
@@ -241,14 +259,21 @@ def main():
         ("sgb", "sgb", "barragens, grupamentos, ocorrências e distritos auríferos (SGB/P3M)"),
     ):
         try:
-            __import__(modulo).gerar()
+            proteger_etapa(DADOS, nome, __import__(modulo).gerar)
             etapas[nome] = "ok"
         except Exception as erro:
             print(f"Aviso: {descricao} não atualizado:", erro)
             etapas[nome] = f"erro: {type(erro).__name__}: {erro}"[:400]
     status = {"execucao": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-              "base_anm": meta["atualizado"], "total": len(itens), "etapas": etapas}
-    json.dump(status, open(os.path.join(DADOS, "status.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+              "base_anm": meta["atualizado"], "total": len(itens), "assinatura": meta["assinatura"], "etapas": etapas}
+    salvar_jsons(DADOS, {"status.json": status})
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as erro:
+        motivo = f"{type(erro).__name__}: {erro}"[:1000]
+        print("ATUALIZAÇÃO NÃO PUBLICADA:", motivo, file=sys.stderr)
+        if os.environ.get("RUNNER_TEMP"):
+            Path(os.environ["RUNNER_TEMP"], "minerago_erro.txt").write_text(motivo, encoding="utf-8")
+        sys.exit(1)

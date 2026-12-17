@@ -156,9 +156,8 @@ def gerar(pasta=None):
         if hasattr(fonte, "close"):
             fonte.close()
 
-    if not anos_lidos and antigo:
-        print("cfem: nada novo; mantido o arquivo anterior")
-        return
+    if not anos_lidos:
+        raise RuntimeError("CFEM: nenhuma linha válida de Goiás; manter a versão anterior.")
 
     # junta: anos recalculados substituem os antigos
     def juntar(velho, novo, nivel):

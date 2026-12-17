@@ -8,6 +8,13 @@ on:
     branches: [main]
     paths:
       - 'scripts/atualizar.py'
+      - 'scripts/seguranca.py'
+      - 'scripts/alerta.py'
+      - 'scripts/cfem.py'
+      - 'scripts/sgb.py'
+      - 'tests/test_seguranca.py'
+      - 'tests/test_processos.py'
+      - 'tests/test_indicadores.js'
       - 'scripts/processos.py'
       - 'scripts/restricoes.py'
       - '.github/workflows/atualizar.yml'
@@ -30,6 +37,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install shapely pyshp requests
+      - name: Testes de segurança e regressão
+        run: |
+          python -m unittest discover -s tests -v
+          node tests/test_indicadores.js
       - name: Baixar e processar
         id: robo
         run: python scripts/atualizar.py

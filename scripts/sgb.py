@@ -129,17 +129,14 @@ def distritos():
 
 
 def gerar():
-    """Erros só contam quando o arquivo ainda não existe; senão o arquivo anterior é mantido."""
+    """Relata todas as falhas; o atualizador preserva as saídas da etapa."""
     falhas, msgs = [], []
     for nome, arq, fn in (("barragens", "barragens.json", barragens), ("grupamentos", "grupamentos.json", grupamentos),
                           ("ocorrências", "ocorrencias.json", ocorrencias), ("distritos auríferos", "distritos_au.json", distritos)):
         try:
             msgs.append(f"{nome}: {fn()}")
         except Exception as erro:
-            if os.path.exists(os.path.join(DADOS, arq)):
-                msgs.append(f"{nome}: mantido ({type(erro).__name__})")
-            else:
-                falhas.append(f"{nome}: {erro}")
+            falhas.append(f"{nome}: {erro}")
     print("SGB/P3M ->", "; ".join(msgs + falhas))
     if falhas:
         raise RuntimeError("; ".join(falhas))
