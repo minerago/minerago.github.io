@@ -1,0 +1,11 @@
+{
+  "fonte": "Cadastro Mineiro (ANM), consulta manual datada; não é uma sincronização automática",
+  "processos": {
+    "861.336/2004": {
+      "data": "2026-12-17",
+      "fase": "REQUERIMENTO DE LAVRA",
+      "area": 298.17,
+      "ativo": true
+    }
+  }
+}

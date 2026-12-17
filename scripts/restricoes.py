@@ -128,7 +128,9 @@ def gerar():
             lst.append(["sit", 0, nsit, None])
         if lst:
             saida[p] = lst
-    out = {"base": procs.get("meta", {}).get("atualizado", ""), "n": nomes, "r": dict(sorted(saida.items()))}
+    out = {"base": procs.get("meta", {}).get("atualizado", ""),
+           "metodologia": procs.get("meta", {}).get("metodologia"),
+           "n": nomes, "r": dict(sorted(saida.items()))}
     caminho = os.path.join(DADOS, "restricoes.json")
     json.dump(out, open(caminho, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"restricoes: {len(saida)} de {len(procs['features'])} processos com alguma sobreposição ou vizinhança")

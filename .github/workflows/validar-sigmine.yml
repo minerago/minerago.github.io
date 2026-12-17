@@ -1,0 +1,55 @@
+name: Validar consolidação SIGMINE
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/processos.py'
+      - 'scripts/atualizar.py'
+      - 'scripts/restricoes.py'
+      - 'tests/test_processos.py'
+      - 'data/conferencias_cadastro.json'
+      - 'index.html'
+      - '.github/workflows/validar-sigmine.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install shapely pyshp requests
+      - name: Testes de regressão
+        run: python -m unittest discover -s tests -v
+      - name: Conferir a base real sem publicar
+        run: python scripts/atualizar.py --somente-processos
+      - name: Mostrar diagnóstico
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          a = json.loads(Path('data/auditoria_processos.json').read_text())
+          print(json.dumps({k: v for k, v in a.items() if k != 'processos'}, ensure_ascii=False, indent=2))
+          p = a['processos'].get('861.336/2004')
+          if p:
+              print('861.336/2004:', json.dumps(p, ensure_ascii=False, indent=2))
+          base = json.loads(Path('data/processos.json').read_text())
+          f = next((f['properties'] for f in base['features'] if f['properties']['p'].replace('.', '') == '861336/2004'), None)
+          if f:
+              print('Resultado:', json.dumps({k: v for k, v in f.items() if k != 'disponibilidade'}, ensure_ascii=False, indent=2))
+              if f.get('disponibilidade'):
+                  print('Disponibilidade:', json.dumps({k: v for k, v in f['disponibilidade'].items() if k != 'geometry'}, ensure_ascii=False, indent=2))
+          else:
+              print('Processo 861.336/2004 não localizado nesta versão da base.')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: auditoria-sigmine
+          path: data/auditoria_processos.json
+          retention-days: 7

@@ -122,3 +122,11 @@ O site tem português, inglês e espanhol (botões PT | EN | ES no topo, ou `?la
 ## Fale conosco
 
 As mensagens dos botões "Fale conosco" e "Reportar erro" vão para o e-mail em `const CONTATO_EMAIL` no `index.html`.
+
+## Conferência de fase e área (metodologia 2)
+
+- Cada número de processo continua aparecendo uma única vez. Quando os registros espaciais contêm uma única fase conhecida além de disponibilidade (incluindo apto para disponibilidade), a poligonal dessa fase e suas áreas declaradas formam o registro principal. A disponibilidade associada fica separada na ficha, em contorno tracejado, **não** integra a área principal, os cruzamentos, as estatísticas nem o KML.
+- Fases incompatíveis sem uma fase única conhecida não são tratadas como uma fase administrativa: o registro fica marcado para conferir na ANM. Áreas não determináveis, sobreposições positivas (além da tolerância numérica) e duplicatas com áreas conflitantes ficam sem valor, não zero. Duplicatas geométricas exatas com o mesmo valor são contadas uma vez.
+- Fase, área e eventos do SIGMINE são informações espaciais da base diária, não confirmação jurídica ou atualização em tempo real do Cadastro Mineiro. Conferências manuais ficam em `data/conferencias_cadastro.json` com data própria e não sobrescrevem automaticamente a informação do SIGMINE.
+- `data/auditoria_processos.json`, gerado pelo robô, traz a quantidade de registros com fases mistas, disponibilidades separadas, áreas indeterminadas e os atributos originais dos registros com múltiplas partes ou alertas. A reclassificação decorrente da migração não é notificada como ato novo da ANM.
+- Testes de regressão: `python -m unittest discover -s tests -v`. Para uma conferência da base em uma cópia/branch de teste sem rodar as etapas complementares: `python scripts/atualizar.py --somente-processos` (ou `--zip GO.zip`). Os testes usam geometrias sintéticas e a diferença de 677,81 ha é um cenário ilustrativo, não confirmação de área de uma poligonal real.
