@@ -19,8 +19,8 @@ from collections import defaultdict
 import requests
 import shapefile
 from shapely.geometry import shape, mapping
-from shapely.ops import unary_union
 from shapely.strtree import STRtree
+from processos import consolidar, mudanca_metodologica, METODOLOGIA
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DADOS = os.path.join(RAIZ, "data")
@@ -85,6 +85,8 @@ def arred(c):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--zip", help="caminho de um GO.zip ja baixado")
+    ap.add_argument("--somente-processos", action="store_true",
+                    help="gera processos e auditoria, sem executar etapas complementares")
     a = ap.parse_args()
     zbytes = open(a.zip, "rb").read() if a.zip else baixar()
     linhas = ler_shapefile(zbytes)
@@ -103,10 +105,15 @@ def main():
         p = txt(props.get("DSPROCESSO")) or txt(props.get("PROCESSO")) or f'{txt(props.get("NUMERO"))}/{txt(props.get("ANO"))}'
         grupos[p].append((props, shape(geo)))
 
-    itens = []
+    itens, auditoria = [], {}
     for p, partes in grupos.items():
         props = partes[0][0]
-        geom = unary_union([g.buffer(0) if not g.is_valid else g for _, g in partes])
+        cns = consolidar(partes)
+        geom = cns["geometry"]
+        if geom.is_empty:
+            raise ValueError(f"Processo {p} sem geometria válida: mantenha a base anterior")
+        if cns["auditoria"] is not None:
+            auditoria[p] = cns["auditoria"]
         # municipios em ordem de maior area dentro do processo
         idx = arvore.query(geom)
         muns = sorted(
@@ -116,35 +123,42 @@ def main():
         if not muns:  # na divisa do estado: usa o municipio mais proximo
             muns = [mnome[arvore.nearest(geom)]]
         simp = geom.simplify(TOLERANCIA, preserve_topology=True)
-        fases = sorted({txt(pp.get("FASE")) for pp, _ in partes} - {""})
-        area = sum(float(pp.get("AREA_HA") or 0) for pp, _ in partes)
         c = geom.representative_point()
         itens.append({
             "type": "Feature",
             "properties": {
                 "p": p,
                 "ano": int(float(props.get("ANO") or 0)) or None,
-                "fase": fases[0] if len(fases) == 1 else " / ".join(fases),
-                "ev": txt(props.get("ULT_EVENTO")),
-                "tit": txt(props.get("NOME")),
-                "subs": txt(props.get("SUBS")),
-                "uso": txt(props.get("USO")),
-                "area": round(area, 2),
+                "fase": cns["fase"],
+                **cns["campos"],
+                "area": cns["area"],
                 "mun": muns,
                 "c": [round(c.x, 5), round(c.y, 5)],
-                "n": len(partes),
+                "n": cns["n"],
+                **({"fases_sigmine": cns["fases"]} if len(cns["fases"]) > 1 else {}),
+                **({"alertas_dados": cns["alertas"]} if cns["alertas"] else {}),
             },
             "geometry": {"type": mapping(simp)["type"], "coordinates": arred(mapping(simp)["coordinates"])},
         })
+        disp = cns["disponibilidade"]
+        if disp is not None:
+            gdisp = disp["geometry"].simplify(TOLERANCIA, preserve_topology=True)
+            itens[-1]["properties"]["disponibilidade"] = {
+                **{k: v for k, v in disp.items() if k != "geometry"},
+                "geometry": None if gdisp.is_empty else {
+                    "type": mapping(gdisp)["type"],
+                    "coordinates": arred(mapping(gdisp)["coordinates"])},
+            }
     itens.sort(key=lambda f: f["properties"]["p"])
 
     # ---- compara com a versao anterior ----
     hoje = dt.date.today().isoformat()
     caminho = os.path.join(DADOS, "processos.json")
-    antes = {}
+    antes, metodologia_anterior = {}, None
     if os.path.exists(caminho):
         try:
             velho = json.load(open(caminho, encoding="utf-8"))
+            metodologia_anterior = velho.get("meta", {}).get("metodologia")
             if not velho.get("meta", {}).get("exemplo"):   # base de exemplo nao conta
                 for f in velho["features"]:
                     antes[f["properties"]["p"]] = f["properties"]
@@ -157,6 +171,9 @@ def main():
             v = antes.get(p)
             if v is None:
                 eventos.append({"d": hoje, "t": "novo", "p": p, "fase": pr["fase"], "tit": pr["tit"], "mun": pr["mun"][:1], "sub": pr["subs"]})
+            elif mudanca_metodologica(v, pr, metodologia_anterior):
+                # O rótulo antigo unia fases: não foi um ato novo da ANM.
+                continue
             elif v.get("fase") != pr["fase"]:
                 eventos.append({"d": hoje, "t": "fase", "p": p, "de": v.get("fase"), "fase": pr["fase"], "tit": pr["tit"], "mun": pr["mun"][:1], "sub": pr["subs"]})
             elif v.get("ev") != pr["ev"]:
@@ -172,10 +189,27 @@ def main():
     json.dump(hist, open(hpath, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
     meta = {"atualizado": DATA_ARQUIVO or hoje, "processado": hoje, "total": len(itens), "poligonos": len(linhas),
-            "mudancas_hoje": len(eventos), "fonte": "ANM - SIGMINE (dados abertos)"}
+            "mudancas_hoje": len(eventos), "fonte": "ANM - SIGMINE (dados abertos)",
+            "metodologia": METODOLOGIA}
+    resumo_auditoria = {
+        "base": meta["atualizado"], "metodologia": METODOLOGIA,
+        "total_processos": len(itens), "processos_com_multiplos_registros_ou_alertas": len(auditoria),
+        "fases_mistas": sum(len(a["fases"]) > 1 for a in auditoria.values()),
+        "disponibilidade_associada": sum("disponibilidade_associada" in a["alertas"] for a in auditoria.values()),
+        "areas_indeterminadas": sum(f["properties"]["area"] is None for f in itens),
+        "processos": dict(sorted(auditoria.items())),
+    }
+    json.dump(resumo_auditoria, open(os.path.join(DADOS, "auditoria_processos.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, separators=(",", ":"))
+    print("Auditoria:", resumo_auditoria["fases_mistas"], "fases mistas;",
+          resumo_auditoria["disponibilidade_associada"], "disponibilidades separadas;",
+          resumo_auditoria["areas_indeterminadas"], "áreas indeterminadas")
     json.dump({"type": "FeatureCollection", "meta": meta, "features": itens},
               open(caminho, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"OK: {len(itens)} processos, {len(eventos)} mudancas hoje")
+
+    if a.somente_processos:
+        return
 
     # etapas extras: cada uma pode falhar sem impedir a atualização dos processos,
     # mas a falha fica registrada em data/status.json para o aviso do robô (scripts/alerta.py)
