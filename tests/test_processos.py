@@ -145,6 +145,14 @@ class ConsolidacaoTest(unittest.TestCase):
             audit=json.loads((d/"auditoria_processos.json").read_text())
             self.assertEqual(audit["fases_mistas"],1)
             self.assertEqual(audit["disponibilidade_associada"],1)
+            # A atualização repetida no mesmo dia não pode apagar novidades já registradas.
+            hoje = atualizar.dt.date.today().isoformat()
+            anterior = {"d": hoje, "t": "novo", "p": "861.336/2004", "fase": LAV}
+            (d/"mudancas.json").write_text(json.dumps([anterior]))
+            with patch.object(atualizar,"DADOS",pasta), patch.object(sys,"argv",["atualizar.py","--zip",str(zpath),"--somente-processos"]):
+                atualizar.main()
+            self.assertEqual(json.loads((d/"mudancas.json").read_text()), [anterior])
+            self.assertEqual(json.loads((d/"processos.json").read_text())["meta"]["mudancas_hoje"], 1)
 
 
 if __name__ == "__main__":

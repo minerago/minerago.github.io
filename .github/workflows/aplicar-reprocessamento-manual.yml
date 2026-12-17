@@ -1,0 +1,30 @@
+name: Aplicar reprocessamento manual GO
+on:
+  push:
+    branches: [reprocessar-go-20261216]
+    paths:
+      - '.manual-reprocessamento/**'
+      - '.github/workflows/aplicar-reprocessamento-manual.yml'
+permissions:
+  contents: write
+jobs:
+  aplicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Reconstruir e conferir a base reprocessada
+        run: python .manual-reprocessamento/aplicar.py
+      - name: Testar o importador
+        run: |
+          pip install shapely pyshp requests
+          python -m unittest discover -s tests -q
+      - name: Commit apenas dos dados validados
+        run: |
+          git config user.name "minera-go-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/processos.json data/auditoria_processos.json data/restricoes.json data/historico.json data/status.json
+          git commit -m "Publica base SIGMINE reprocessada de 16/12/2026"
+          git push origin HEAD:reprocessar-go-20261216
