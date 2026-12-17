@@ -195,11 +195,19 @@ def main():
     hpath = os.path.join(DADOS, "mudancas.json")
     hist = json.load(open(hpath, encoding="utf-8")) if (os.path.exists(hpath) and antes) else []
     limite = (dt.date.today() - dt.timedelta(days=DIAS_HISTORICO)).isoformat()
-    hist = [e for e in hist if e["d"] >= limite and e["d"] != hoje] + eventos
+    # Uma nova execução no mesmo dia não apaga eventos reais de execuções anteriores.
+    hist = [e for e in hist if e["d"] >= limite]
+    vistos = {json.dumps(e, sort_keys=True, ensure_ascii=False) for e in hist}
+    for evento in eventos:
+        chave = json.dumps(evento, sort_keys=True, ensure_ascii=False)
+        if chave not in vistos:
+            hist.append(evento)
+            vistos.add(chave)
+    mudancas_hoje = sum(e["d"] == hoje for e in hist)
     json.dump(hist, open(hpath, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
     meta = {"atualizado": DATA_ARQUIVO or hoje, "processado": hoje, "total": len(itens), "poligonos": len(linhas),
-            "mudancas_hoje": len(eventos), "fonte": "ANM - SIGMINE (dados abertos)",
+            "mudancas_hoje": mudancas_hoje, "fonte": "ANM - SIGMINE (dados abertos)",
             "metodologia": METODOLOGIA}
     resumo_auditoria = {
         "base": meta["atualizado"], "metodologia": METODOLOGIA,
@@ -216,7 +224,7 @@ def main():
           resumo_auditoria["areas_indeterminadas"], "áreas indeterminadas")
     json.dump({"type": "FeatureCollection", "meta": meta, "features": itens},
               open(caminho, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    print(f"OK: {len(itens)} processos, {len(eventos)} mudancas hoje")
+    print(f"OK: {len(itens)} processos, {mudancas_hoje} mudancas hoje")
 
     if a.somente_processos:
         return
