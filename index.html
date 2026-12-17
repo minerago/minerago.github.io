@@ -108,6 +108,7 @@ header,aside,#leg,.cp{zoom:var(--z)}
     <button data-v="perfis">Perfis</button>
     <button data-v="novidades">Novidades<span class="ct" id="ctNov" hidden></span></button>
     <button data-v="salvos">Salvos<span class="ct" id="ctSal" hidden></span></button>
+    <button id="bComparar">Comparar</button>
     <button data-v="remin">Remineralizadores</button>
     <button data-v="sobre">Sobre os dados</button>
   </nav>
@@ -222,7 +223,7 @@ body.impP *{-webkit-print-color-adjust:exact;print-color-adjust:exact}body.impP 
     <div class="chips" id="chips"></div>
    </div>
    <div class="bar0"><b id="nRes" role="status">Carregando base…</b><select id="fOrd" aria-label="Ordenar"><option value="rec">Recentes</option><option value="ant">Antigos</option><option value="area">Maior área</option><option value="num">Número</option></select></div>
-   <div class="acoes"><button class="btn" id="bXlsx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg>Baixar planilha (Excel)</button><button class="btn" id="bLinkF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>Copiar link desta consulta</button></div>
+   <div class="acoes"><button class="btn" id="bXlsx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg>Baixar planilha (Excel)</button><button class="btn" id="bGIS">Exportar mapa (GIS)</button><button class="btn" id="bLinkF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>Copiar link desta consulta</button></div>
    <div id="lista"></div>
    <div class="more"><button class="btn" id="mais" hidden>Mostrar mais</button></div>
    <footer class="pe"><img class="ass" src="img/govgo.png" width="250" height="149" alt="Governo de Goiás"><span>Superintendência de Gestão Estratégica do Setor Produtivo · Gerência de Desenvolvimento do Setor de Minas</span><span><a href="#" data-ir-aba="termos">Termos de uso e como citar</a> · <a href="#" data-ir-aba="sobre">Sobre os dados</a> · <a href="#" data-ir-aba="acess">Acessibilidade</a></span></footer>
@@ -245,8 +246,8 @@ body.impP *{-webkit-print-color-adjust:exact;print-color-adjust:exact}body.impP 
 
   <section class="view" id="v-salvos"><div class="pad">
    <h2>Salvos</h2>
-   <p class="sub">Ficam guardados neste aparelho. Quando um processo salvo muda de fase, ele aparece marcado aqui.</p>
-  </div><div id="sLista"></div></section>
+   <p class="sub">Guardados neste navegador. Ao abrir o site, veja alterações de fase, titular, evento e área desde a última conferência. Não são enviados e-mails.</p>
+  <div class="btns"><button class="btn" id="sExport">Exportar salvos</button><button class="btn" id="sImport">Importar salvos</button><input type="file" accept=".json,application/json" id="sFile" hidden></div></div><div id="sLista"></div></section>
 
   <section class="view" id="v-minas"><div class="pad">
    <h2>Minas</h2>
@@ -398,7 +399,7 @@ body.impP *{-webkit-print-color-adjust:exact;print-color-adjust:exact}body.impP 
   </div>
  </section>
 
-  <section class="view" id="v-sobre"><div class="pad prose pt">
+  <section class="view" id="v-sobre"><div class="pad" style="padding-bottom:0"><button class="btn" id="bFontesSobre">Datas das fontes</button></div><div class="pad prose pt">
    <h2>Sobre os dados</h2>
    <p class="sub">Fonte, atualização e limites do que o Minera GO mostra. Veja também os <a href="#" data-ir-aba="termos">Termos de uso e como citar</a>.</p>
    <div class="real" aria-label="Realização">
@@ -457,7 +458,7 @@ body.impP *{-webkit-print-color-adjust:exact;print-color-adjust:exact}body.impP 
  </section>
  </div>
  <div class="avisoBase" id="avisoBase" role="status" data-notr hidden></div>
- <div class="status" id="status">SIGMINE / ANM</div>
+ <div class="status"><span id="status">SIGMINE / ANM</span> · <button class="fonte-link" id="bFontes">Datas das fontes</button></div>
 
 <style>
 #ficha{position:absolute;inset:0;background:var(--bg);z-index:20;overflow-y:auto;padding:20px 22px;display:none}
@@ -495,7 +496,7 @@ body.impP *{-webkit-print-color-adjust:exact;print-color-adjust:exact}body.impP 
 .lh{display:flex;justify-content:space-between;width:100%;background:none;border:0;padding:6px 8px;min-height:36px;font-size:13px}
 #legL{}
 .leg{max-height:calc(100% - 150px);overflow-y:auto}
-.leg.fechada #legL,.leg.fechada #legA,.leg.fechada #legX{display:none}
+.leg.fechada{width:auto;min-width:110px}.leg.fechada #legL,.leg.fechada #legA,.leg.fechada #legX{display:none}
 #legA:not([hidden]){display:flex;align-items:flex-start;gap:8px;border-top:1px solid var(--line);margin-top:6px;padding:8px;font-size:12.5px;line-height:1.4}
 #legA i{flex:none;width:14px;height:14px;border:2px dashed #8b642d;border-radius:3px;background:#d7c29e26;margin-top:2px}
 #legX .sec{border-top:1px solid var(--line);margin-top:6px;padding:8px 8px 2px;font-size:12.5px}
@@ -581,7 +582,7 @@ body.imp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .coord{position:absolute;right:0;bottom:0;left:0;z-index:590;background:color-mix(in srgb,var(--bg) 88%,transparent);border-top:1px solid var(--line);font-size:12px;color:var(--mut);padding:3px 14px;display:flex;gap:16px;justify-content:space-between}
 .leaflet-bottom{bottom:22px}
 .cap{position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:600;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;display:none}
-@media(max-width:900px){body{overflow:auto;display:block}main{display:flex;flex-direction:column}#right{order:-1;height:58vh}aside{border:0}#scroll{overflow:visible}.leg{display:none}}
+@media(max-width:900px){body{overflow:auto;display:block}main{display:flex;flex-direction:column}#right{order:-1;height:58vh}aside{border:0}#scroll{overflow:visible}.leg{display:block;max-width:220px;left:8px;bottom:23px;max-height:50%}}
 </style>
 <section id="right">
  <div class="tabs" role="tablist">
@@ -589,7 +590,7 @@ body.imp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   <button role="tab" aria-selected="false" data-t="painel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Painel</button>
  </div>
  <div id="map" role="region" aria-label="Mapa dos processos"></div>
- <div class="leg" id="leg"></div>
+ <div class="leg fechada" id="leg"></div>
  <div class="cap" id="cap"></div>
  <div class="coord"><span id="xy">Passe o mouse no mapa</span><span id="cred">ANM · IBGE</span></div>
 
@@ -673,7 +674,27 @@ body.contraste #ficha .resumo{background:#000;border-color:#fff}
 <div id="impRod" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<style>
+.fonte-link{border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;padding:3px}
+.mgo-dialog{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:15px;padding:22px;width:min(940px,calc(100% - 28px));max-height:85dvh;overflow:auto;box-shadow:0 15px 70px #0005}.mgo-dialog::backdrop{background:#10292299}.mgo-dialog h2{font-size:23px;margin:0}.dlg-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.dlg-head button{flex-shrink:0}.mgo-dialog .tabela-scroll{overflow:auto}.mgo-dialog table{border-collapse:collapse;width:100%;font-size:13px;text-align:left}.mgo-dialog td,.mgo-dialog th{border-bottom:1px solid var(--line);padding:10px;vertical-align:top;overflow-wrap:anywhere}.mgo-dialog th{background:var(--soft)}.comp-table td{min-width:160px}.comp-table th:first-child{min-width:118px}.comp-form{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.comp-form input{flex:1;min-width:150px}.salvo-card{border-bottom:1px solid var(--line);padding-bottom:10px}.salvo-card>.btns,.salvo-alerta{margin:8px 22px}.salvo-alerta{background:var(--soft);border-left:3px solid #b47b36;padding:9px 12px;font-size:13px}.salvo-alerta ul{padding-left:18px;margin:5px 0}.mgo-dialog p{margin:10px 0}.mgo-dialog .tip{line-height:1.5}
+</style>
+<dialog class="mgo-dialog" id="dlgComp" aria-labelledby="compTitulo" data-notr>
+ <div class="dlg-head"><h2 id="compTitulo">Comparar processos</h2><button class="btn" data-fechar-dialog>Fechar ×</button></div>
+ <p class="sub">Compare até três processos da base publicada, lado a lado.</p>
+ <form class="comp-form" id="compForm"><input class="in" id="compNum" placeholder="Ex.: 861.336/2004" aria-label="Número do processo" required><button class="btn pri" type="submit">Adicionar</button></form>
+ <p id="compMsg" role="status"></p><div id="compTabela" class="tabela-scroll"></div>
+</dialog>
+<dialog class="mgo-dialog" id="dlgFontes" aria-labelledby="fontesTitulo" data-notr>
+ <div class="dlg-head"><h2 id="fontesTitulo">Atualização das fontes</h2><button class="btn" data-fechar-dialog>Fechar ×</button></div>
+ <p class="sub">As bases têm calendários diferentes. Data da publicação não significa que todos os registros foram atualizados nesse dia.</p><div id="fontesTabela" class="tabela-scroll"></div>
+</dialog>
+<dialog class="mgo-dialog" id="dlgGIS" aria-labelledby="gisTitulo" data-notr>
+ <div class="dlg-head"><h2 id="gisTitulo">Exportar processos para GIS</h2><button class="btn" data-fechar-dialog>Fechar ×</button></div>
+ <p id="gisQtd"></p><p class="tip">Poligonais simplificadas do mapa, não adequadas a demarcação oficial. A geometria de disponibilidade associada fica fora da camada principal; a área, quando conhecida, consta em atributo separado. Áreas indeterminadas ficam vazias.</p>
+ <div class="btns"><button class="btn pri" id="gisShp">Shapefile (.zip)</button><button class="btn" id="gisGeo">GeoJSON</button></div><p id="gisMsg" role="status"></p>
+</dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="js/ferramentas.js?v=3"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -812,10 +833,11 @@ function legenda(){
   const ent=[...c.entries()].sort((a,b)=>cap(a[0]).localeCompare(cap(b[0]),'pt',{sensitivity:'base'}));
   $('#legL').innerHTML=ent.map(([f,n])=>`<button class="li${F.fase===f?' on':''}${F.fase&&F.fase!==f?' off':''}" data-f="${esc(f)}"><i style="background:${cor(f)};border-color:${borda(f)}"></i><span>${esc(cap(f))}</span><em>${fmt(n)}</em></button>`).join('');
 }
-$('#leg').innerHTML='<button class="lh" id="legT" aria-expanded="true"><b>Legenda</b><span>−</span></button><div id="legL"></div><div id="legA" hidden></div><div id="legX"></div>';
+$('#leg').innerHTML='<button class="lh" id="legT" aria-expanded="false"><b>Legenda</b><span>+</span></button><div id="legL"></div><div id="legA" hidden></div><div id="legX"></div>';
 function legendaDisponibilidade(visivel){
   const el=$('#legA');
   el.hidden=!visivel;
+  if(visivel&&$('#leg').classList?.contains('fechada'))$('#legT').click();
   el.innerHTML=visivel?`<i aria-hidden="true"></i><span>${esc(T3('Disponibilidade associada (fora da área principal)','Associated availability (outside the main area)','Disponibilidad asociada (fuera del área principal)'))}</span>`:'';
 }
 function legExtra(){
@@ -1032,13 +1054,12 @@ const CIDADES=['Goiânia','Anápolis','Aparecida de Goiânia','Rio Verde','Catal
 
 /* ---------- carregar ---------- */
 async function carregar(){
-  const [p,m,go,h,rm,rd,rg,mn,cad]=await Promise.all([
+  const [p,m,go,h,rm,rg,mn,cad]=await Promise.all([
     fetch('data/processos.json').then(r=>r.json()),
     fetch('data/municipios.json').then(r=>r.json()),
     fetch('data/goias.json').then(r=>r.json()),
     fetch('data/mudancas.json').then(r=>r.ok?r.json():[]).catch(()=>[]),
     fetch('data/remineralizadores.json').then(r=>r.json()),
-    fetch('data/rodovias.json').then(r=>r.json()),
     fetch('data/regioes.json').then(r=>r.json()),
     fetch('data/minas.json').then(r=>r.json()),
     fetch('data/conferencias_cadastro.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]);
@@ -1054,8 +1075,8 @@ async function carregar(){
   m.features.forEach(f=>{const pr=f.properties;if(CIDADES.includes(pr.nome))rot(pr.c[0],pr.c[1],pr.nome,pr.nome==='Goiânia'?'big':'')});
   REGL=L.geoJSON(rg,{pane:'reg',interactive:false,style:f=>({color:'#ffffff',weight:1.6,fillColor:REGCOR[f.properties.nome]||'#ccc',fillOpacity:.85})}).addTo(REGG);
   rg.features.forEach(f=>L.marker(f.properties.c,{pane:'lbl',interactive:false,icon:L.divIcon({className:'lbl reg',html:esc(f.properties.nome),iconSize:null})}).addTo(REGG));
-  RODL=L.geoJSON(rd,{pane:'rod',renderer:L.svg({pane:'rod'}),style:f=>({color:rodCor(f.properties),weight:f.properties.sit==='DUP'?3.2:2,opacity:.95}),
-    onEachFeature:(f,l)=>{const q=f.properties;l.bindTooltip(()=>esc(`GO-${q.go}${q.fed?' / '+q.fed:''} · ${SIT[q.sit]||q.sit} · ${q.jur}`)+'<br>'+esc(`${q.ini} → ${q.fim} (km ${q.km[0]}–${q.km[1]})`),{sticky:true})}});
+  RODL=L.layerGroup();CARGA.set(RODL,umaVez(async()=>{const rd=await json('data/rodovias.json');L.geoJSON(rd,{pane:'rod',renderer:L.svg({pane:'rod'}),style:f=>({color:rodCor(f.properties),weight:f.properties.sit==='DUP'?3.2:2,opacity:.95}),
+    onEachFeature:(f,l)=>{const q=f.properties;l.bindTooltip(()=>esc(`GO-${q.go}${q.fed?' / '+q.fed:''} · ${SIT[q.sit]||q.sit} · ${q.jur}`)+'<br>'+esc(`${q.ini} → ${q.fim} (km ${q.km[0]}–${q.km[1]})`),{sticky:true})}}).addTo(RODL)}));
   REMS=rm.features;
   REMS.forEach(f=>{const q=f.properties;if(q.proc_anm)REMPROC[q.proc_anm]=f;
     f._m=L.marker([f.geometry.coordinates[1],f.geometry.coordinates[0]],{pane:'rem',icon:pin(q.nome_curto),title:q.empresa}).on('click',()=>{cliqueCamada=Date.now();abrirRem(q.id)}).addTo(REMG)});
@@ -1074,7 +1095,7 @@ async function carregar(){
   $('#nMun').insertAdjacentHTML('beforeend',nomes.map(n=>`<option>${esc(n)}</option>`).join(''));
   if(!lerConsultaURL()){try{Object.assign(F,JSON.parse(localStorage.getItem('minerago:f2')||'{}'))}catch(e){}}
   ['q','a1','a2','ord'].forEach(k=>{const el=$(ids[k]);if(el)el.value=F[k]||''});$('#fOrd').value=F.ord||'rec';
-  aplicar(!!(AREA||F.mun||F.reg));if(F.scf)carregarCfem().then(()=>aplicar(false)).catch(()=>{F.scf='';aplicar(false)});contaSalvos();novidades();montarPerfis();rota();
+  aplicar(!!(AREA||F.mun||F.reg));if(F.scf)carregarCfem().then(()=>aplicar(false)).catch(()=>{F.scf='';aplicar(false)});guardar();novidades();montarPerfis();rota();
   try{if(!localStorage.getItem('mgo-tour')&&!location.hash&&!location.search&&!emFrame)setTimeout(tourIniciar,900)}catch(e){}
 }
 
@@ -1259,7 +1280,7 @@ function abrir(pid,voar){
   if(dispVisivel)selLayer.addLayer(L.geoJSON(p.disponibilidade.geometry,{style:{color:'#8b642d',weight:2.5,dashArray:'6 5',fillColor:'#d7c29e',fillOpacity:.15},interactive:false}));
   legendaDisponibilidade(dispVisivel);
   if(voar)map.fitBounds(selLayer.getBounds(),{padding:[60,60],maxZoom:14});
-  const ev=HIST.filter(e=>e.p===p.p).slice(-6).reverse();
+  const ev=HIST.filter(e=>e.p===p.p).slice().reverse();
   const [lon,lat]=p.c;
   $('#ficha').innerHTML=`
    <button class="btn" id="fechar">‹ Voltar</button>
@@ -1283,10 +1304,10 @@ function abrir(pid,voar){
    <div class="cfx" id="licF" data-notr></div>
    ${(MINAPROC[p.p]||[]).length?`<div class="box" style="background:#fde3de;border-color:#f3b8ad">Processo citado na mina declarada (RAL 2025): ${MINAPROC[p.p].map(m=>`<button data-mina="${m.properties.id}">${esc(m.properties.nome)}</button>`).join(', ')}</div>`:''}
    ${REMPROC[p.p]?`<div class="box">Área citada como referência do remineralizador <b>${esc(REMPROC[p.p].properties.empresa)}</b>, registrado no MAPA. <button data-rem="${REMPROC[p.p].properties.id}">Ver remineralizador</button></div>`:''}
-   ${ev.length?`<h3 style="font-size:15px">Mudanças registradas</h3>${ev.map(e=>`<div class="hist"><b>${dataBR(e.d)}</b> · ${esc(rotulo(e))}</div>`).join('')}`:''}
+   ${ev.length?`<details><summary>Histórico recente no MineraGO (${ev.length})</summary><p class="tip">Mudanças detectadas na base; não é o histórico completo da ANM.</p>${ev.map(e=>`<div class="hist"><b>${dataBR(e.d)}</b> · ${esc(rotulo(e))}</div>`).join('')}</details>`:''}
    <div class="btns">
     <button class="btn pri" id="bSalvar">${salvos[p.p]?'★ Salvo':'☆ Salvar'}</button>
-    <button class="btn" id="bTit">Ver todos deste titular</button>
+    <button class="btn" id="bCompAdd">Comparar processo</button><button class="btn" id="bGISFicha">Exportar GIS</button><button class="btn" id="bTit">Ver todos deste titular</button>
    </div>
    <div class="btns">
     <button class="btn" id="bCopiar">Copiar número</button>
@@ -1297,7 +1318,7 @@ function abrir(pid,voar){
     ${SEM_DL?'':'<button class="btn" id="bBaixar">Baixar KML</button>'}
    </div>
    <div class="btns">
-    <a class="btn" href="https://www.gov.br/anm/pt-br/assuntos/exploracao-mineral/consulta-de-processos" target="_blank" rel="noopener">Consultar na ANM ↗</a>
+    <a class="btn" id="bHistANM" href="https://www.gov.br/anm/pt-br/acesso-a-informacao/processos/consulta-a-processos/cadastro-mineiro" target="_blank" rel="noopener">Histórico oficial (Cadastro Mineiro) ↗</a><a class="btn" href="https://www.gov.br/anm/pt-br/assuntos/exploracao-mineral/consulta-de-processos/capa/" target="_blank" rel="noopener">Documentos e SEI ↗</a>
     <a class="btn" href="https://www.google.com/maps?q=${lat},${lon}" target="_blank" rel="noopener">Google Maps ↗</a>
    </div>
    <p style="color:var(--mut);font-size:13px;margin-top:16px">Dados do SIGMINE de ${dataBR(META.atualizado)}. Confira a situação atual no Cadastro Mineiro da ANM.</p>`;
@@ -1305,7 +1326,8 @@ function abrir(pid,voar){
   if(innerWidth<=900)scrollTo(0,0);
   $('#fechar').onclick=fechar;restricoesFicha(p.p);cfemFicha(p.p);licFicha(p.p);resumoFicha(p);
   {const h=$('#ficha h2');h.tabIndex=-1;if(eraSalvar)$('#bSalvar').focus();else if(!dentroFicha||true)h.focus({preventScroll:true})}
-  $('#bSalvar').onclick=()=>{if(salvos[p.p])delete salvos[p.p];else salvos[p.p]={fase:p.fase,em:new Date().toLocaleDateString(LOC)};guardar();abrir(p.p)};
+  $('#bSalvar').onclick=()=>{if(salvos[p.p])delete salvos[p.p];else salvos[p.p]={...MineraFerramentas.snapshot(p),em:new Date().toLocaleDateString(LOC)};guardar();abrir(p.p)};
+  $('#bCompAdd').onclick=()=>adicionarComparacao(p.p,true);$('#bGISFicha').onclick=()=>abrirGIS([f]);$('#bHistANM').onclick=()=>copiar(p.p);
   $('#bTit').onclick=()=>{fechar();aba('explorar');F.tit=p.tit;aplicar(true)};
   $('#bCopiar').onclick=()=>copiar(p.p);
   $('#bKml').onclick=()=>copiar(kml(f));
@@ -1506,14 +1528,24 @@ $('#nMun').onchange=novidades;
 
 /* ---------- salvos ---------- */
 function contaSalvos(){
-  const ks=Object.keys(salvos);$('#ctSal').hidden=!ks.length;$('#ctSal').textContent=ks.length;
-  $('#sLista').innerHTML=ks.length?ks.map(k=>{const f=achar(k),s=salvos[k];
-    if(!f)return`<div class="item"><span class="n">${esc(k)}</span><span class="t">Não está mais na base ativa do SIGMINE</span></div>`;
-    const p=f.properties,mud=s.fase&&s.fase!==p.fase;
-    return item(p,mud?`<span class="tags" style="color:#b4532f;font-weight:600">Mudou de fase desde que você salvou (era ${esc(cap(s.fase))})</span>`:'');
-  }).join(''):'<div class="empty">Abra um processo e toque em “Salvar” para acompanhar aqui.</div>';
+ if(!TODOS.length)return;
+ const ks=Object.keys(salvos),mud=ks.filter(k=>mudSalvo(k).length).length;
+ $('#ctSal').hidden=!mud;$('#ctSal').textContent=mud;
+ $('#sLista').innerHTML=ks.length?ks.map(k=>{const f=achar(k),m=mudSalvo(k);
+   return `<div class="salvo-card">${f?item(f.properties):`<div class="item"><span class="n">${esc(k)}</span><span class="t">Não localizado na base publicada</span></div>`}
+   ${m.length?`<div class="salvo-alerta"><b>Alterações para conferir</b><ul>${m.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+   <div class="btns">${m.length?`<button class="btn" data-sv-ok="${esc(k)}">Marcar como conferido</button>`:''}<button class="btn" data-sv-rm="${esc(k)}">Remover</button>${f?`<button class="btn" data-sv-comp="${esc(k)}">Comparar</button>`:''}</div></div>`;
+ }).join(''):'<div class="empty">Abra um processo e toque em “Salvar” para acompanhar aqui.</div>';
 }
-
+function mudSalvo(k){
+ const f=achar(k),s=salvos[k];if(!s)return [];
+ if(!f)return s.ausente?[]:MineraFerramentas.mudancas(s,null);
+ if(s.ausente)return ['Processo voltou a ser localizado na base publicada'];
+ const atual=MineraFerramentas.snapshot(f.properties);
+ // salvos de versões anteriores tinham somente a fase; completar a referência sem gerar falsos alertas.
+ for(const [key,val] of Object.entries(atual))if(!Object.hasOwn(s,key))s[key]=val;
+ return MineraFerramentas.mudancas(s,f.properties);
+}
 /* ---------- abas e link direto ---------- */
 function aba(v){
   if($('#ficha').classList.contains('on'))fechar();
@@ -2347,7 +2379,7 @@ if(LANG!=='pt'){document.documentElement.style.opacity='0';setTimeout(()=>docume
   document.addEventListener('keydown',e=>{if(!(e.altKey||(e.ctrlKey&&e.metaKey)))return;const n={Digit1:'conteudo',Digit2:'menu',Digit3:'busca',Digit4:'mapa'}[e.code];
     if(!n)return;e.preventDefault();e.stopPropagation();ir[n]()},true);
   // Esc fecha o painel de camadas e as janelas do mapa
-  document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;
+  document.addEventListener('keydown',e=>{if(e.key!=='Escape'||document.querySelector('dialog[open]'))return;
     const p=$('#cpp');if(p&&!p.hidden){p.hidden=true;$('#cpb').setAttribute('aria-expanded',false);$('#cpb').focus();return}
     const ap=$('#abp');if(ap&&!ap.hidden){ap.hidden=true;$('#abb').setAttribute('aria-expanded',false);$('#abb').focus();return}
     if(map._popup&&map.hasLayer(map._popup))map.closePopup()});
@@ -2358,6 +2390,68 @@ if(LANG!=='pt'){document.documentElement.style.opacity='0';setTimeout(()=>docume
     sc.onload=()=>{try{new window.VLibras.Widget('https://vlibras.gov.br/app');if(document.readyState==='complete')window.dispatchEvent(new Event('load'))}catch(e){}};
     sc.onerror=()=>d.remove();document.head.appendChild(sc)}
 })();
+
+// Ferramentas de consulta e exportação (etapa 3).
+document.querySelectorAll('[data-fechar-dialog]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+function baixarArquivo(nome,blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),15000)}
+$('#sLista').addEventListener('click',e=>{
+ const b=e.target.closest('[data-sv-ok],[data-sv-rm],[data-sv-comp]');if(!b)return;
+ if(b.dataset.svRm){delete salvos[b.dataset.svRm];guardar()}
+ if(b.dataset.svOk){const k=b.dataset.svOk,f=achar(k);salvos[k]={...(f?MineraFerramentas.snapshot(f.properties):{ausente:true}),em:salvos[k].em};guardar()}
+ if(b.dataset.svComp)adicionarComparacao(b.dataset.svComp,true);
+});
+$('#sExport').onclick=()=>baixarArquivo('minerago-salvos.json',new Blob([JSON.stringify({versao:1,salvos},null,2)],{type:'application/json'}));
+$('#sImport').onclick=()=>$('#sFile').click();
+$('#sFile').onchange=async()=>{
+ const el=$('#sFile'),file=el.files[0];if(!file)return;
+ try{if(file.size>5e6)throw Error();const d=JSON.parse(await file.text());if(d.versao!==1||!d.salvos||typeof d.salvos!=='object'||Array.isArray(d.salvos))throw Error();
+ const entries=Object.entries(d.salvos);if(entries.some(([k,v])=>!/^\d{3}\.\d{3}\/\d{4}$/.test(k)||!v||typeof v!=='object'||Array.isArray(v)))throw Error();
+ let n=0;for(const [k,v] of entries){if(salvos[k])continue;const x={};for(const i of ['fase','tit','ev','area','disp','em','ausente'])if(Object.hasOwn(v,i)&&(v[i]===null||['string','number','boolean'].includes(typeof v[i])))x[i]=v[i];salvos[k]=x;n++}guardar();aviso(n+' processos importados');
+ }catch(e){aviso('Arquivo de salvos inválido')}finally{el.value=''}
+};
+let comparados=[],compSeq=0;
+try{const v=JSON.parse(localStorage.getItem('minerago:comparar')||'[]');if(Array.isArray(v))comparados=[...new Set(v.filter(x=>typeof x==='string'&&/^\d{3}\.\d{3}\/\d{4}$/.test(x)))].slice(0,3)}catch(e){}
+function salvarComp(){try{localStorage.setItem('minerago:comparar',JSON.stringify(comparados))}catch(e){};$('#bComparar').textContent='Comparar'+(comparados.length?' ('+comparados.length+')':'')}
+function abrirComp(){const d=$('#dlgComp');if(!d.open)d.showModal();renderComp()}
+function adicionarComparacao(pid,abrirJanela){
+ const f=achar(pid);if(!f){$('#compMsg').textContent=TODOS.length?'Processo não encontrado na base.':'Aguarde o carregamento da base.';return}
+ const n=f.properties.p;
+ if(!comparados.includes(n)){if(comparados.length>=3){if(abrirJanela)abrirComp();$('#compMsg').textContent='Remova um processo antes de adicionar outro.';return}comparados.push(n);salvarComp()}
+ $('#compMsg').textContent='';if(abrirJanela)abrirComp();else renderComp();
+}
+$('#bComparar').onclick=abrirComp;salvarComp();
+$('#compForm').onsubmit=e=>{e.preventDefault();adicionarComparacao($('#compNum').value.trim(),false);if(!$('#compMsg').textContent)$('#compNum').value=''};
+function tabelaComp(){
+ const val=x=>esc(x??'Não informado'),ps=comparados.map(k=>achar(k)?.properties),row=(label,fn)=>'<tr><th scope="row">'+esc(label)+'</th>'+ps.map(p=>'<td>'+ (p?val(fn(p)):'Não localizado na base')+'</td>').join('')+'</tr>';
+ const rows=[['Titular',p=>p.tit],['Fase SIGMINE',p=>cap(p.fase)],['Substância',p=>cap(p.subs)],['Área SIGMINE',p=>areaTexto(p)],['Disponibilidade associada',p=>p.disponibilidade?areaTexto(p.disponibilidade):'Sem registro associado'],['Municípios',p=>p.mun.join(', ')],['Último evento',p=>p.ev],['Alertas dos dados',p=>(p.alertas_dados||[]).join('; ')||'Sem alerta de consolidação'],['CFEM por número de processo',p=>CFEM? (CFEM.proc[p.p]?fmtR(Object.values(CFEM.proc[p.p]).reduce((a,b)=>a+b,0))+' desde '+CFEM.meta.ano_detalhe:'Sem registro na base consultada'):'Não disponível'],['Licenças SEMAD vinculadas pelo número',p=>LIC?(LIC.porProc[p.p]||[]).length+' registro(s); ausência não comprova inexistência':'Não disponível'],['Restrições e vizinhança',p=>restricoesValidas()?textoRestr(p.p)||'Sem cruzamento registrado':'Não disponível nesta versão']];
+ $('#compTabela').innerHTML=comparados.length?'<table class="comp-table"><thead><tr><th scope="col">Informação</th>'+comparados.map(k=>'<th scope="col">'+esc(k)+'<div class="btns"><button class="btn" data-c-open="'+esc(k)+'">Ficha</button><button class="btn" data-c-remove="'+esc(k)+'">Remover</button></div></th>').join('')+'</tr></thead><tbody>'+rows.map(([l,f])=>row(l,f)).join('')+'</tbody></table>':'<p class="tip">Adicione números de processos ou use o botão Comparar na ficha.</p>';
+}
+function renderComp(){const seq=++compSeq;tabelaComp();if(!comparados.length)return;Promise.allSettled([carregarCfem(),carregarLic(),RESTR?Promise.resolve():json('data/restricoes.json').then(d=>RESTR=d)]).then(()=>{if(seq===compSeq&&$('#dlgComp').open)tabelaComp()})}
+$('#compTabela').onclick=e=>{const b=e.target.closest('[data-c-remove],[data-c-open]');if(!b)return;if(b.dataset.cRemove){comparados=comparados.filter(x=>x!==b.dataset.cRemove);salvarComp();$('#compMsg').textContent='';renderComp()}else if(achar(b.dataset.cOpen)){$('#dlgComp').close();abrir(b.dataset.cOpen,true)}};
+$('#bFontes').onclick=async()=>{
+ $('#dlgFontes').showModal();const el=$('#fontesTabela');el.textContent='Carregando datas…';
+ const [st,cf,li,rr]=await Promise.all([json('data/status.json'),carregarCfem(),carregarLic(),json('data/restricoes.json')].map(p=>p.catch(()=>null)));
+ const d=x=>x?dataBR(x):'Não informada',mm=x=>x?x.slice(5,7)+'/'+x.slice(0,4):'Não informada',lm=li?.meta,cm=cf?.meta;
+ const m=lm?.meses?.slice().sort()||[],falt=[];if(m.length){let [y,n]=m[0].split('-').map(Number);while(y*100+n<=+m.at(-1).replace('-','')){let k=y+'-'+String(n).padStart(2,'0');if(!m.includes(k))falt.push(mm(k));if(++n===13){n=1;y++}}}
+ const rows=[['SIGMINE / ANM',d(META.atualizado),'Processado em '+d(META.processado)],['CFEM / ANM',cm?.base||'Não informada',cm?'Último mês completo: '+mm(cm.completo_ate)+'; processado em '+d(cm.processado):'Não foi possível consultar'],['Licenças / SEMAD',m.length?mm(m.at(-1)):'Não informada',lm?'Processado em '+d(lm.atualizado)+(falt.length?'; meses ausentes: '+falt.join(', '):''):'Não foi possível consultar'],['Restrições geográficas',d(rr?.base),rr?.base===META.atualizado&&(!META.metodologia||rr.metodologia===META.metodologia)&&(!META.assinatura||rr.assinatura===META.assinatura)?'Base SIGMINE usada no cruzamento; datas das camadas variam':'Não corresponde à base atual ou não disponível'],['Minas declaradas / RAL','Ano-base 2025','Não indica produção atual'],['Remineralizadores / MAPA','Data de referência não informada','Cadastro de estabelecimentos'],['Rodovias / GOINFRA','10/2026','Camada cartográfica'],['Geologia / SGB','2008 e 2020','Anos dos mapas geológicos'],['Demais camadas','Datas variáveis','Consulte Sobre os dados e o órgão de origem']];
+ const publicado=st?.execucao?new Date(st.execucao).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):'Não informado';
+ el.innerHTML='<p><b>Última execução registrada na base:</b> '+esc(publicado)+'</p><p class="tip">Não indica tentativa mais recente do robô. Em caso de falha, a última base válida é preservada.</p><table><thead><tr><th>Fonte</th><th>Referência</th><th>Observação</th></tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table><p><a href="https://github.com/minerago/minerago.github.io/actions" target="_blank" rel="noopener">Acompanhar execuções do robô no GitHub ↗</a></p>';
+};
+if($('#bFontesSobre'))$('#bFontesSobre').onclick=()=>$('#bFontes').click();
+let gisFs=[];
+function abrirGIS(fs){if(!fs.length){aviso('Nenhum processo para exportar');return}gisFs=fs.slice();$('#gisQtd').textContent=fmt(fs.length)+' processo(s) · Base SIGMINE de '+dataBR(META.atualizado);$('#gisMsg').textContent='';$('#dlgGIS').showModal()}
+$('#bGIS').onclick=()=>abrirGIS(res);
+async function exportarGIS(shp){
+ const fs=gisFs.slice(),b1=$('#gisShp'),b2=$('#gisGeo'),msg=$('#gisMsg');b1.disabled=b2.disabled=true;msg.textContent='Preparando arquivo…';
+ try{await new Promise(r=>setTimeout(r,35));const f=MineraFerramentas.features(fs,META.atualizado),nome='minerago-'+(fs.length===1?fs[0].properties._d:'processos')+'-'+META.atualizado;
+ if(shp){const JSZip=await carregarJS('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js','JSZip'),z=new JSZip(),dados=MineraFerramentas.shape(f);for(const [ext,v] of Object.entries(dados))z.file(nome+'.'+ext,v);
+ z.file('LEIA-ME.txt','MineraGO | ANM/SIGMINE | Base '+META.atualizado+'\n'+fs.length+' processos. SIRGAS 2000 (EPSG:4674), 2D. Geometrias simplificadas para visualização, não para demarcação oficial. Disponibilidade associada excluída da geometria principal (DISP_HA em atributo). Área indeterminada: campo vazio. Textos do Shapefile limitados ao tamanho dos campos DBF; GeoJSON preserva os textos completos. Confira Cadastro Mineiro e fontes oficiais.');
+ baixarArquivo(nome+'.zip',await z.generateAsync({type:'blob',compression:'DEFLATE'}));
+ }else baixarArquivo(nome+'.geojson',new Blob([JSON.stringify({type:'FeatureCollection',features:f})],{type:'application/geo+json'}));
+ msg.textContent='Arquivo gerado.';
+ }catch(e){console.error(e);msg.textContent='Não foi possível gerar o arquivo. Tente GeoJSON ou uma seleção menor.'}finally{b1.disabled=b2.disabled=false}
+}
+$('#gisShp').onclick=()=>exportarGIS(true);$('#gisGeo').onclick=()=>exportarGIS(false);
 
 carregar().catch(err=>{$('#status').textContent='Não foi possível carregar a base';console.error(err)});
 }

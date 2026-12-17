@@ -139,3 +139,11 @@ As mensagens dos botões "Fale conosco" e "Reportar erro" vão para o e-mail em 
 - Etapas complementares têm recuperação independente: em caso de erro ou de perda anormal de cobertura, restauram suas saídas anteriores, registram a falha e não impedem a atualização segura do SIGMINE. CFEM, SEMAD e SGB têm checagens de cobertura e mudanças anormais; cruzamentos ambientais usam a assinatura SHA-256 da versão exata de processos. Se o cruzamento não corresponder, a ficha não apresenta ausência de restrição como resultado confirmado.
 - A faixa de aviso do site também informa quando a fonte da ANM permanece desatualizada mesmo com o robô executando. O agendamento não mudou (06:17 de Brasília).
 - Testes automáticos antes da publicação: `python -m unittest discover -s tests -v` e `node tests/test_indicadores.js`. Não há liberação automática de uma base rejeitada; a revisão do arquivo oficial precede qualquer ajuste das barreiras.
+
+### Ferramentas de consulta (etapa 3)
+- Datas das fontes: referência do arquivo, período disponível e última execução registrada; não equivale à última tentativa do robô.
+- Salvos: comparação local com a última conferência (fase, titular, evento, área e disponibilidade); alertas exibidos ao abrir o painel, sem envio de mensagens. Exportação/importação JSON para migração de navegador ou domínio.
+- Comparar: até três números de processo, com dados SIGMINE, CFEM, SEMAD por número e cruzamentos quando disponíveis.
+- GIS: exporta a seleção filtrada completa ou uma ficha em GeoJSON e Shapefile ZIP (SIRGAS 2000, EPSG:4674; poligonais simplificadas). Disponibilidade associada em atributo separado; áreas indeterminadas permanecem nulas. Para demarcação, solicitar dados oficiais.
+- Histórico: mudanças da base MineraGO e atalho para consulta oficial, sujeita à verificação da ANM.
+- Carregamento: rodovias sob demanda; legenda inicialmente recolhida e expansível no celular.
