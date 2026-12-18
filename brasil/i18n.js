@@ -80,6 +80,7 @@ const T={
 'Valores nominais em reais, sem correção pela inflação. O ano corrente pode estar incompleto. Arrecadação não equivale à distribuição aos municípios.':['Nominal values in Brazilian reais, not inflation-adjusted. The current year may be incomplete. Collection is not the same as distribution to municipalities.','Valores nominales en reales, sin corrección por inflación. El año en curso puede estar incompleto. La recaudación no equivale a la distribución a los municipios.'],
 'Consultando fontes oficiais…':['Querying official sources…','Consultando fuentes oficiales…'],'Carregando indicadores…':['Loading indicators…','Cargando indicadores…'],'Carregando…':['Loading…','Cargando…'],
 'Mapa dos processos por UF':['Rights by state map','Mapa de procesos por estado'],'Área total':['Total area','Área total'],'Títulos de lavra':['Mining titles','Títulos de explotación'],'Processos por ano de protocolo':['Rights by filing year','Procesos por año de registro'],'Municípios com mais processos':['Municipalities with most rights','Municipios con más procesos'],'processos':['rights','procesos'],'soma das áreas determinadas':['sum of determined areas','suma de las áreas determinadas'],
+'concessões, licenciamentos, PLG e registros':['concessions, licences, artisanal permits and registrations','concesiones, licencias, PLG y registros'],'Um processo pode abranger vários municípios.':['A right may span several municipalities.','Un proceso puede abarcar varios municipios.'],
 // ambiente
 'Selecione uma UF':['Select a state','Seleccione un estado'],'Consulta oficial nacional':['Official national search','Consulta oficial nacional'],'Licenciamento federal':['Federal licensing','Licenciamiento federal'],'Órgão ambiental estadual':['State environmental agency','Órgano ambiental estatal'],'Cadastro Ambiental Rural':['Rural Environmental Registry','Catastro Ambiental Rural'],
 };
@@ -88,6 +89,7 @@ const RULES=[
  [/^(\d[\d.]*) processos filtrados de (\d[\d.]*) em (.+)\.$/,(m)=>[m[1]+' rights filtered out of '+m[2]+' in '+m[3]+'.',m[1]+' procesos filtrados de '+m[2]+' en '+m[3]+'.']],
  [/^(\d[\d.]*) poligonais na vista · (\d[\d.]*) na seleção(.*)$/,m=>[m[1]+' polygons in view · '+m[2]+' selected'+m[3],m[1]+' polígonos en la vista · '+m[2]+' en la selección'+m[3]]],
  [/^(\d[\d.]*) processos na vista · aproxime para clicar nas poligonais$/,m=>[m[1]+' rights in view · zoom in to click the polygons',m[1]+' procesos en la vista · acerque para hacer clic en los polígonos']],
+ [/^(.+) · (\d[\d.]*) processos na seleção atual$/,m=>[m[1]+' · '+m[2]+' rights in current selection',m[1]+' · '+m[2]+' procesos en la selección actual']],
  [/^(\d[\d.]*) processos$/,m=>[m[1]+' rights',m[1]+' procesos']],
  [/^(\d[\d.]*) unidades em (.+) · clique para localizar$/,m=>[m[1]+' units in '+m[2]+' · click to locate',m[1]+' unidades en '+m[2]+' · haga clic para ubicar']],
  [/^(\d[\d.]*) classes em (.+) · clique para filtrar$/,m=>[m[1]+' classes in '+m[2]+' · click to filter',m[1]+' clases en '+m[2]+' · haga clic para filtrar']],
