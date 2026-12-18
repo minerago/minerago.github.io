@@ -36,7 +36,9 @@ jobs:
           path: .cache-brasil
           key: malhas-oficiais-ibge-brasil-2024-v1
       - name: Baixar e validar as 27 UFs
-        run: python scripts/atualizar_brasil.py
+        run: |
+          python scripts/atualizar_brasil.py
+          python scripts/commodities_brasil.py
       - name: Conferir orçamento da publicação e salvar
         run: |
           python -c "from pathlib import Path; n=sum(p.stat().st_size for p in Path('brasil/dados').glob('*') if p.is_file()); assert n<750*1024**2; print('Dados nacionais:',n)"
