@@ -176,7 +176,7 @@ function geologyFields(meta,codeFields){
 function nameField(fields){return fields.find(f=>/nome.*unid|unid.*nome|unidade geologica|unidade litoestratig|^nmunidade/.test(fieldText(f)))||fields.find(f=>/\bunidade\b|\bnome\b|\bformacao\b|\blegenda\b/.test(fieldText(f)))}
 function lithField(fields){return fields.find(f=>/litolog|litotip|\blito|rocha/.test(fieldText(f)))}
 function valueOf(record,field){const v=field&&record?.[field.name];return v==null||String(v).trim()===''?'':String(v).trim()}
-function fmtValue(v,field){if(v==null||String(v).trim()===''||v==='Null')return '';if(field?.type==='esriFieldTypeDate'&&Number.isFinite(Number(v)))return new Date(Number(v)).toLocaleDateString('pt-BR');if(typeof v==='number')return v.toLocaleString('pt-BR',{maximumFractionDigits:2});return nice(String(v))}
+function fmtValue(v,field){if(v==null||String(v).trim()===''||v==='Null')return '';if(field?.type==='esriFieldTypeDate'&&Number.isFinite(Number(v)))return new Date(Number(v)).toLocaleDateString('pt-BR');if(typeof v==='number')return v.toLocaleString('pt-BR',{maximumFractionDigits:2});v=String(v).trim();return v.length<=4?v:nice(v)}
 async function distinctRows(c,params,fields,meta){
  const result=[], seen=new Set(), pageSize=Math.min(1000,meta?.maxRecordCount||1000);
  let offset=0;for(let page=0;page<100;page++){
@@ -228,7 +228,7 @@ function showHighlight(geojson,c){
 }
 function attributesHTML(meta,props,skip=[]){
  const byName=new Map((meta?.fields||[]).map(f=>[f.name,f]));
- const rows=Object.entries(props||{}).filter(([k,v])=>!skip.includes(k)&&!/^(objectid|fid|shape|globalid|st_area|st_length|CD[A-Z])/.test(k)&&!/^(objectid|fid|shape|globalid)/i.test(k)&&!(Number(v)===0&&/^(NR|QT|ano|area)/i.test(k))&&fmtValue(v,byName.get(k))!=='');
+ const rows=Object.entries(props||{}).filter(([k,v])=>!skip.includes(k)&&!/cpf|cnpj/i.test(k)&&!/^(objectid|fid|shape|globalid|st_area|st_length|CD[A-Z])/.test(k)&&!/^(objectid|fid|shape|globalid)/i.test(k)&&!(Number(v)===0&&/^(NR|QT|ano|area)/i.test(k))&&fmtValue(v,byName.get(k))!=='');
  return rows.length?'<dl>'+rows.slice(0,16).map(([k,v])=>'<dt>'+safe(byName.get(k)?.alias||k)+'</dt><dd>'+safe(fmtValue(v,byName.get(k)))+'</dd>').join('')+'</dl>':'<p class="mut">A fonte não informou atributos descritivos.</p>';
 }
 /* ===== Camadas de pontos desenhadas no navegador (barragens, minerais críticos…) ===== */
@@ -247,7 +247,7 @@ function vecClasses(c,f){const v=f.properties[c[8].cls];if(v==null||String(v).tr
 const vecInScope=(c,f)=>!current||String(f.properties[c[8].uf]||'').trim().toUpperCase()===current;
 function vecLatLng(f){const g=f.geometry;const p=g.type==='Point'?g.coordinates:g.coordinates[0];return [p[1],p[0]]}
 function vecName(c,f){const p=f.properties;return nice(String(p[c[6]]||'').trim())||nice(vecClasses(c,f)[0])}
-function vecPopup(c,f,ll){if(measuring||identifying)return;const meta=metaByKey.get(c[0]);L.popup({minWidth:260,maxWidth:340,maxHeight:340}).setLatLng(ll).setContent('<div class="identify-result"><p class="mut">'+safe(c[1])+'</p><h3>'+safe(vecName(c,f))+'</h3>'+attributesHTML(meta,f.properties,[])+'<p class="mut">Fonte: '+safe(c[7])+'</p></div>').openOn(map)}
+function vecPopup(c,f,ll){if(measuring||identifying||areaMode)return;const meta=metaByKey.get(c[0]);L.popup({minWidth:260,maxWidth:340,maxHeight:340}).setLatLng(ll).setContent('<div class="identify-result"><p class="mut">'+safe(c[1])+'</p><h3>'+safe(vecName(c,f))+'</h3>'+attributesHTML(meta,f.properties,[])+'<p class="mut">Fonte: '+safe(c[7])+'</p></div>').openOn(map)}
 function drawVector(c){
  const st=vecState[c[0]],g=active[c[0]];if(!st||!g)return;g.clearLayers();st.markers=new Map();
  const op=g.options.opacity??.9;
