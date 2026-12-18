@@ -76,9 +76,9 @@ const SERVER='https://geo.anm.gov.br/arcgis/rest/services/SIGMINE/';
 const configs=[
  ['barr','Barragens de mineração','Producao/Barragens_Dashboard_Publico',0,'#d7191c',false,'NMBarragem','ANM · SIGBM',{g:'Mineração (ANM)',vector:true,cls:'DSCategoriaRisco',clsLabel:'Categoria de risco',uf:'SGEstado',r:6}],
  ['mancha','Manchas de inundação (barragens)','Producao/Manchas_Inundação_das_Barragens',1,'#4f7fd1',false,'Barragem','ANM · SIGBM',{}],
- ['mina','Minas declaradas (RAL)','Producao/Empreendimentos',0,'#8c4a1e',false,'Nmempreend','ANM · RAL',{}],
- ['usina','Usinas de beneficiamento','Producao/Empreendimentos',1,'#6a5acd',false,'Nmempreend','ANM · RAL',{}],
- ['pilha','Pilhas de estéril e rejeito','Producao/Empreendimentos',2,'#9b8f7a',false,'Nmempreend','ANM · RAL',{}],
+ ['mina','Minas declaradas (RAL)','Producao/Empreendimentos',0,'#8c4a1e',false,'Nmempreend','ANM · RAL 2025',{vector:true,ufWhere:'NMUFMina',uf:'NMUFMina',cls:'Substancia',clsLabel:'Substância',split:true,r:5}],
+ ['usina','Usinas de beneficiamento','Producao/Empreendimentos',1,'#6a5acd',false,'Nmempreend','ANM · RAL 2025',{vector:true,ufWhere:'NMUFUsina',uf:'NMUFUsina',cls:null,r:5}],
+ ['pilha','Pilhas de estéril e rejeito','Producao/Empreendimentos',2,'#9b8f7a',false,'NMNomePilh','ANM · RAL 2025',{vector:true,ufWhere:'NMUFPilha',uf:'NMUFPilha',cls:'NMSituacao',clsLabel:'Situação',r:5}],
  ['arrend','Arrendamentos','dados_anm',2,'#c2185b',false,'DSProcesso','ANM',{}],
  ['critmina','Minerais críticos · minas','PEM_Minas_MinCriticos2025_v1',0,'#7b1fa2',false,'Nome_Mina','ANM · Plano de Mineração 2025',{vector:true,cls:'Substancia',clsLabel:'Substância',uf:'UF',r:6}],
  ['critocorr','Minerais críticos · ocorrências','PEM_Ocorremincriticos1',0,'#ab47bc',false,'MUNICIPIO','SGB/ANM',{vector:true,cls:'SUBSTANCIA',clsLabel:'Substância',uf:'UF',split:true,r:4}],
@@ -264,7 +264,7 @@ async function themeGeoJSON(c,params){
 }
 function showHighlight(geojson,c){
  highlight.clearLayers();
- const l=L.geoJSON(geojson,{pane:'destaque',interactive:false,style:{color:'#0b4fa6',weight:3,fillColor:'#f2e33d',fillOpacity:.3},pointToLayer:(f,ll)=>L.circleMarker(ll,{pane:'destaque',radius:8,color:'#1b2b3c',weight:2,fillColor:'#f2e33d',fillOpacity:1})}).addTo(highlight);
+ const l=L.geoJSON(geojson,{pane:'destaque',interactive:false,style:{color:'#f28c28',weight:3,fillColor:'#f28c28',fillOpacity:.25},pointToLayer:(f,ll)=>L.circleMarker(ll,{pane:'destaque',radius:8,color:'#0a2f5c',weight:2,fillColor:'#f28c28',fillOpacity:1})}).addTo(highlight);
  const b=l.getBounds();if(b.isValid())map.fitBounds(b,fitOpts({maxZoom:c[0]==='port'?11:13}));return l;
 }
 function attributesHTML(meta,props,skip=[]){
@@ -279,14 +279,16 @@ const CAT=['#e6194b','#3cb44b','#4363d8','#f58231','#911eb4','#2bb0c9','#f032e6'
 const RISK={'alta':'#c62828','média':'#f9a825','media':'#f9a825','baixa':'#2e7d32'};
 const vecCache=new Map(),vecState={};
 function vecData(c){
- if(vecCache.has(c[0]))return vecCache.get(c[0]);
- const p=(async()=>{const out=[];for(let off=0;off<40000;off+=2000){const d=await themeGeoJSON(c,{where:'1=1',resultOffset:String(off),resultRecordCount:'2000'});out.push(...d.features.filter(f=>f.geometry));if(d.features.length<2000)break}
-  const meta=await arcJSON(urlFor(c)+'/'+c[3]).catch(()=>null);if(meta)metaByKey.set(c[0],meta);return out})().catch(e=>{vecCache.delete(c[0]);throw e});
- vecCache.set(c[0],p);return p;
+ const ck=c[0]+(c[8].ufWhere?':'+current:'');if(c[8].ufWhere&&!current)return Promise.resolve(Object.assign([],{needUF:true}));
+ if(vecCache.has(ck))return vecCache.get(ck);
+ const where=c[8].ufWhere?c[8].ufWhere+"='"+current+"'":'1=1',extra=c[8].ufWhere?{maxAllowableOffset:'0.0002',geometryPrecision:'6'}:{};
+ const p=(async()=>{const out=[];for(let off=0;off<40000;off+=2000){const d=await themeGeoJSON(c,{where,...extra,resultOffset:String(off),resultRecordCount:'2000'});out.push(...d.features.filter(f=>f.geometry));if(d.features.length<2000)break}
+  const meta=await arcJSON(urlFor(c)+'/'+c[3]).catch(()=>null);if(meta)metaByKey.set(c[0],meta);return out})().catch(e=>{vecCache.delete(ck);throw e});
+ vecCache.set(ck,p);return p;
 }
-function vecClasses(c,f){const v=f.properties[c[8].cls];if(v==null||String(v).trim()==='')return ['Não informado'];const parts=c[8].split?String(v).split(','):[String(v)];return [...new Set(parts.map(x=>nice(x.trim())).filter(Boolean))]}
-const vecInScope=(c,f)=>!current||String(f.properties[c[8].uf]||'').trim().toUpperCase()===current;
-function vecLatLng(f){const g=f.geometry;const p=g.type==='Point'?g.coordinates:g.coordinates[0];return [p[1],p[0]]}
+function vecClasses(c,f){if(!c[8].cls)return [c[1]];const v=f.properties[c[8].cls];if(v==null||String(v).trim()==='')return ['Não informado'];const parts=c[8].split?String(v).split(','):[String(v)];return [...new Set(parts.map(x=>nice(x.trim())).filter(Boolean))]}
+const vecInScope=(c,f)=>!current||!!c[8].ufWhere||String(f.properties[c[8].uf]||'').trim().toUpperCase()===current;
+function vecLatLng(f){const g=f.geometry;if(g.type==='Point')return [g.coordinates[1],g.coordinates[0]];if(g.type==='MultiPoint')return [g.coordinates[0][1],g.coordinates[0][0]];if(!f._c){const b=IntegraBR.bbox(g);f._c=[(b[1]+b[3])/2,(b[0]+b[2])/2]}return f._c}
 function vecName(c,f){const p=f.properties;return nice(String(p[c[6]]||'').trim())||nice(vecClasses(c,f)[0])}
 function vecPopup(c,f,ll){if(measuring||identifying||areaMode)return;const meta=metaByKey.get(c[0]);L.popup({minWidth:260,maxWidth:340,maxHeight:340}).setLatLng(ll).setContent('<div class="identify-result"><p class="mut">'+safe(c[1])+'</p><h3>'+safe(vecName(c,f))+'</h3>'+attributesHTML(meta,f.properties,[])+'<p class="mut">Fonte: '+safe(c[7])+'</p></div>').openOn(map)}
 function drawVector(c){
@@ -294,6 +296,7 @@ function drawVector(c){
  const op=g.options.opacity??.9;
  for(const f of st.features){if(!vecInScope(c,f))continue;const cls=vecClasses(c,f);if(st.pick&&!cls.includes(st.pick))continue;
   const ll=vecLatLng(f),col=st.colors.get(st.pick||cls[0])||c[4];
+  if(/Polygon/.test(f.geometry.type)){const pg=L.geoJSON(f,{renderer:vecRenderer,style:{color:col,weight:1.5,opacity:op,fillColor:col,fillOpacity:op*.45}});pg.on('click',e=>vecPopup(c,f,e.latlng));pg.addTo(g)}
   const m=L.circleMarker(ll,{renderer:vecRenderer,radius:c[8].r||5,color:'#fff',weight:1.2,opacity:op,fillColor:col,fillOpacity:op});
   m.bindTooltip(safe(vecName(c,f)),{direction:'top'});m.on('click',()=>vecPopup(c,f,ll));m.addTo(g);st.markers.set(f,m)}
 }
@@ -306,6 +309,7 @@ function makeVectorLegend(c){
  body.append(controls,msg);$('themeLegends').append(s.sec);if(!themeLegendSeen){themeLegendSeen=true;IntegraLegend.collapseProcesses()}if(legendCollapsed&&!isMobile()){legendCollapsed=false;applyLegendState()}syncLegendDock();
  vecData(c).then(features=>{
   if(!s.sec.isConnected)return;
+  if(features.needUF){msg.textContent='Escolha um estado para ver esta camada (os dados são carregados por UF).';s.setSubtitle('Brasil · escolha um estado');return}
   const st=vecState[key]={features,pick:vecState[key]?.pick||null,colors:new Map()};
   const total=new Map();features.forEach(f=>vecClasses(c,f).forEach(k=>total.set(k,(total.get(k)||0)+1)));
   [...total].sort((a,b)=>b[1]-a[1]).forEach(([k],i)=>st.colors.set(k,RISK[clean(k)]||RISK[k.toLowerCase()]||CAT[i%CAT.length]));
