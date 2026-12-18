@@ -109,44 +109,132 @@ function setTheme(c,where='',opacity=null){
  l.once('load',()=>{if(active[c[0]]===l&&ui.status.textContent!=='Falha no serviço')ui.status.textContent=''});
  l.addTo(map);$('identifyToggle').disabled=false;return l;
 }
+// A state legend is based on intersection with the selected UF boundary,
+ // not the map viewport. A failed query must never be presented as a local legend.
+const scopedLegendCache=new Map();
+function stateGeometry(uf){
+ if(!uf)return {};
+ const g=states?.features.find(f=>f.properties.uf===uf)?.geometry;
+ if(!g)throw Error('Limite estadual indisponível');
+ return {geometry:JSON.stringify({rings:esriRings(g),spatialReference:{wkid:4326}}),geometryType:'esriGeometryPolygon',inSR:'4326',spatialRel:'esriSpatialRelIntersects'};
+}
+async function themeQuery(c,params){
+ const url=urlFor(c)+'/'+c[3]+'/query',body=new URLSearchParams({f:'json',where:'1=1',returnGeometry:'false',...params});
+ if(body.toString().length<1800)return arcJSON(url,Object.fromEntries(body));
+ const r=await fetch(url,{method:'POST',body,signal:AbortSignal.timeout(30000)});
+ if(!r.ok)throw Error('Serviço indisponível');const d=await r.json();if(d.error)throw Error(d.error.message||'Consulta recusada');return d;
+}
+function classValues(item,renderer){
+ return [...(item.values||[]),...(renderer?.uniqueValueInfos||[]).filter(x=>String(x.label)===String(item.label)).map(x=>x.value)].map(String);
+}
+function fieldText(f){return clean(f.name+' '+(f.alias||'')).replace(/[_-]/g,' ')}
+function infoFields(meta,codeFields=[]){
+ return (meta?.fields||[]).filter(f=>!codeFields.includes(f.name)&&/^[A-Za-z_][A-Za-z0-9_]*$/.test(f.name)&&!/^esriFieldType(OID|Geometry|Blob|Raster|GlobalID)$/i.test(f.type)&&!/^(objectid|fid|shape|globalid)/i.test(f.name));
+}
+function geologyFields(meta,codeFields){
+ return infoFields(meta,codeFields).filter(f=>/nome|unid|litolog|litotip|\blito|descri|idade|\bera\b|periodo|\beon\b|grupo|formac|ambiente|legenda|hierar|genese|classe|categoria|tipo|rocha|estratig/.test(fieldText(f))&&!/\b(cod|codigo|sigla|id)\b/.test(fieldText(f)));
+}
+function nameField(fields){return fields.find(f=>/nome.*unid|unid.*nome|unidade geologica|unidade litoestratig/.test(fieldText(f)))||fields.find(f=>/\bunidade\b|\bnome\b|\bformacao\b/.test(fieldText(f)))}
+function lithField(fields){return fields.find(f=>/litolog|litotip|\blito|rocha/.test(fieldText(f)))}
+function valueOf(record,field){const v=field&&record?.[field.name];return v==null||String(v).trim()===''?'':String(v).trim()}
+async function distinctRows(c,params,fields,meta){
+ const result=[], seen=new Set(), pageSize=Math.min(1000,meta?.maxRecordCount||1000);
+ let offset=0;for(let page=0;page<100;page++){
+  const d=await themeQuery(c,{...params,outFields:fields.join(','),returnDistinctValues:'true',...(offset?{resultOffset:String(offset),resultRecordCount:String(pageSize),orderByFields:fields.join(',')}: {})});
+  if(!Array.isArray(d.features))throw Error('Resposta incompleta');
+  for(const f of d.features){const a=f.attributes||{},k=JSON.stringify(fields.map(n=>a[n]));if(!seen.has(k)){seen.add(k);result.push(a)}}
+  if(!d.exceededTransferLimit)return result;
+  // Retry with explicit ordering from the beginning when paging is supported.
+  if(!meta?.advancedQueryCapabilities?.supportsPaginationOnAggregatedQueries)throw Error('Serviço limitou a lista de classes');
+  if(!offset){result.length=0;seen.clear();const first=await themeQuery(c,{...params,outFields:fields.join(','),returnDistinctValues:'true',resultOffset:'0',resultRecordCount:String(pageSize),orderByFields:fields.join(',')});if(!Array.isArray(first.features)||!first.features.length)throw Error('Paginação incompleta');for(const f of first.features){const a=f.attributes||{},k=JSON.stringify(fields.map(n=>a[n]));if(!seen.has(k)){seen.add(k);result.push(a)}}if(!first.exceededTransferLimit)return result;offset=first.features.length}
+  else{if(!d.features.length)throw Error('Paginação incompleta');offset+=d.features.length}
+ }throw Error('Lista de classes incompleta');
+}
+function scopedLegend(c,uf,entries,meta){
+ const cacheKey=c[0]+':'+uf;if(scopedLegendCache.has(cacheKey))return scopedLegendCache.get(cacheKey);
+ const p=(async()=>{
+  const r=meta?.drawingInfo?.renderer,codeFields=r?.type==='uniqueValue'?[r.field1,r.field2,r.field3].filter(Boolean):[];
+  const geometry=stateGeometry(uf),names=geologyFields(meta,codeFields);
+  if(!uf)return {entries,codeFields,names,attributes:new Map()};
+  if(!codeFields.length){
+   if(r?.type!=='simple'&&entries.length>1)throw Error('O serviço não permite verificar as classes por UF');
+   const d=await themeQuery(c,{...geometry,returnCountOnly:'true'});if(!Number.isInteger(d.count))throw Error('Contagem indisponível');
+   return {entries:d.count?entries:[],codeFields,names,attributes:new Map()};
+  }
+  if(codeFields.some(n=>!/^[A-Za-z_][A-Za-z0-9_]*$/.test(n)))throw Error('Campos de classificação indisponíveis');
+  const code=a=>codeFields.map(n=>String(a[n])).join(r.fieldDelimiter||', ');
+  const rows=await distinctRows(c,geometry,codeFields,meta),codes=new Set(rows.map(code));
+  const matched=entries.filter(item=>classValues(item,r).some(v=>codes.has(v)));
+  const attributes=new Map();
+  // For geology/soils obtain human-readable attributes in bulk, when supplied
+  // by the service. The authoritative code list remains independent.
+  if(['geo','solos'].includes(c[0])&&names.length&&matched.length){
+   const fields=[...new Set([nameField(names),lithField(names),...names].filter(Boolean).slice(0,8).map(f=>f.name))];
+   try{const details=await distinctRows(c,geometry,[...codeFields,...fields],meta);for(const a of details){const k=code(a);if(!attributes.has(k))attributes.set(k,[]);attributes.get(k).push(a)}}catch{/* Details still available on demand. */}
+  }
+  return {entries:matched,codeFields,names,attributes};
+ })().catch(e=>{scopedLegendCache.delete(cacheKey);throw e});scopedLegendCache.set(cacheKey,p);return p;
+}
 function makeThemeLegend(c){
- const key=c[0],section=document.createElement('section');section.className='theme-legend';section.dataset.theme=key;
- const title=document.createElement('h3');title.textContent=c[1];section.append(title);
- const msg=document.createElement('p');msg.className='mut';msg.textContent='Consultando legenda oficial…';section.append(msg);
+ const key=c[0],uf=current,scope=uf?manifest.ufs[uf].nome:'Brasil',section=document.createElement('section');section.className='theme-legend';section.dataset.theme=key;
+ const title=document.createElement('h3');title.textContent=c[1]+' · '+scope;section.append(title);
+ const msg=document.createElement('p');msg.className='mut';msg.setAttribute('role','status');msg.textContent='Consultando legenda oficial…';section.append(msg);
  const controls=document.createElement('div');controls.className='legend-controls';controls.innerHTML='<label>Opacidade <input type="range" min="15" max="100" value="'+Math.round(active[key].options.opacity*100)+'" aria-label="Opacidade '+safe(c[1])+'"></label>';section.append(controls);
  controls.querySelector('input').oninput=e=>{if(active[key])active[key].setOpacity(Number(e.target.value)/100)};
  $('themeLegends').append(section);$('legendDock').open=true;syncLegendDock();
- const load=()=>{msg.textContent='Consultando legenda oficial…';legendData(c).then(({entries,meta})=>{
- if(!section.isConnected)return;
- msg.textContent='Simbologia oficial · '+(key==='solos'?'IBGE/SGB':'ANM');const wrapper=document.createElement('div');wrapper.className='theme-classes';const before=section.querySelector('.theme-classes');if(before)before.remove();section.append(wrapper);
- let picked=-1,limit=60,search='',viewCodes=null;const tools=document.createElement('div');tools.className='legend-tools';const q=document.createElement('input');q.type='search';q.className='input legend-search';q.placeholder='Buscar unidade / classe';q.setAttribute('aria-label','Buscar classe em '+c[1]);if(entries.length>8)tools.append(q);
+ const load=async()=>{msg.textContent='Consultando '+(uf?'classes no limite de '+scope:'legenda oficial')+'…';try{
+ const {entries,meta}=await legendData(c);if(!section.isConnected)return;
+ const scoped=await scopedLegend(c,uf,entries,meta);if(!section.isConnected)return;
+ const r=meta?.drawingInfo?.renderer,names=scoped.names,primary=nameField(names),lith=lithField(names);
+ const baseMsg=nf(scoped.entries.length)+' classes · '+scope+(uf?' (limite estadual simplificado)':'')+' · simbologia oficial';
+ msg.textContent=baseMsg;
+ const wrapper=document.createElement('div');wrapper.className='theme-classes';section.append(wrapper);
+ const tools=document.createElement('div');tools.className='legend-tools';const q=document.createElement('input');q.type='search';q.className='input legend-search';q.placeholder='Buscar código, unidade ou litologia';q.setAttribute('aria-label','Buscar classe em '+c[1]);tools.append(q);
  const allBtn=document.createElement('button');allBtn.className='button legend-reset';allBtn.textContent='Mostrar todas';tools.append(allBtn);wrapper.append(tools);
- const list=document.createElement('div');list.className='theme-list';
- const renderer=meta?.drawingInfo?.renderer,field=renderer?.type==='uniqueValue'&&!renderer.field2&&!renderer.field3&&meta.fields?.find(f=>f.name===renderer.field1&&/^[A-Za-z_][A-Za-z0-9_]*$/.test(f.name));
- if(field){const actions=document.createElement('div');actions.className='legend-view-actions';const viewport=document.createElement('button');viewport.className='button legend-reset';viewport.textContent='Classes nesta vista';const allView=document.createElement('button');allView.className='button legend-reset';allView.textContent='Todas as classes';allView.hidden=true;actions.append(viewport,allView);wrapper.append(actions);
- viewport.onclick=async()=>{viewport.disabled=true;viewport.textContent='Consultando…';try{
- const b=map.getBounds(),d=await arcJSON(urlFor(c)+'/'+c[3]+'/query',{where:'1=1',geometry:[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()].join(','),geometryType:'esriGeometryEnvelope',inSR:'4326',spatialRel:'esriSpatialRelIntersects',outFields:field.name,returnGeometry:'false',returnDistinctValues:'true'});
- if(!Array.isArray(d.features)||d.exceededTransferLimit)throw Error('Consulta incompleta');
- viewCodes=new Set(d.features.map(x=>String(x.attributes[field.name])));limit=60;allView.hidden=false;msg.textContent='Classes retornadas na vista consultada · '+nf(viewCodes.size);renderList();
- }catch{msg.textContent='Não foi possível listar classes nesta vista. Legenda nacional mantida.';viewCodes=null;allView.hidden=true;renderList()}finally{viewport.disabled=false;viewport.textContent='Classes nesta vista'}};
- allView.onclick=()=>{viewCodes=null;limit=60;allView.hidden=true;msg.textContent='Simbologia oficial · todas as classes';renderList()};
+ const list=document.createElement('div');list.className='theme-list';wrapper.append(list);
+ const details=document.createElement('article');details.className='unit-details';details.hidden=true;wrapper.insertBefore(details,list);
+ let picked=-1,limit=60,search='',detailSeq=0;
+ const choices=scoped.entries.map((item,i)=>{const records=classValues(item,r).flatMap(v=>scoped.attributes.get(v)||[]);const labels=[...new Set(records.map(a=>valueOf(a,primary)).filter(Boolean))],lithologies=[...new Set(records.map(a=>valueOf(a,lith)).filter(Boolean))];return {item,i,where:classWhere(item,meta),labels,lithologies,records}});
+ function renderDetails(choice,rows,fields,partial=false){
+  const grouped=new Map();for(const f of fields){const values=[...new Set(rows.map(a=>valueOf(a,f)).filter(Boolean))];if(values.length)grouped.set(f.alias||f.name,values.join(' · '))}
+  details.innerHTML='<h4>'+safe(choice.item.label||c[1])+'</h4>'+(grouped.size?'<dl>'+[...grouped].map(([k,v])=>'<dt>'+safe(k)+'</dt><dd>'+safe(v)+'</dd>').join('')+'</dl>':'<p class="mut">A fonte não informou atributos descritivos para esta classe.</p>')+(partial?'<p class="mut">Atributos retornados para algumas feições; podem existir variações.</p>':'')+'<p class="mut">Fonte: '+safe(c[0]==='solos'?'IBGE/SGB':'serviço geográfico da ANM')+'</p>';
  }
- wrapper.append(list);
- const choices=entries.map((item,i)=>({item,i,where:classWhere(item,meta)}));
- function choose(i){const choice=choices[i];if(!choice?.where){const desc=choice?.item.label||c[1];startIdentify();msg.textContent='Classe: '+desc+' · clique no mapa para consultar a unidade.';return}
-  picked=picked===i?-1:i;const opacity=active[key]?.options.opacity;setTheme(c,picked===-1?'':choice.where,opacity);msg.textContent=picked===-1?'Simbologia oficial · todas as classes':'Classe selecionada: '+choice.item.label;renderList();
+ async function choose(i){
+  const choice=choices[i],token=++detailSeq;
+  if(picked===i){picked=-1;setTheme(c,'',active[key]?.options.opacity);details.hidden=true;msg.textContent=baseMsg;renderList();return}
+  if(!choice.where){startIdentify();msg.textContent='Clique no mapa para identificar '+(choice.item.label||c[1])+'.';return}
+  picked=i;setTheme(c,choice.where,active[key]?.options.opacity);msg.textContent='Classe selecionada · '+scope;details.hidden=false;details.textContent='Consultando descrição oficial…';renderList();
+  try{
+   const fields=infoFields(meta,scoped.codeFields),d=await themeQuery(c,{...stateGeometry(uf),where:choice.where,outFields:'*',resultRecordCount:'20'});
+   if(!section.isConnected||token!==detailSeq)return;
+   if(!Array.isArray(d.features))throw Error('Resposta inválida');
+   const preferred=geologyFields(meta,scoped.codeFields);renderDetails(choice,d.features.map(f=>f.attributes||{}),[...preferred,...fields.filter(f=>!preferred.includes(f))],!!d.exceededTransferLimit||d.features.length===20);
+  }catch{if(!section.isConnected||token!==detailSeq)return;if(choice.records.length)renderDetails(choice,choice.records,names,true);else details.textContent='Descrição indisponível no serviço. Selecione a classe novamente ou use Identificar para consultar uma unidade no mapa.'}
  }
- function renderList(){list.replaceChildren();const matched=choices.filter(({item})=>clean(item.label||c[1]).includes(clean(search))&&(!viewCodes||[...(item.values||[]),...(renderer?.uniqueValueInfos||[]).filter(x=>String(x.label)===String(item.label)).map(x=>x.value)].some(v=>viewCodes.has(String(v)))));
- for(const {item,i,where} of matched.slice(0,limit)){const b=document.createElement('button');b.type='button';b.className='legend-item';b.setAttribute('aria-pressed',String(picked===i));b.title=where?'Filtrar esta classe':'Identificar unidade no mapa';
- if(typeof item.imageData==='string'&&/^[A-Za-z0-9+/=]+$/.test(item.imageData)&&item.imageData.length<150000){const img=document.createElement('img');img.className='legend-image';img.alt='';img.src='data:image/png;base64,'+item.imageData;b.append(img)}
- const text=document.createElement('span');text.textContent=item.label||c[1];b.append(text);b.onclick=()=>choose(i);list.append(b)}
- if(!matched.length){const no=document.createElement('p');no.className='mut';no.textContent='Nenhuma classe encontrada.';list.append(no)}
- if(matched.length>limit){const more=document.createElement('button');more.className='button legend-reset';more.textContent='Mostrar mais ('+nf(matched.length-limit)+')';more.onclick=()=>{limit+=60;renderList()};list.append(more)}
- allBtn.hidden=picked===-1;
+ function renderList(){
+  list.replaceChildren();const matched=choices.filter(x=>clean([x.item.label,...x.labels,...x.lithologies].join(' ')).includes(clean(search)));
+  for(const {item,i,where,labels,lithologies} of matched.slice(0,limit)){
+   const b=document.createElement('button');b.type='button';b.className='legend-item';b.setAttribute('aria-pressed',String(picked===i));b.title=where?'Filtrar e consultar atributos da classe':'Identificar unidade no mapa';
+   if(typeof item.imageData==='string'&&/^[A-Za-z0-9+/=]+$/.test(item.imageData)&&item.imageData.length<150000){const img=document.createElement('img');img.className='legend-image';img.alt='';img.src='data:image/png;base64,'+item.imageData;b.append(img)}
+   const label=document.createElement('span'),heading=document.createElement('b');heading.className='unit-title';heading.textContent=labels.length?labels.join(' / '):item.label||c[1];label.append(heading);
+   if(labels.length&&item.label){const code=document.createElement('small');code.className='unit-code';code.textContent=item.label;label.append(code)}
+   if(lithologies.length){const li=document.createElement('small');li.className='unit-lith';li.textContent=lithologies.join(' / ');label.append(li)}
+   b.append(label);b.onclick=()=>choose(i);list.append(b)
+  }
+  if(!matched.length){const no=document.createElement('p');no.className='mut';no.textContent=choices.length?'Nenhuma classe encontrada na busca.':'Nenhuma classe retornada no recorte.';list.append(no)}
+  if(matched.length>limit){const more=document.createElement('button');more.className='button legend-reset';more.textContent='Mostrar mais ('+nf(matched.length-limit)+')';more.onclick=()=>{limit+=60;renderList()};list.append(more)}
+  allBtn.hidden=picked===-1;
  }
- q.oninput=()=>{search=q.value;limit=60;renderList()};allBtn.onclick=()=>{picked=-1;setTheme(c,'',active[key]?.options.opacity);msg.textContent='Simbologia oficial · todas as classes';renderList()};
- renderList();
- }).catch(()=>{if(!section.isConnected)return;msg.textContent='Legenda oficial indisponível neste momento.';const b=document.createElement('button');b.className='button legend-reset';b.textContent='Tentar novamente';b.onclick=()=>{b.remove();load()};section.append(b)})};load();
+ q.oninput=()=>{search=q.value;limit=60;renderList()};
+ allBtn.onclick=()=>{detailSeq++;picked=-1;setTheme(c,'',active[key]?.options.opacity);details.hidden=true;msg.textContent=baseMsg;renderList()};renderList();
+ }catch{if(!section.isConnected)return;msg.textContent=uf?'Não foi possível verificar as classes em '+scope+'.':'Legenda oficial indisponível neste momento.';const b=document.createElement('button');b.className='button legend-reset';b.textContent='Tentar novamente';b.onclick=()=>{b.remove();load()};section.append(b)}};load();
+}
+function refreshThemes(){
+ stopIdentify();
+ for(const c of configs){const key=c[0],layer=active[key];if(!layer)continue;
+  if(layer.options.where)setTheme(c,'',layer.options.opacity);
+  $('themeLegends').querySelector('[data-theme="'+key+'"]')?.remove();makeThemeLegend(c);
+ }
 }
 configs.forEach((c,i)=>{
  if([0,7,9].includes(i)){const g=document.createElement('div');g.className='layergroup';g.textContent=i===0?'Geologia e restrições':i===7?'Meio físico':'Infraestrutura';$('layerOptions').append(g)}
@@ -261,5 +349,5 @@ let carLayer=null,carUf='';
 function syncCar(){const enabled=$('carCheck').checked,uf=current||'',z=map.getZoom();if(carLayer&&(!enabled||z<10||uf!==carUf)){map.removeLayer(carLayer);carLayer=null;carUf=''}if(!enabled){setText('carStatus','');return}if(!uf||z<10){setText('carStatus','Selecione um estado e aproxime o mapa para visualizar o CAR.');return}if(carLayer)return;carUf=uf;carLayer=L.tileLayer.wms('https://geoserver.car.gov.br/geoserver/sicar/wms',{layers:'sicar:sicar_imoveis_'+uf.toLowerCase(),format:'image/png',transparent:true,version:'1.1.1',pane:'tematicas',opacity:.65,noWrap:true,maxZoom:19,attribution:'SICAR · limites declaratórios'});let failed=false;setText('carStatus','Consultando SICAR…');carLayer.on('tileerror',()=>{failed=true;setText('carStatus','CAR indisponível nesta visualização. Consulte o portal oficial.')});carLayer.once('load',()=>{if(!failed)setText('carStatus','CAR · consulta em tempo real; não comprova domínio ou regularidade.')});carLayer.addTo(map)}
 $('carCheck').onchange=syncCar;map.on('moveend',syncCar);
 
-window.MineraExtra={render,detail,closeLayers,renderEnvironment,isIdentifying:()=>identifying,stopIdentify};
+window.MineraExtra={render,detail,closeLayers,renderEnvironment,isIdentifying:()=>identifying,stopIdentify,refreshThemes};
 })();

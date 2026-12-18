@@ -69,3 +69,13 @@ header{background:var(--green);display:flex;padding:9px 20px;gap:12px;flex-wrap:
 #legendDock #legendBody .legend-view-actions{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}
 #legendDock .legend-item span{overflow-wrap:anywhere;word-break:normal}
 #legendDock{overflow-x:hidden}
+
+/* Geological legend: names, codes and official descriptions. */
+#legendDock .unit-title{display:block;font-weight:650;font-size:12px;line-height:1.35}
+#legendDock .unit-code,#legendDock .unit-lith{display:block;font-weight:400;font-size:11px;line-height:1.35;margin-top:3px;color:var(--mut);overflow-wrap:anywhere}
+#legendDock .unit-details{padding:10px;background:var(--soft);border:1px solid var(--line);border-radius:8px;margin:8px 0 12px;max-height:240px;overflow:auto}
+#legendDock .unit-details[hidden]{display:none}
+#legendDock .unit-details h4{font-size:13px;color:var(--g1);margin:0 0 6px}
+#legendDock .unit-details dl{margin:0;font-size:11px;line-height:1.45}
+#legendDock .unit-details dt{font-weight:650;color:var(--g1);margin-top:7px;overflow-wrap:anywhere}
+#legendDock .unit-details dd{margin:1px 0 0;overflow-wrap:anywhere}
