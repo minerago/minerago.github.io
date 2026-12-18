@@ -1,5 +1,5 @@
 """Dados econômicos complementares. Fontes independentes e arquivo atômico por fonte."""
-import csv, datetime as dt, json, os, re, tempfile, unicodedata
+import csv, datetime as dt, json, os, re, tempfile, unicodedata, time
 from collections import defaultdict
 from pathlib import Path
 from urllib.parse import urljoin
@@ -135,7 +135,14 @@ def rais():
     if p.exists() and series[-1][0]<json.loads(p.read_text())['data'][-1][0]:raise ValueError('RAIS regressiva')
     publish(p,{'fonte':page,'atualizado':today(),'data':series,'escopo':'Brasil – indústrias extrativas, inclusive petróleo e gás; estoque de vínculos formais.'});print('RAIS OK',series,flush=True)
 def emprego_series(endpoint,cls,cat):
-    d=get(endpoint,params={'localidades':'N1[all]|N3[all]','classificacao':f"{cls['id']}[{cat['id']}]"}).json()
+    for attempt in range(3):
+        try:
+            d=get(endpoint,params={'localidades':'N1[all]|N3[all]','classificacao':f"{cls['id']}[{cat['id']}]"}).json()
+            break
+        except (requests.RequestException, ValueError):
+            if attempt==2:raise
+            print('CEMPRE: nova tentativa',cat['id'],attempt+2,flush=True)
+            time.sleep(5*(attempt+1))
     results=d[0]['resultados']
     if len(results)!=1:raise ValueError('Resultado CEMPRE inesperado')
     data=[]
