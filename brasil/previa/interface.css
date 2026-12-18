@@ -31,7 +31,7 @@ a{color:var(--brand-600)}
 .wordmark{font:800 23px/1 Montserrat,Inter,sans-serif;letter-spacing:-.025em;white-space:nowrap}.wordmark b{color:var(--accent);font-weight:800}
 .ufLabel{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand-300);border:1px solid #ffffff2b;border-radius:999px;padding:3px 9px;margin-left:2px}
 .links{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none}.links::-webkit-scrollbar{display:none}
-.navbtn,.portalLink{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:#cfe1da;padding:8px 12px;min-height:40px;border-radius:8px;font-weight:600;font-size:13.5px;text-decoration:none;white-space:nowrap;position:relative}
+.navbtn,.portalLink{flex:none;display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:#cfe1da;padding:8px 12px;min-height:40px;border-radius:8px;font-weight:600;font-size:13.5px;text-decoration:none;white-space:nowrap;position:relative}
 .navbtn:hover,.portalLink:hover{background:#ffffff14;color:#fff}
 .navbtn[aria-current=true]{color:#fff;background:#ffffff1a}.navbtn[aria-current=true]::after{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:2px;border-radius:2px;background:var(--accent)}
 .portalLink{margin-left:6px;border:1px solid #ffffff2e}
@@ -237,7 +237,7 @@ a{color:var(--brand-600)}
 @media(max-width:760px){
  html,body{height:auto;min-height:100%;overflow:auto}
  .appbar{padding:8px 12px 0}.wordmark{font-size:20px}.logo{width:32px;height:32px}
- .topline{padding:4px 12px}
+ .topline{padding:4px 12px;flex-wrap:nowrap}.topline .status{min-width:0;overflow:hidden}.topline #baseStatus{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}.a11y{flex:none}.a11y button{padding:3px 5px}
  .layout{display:flex;flex-direction:column}
  .mapwrap{order:-1;height:58dvh;min-height:340px}
  .maphead{padding:7px 12px;gap:2px}.maphead .mut{font-size:11px}
