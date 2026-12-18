@@ -147,3 +147,11 @@ As mensagens dos botões "Fale conosco" e "Reportar erro" vão para o e-mail em 
 - GIS: exporta a seleção filtrada completa ou uma ficha em GeoJSON e Shapefile ZIP (SIRGAS 2000, EPSG:4674; poligonais simplificadas). Disponibilidade associada em atributo separado; áreas indeterminadas permanecem nulas. Para demarcação, solicitar dados oficiais.
 - Histórico: mudanças da base MineraGO e atalho para consulta oficial, sujeita à verificação da ANM.
 - Carregamento: rodovias sob demanda; legenda inicialmente recolhida e expansível no celular.
+
+## IntegraGeo Brasil (pasta `brasil/`)
+
+- **Trocar as cores:** abra `brasil/interface.css` e altere só o primeiro bloco (`:root`). `--brand-*` são os verdes da marca, `--accent` é o dourado. O resto do site usa essas variáveis.
+- **Logo:** está desenhada em SVG direto no `brasil/index.html` (cabeçalho) e repetida como favicon na tag `<link rel="icon">`.
+- **Legenda:** cada camada ligada ganha uma seção recolhível. Fases são clicáveis (filtram mapa e lista); nas camadas temáticas, a aba *Unidades* lista UCs, terras indígenas, rios, rodovias etc. do estado e, ao clicar, destaca, aproxima e mostra a ficha; em Geologia/Pedologia, clicar numa unidade filtra o mapa, aproxima e mostra a descrição oficial.
+- **Camadas novas:** acrescente uma linha em `configs` no `brasil/dados-extra.js` (`[chave, título, serviço, id da camada, cor, é restrição?, campo do nome, fonte]`).
+- Depois de editar CSS/JS, aumente o número `?v=` no `brasil/index.html` para o navegador não usar a versão antiga em cache.
