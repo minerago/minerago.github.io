@@ -56,11 +56,115 @@ const configs=[
  ['port','Portos','transportes',0,'#366d9d',false]];
 const urlFor=c=>c[2].startsWith('https://')?c[2]:SERVER+c[2]+'/MapServer';
 map.createPane('tematicas');map.getPane('tematicas').style.zIndex=350;map.getPane('tematicas').style.pointerEvents='none';
-const EsriOverlay=L.TileLayer.extend({getTileUrl:function(coords){const z=coords.z,w=40075016.68557849,n=w/Math.pow(2,z),x=-w/2+coords.x*n,y=w/2-coords.y*n;const bb=[x,y-n,x+n,y].join(',');return this._url+'/export?bbox='+bb+'&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&layers=show:'+this.options.layerId+'&f=image'}});
-const active={};
+const EsriOverlay=L.TileLayer.extend({getTileUrl:function(coords){
+ const z=coords.z,w=40075016.68557849,n=w/Math.pow(2,z),x=-w/2+coords.x*n,y=w/2-coords.y*n;
+ const bb=[x,y-n,x+n,y].join(','),params=new URLSearchParams({bbox:bb,bboxSR:'3857',imageSR:'3857',size:'256,256',format:'png32',transparent:'true',layers:'show:'+this.options.layerId,f:'image'});
+ if(this.options.where)params.set('layerDefs',JSON.stringify({[this.options.layerId]:this.options.where}));
+ return this._url+'/export?'+params;
+}});
+const active={}, themeCache=new Map(), themeUI=new Map();let identifying=false,identifySeq=0,identifyPopup=null;
 function closeLayers(){$('layerPanel').hidden=true;$('layerToggle').setAttribute('aria-pressed','false')}
-$('layerToggle').onclick=()=>{const opening=$('layerPanel').hidden;if(opening&&measuring)$('measureToggle').click();$('layerPanel').hidden=!opening;$('layerToggle').setAttribute('aria-pressed',String(opening))};
-configs.forEach((c,i)=>{if([0,7,9].includes(i)){const g=document.createElement('div');g.className='layergroup';g.textContent=i===0?'Geologia e restrições':i===7?'Meio físico':'Infraestrutura';$('layerOptions').append(g)}const el=document.createElement('label');el.className='layerrow';el.innerHTML='<input type="checkbox"><i class="swatch" style="background:'+c[4]+'"></i><span>'+safe(c[1])+'<small class="layerstatus" role="status"></small></span>';$('layerOptions').append(el);const check=el.querySelector('input'),st=el.querySelector('.layerstatus');check.onchange=()=>{if(check.checked){const opts={layerId:c[3],pane:'tematicas',opacity:['geo','solos'].includes(c[0])?.64:.75,noWrap:true,maxZoom:19,attribution:(c[0]==='solos'?'IBGE/SGB':'ANM/SIGMINE')+' · '+c[1]};const l=c[0]==='solos'?L.tileLayer(urlFor(c)+'/tile/{z}/{y}/{x}',opts):new EsriOverlay(urlFor(c),opts);active[c[0]]=l;st.textContent='Carregando…';l.on('tileerror',()=>{st.textContent='Falha no serviço';setText('layerMessage','Falha de carregamento na camada '+c[1]+'. A ausência visual não confirma ausência de feições.');});l.addTo(map);setText('layerMessage','Carregando '+c[1]+'…');l.once('load',()=>{if(st.textContent!=='Falha no serviço')st.textContent='';if(!$('layerMessage').textContent.startsWith('Falha'))setText('layerMessage','Camadas oficiais · consulta em tempo real')})}else if(active[c[0]]){map.removeLayer(active[c[0]]);delete active[c[0]];st.textContent='';setText('layerMessage','')}}});
+function stopIdentify(){identifying=false;identifySeq++;$('identifyToggle').setAttribute('aria-pressed','false');if(!measuring)map.getContainer().style.cursor='';if(identifyPopup){map.closePopup(identifyPopup);identifyPopup=null}}
+function startIdentify(){if(!Object.keys(active).length)return;if(measuring)$('measureToggle').click();closeLayers();identifying=true;$('identifyToggle').setAttribute('aria-pressed','true');map.getContainer().style.cursor='crosshair';setText('layerMessage','Clique no mapa para identificar a unidade.')}
+$('identifyToggle').onclick=()=>identifying?stopIdentify():startIdentify();
+$('layerToggle').onclick=()=>{const opening=$('layerPanel').hidden;if(opening&&measuring)$('measureToggle').click();if(opening)stopIdentify();$('layerPanel').hidden=!opening;$('layerToggle').setAttribute('aria-pressed',String(opening))};
+async function arcJSON(url,params={}){
+ const u=new URL(url);for(const [k,v] of Object.entries({f:'json',...params}))u.searchParams.set(k,v);
+ const r=await fetch(u,{signal:AbortSignal.timeout(18000)});if(!r.ok)throw Error('Serviço indisponível');
+ const data=await r.json();if(data.error)throw Error(data.error.message||'Consulta recusada');return data;
+}
+function legendData(c){
+ const key=c[0];if(themeCache.has(key))return themeCache.get(key);
+ const promise=Promise.all([arcJSON(urlFor(c)+'/legend'),arcJSON(urlFor(c)+'/'+c[3]).catch(()=>null)]).then(([l,m])=>{
+ const entry=l.layers?.find(x=>Number(x.layerId)===c[3]);if(!entry?.legend?.length)throw Error('Sem legenda publicada');return {entries:entry.legend,meta:m};
+ }).catch(e=>{themeCache.delete(key);throw e});themeCache.set(key,promise);return promise;
+}
+function sqlValue(v,field){
+ if(v===null)return 'NULL';
+ if(/Integer|Double|Single|OID|SmallInteger/.test(field.type)){if(!/^-?\d+(?:\.\d+)?$/.test(String(v)))return null;return String(v)}
+ if(!/String|GUID|GlobalID/.test(field.type))return null;
+ return "'"+String(v).replace(/'/g,"''")+"'";
+}
+function classWhere(item,metadata){
+ const r=metadata?.drawingInfo?.renderer;if(!r||r.type!=='uniqueValue')return null;
+ const names=[r.field1,r.field2,r.field3].filter(Boolean),fields=names.map(n=>metadata.fields?.find(f=>f.name===n&&/^[A-Za-z_][A-Za-z0-9_]*$/.test(n)));
+ if(!names.length||fields.some(f=>!f))return null;
+ const infos=r.uniqueValueInfos||[],matching=infos.filter(i=>String(i.label)===String(item.label));
+ const values=Array.isArray(item.values)&&item.values.length?item.values:matching.map(i=>i.value);
+ if(!values.length||values.length>100)return null;
+ const clauses=[];
+ for(const val of values){const parts=names.length===1?[val]:String(val).split(r.fieldDelimiter||', ');if(parts.length!==names.length)return null;
+ const terms=parts.map((v,i)=>{const q=sqlValue(v,fields[i]);return q===null?null:q==='NULL'?names[i]+' IS NULL':names[i]+' = '+q});
+ if(terms.some(t=>!t))return null;clauses.push('('+terms.join(' AND ')+')')}
+ return clauses.join(' OR ');
+}
+function layerTile(c,where='',opacity=null){
+ const opts={layerId:c[3],where,pane:'tematicas',opacity:opacity??(['geo','solos'].includes(c[0])?.64:.75),noWrap:true,maxZoom:19,attribution:(c[0]==='solos'?'IBGE/SGB':'ANM/SIGMINE')+' · '+c[1]};
+ return c[0]==='solos'&&!where?L.tileLayer(urlFor(c)+'/tile/{z}/{y}/{x}',opts):new EsriOverlay(urlFor(c),opts);
+}
+function setTheme(c,where='',opacity=null){
+ const old=active[c[0]];if(old)map.removeLayer(old);
+ const l=layerTile(c,where,opacity);active[c[0]]=l;const ui=themeUI.get(c[0]);ui.status.textContent='Carregando…';
+ l.on('tileerror',()=>{if(active[c[0]]!==l)return;ui.status.textContent='Falha no serviço';setText('layerMessage','Falha em '+c[1]+'. A ausência visual não confirma ausência de feições.')});
+ l.once('load',()=>{if(active[c[0]]===l&&ui.status.textContent!=='Falha no serviço')ui.status.textContent=''});
+ l.addTo(map);$('identifyToggle').disabled=false;return l;
+}
+function makeThemeLegend(c){
+ const key=c[0],section=document.createElement('section');section.className='theme-legend';section.dataset.theme=key;
+ const title=document.createElement('h3');title.textContent=c[1];section.append(title);
+ const msg=document.createElement('p');msg.className='mut';msg.textContent='Consultando legenda oficial…';section.append(msg);
+ const controls=document.createElement('div');controls.className='legend-controls';controls.innerHTML='<label>Opacidade <input type="range" min="15" max="100" value="'+Math.round(active[key].options.opacity*100)+'" aria-label="Opacidade '+safe(c[1])+'"></label>';section.append(controls);
+ controls.querySelector('input').oninput=e=>{if(active[key])active[key].setOpacity(Number(e.target.value)/100)};
+ $('themeLegends').append(section);$('legendDock').open=true;syncLegendDock();
+ const load=()=>{msg.textContent='Consultando legenda oficial…';legendData(c).then(({entries,meta})=>{
+ if(!section.isConnected)return;
+ msg.textContent='Simbologia oficial · '+(key==='solos'?'IBGE/SGB':'ANM');const wrapper=document.createElement('div');wrapper.className='theme-classes';const before=section.querySelector('.theme-classes');if(before)before.remove();section.append(wrapper);
+ let picked=-1,limit=60,search='';const tools=document.createElement('div');tools.className='legend-tools';const q=document.createElement('input');q.type='search';q.className='input legend-search';q.placeholder='Buscar unidade / classe';q.setAttribute('aria-label','Buscar classe em '+c[1]);if(entries.length>8)tools.append(q);
+ const allBtn=document.createElement('button');allBtn.className='button legend-reset';allBtn.textContent='Mostrar todas';tools.append(allBtn);wrapper.append(tools);
+ const list=document.createElement('div');list.className='theme-list';wrapper.append(list);
+ const choices=entries.map((item,i)=>({item,i,where:classWhere(item,meta)}));
+ function choose(i){const choice=choices[i];if(!choice?.where){const desc=choice?.item.label||c[1];startIdentify();msg.textContent='Classe: '+desc+' · clique no mapa para consultar a unidade.';return}
+  picked=picked===i?-1:i;const opacity=active[key]?.options.opacity;setTheme(c,picked===-1?'':choice.where,opacity);msg.textContent=picked===-1?'Simbologia oficial · todas as classes':'Classe selecionada: '+choice.item.label;renderList();
+ }
+ function renderList(){list.replaceChildren();const matched=choices.filter(({item})=>clean(item.label||c[1]).includes(clean(search)));
+ for(const {item,i,where} of matched.slice(0,limit)){const b=document.createElement('button');b.type='button';b.className='legend-item';b.setAttribute('aria-pressed',String(picked===i));b.title=where?'Filtrar esta classe':'Identificar unidade no mapa';
+ if(typeof item.imageData==='string'&&/^[A-Za-z0-9+/=]+$/.test(item.imageData)&&item.imageData.length<150000){const img=document.createElement('img');img.className='legend-image';img.alt='';img.src='data:image/png;base64,'+item.imageData;b.append(img)}
+ const text=document.createElement('span');text.textContent=item.label||c[1];b.append(text);b.onclick=()=>choose(i);list.append(b)}
+ if(!matched.length){const no=document.createElement('p');no.className='mut';no.textContent='Nenhuma classe encontrada.';list.append(no)}
+ if(matched.length>limit){const more=document.createElement('button');more.className='button legend-reset';more.textContent='Mostrar mais ('+nf(matched.length-limit)+')';more.onclick=()=>{limit+=60;renderList()};list.append(more)}
+ allBtn.hidden=picked===-1;
+ }
+ q.oninput=()=>{search=q.value;limit=60;renderList()};allBtn.onclick=()=>{picked=-1;setTheme(c,'',active[key]?.options.opacity);msg.textContent='Simbologia oficial · todas as classes';renderList()};
+ renderList();
+ }).catch(()=>{if(!section.isConnected)return;msg.textContent='Legenda oficial indisponível neste momento.';const b=document.createElement('button');b.className='button legend-reset';b.textContent='Tentar novamente';b.onclick=()=>{b.remove();load()};section.append(b)})};load();
+}
+configs.forEach((c,i)=>{
+ if([0,7,9].includes(i)){const g=document.createElement('div');g.className='layergroup';g.textContent=i===0?'Geologia e restrições':i===7?'Meio físico':'Infraestrutura';$('layerOptions').append(g)}
+ const el=document.createElement('label');el.className='layerrow';el.innerHTML='<input type="checkbox"><i class="swatch" style="background:'+c[4]+'"></i><span>'+safe(c[1])+'<small class="layerstatus" role="status"></small></span>';$('layerOptions').append(el);
+ const check=el.querySelector('input'),st=el.querySelector('.layerstatus');themeUI.set(c[0],{check,status:st});
+ check.onchange=()=>{if(check.checked){setTheme(c);makeThemeLegend(c);setText('layerMessage','Legenda e identificação disponíveis no mapa.')}else{
+ if(active[c[0]])map.removeLayer(active[c[0]]);delete active[c[0]];st.textContent='';$('themeLegends').querySelector('[data-theme="'+c[0]+'"]')?.remove();syncLegendDock();
+ if(!Object.keys(active).length){stopIdentify();$('identifyToggle').disabled=true;setText('layerMessage','')}
+ }};
+});
+function identifyParams(e,c){
+ const b=map.getBounds(),sz=map.getSize(),where=active[c[0]]?.options.where;
+ const params={geometry:JSON.stringify({x:e.latlng.lng,y:e.latlng.lat,spatialReference:{wkid:4326}}),geometryType:'esriGeometryPoint',sr:'4326',mapExtent:[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()].join(','),imageDisplay:[Math.round(sz.x),Math.round(sz.y),96].join(','),tolerance:'4',layers:'all:'+c[3],returnGeometry:'false'};
+ if(where)params.layerDefs=JSON.stringify({[c[3]]:where});return params;
+}
+function resultCard(c,item){
+ const props=item.attributes||{},entries=Object.entries(props).filter(([k,v])=>v!==null&&v!==undefined&&v!==''&&!/^(objectid|fid|shape|globalid)/i.test(k));
+ const preferred=entries.filter(([k])=>/unidade|nome|sigla|litolog|descri|idade|classe|categoria|tipo|sistema|formacao|grupo|hierar/i.test(clean(k)));
+ const ordered=[...preferred,...entries.filter(x=>!preferred.includes(x))];const headline=item.value||item.layerName||c[1];
+ return '<article class="identify-card"><b>'+safe(headline)+'</b><dl>'+ordered.slice(0,20).map(([k,v])=>'<dt>'+safe(k)+'</dt><dd>'+safe(String(v))+'</dd>').join('')+'</dl></article>';
+}
+map.on('click',async e=>{
+ if(!identifying||measuring)return;const token=++identifySeq,selected=configs.filter(c=>active[c[0]]);if(!selected.length)return;
+ if(identifyPopup)map.closePopup(identifyPopup);identifyPopup=L.popup({maxWidth:355,maxHeight:340,autoPan:true}).setLatLng(e.latlng).setContent('<b>Identificar camadas</b><p>Consultando fontes oficiais…</p>').openOn(map);
+ const results=await Promise.all(selected.map(async c=>{try{const d=await arcJSON(urlFor(c)+'/identify',identifyParams(e,c));return [c,d.results||[]]}catch{return [c,null]}}));
+ if(token!==identifySeq||!identifying||!identifyPopup)return;
+ identifyPopup.setContent('<div class="identify-result"><h3>Unidades no ponto selecionado</h3><p class="mut">'+e.latlng.lat.toFixed(5)+'°, '+e.latlng.lng.toFixed(5)+'°</p>'+results.map(([c,rows])=>'<section><h4>'+safe(c[1])+'</h4>'+(rows===null?'<p class="mut">Consulta indisponível no serviço.</p>':rows.length?rows.slice(0,5).map(item=>resultCard(c,item)).join('')+(rows.length>5?'<p class="mut">Há outras feições neste ponto.</p>':''):'<p class="mut">Nenhuma feição retornada neste ponto.</p>')+'</section>').join('')+'</div>');
+});
 function esriRings(g){const polys=g.type==='Polygon'?[g.coordinates]:g.coordinates;const out=[];for(const poly of polys)for(let i=0;i<poly.length;i++){let r=poly[i].map(p=>p.slice(0,2));if(r.length<4)continue;let sum=0;for(let j=1;j<r.length;j++)sum+=r[j-1][0]*r[j][1]-r[j][0]*r[j-1][1];if((i===0&&sum>0)||(i>0&&sum<0))r.reverse();out.push(r)}return out}
 function detail(f){let root=$('extraFicha');if(!root)return;root.innerHTML='<section class="extra-block"><h3>CFEM do processo</h3><button class="button" id="processCFEM">Consultar arrecadação</button><div id="processCFEMResult" role="status"></div></section><section class="extra-block"><h3>Triagem territorial</h3><button class="button" id="processRestrictions" '+(!f.geometry?'disabled':'')+'>Consultar sobreposições</button><p class="mut">Consulta aproximada com poligonal simplificada. Não substitui análise oficial ou licença. Não consulta disponibilidade associada.</p><div id="restrictionResult" role="status"></div></section>';
  root.append(licenseBlock(f.properties));
@@ -147,5 +251,5 @@ let carLayer=null,carUf='';
 function syncCar(){const enabled=$('carCheck').checked,uf=current||'',z=map.getZoom();if(carLayer&&(!enabled||z<10||uf!==carUf)){map.removeLayer(carLayer);carLayer=null;carUf=''}if(!enabled){setText('carStatus','');return}if(!uf||z<10){setText('carStatus','Selecione um estado e aproxime o mapa para visualizar o CAR.');return}if(carLayer)return;carUf=uf;carLayer=L.tileLayer.wms('https://geoserver.car.gov.br/geoserver/sicar/wms',{layers:'sicar:sicar_imoveis_'+uf.toLowerCase(),format:'image/png',transparent:true,version:'1.1.1',pane:'tematicas',opacity:.65,noWrap:true,maxZoom:19,attribution:'SICAR · limites declaratórios'});let failed=false;setText('carStatus','Consultando SICAR…');carLayer.on('tileerror',()=>{failed=true;setText('carStatus','CAR indisponível nesta visualização. Consulte o portal oficial.')});carLayer.once('load',()=>{if(!failed)setText('carStatus','CAR · consulta em tempo real; não comprova domínio ou regularidade.')});carLayer.addTo(map)}
 $('carCheck').onchange=syncCar;map.on('moveend',syncCar);
 
-window.MineraExtra={render,detail,closeLayers,renderEnvironment};
+window.MineraExtra={render,detail,closeLayers,renderEnvironment,isIdentifying:()=>identifying,stopIdentify};
 })();

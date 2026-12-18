@@ -39,3 +39,22 @@ header{background:var(--green);display:flex;padding:9px 20px;gap:12px;flex-wrap:
 
 #indicatorContent>.source-card:only-child{grid-column:1/-1}
 .layout.dashboard .side{display:block}
+
+/* Interactive legend, including real service symbology. */
+#legendDock{padding:0;width:min(350px,calc(100% - 25px));max-width:350px;max-height:55%;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);background:var(--white);border-radius:11px;box-shadow:0 3px 15px #12332926;z-index:650}
+#legendDock:not([open]){width:max-content;max-width:calc(100% - 25px)}
+#legendDock>summary{padding:11px 13px;position:sticky;top:0;background:var(--white);z-index:2;border-bottom:1px solid var(--line);font-size:13px}
+#legendDock #legendCount{color:var(--mut);font-size:11px;font-weight:500}
+#legendBody{padding:8px 10px 12px}
+#legendBody h3{font-size:12px;font-weight:700;color:var(--g1);margin:7px 0 8px}
+.legend-item{display:flex;align-items:center;gap:8px;width:100%;background:transparent;border:1px solid transparent;color:var(--ink);padding:6px 5px;text-align:left;border-radius:6px;font:inherit;font-size:11px;line-height:1.35;cursor:pointer}
+.legend-item:hover{background:var(--g2)}
+.legend-item[aria-pressed=true]{background:var(--g2);border-color:var(--g1);font-weight:650}
+.legend-item span{flex:1;min-width:0;overflow-wrap:anywhere}.legend-item strong{font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}
+.legend-symbol{width:13px;height:13px;border:1px solid;flex:none;border-radius:3px}
+.legend-image{width:19px;height:19px;object-fit:contain;flex:none}
+.legend-help{font-size:11px;margin:6px 0 0}
+.theme-legend{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}.theme-legend:first-child{margin-top:0}
+.theme-legend p{font-size:11px;margin:5px 0}.legend-tools{display:flex;align-items:center;gap:5px;margin:5px 0}.legend-tools input{min-width:0;width:100%;font-size:11px;padding:6px;min-height:31px}.legend-reset{font-size:11px;min-height:29px;padding:5px 8px;white-space:normal}.legend-controls label{font-size:11px;display:flex;align-items:center;gap:9px}.legend-controls input{width:100%;accent-color:var(--g1)}
+.identify-result h3{margin:0 0 5px;color:var(--g1);font-size:16px}.identify-result h4{font-size:13px;margin:10px 0 4px}.identify-card{padding:8px;background:var(--soft);border:1px solid var(--line);border-radius:7px;margin:5px 0}.identify-card dl{display:grid;grid-template-columns:minmax(75px,1fr) minmax(90px,1.5fr);gap:4px 8px;margin:7px 0;font-size:11px}.identify-card dd{margin:0;overflow-wrap:anywhere}.identify-card dt{color:var(--mut);overflow-wrap:anywhere}
+@media(max-width:760px){#legendDock{max-width:calc(100% - 90px);max-height:44%;bottom:26px}#legendDock>summary{padding:8px 10px}.maptools #layerPanel{max-height:25dvh}}
