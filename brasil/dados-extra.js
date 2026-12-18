@@ -137,15 +137,15 @@ const EsriOverlay=L.TileLayer.extend({getTileUrl:function(coords){
 const active={}, themeCache=new Map(), themeUI=new Map(), metaByKey=new Map();let identifying=false,identifySeq=0,identifyPopup=null;
 const highlight=L.layerGroup().addTo(map);let themeLegendSeen=false;
 function updateLayerCount(){const n=Object.keys(active).length+($('carCheck')?.checked?1:0);$('layerCount').textContent=n;$('layerCount').hidden=!n}
-function closeLayers(){$('layerPanel').hidden=true;$('layerToggle').setAttribute('aria-pressed','false')}
+function closeLayers(){const was=!$('layerPanel').hidden;$('layerPanel').hidden=true;$('layerToggle').setAttribute('aria-pressed','false');if(was&&$('layerPanel').contains(document.activeElement))$('layerToggle').focus()}
 function stopIdentify(){identifying=false;identifySeq++;$('identifyToggle').setAttribute('aria-pressed','false');if(!measuring)map.getContainer().style.cursor='';if(identifyPopup){map.closePopup(identifyPopup);identifyPopup=null}}
 function startIdentify(){if(!configs.some(c=>active[c[0]]&&!isVector(c)))return;if(measuring)$('measureToggle').click();closeLayers();identifying=true;$('identifyToggle').setAttribute('aria-pressed','true');map.getContainer().style.cursor='crosshair';setText('layerMessage','Clique no mapa para identificar a unidade.')}
 $('identifyToggle').onclick=()=>identifying?stopIdentify():startIdentify();
-$('layerToggle').onclick=()=>{const opening=$('layerPanel').hidden;if(opening&&measuring)$('measureToggle').click();if(opening)stopIdentify();$('layerPanel').hidden=!opening;$('layerToggle').setAttribute('aria-pressed',String(opening))};
+$('layerToggle').onclick=()=>{const opening=$('layerPanel').hidden;if(opening&&measuring)$('measureToggle').click();if(opening)stopIdentify();$('layerPanel').hidden=!opening;$('layerToggle').setAttribute('aria-pressed',String(opening));if(opening)setTimeout(()=>$('layerPanel').querySelector('.basemap[aria-checked=true]')?.focus(),50)};
 $('layerClose').onclick=closeLayers;
 async function arcJSON(url,params={}){
  const u=new URL(url);for(const [k,v] of Object.entries({f:'json',...params}))u.searchParams.set(k,v);
- const r=await fetch(u,{signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error('Serviço indisponível');
+ const r=await IntegraBR.fetchRetry(u,{signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error('Serviço indisponível');
  const data=await r.json();if(data.error)throw Error(data.error.message||'Consulta recusada');return data;
 }
 function legendData(c){
@@ -181,7 +181,7 @@ function setTheme(c,where='',opacity=null){
  const old=active[c[0]];if(old)map.removeLayer(old);
  if(isVector(c)){const g=L.featureGroup();g.options.opacity=opacity??.9;active[c[0]]=g;g.addTo(map);themeUI.get(c[0]).status.textContent='';drawVector(c);updateLayerCount();return g}
  const l=layerTile(c,where,opacity);active[c[0]]=l;const ui=themeUI.get(c[0]);ui.status.textContent=' · carregando…';
- l.on('tileerror',()=>{if(active[c[0]]!==l)return;ui.status.textContent=' · falha no serviço';setText('layerMessage','Falha em '+c[1]+'. A ausência visual não confirma ausência de feições.')});
+ l.on('tileerror',()=>{if(active[c[0]]!==l)return;ui.status.textContent=' · serviço instável';setText('layerMessage','O serviço de '+c[1]+' não respondeu. Tentando de novo em instantes; a ausência visual não confirma ausência de feições.');if(!l._retry){l._retry=setTimeout(()=>{if(active[c[0]]===l){ui.status.textContent=' · nova tentativa…';l.redraw()}},15000);window.igToast?.('O serviço de '+c[1]+' está instável. Vamos tentar de novo automaticamente.')}});
  l.once('load',()=>{if(active[c[0]]===l&&!/falha/.test(ui.status.textContent))ui.status.textContent=''});
  l.addTo(map);$('identifyToggle').disabled=false;updateLayerCount();return l;
 }
@@ -201,7 +201,7 @@ function stateGeometry(uf){
 async function themeQuery(c,params){
  const url=urlFor(c)+'/'+c[3]+'/query',body=new URLSearchParams({f:'json',where:'1=1',returnGeometry:'false',...params});
  if(body.toString().length<1800)return arcJSON(url,Object.fromEntries(body));
- const r=await fetch(url,{method:'POST',body,signal:AbortSignal.timeout(30000)});
+ const r=await IntegraBR.fetchRetry(url,{method:'POST',body,signal:AbortSignal.timeout(30000)});
  if(!r.ok)throw Error('Serviço indisponível');const d=await r.json();if(d.error)throw Error(d.error.message||'Consulta recusada');return d;
 }
 function classValues(item,renderer){
@@ -259,7 +259,7 @@ function unitList(c,uf,meta){
 async function themeGeoJSON(c,params){
  const body=new URLSearchParams({f:'geojson',outSR:'4326',returnGeometry:'true',outFields:'*',...params});
  const url=urlFor(c)+'/'+c[3]+'/query';
- const r=body.toString().length<1800?await fetch(url+'?'+body,{signal:AbortSignal.timeout(30000)}):await fetch(url,{method:'POST',body,signal:AbortSignal.timeout(30000)});
+ const r=body.toString().length<1800?await IntegraBR.fetchRetry(url+'?'+body,{signal:AbortSignal.timeout(30000)}):await IntegraBR.fetchRetry(url,{method:'POST',body,signal:AbortSignal.timeout(30000)});
  if(!r.ok)throw Error('Serviço indisponível');const d=await r.json();if(d.error||!Array.isArray(d.features))throw Error(d.error?.message||'Resposta inválida');return d;
 }
 function showHighlight(geojson,c){
@@ -577,5 +577,5 @@ function syncCar(){const enabled=$('carCheck').checked,uf=current||'',z=map.getZ
  if(carLayer)return;carUf=uf;carLayer=L.tileLayer.wms('https://geoserver.car.gov.br/geoserver/sicar/wms',{layers:'sicar:sicar_imoveis_'+uf.toLowerCase(),format:'image/png',transparent:true,version:'1.1.1',pane:'tematicas',opacity:.7,noWrap:true,maxZoom:19,attribution:'SICAR'});let failed=false;setText('carStatus',' · carregando…');carLegend('Consultando SICAR…');carLayer.on('tileerror',()=>{failed=true;setText('carStatus',' · indisponível');carLegend('O serviço do SICAR não respondeu. Consulte o portal oficial.')});carLayer.once('load',()=>{if(!failed){setText('carStatus','');carLegend('Consulta em tempo real ao SICAR.')}});carLayer.addTo(map)}
 $('carCheck').onchange=syncCar;map.on('moveend',syncCar);
 
-window.MineraExtra={render,detail,closeLayers,renderEnvironment,isIdentifying:()=>identifying,stopIdentify,refreshThemes};
+window.MineraExtra={cfemNac:async()=>{const m=await manifestInd();const x=await file(m.fontes.cfem.resumo);return x.nac},render,detail,closeLayers,renderEnvironment,isIdentifying:()=>identifying,stopIdentify,refreshThemes};
 })();

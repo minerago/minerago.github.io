@@ -10,8 +10,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<script src="i18n.js?v=22"></script>
-<link rel="stylesheet" href="interface.css?v=22">
+<script src="i18n.js?v=23"></script>
+<link rel="stylesheet" href="interface.css?v=23">
 </head>
 <body>
 <a class="skip" href="#num">Ir para a busca</a><a class="skip" href="#map">Ir para o mapa</a>
@@ -22,6 +22,7 @@
   <span class="wordmark">Integra<b>Geo</b></span><span class="ufLabel">Brasil</span>
  </a>
  <nav class="links" aria-label="Menu principal">
+  <button class="navbtn" data-view="home">Início</button>
   <button class="navbtn" data-view="explore" aria-current="true">Explorar</button>
   <button class="navbtn" data-view="news">Novidades <span id="newsCount" class="countbadge" hidden></span></button>
   <button class="navbtn" data-view="profile">Perfis</button>
@@ -36,11 +37,12 @@
 </header>
 <div class="topline">
  <span class="status"><i class="dot" aria-hidden="true"></i><span id="baseStatus" role="status">Conferindo publicação nacional…</span></span>
- <span class="a11y"><span class="sources">Fontes: ANM · SIGMINE · IBGE</span><span class="langs" id="langSwitch" data-notr role="group" aria-label="Idioma"><button data-lang="pt">PT</button><button data-lang="en">EN</button><button data-lang="es">ES</button></span><button id="faleConosco" type="button">Fale conosco</button><button id="contraste" aria-pressed="false">Alto contraste</button><button id="fontMinus" aria-label="Diminuir texto">A−</button><button id="fontPlus" aria-label="Aumentar texto">A+</button></span>
+ <span class="a11y"><span class="sources">Fontes: ANM · SIGMINE · IBGE</span><span class="langs" id="langSwitch" data-notr role="group" aria-label="Idioma"><button data-lang="pt">PT</button><button data-lang="en">EN</button><button data-lang="es">ES</button></span><button id="comoUsar" type="button">Como usar</button><button id="faleConosco" type="button">Fale conosco</button><button id="contraste" aria-pressed="false">Alto contraste</button><button id="fontMinus" aria-label="Diminuir texto">A−</button><button id="fontPlus" aria-label="Aumentar texto">A+</button></span>
 </div>
 
 <main class="layout">
  <aside class="side">
+  <section id="view-home" class="view" hidden><div id="homeContent"></div></section>
   <div id="view-explore" class="view">
    <div class="pad">
     <span class="eyebrow">Consulta nacional · ANM/SIGMINE</span><h2 class="title">Explorar processos</h2>
@@ -87,9 +89,9 @@
  </aside>
 
  <section class="mapwrap" aria-label="Mapa dos processos">
-  <div class="maphead"><b id="mapTitle">Visão nacional</b><span class="mut" id="mapStatus">Selecione um estado no mapa</span></div>
+  <div class="maphead"><b id="mapTitle">Visão nacional</b><span class="mut" id="mapStatus" aria-live="polite">Selecione um estado no mapa</span></div>
   <div class="mapstage">
-   <div id="map" aria-label="Mapa interativo"></div>
+   <div id="map" role="application" aria-label="Mapa interativo: use as setas para mover e + ou − para aproximar"></div>
    <div class="maptools" role="toolbar" aria-label="Ferramentas do mapa">
     <button class="maptool" id="mapHome" title="Voltar à visão nacional"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v10h12V10"/></svg><span>Brasil</span></button>
     <button class="maptool" id="layerToggle" aria-pressed="false" aria-controls="layerPanel" title="Camadas e mapa de fundo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg><span>Camadas</span><em id="layerCount" class="countbadge" hidden></em></button>
@@ -97,7 +99,7 @@
     <button class="maptool" id="areaToggle" aria-pressed="false" title="Desenhar um retângulo e listar os processos dentro dele"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1" stroke-dasharray="3 2.5"/><path d="M15 15l5 5"/></svg><span>Buscar por área</span></button>
     <button class="maptool" id="measureToggle" aria-pressed="false" title="Medir distância e área"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12 4 4L8 20z"/><path d="m8 12 2 2M11 9l2 2M14 6l2 2"/></svg><span>Medir</span></button>
    </div>
-   <section class="floatpanel" id="layerPanel" hidden aria-label="Camadas">
+   <section class="floatpanel" id="layerPanel" hidden role="dialog" aria-label="Camadas">
     <div class="floathead"><b>Camadas</b><button class="iconbtn" id="layerClose" aria-label="Fechar camadas">×</button></div>
     <div class="floatbody">
      <div class="layergroup">Mapa de fundo</div>
@@ -111,7 +113,7 @@
      <p class="mut small">Serviços cartográficos oficiais. A visualização não substitui a análise de restrições.</p>
     </div>
    </section>
-   <section id="areaPanel" class="floatpanel measure" hidden aria-label="Buscar por área">
+   <section id="areaPanel" class="floatpanel measure" hidden role="dialog" aria-label="Buscar por área">
     <div class="floathead"><b>Buscar por área</b><button class="iconbtn" id="areaClose" aria-label="Fechar">×</button></div>
     <div class="floatbody"><p class="mut">Liste os processos que tocam uma área: desenhe no mapa ou envie o arquivo da área (fazenda, CAR, projeto).</p>
      <button class="button primary wide" id="areaDraw" type="button">▭ Desenhar retângulo no mapa</button>
@@ -134,9 +136,10 @@
 <dialog class="detail" id="gis"><form method="dialog"><button class="iconbtn close" aria-label="Fechar">×</button></form><h2>Exportação GIS</h2><p id="gisInfo" class="mut"></p><p class="notice">Geometria simplificada para consulta. Não substitui a poligonal oficial. A área de disponibilidade associada fica em atributo separado.</p><div class="row"><button class="button primary" id="shp">Shapefile (.zip)</button><button class="button" id="kmlList">KML (Google Earth)</button><button class="button" id="geo">GeoJSON</button></div><p id="gisMsg" role="status"></p></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="/js/ferramentas.js"></script>
-<script src="ferramentas-br.js?v=22"></script>
-<script src="app.js?v=22"></script>
-<script src="commodities.js?v=22"></script>
-<script src="dados-extra.js?v=22"></script>
+<script src="ferramentas-br.js?v=23"></script>
+<script src="app.js?v=23"></script>
+<script src="inicio.js?v=23"></script>
+<script src="commodities.js?v=23"></script>
+<script src="dados-extra.js?v=23"></script>
 </body>
 </html>

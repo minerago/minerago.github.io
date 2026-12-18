@@ -150,7 +150,7 @@ As mensagens dos botões "Fale conosco" e "Reportar erro" vão para o e-mail em 
 
 ## IntegraGeo Brasil (pasta `brasil/`)
 
-- **Trocar as cores:** abra `brasil/interface.css` e altere só o primeiro bloco (`:root`). `--brand-*` são os azuis da marca, `--accent` é o amarelo e `--teal` o verde-água. O resto do site usa essas variáveis.
+- **Trocar as cores:** abra `brasil/interface.css` e altere só o primeiro bloco (`:root`). `--brand-*` são os azuis da marca, `--accent` é o laranja (#f28c28) como destaque. O resto do site usa essas variáveis.
 - **Logo:** está desenhada em SVG direto no `brasil/index.html` (cabeçalho) e repetida como favicon na tag `<link rel="icon">`.
 - **Legenda:** cada camada ligada ganha uma seção recolhível. Fases são clicáveis (filtram mapa e lista); nas camadas temáticas, a aba *Unidades* lista UCs, terras indígenas, rios, rodovias etc. do estado e, ao clicar, destaca, aproxima e mostra a ficha; em Geologia/Pedologia, clicar numa unidade filtra o mapa, aproxima e mostra a descrição oficial.
 - **Camadas novas:** acrescente uma linha em `configs` no `brasil/dados-extra.js` (`[chave, título, serviço, id da camada, cor, é restrição?, campo do nome, fonte]`).

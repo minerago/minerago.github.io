@@ -58,7 +58,7 @@ BR.carQuery=async function(geom,ufs){
  const b=bboxGeom(geom),pad=.002,out=[],seen=new Set();
  for(const uf of ufs){
   const u='https://geoserver.car.gov.br/geoserver/sicar/wfs?service=WFS&version=1.0.0&request=GetFeature&typeName=sicar:sicar_imoveis_'+uf.toLowerCase()+'&outputFormat=application/json&maxFeatures=400&bbox='+[b[0]-pad,b[1]-pad,b[2]+pad,b[3]+pad].map(x=>x.toFixed(6)).join(',');
-  const r=await fetch(u,{signal:AbortSignal.timeout(30000)});if(!r.ok)throw Error('SICAR indisponível');const d=await r.json();
+  const r=await BR.fetchRetry(u,{signal:AbortSignal.timeout(30000)});if(!r.ok)throw Error('SICAR indisponível');const d=await r.json();
   for(const f of d.features||[]){const k=f.properties?.cod_imovel||f.id;if(seen.has(k)||!f.geometry||!BR.intersects(f.geometry,geom))continue;seen.add(k);out.push(f)}
  }
  return out.sort((a,b)=>(b.properties.area||0)-(a.properties.area||0));
@@ -95,6 +95,7 @@ BR.svgMap=function(camadas,W=640,H=380){
 
 /* ---------- documento para imprimir / salvar em PDF ---------- */
 BR.printCSS=null;BR.printDoc=function(titulo,html){
+ if(window.IG_LANG&&window.IG_LANG!=='pt'&&window.IG_translate){const tmp=document.createElement('div');tmp.innerHTML=html;window.IG_translate(tmp);html=tmp.innerHTML;titulo=(window.IG_T||String)(titulo)}
  // Imprime por um quadro oculto: não depende de janela pop-up.
  document.getElementById('printFrame')?.remove();const fr=document.createElement('iframe');fr.id='printFrame';fr.title='Impressão';fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';document.body.append(fr);const w=fr.contentWindow;
  w.document.open();w.document.write('<!doctype html><html lang="'+(document.documentElement.lang||'pt-BR')+'"><head><meta charset="utf-8"><title>'+esc(titulo)+'</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;600;700&display=swap"><style>'+
@@ -167,6 +168,8 @@ BR.ufMap=function(states,values,{fmt=String,selected=''}={}){
 BR.kpis=function(items){return '<div class="kpis">'+items.map(it=>'<div class="kpi'+(it.main?' main':'')+'"><span>'+esc(it.label)+'</span><b>'+esc(it.value)+'</b>'+(it.delta!=null&&isFinite(it.delta)?'<em class="'+(it.delta>=0?'up':'down')+'">'+(it.delta>=0?'▲ ':'▼ ')+Math.abs(it.delta).toLocaleString('pt-BR',{maximumFractionDigits:1})+'% '+esc(it.deltaLabel||'')+'</em>':it.note?'<em>'+esc(it.note)+'</em>':'')+'</div>').join('')+'</div>'};
 BR.card=(title,body,{wide=false,note=''}={})=>'<section class="indicator-chart'+(wide?' wide':'')+'"><h3 class="sectiontitle">'+esc(title)+'</h3>'+body+(note?'<p class="mut small">'+esc(note)+'</p>':'')+'</section>';
 
+/* fetch com uma nova tentativa automática em falha de rede ou erro 5xx */
+BR.fetchRetry=async function(url,opts={},tries=2){let last;for(let i=0;i<tries;i++){try{const r=await fetch(url,opts);if(r.status>=500&&i<tries-1){last=Error('HTTP '+r.status);await new Promise(s=>setTimeout(s,1500));continue}return r}catch(e){last=e;if(opts.signal?.aborted&&!/timeout/i.test(String(e)))throw e;if(i<tries-1)await new Promise(s=>setTimeout(s,1500))}}throw last};
 BR.esc=esc;
 window.IntegraBR=BR;
 })();
