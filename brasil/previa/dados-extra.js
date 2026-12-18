@@ -216,6 +216,9 @@ function makeThemeLegend(c){
   const {entries,meta}=await legendData(c);if(!s.sec.isConnected)return;
   zoomBtn.onclick=()=>{if(meta?.minScale)map.setZoom(Math.max(map.getZoom()+1,minZoomFor(meta.minScale)))};syncScaleHints();
   const r=meta?.drawingInfo?.renderer,hasClasses=r?.type==='uniqueValue'&&entries.length>1,hasUnits=!!c[6];
+  const rgba=x=>Array.isArray(x)?'rgba('+x.slice(0,3).join(',')+','+((x[3]??255)/255).toFixed(2)+')':null,sym=r?.type==='simple'?r.symbol:null;
+  const unitFill=rgba(sym?.color)||c[4]+'40',unitLine=rgba(sym?.outline?.color)||rgba(sym?.color)||c[4];
+  if(sym){const sw=s.head.querySelector('.swatch');if(sw)sw.style.background=rgba(sym.color&&sym.color[3]?[...sym.color.slice(0,3),255]:sym.outline?.color)||c[4]}
   const details=document.createElement('article');details.className='unit-details';details.hidden=true;
   const tabs=document.createElement('div');tabs.className='segtabs';tabs.setAttribute('role','tablist');
   const content=document.createElement('div');
@@ -236,7 +239,7 @@ function makeThemeLegend(c){
    const list=document.createElement('div');list.className='theme-list';let limit=80,picked=null,tok=0;
    if(names.length>8){const tools=document.createElement('div');tools.className='legend-tools';tools.append(q);content.append(tools)}content.append(list);
    function renderList(){list.replaceChildren();const term=clean(q.value);const matched=names.filter(n=>clean(n).includes(term));
-    for(const n of matched.slice(0,limit)){const b=document.createElement('button');b.type='button';b.className='legend-item';b.setAttribute('aria-pressed',String(picked===n));b.innerHTML='<i class="legend-symbol" style="background:'+c[4]+'40;border-color:'+c[4]+'"></i><span>'+safe(nice(n))+'</span>';b.onclick=()=>pick(n);list.append(b)}
+    for(const n of matched.slice(0,limit)){const b=document.createElement('button');b.type='button';b.className='legend-item';b.setAttribute('aria-pressed',String(picked===n));b.innerHTML='<i class="legend-symbol" style="background:'+unitFill+';border-color:'+unitLine+'"></i><span>'+safe(nice(n))+'</span>';b.onclick=()=>pick(n);list.append(b)}
     if(!matched.length){const p=document.createElement('p');p.className='lsec-msg';p.textContent=names.length?'Nenhuma unidade encontrada na busca.':'A camada não tem feições neste recorte.';list.append(p)}
     if(matched.length>limit){const more=document.createElement('button');more.className='button legend-reset';more.textContent='Mostrar mais ('+nf(matched.length-limit)+')';more.onclick=()=>{limit+=80;renderList()};list.append(more)}}
    async function pick(n){
@@ -330,7 +333,7 @@ function resultCard(c,item){
 }
 map.on('click',async e=>{
  if(!identifying||measuring)return;const token=++identifySeq,selected=configs.filter(c=>active[c[0]]);if(!selected.length)return;
- if(identifyPopup)map.closePopup(identifyPopup);identifyPopup=L.popup({maxWidth:360,maxHeight:360,autoPan:true}).setLatLng(e.latlng).setContent('<b>Identificar camadas</b><p class="mut">Consultando fontes oficiais…</p>').openOn(map);
+ if(identifyPopup)map.closePopup(identifyPopup);identifyPopup=L.popup({minWidth:290,maxWidth:360,maxHeight:360,autoPan:true}).setLatLng(e.latlng).setContent('<b>Identificar camadas</b><p class="mut">Consultando fontes oficiais…</p>').openOn(map);
  const results=await Promise.all(selected.map(async c=>{try{const d=await arcJSON(urlFor(c)+'/identify',identifyParams(e,c));return [c,d.results||[]]}catch{return [c,null]}}));
  if(token!==identifySeq||!identifying||!identifyPopup)return;
  identifyPopup.setContent('<div class="identify-result"><h3>Neste ponto</h3><p class="mut">'+e.latlng.lat.toFixed(5)+'°, '+e.latlng.lng.toFixed(5)+'°</p>'+results.map(([c,rows])=>'<section><h4><i class="swatch" style="background:'+c[4]+'"></i>'+safe(c[1])+'</h4>'+(rows===null?'<p class="mut">Consulta indisponível no serviço.</p>':rows.length?rows.slice(0,4).map(item=>resultCard(c,item)).join('')+(rows.length>4?'<p class="mut">Há outras feições neste ponto.</p>':''):'<p class="mut">Nenhuma feição neste ponto.</p>')+'</section>').join('')+'</div>');
