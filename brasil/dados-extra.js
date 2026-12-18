@@ -119,14 +119,24 @@ function makeThemeLegend(c){
  const load=()=>{msg.textContent='Consultando legenda oficial…';legendData(c).then(({entries,meta})=>{
  if(!section.isConnected)return;
  msg.textContent='Simbologia oficial · '+(key==='solos'?'IBGE/SGB':'ANM');const wrapper=document.createElement('div');wrapper.className='theme-classes';const before=section.querySelector('.theme-classes');if(before)before.remove();section.append(wrapper);
- let picked=-1,limit=60,search='';const tools=document.createElement('div');tools.className='legend-tools';const q=document.createElement('input');q.type='search';q.className='input legend-search';q.placeholder='Buscar unidade / classe';q.setAttribute('aria-label','Buscar classe em '+c[1]);if(entries.length>8)tools.append(q);
+ let picked=-1,limit=60,search='',viewCodes=null;const tools=document.createElement('div');tools.className='legend-tools';const q=document.createElement('input');q.type='search';q.className='input legend-search';q.placeholder='Buscar unidade / classe';q.setAttribute('aria-label','Buscar classe em '+c[1]);if(entries.length>8)tools.append(q);
  const allBtn=document.createElement('button');allBtn.className='button legend-reset';allBtn.textContent='Mostrar todas';tools.append(allBtn);wrapper.append(tools);
- const list=document.createElement('div');list.className='theme-list';wrapper.append(list);
+ const list=document.createElement('div');list.className='theme-list';
+ const renderer=meta?.drawingInfo?.renderer,field=renderer?.type==='uniqueValue'&&!renderer.field2&&!renderer.field3&&meta.fields?.find(f=>f.name===renderer.field1&&/^[A-Za-z_][A-Za-z0-9_]*$/.test(f.name));
+ if(field){const actions=document.createElement('div');actions.className='legend-view-actions';const viewport=document.createElement('button');viewport.className='button legend-reset';viewport.textContent='Classes nesta vista';const allView=document.createElement('button');allView.className='button legend-reset';allView.textContent='Todas as classes';allView.hidden=true;actions.append(viewport,allView);wrapper.append(actions);
+ viewport.onclick=async()=>{viewport.disabled=true;viewport.textContent='Consultando…';try{
+ const b=map.getBounds(),d=await arcJSON(urlFor(c)+'/'+c[3]+'/query',{where:'1=1',geometry:[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()].join(','),geometryType:'esriGeometryEnvelope',inSR:'4326',spatialRel:'esriSpatialRelIntersects',outFields:field.name,returnGeometry:'false',returnDistinctValues:'true'});
+ if(!Array.isArray(d.features)||d.exceededTransferLimit)throw Error('Consulta incompleta');
+ viewCodes=new Set(d.features.map(x=>String(x.attributes[field.name])));limit=60;allView.hidden=false;msg.textContent='Classes retornadas na vista consultada · '+nf(viewCodes.size);renderList();
+ }catch{msg.textContent='Não foi possível listar classes nesta vista. Legenda nacional mantida.';viewCodes=null;allView.hidden=true;renderList()}finally{viewport.disabled=false;viewport.textContent='Classes nesta vista'}};
+ allView.onclick=()=>{viewCodes=null;limit=60;allView.hidden=true;msg.textContent='Simbologia oficial · todas as classes';renderList()};
+ }
+ wrapper.append(list);
  const choices=entries.map((item,i)=>({item,i,where:classWhere(item,meta)}));
  function choose(i){const choice=choices[i];if(!choice?.where){const desc=choice?.item.label||c[1];startIdentify();msg.textContent='Classe: '+desc+' · clique no mapa para consultar a unidade.';return}
   picked=picked===i?-1:i;const opacity=active[key]?.options.opacity;setTheme(c,picked===-1?'':choice.where,opacity);msg.textContent=picked===-1?'Simbologia oficial · todas as classes':'Classe selecionada: '+choice.item.label;renderList();
  }
- function renderList(){list.replaceChildren();const matched=choices.filter(({item})=>clean(item.label||c[1]).includes(clean(search)));
+ function renderList(){list.replaceChildren();const matched=choices.filter(({item})=>clean(item.label||c[1]).includes(clean(search))&&(!viewCodes||[...(item.values||[]),...(renderer?.uniqueValueInfos||[]).filter(x=>String(x.label)===String(item.label)).map(x=>x.value)].some(v=>viewCodes.has(String(v)))));
  for(const {item,i,where} of matched.slice(0,limit)){const b=document.createElement('button');b.type='button';b.className='legend-item';b.setAttribute('aria-pressed',String(picked===i));b.title=where?'Filtrar esta classe':'Identificar unidade no mapa';
  if(typeof item.imageData==='string'&&/^[A-Za-z0-9+/=]+$/.test(item.imageData)&&item.imageData.length<150000){const img=document.createElement('img');img.className='legend-image';img.alt='';img.src='data:image/png;base64,'+item.imageData;b.append(img)}
  const text=document.createElement('span');text.textContent=item.label||c[1];b.append(text);b.onclick=()=>choose(i);list.append(b)}

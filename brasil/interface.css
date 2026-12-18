@@ -58,3 +58,14 @@ header{background:var(--green);display:flex;padding:9px 20px;gap:12px;flex-wrap:
 .theme-legend p{font-size:11px;margin:5px 0}.legend-tools{display:flex;align-items:center;gap:5px;margin:5px 0}.legend-tools input{min-width:0;width:100%;font-size:11px;padding:6px;min-height:31px}.legend-reset{font-size:11px;min-height:29px;padding:5px 8px;white-space:normal}.legend-controls label{font-size:11px;display:flex;align-items:center;gap:9px}.legend-controls input{width:100%;accent-color:var(--g1)}
 .identify-result h3{margin:0 0 5px;color:var(--g1);font-size:16px}.identify-result h4{font-size:13px;margin:10px 0 4px}.identify-card{padding:8px;background:var(--soft);border:1px solid var(--line);border-radius:7px;margin:5px 0}.identify-card dl{display:grid;grid-template-columns:minmax(75px,1fr) minmax(90px,1.5fr);gap:4px 8px;margin:7px 0;font-size:11px}.identify-card dd{margin:0;overflow-wrap:anywhere}.identify-card dt{color:var(--mut);overflow-wrap:anywhere}
 @media(max-width:760px){#legendDock{max-width:calc(100% - 90px);max-height:44%;bottom:26px}#legendDock>summary{padding:8px 10px}.maptools #layerPanel{max-height:25dvh}}
+/* Override the original flat legend row rule for the nested legend sections. */
+#legendDock #legendBody,#legendDock #legendBody div{display:block;margin:0;min-width:0;max-width:100%}
+#legendDock #legendBody #legenda>div{display:flex;align-items:center;gap:6px;margin:4px 0}
+#legendDock #legendBody .legend-tools{display:flex;align-items:center;gap:5px;margin:8px 0;flex-wrap:wrap}
+#legendDock .legend-tools input[type=search]{flex:1 0 100%;width:100%;max-width:100%}
+#legendDock .theme-list>.legend-item{display:flex;align-items:center;gap:8px;min-height:30px;word-break:normal}
+#legendDock #legendBody .legend-controls{margin:7px 0}
+#legendDock #legendBody .theme-classes{margin-top:8px}
+#legendDock #legendBody .legend-view-actions{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}
+#legendDock .legend-item span{overflow-wrap:anywhere;word-break:normal}
+#legendDock{overflow-x:hidden}
