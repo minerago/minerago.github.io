@@ -280,6 +280,4 @@ a{color:var(--brand-600)}
 .t-novo{background:#e3f4e8;color:#1b6b34}.t-fase{background:#e3ecfb;color:#1e4fa3}.t-titular{background:#f1e6f8;color:#6a2c91}.t-evento{background:#eef0ef;color:#4a5551}.t-saiu{background:#fbe5e3;color:#a32a1e}
 .change{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:4px}.change .tag{margin:0}
 
-/* VLibras abaixo das ferramentas do mapa */
-[vw].enabled{top:auto!important;bottom:96px!important;right:8px!important;transform:scale(.85);transform-origin:right bottom}
 .identify-result>dl{display:grid;grid-template-columns:minmax(90px,auto) 1fr;gap:3px 10px;margin:8px 0;font-size:11.5px}.identify-result>dl dt{color:var(--mut);font-weight:600}.identify-result>dl dd{margin:0;overflow-wrap:anywhere}
