@@ -37,7 +37,7 @@ if(tab==='cfem'){let meta=m.fontes.cfem;if(!meta)throw Error('CFEM ainda não va
  const byUf={};data.est.filter(x=>x[1]===selYear).forEach(x=>byUf[x[0]]=(byUf[x[0]]||0)+x[2]);const rankUf=Object.entries(byUf).map(([u,v])=>[ufname(u),v]).sort((a,b)=>b[1]-a[1]);
  const last5=annual.filter(x=>+x[0]<+selYear).slice(-5),avg5=last5.length?last5.reduce((s,x)=>s+x[1],0)/last5.length:null;
  root.innerHTML='<label class="label" for="cfemYear">Ano</label><select class="input" id="cfemYear">'+options(years,selYear)+'</select>'+
-  B.kpis([{main:true,label:'CFEM arrecadada · '+selYear,value:compactMoney(total),delta:prev?pct(total,prev):null,deltaLabel:'vs '+(+selYear-1)},
+  B.kpis([{main:true,label:'CFEM arrecadada · '+selYear,value:compactMoney(total),delta:prev?pct(total,prev):null,deltaLabel:'vs '+(+selYear-1)+(+selYear===new Date().getFullYear()?' · ano em andamento':'')},
    uf?{label:'Participação no Brasil',value:nat?(total/nat*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'—',note:'do total nacional em '+selYear}:{label:'Maior arrecadador',value:rankUf[0]?.[0]||'—',note:rankUf[0]?compactMoney(rankUf[0][1])+' em '+selYear:''},
    {label:'Média dos 5 anos anteriores',value:avg5?compactMoney(avg5):'—',delta:avg5?pct(total,avg5):null,deltaLabel:'vs média'},
    {label:'Acumulado desde '+(annual[0]?.[0]||''),value:compactMoney(annual.reduce((s,x)=>s+x[1],0)),note:annual.length+' anos com arrecadação'}])+
@@ -46,7 +46,7 @@ if(tab==='cfem'){let meta=m.fontes.cfem;if(!meta)throw Error('CFEM ainda não va
   '<div id="cfemRank"></div>';
  $('cfemYear').onchange=()=>{selYear=$('cfemYear').value;render()};bindUfMap(root);status('CFEM · ANM · '+brdate(meta.base)+(source!==REMOTE?' · cópia local':''));
  if(!uf)$('cfemRank').innerHTML=B.card('Ranking das UFs · '+selYear,B.barList(rankUf,{fmt:compactMoney,max:12}),{note:'Clique num estado do mapa para ver substâncias e municípios.'});
- else{let detail=await file(meta.estados[uf]);if(token!==renderToken)return;const subs=rank(detail.sub.filter(x=>x[0]===selYear),x=>nice(x[1]),x=>x[2]),muns=rank(detail.mun.filter(x=>x[0]===selYear),x=>x[2]||x[1],x=>x[3]);
+ else{let detail=await file(meta.estados[uf]);if(token!==renderToken)return;const subs=rank(detail.sub.filter(x=>x[0]===selYear),x=>nice(x[1]),x=>x[2]),muns=rank(detail.mun.filter(x=>x[0]===selYear),x=>{const n=String(x[2]||x[1]);return n===n.toUpperCase()?n.toLocaleLowerCase('pt-BR').replace(/(^|\s|-)(\p{L})/gu,(m,a,b)=>a+(/^(de|da|do|das|dos|e)$/.test(b)?b:b.toLocaleUpperCase('pt-BR'))).replace(/ (De|Da|Do|Das|Dos|E) /g,s=>s.toLowerCase()):n},x=>x[3]);
   $('cfemRank').innerHTML=B.card('Substâncias · '+selYear,B.donut(subs,{fmt:compactMoney,center:compactMoney(total)}))+B.card('Municípios que mais arrecadam · '+selYear,B.barList(muns,{fmt:compactMoney,max:10}),{wide:true})}
 }else{
  const available=[['amb_bruta','Produção bruta (ROM)'],['amb_beneficiada','Produção beneficiada'],['amb_agua','Água mineral comercializada']].filter(([k])=>m.fontes[k]);if(!available.length)throw Error('AMB ainda não validado pelo robô');if(!available.some(x=>x[0]===ambKind))ambKind=available[0][0];let meta=m.fontes[ambKind];let d=await file(meta);if(token!==renderToken)return;
@@ -85,6 +85,20 @@ const configs=[
  ['explora','Investimento em pesquisa mineral','PEM_Explora2025',0,'#00897b',false,'Município','ANM · Plano de Mineração 2025',{vector:true,cls:'Substância',clsLabel:'Substância',uf:'UF',r:5}],
  ['geo','Geologia','geociencias',2,'#a9874f',false,null,'SGB/CPRM via ANM',{g:'Geologia e solos'}],
  ['solos','Pedologia','https://geoportal.sgb.gov.br/server/rest/services/pronasolos/IBGE_solos_250k/MapServer',0,'#af7950',false,null,'IBGE/SGB · PronaSolos',{}],
+ ['ocor','Ocorrências e recursos minerais','https://geoportal.sgb.gov.br/server/rest/services/geologia/ocorrencias/MapServer',0,'#c2185b',false,'TOPONIMIA','SGB · GeoSGB',{g:'Geociências (SGB)'}],
+ ['lito','Geologia do Brasil 1:1.000.000','https://geoportal.sgb.gov.br/server/rest/services/geologia/litoestratigrafia_1000000/MapServer',0,'#b08d57',false,null,'SGB · Carta Geológica 2004',{}],
+ ['provaur','Províncias auríferas','https://geoportal.sgb.gov.br/server/rest/services/Províncias_e_Distritos_Auríferos_do_Brasil/MapServer',0,'#f9a825',false,'PROV_AURIF','SGB',{}],
+ ['distaur','Distritos auríferos','https://geoportal.sgb.gov.br/server/rest/services/Províncias_e_Distritos_Auríferos_do_Brasil/MapServer',1,'#ffca28',false,null,'SGB',{}],
+ ['provest','Províncias estruturais','https://geoportal.sgb.gov.br/server/rest/services/Mapa_de_Províncias_Estruturais/MapServer',0,'#90a4ae',false,'PROVINCIA','SGB',{}],
+ ['bacsed','Bacias sedimentares','https://geoportal.sgb.gov.br/server/rest/services/geologia/bacias_sedimentares/MapServer',0,'#bcaaa4',false,'nome_bacia','SGB',{}],
+ ['aero','Aerolevantamentos geofísicos','https://geoportal.sgb.gov.br/server/rest/services/geofisica/aerogeofisica/MapServer',0,'#5c6bc0',false,'TITULO','SGB',{}],
+ ['furos','Furos de sondagem','https://geoportal.sgb.gov.br/server/rest/services/geologia/furos_sondagem/MapServer',0,'#37474f',false,'PROJETO','SGB',{}],
+ ['geocron','Datações geocronológicas','https://geoportal.sgb.gov.br/server/rest/services/geologia/geocronologia/MapServer',0,'#8d6e63',false,'TOPONIMIA','SGB',{}],
+ ['geodiv','Geodiversidade 1:1.000.000','https://geoportal.sgb.gov.br/server/rest/services/gestaoterritorial/geodiversidade_1000000/MapServer',0,'#7cb342',false,null,'SGB',{}],
+ ['hidrogeo','Domínios hidrogeológicos','https://geoportal.sgb.gov.br/server/rest/services/hidrologia/Dominios_hidrogeologicos_Brasil/MapServer',0,'#4fc3f7',false,null,'SGB',{}],
+ ['hidromin','Fontes hidrominerais','https://geoportal.sgb.gov.br/server/rest/services/hidrologia/fontes_hidrominerais/MapServer',0,'#0288d1',false,'cidade','SGB',{}],
+ ['geossit','Geossítios','https://geoportal.sgb.gov.br/server/rest/services/gestaoterritorial/geossit/MapServer',0,'#43a047',false,'nome','SGB · Geossit',{}],
+ ['risco','Setores de risco geológico','https://geoportal.sgb.gov.br/server/rest/services/gestaoterritorial/risco/MapServer',0,'#e53935',false,'municipio','SGB',{}],
  ['uc','Unidades de conservação','protecao_conservacao_natureza',0,'#33864a',true,'NMUnidadeConservacao','ICMBio/MMA via ANM',{g:'Áreas protegidas e restrições'}],
  ['ti','Terras indígenas','sociedade_cultura',2,'#7951a0',true,'NMTerraIndigena','FUNAI via ANM',{}],
  ['quil','Territórios quilombolas','sociedade_cultura',3,'#a65d93',true,'NMTerritorioQuilombola','INCRA via ANM',{}],
@@ -426,7 +440,7 @@ function refreshThemes(){
 const layerSearch=document.createElement('input');layerSearch.type='search';layerSearch.className='input legend-search';layerSearch.placeholder='Buscar camada';layerSearch.setAttribute('aria-label','Buscar camada');$('layerOptions').before(layerSearch);
 let groupEl=null;const groupEls=[];
 configs.forEach((c,i)=>{
- if(c[8]?.g){const g=document.createElement('div');g.className='layerset'+(i>11?' closed':'');const h=document.createElement('button');h.type='button';h.className='layergroup layergroup-btn';h.innerHTML='<span>'+safe(c[8].g)+'</span><em class="countbadge" hidden></em><i class="chev"></i>';h.onclick=()=>g.classList.toggle('closed');const box=document.createElement('div');box.className='layerset-body';g.append(h,box);$('layerOptions').append(g);groupEl=box;groupEls.push(g)}
+ if(c[8]?.g){const g=document.createElement('div');g.className='layerset'+(['Mineração (ANM)','Geologia e solos'].includes(c[8].g)?'':' closed');const h=document.createElement('button');h.type='button';h.className='layergroup layergroup-btn';h.innerHTML='<span>'+safe(c[8].g)+'</span><em class="countbadge" hidden></em><i class="chev"></i>';h.onclick=()=>g.classList.toggle('closed');const box=document.createElement('div');box.className='layerset-body';g.append(h,box);$('layerOptions').append(g);groupEl=box;groupEls.push(g)}
  const el=document.createElement('label');el.className='layerrow';el.dataset.search=clean(c[1]+' '+c[7]+' '+(c[8]?.g||''));el.innerHTML='<input type="checkbox"><i class="swatch" style="background:'+c[4]+(isVector(c)?';border-radius:50%':'')+'"></i><span>'+safe(c[1])+'<small>'+safe(c[7])+'<span class="layerstatus" role="status"></span></small></span>';groupEl.append(el);
  const check=el.querySelector('input'),st=el.querySelector('.layerstatus');themeUI.set(c[0],{check,status:st});
  check.onchange=()=>{if(check.checked){setTheme(c);makeThemeLegend(c);setText('layerMessage','Legenda clicável e identificação disponíveis no mapa.')}else{

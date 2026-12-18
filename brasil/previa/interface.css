@@ -291,7 +291,7 @@ a{color:var(--brand-600)}
 
 /* Indicadores: gráficos */
 .chart{width:100%;height:auto;display:block;overflow:visible}.chart .ax{font:11px Inter,sans-serif;fill:var(--mut)}.chart .pt circle:first-child{transition:r .15s}.chart .pt:hover circle:first-child{r:6}.chart .col rect:hover{opacity:.85}
-.hbars{list-style:none;margin:0;padding:0}.hbars li{display:grid;grid-template-columns:22px minmax(80px,1.2fr) minmax(60px,1fr) auto 46px;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:12.5px}.hbars li:last-child{border:0}
+.hbars{list-style:none;margin:0;padding:0}.hbars li{display:grid;grid-template-columns:22px minmax(80px,1.2fr) minmax(60px,1fr) 104px 46px;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:12.5px}.hbars li:last-child{border:0}
 .hbars .rk{width:22px;height:22px;border-radius:6px;background:var(--brand-50);color:var(--brand-700);display:grid;place-items:center;font-weight:700;font-size:11px}.hbars .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hbars .tr{height:10px;background:var(--bg);border-radius:5px;overflow:hidden}.hbars .tr i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--teal),var(--brand-600))}
 .hbars b{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}.hbars em{font-style:normal;color:var(--mut);font-size:11px;text-align:right}
@@ -306,3 +306,12 @@ a{color:var(--brand-600)}
 .kpi b{display:block;font:800 clamp(20px,2.6vw,30px)/1.15 Montserrat,Inter,sans-serif;margin-top:6px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .kpi em{display:block;font-style:normal;font-size:12px;margin-top:6px;color:var(--mut)}.kpi em.up{color:#1f7a4a}.kpi em.down{color:#b3261e}.kpi.main em{color:#cfe0ef}.kpi.main em.up{color:#7fe0b0}.kpi.main em.down{color:#ffb4a8}
 #indicatorContent>.indicator-chart.wide{grid-column:1/-1}
+.langs{display:inline-flex;border:1px solid #ffffff30;border-radius:7px;overflow:hidden;margin-right:8px}.langs button{padding:2px 8px!important;border-radius:0!important;font-weight:700;font-size:11px!important}.langs button[aria-pressed=true]{background:var(--accent)!important;color:#1b2b3c!important}
+
+/* Identidade institucional (linha P3M/SGB) */
+.title{font-family:Montserrat,Inter,sans-serif;font-weight:800;letter-spacing:-.02em}
+.eyebrow{display:inline-block;background:var(--brand-600);color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:3px;margin:0 0 8px}
+.layout.dashboard #view-indicators>.eyebrow{background:var(--accent);color:var(--brand-900)}
+.maphead{border-left:4px solid var(--accent)}
+.stat{background:var(--surface);border-left:3px solid var(--teal)}
+.navbtn[aria-current=true]{background:#ffffff14}
