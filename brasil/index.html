@@ -1,73 +1,127 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IntegraGeo | Inteligência territorial e mineral</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IntegraGeo Brasil · Inteligência territorial e mineral</title>
+<meta name="description" content="Processos minerários do Brasil (ANM/SIGMINE) no mapa, com fases, substâncias, camadas de geologia, áreas protegidas, infraestrutura e indicadores de CFEM, produção, exportações e empregos.">
+<meta name="theme-color" content="#0f3029">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='2' y='2' width='44' height='44' rx='12' fill='%231b5448'/%3E%3Cpath d='M16 13h16l6 8-14 16L10 21z' fill='%23f0b429'/%3E%3Cpath d='M10 21h28M20 21l4 16 4-16M16 13l4 8 4-8 4 8 4-8' fill='none' stroke='%23b07d0c' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<style>
-:root{--green:#173c34;--ink:#1c3029;--mut:#566b60;--line:#dbe4de;--soft:#f4f7f4;--accent:#b38b42;--white:#fff}
-*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--soft)}button,input,select{font:inherit}button,select{cursor:pointer}a{color:#24574a}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #b38b42;outline-offset:2px}header{display:flex;align-items:center;justify-content:space-between;gap:18px;background:var(--green);color:#fff;padding:15px 26px}header a{color:#fff;text-decoration:none;font-weight:600}header h1{font-size:25px;letter-spacing:-1px;margin:0}header h1 b{color:#dfbd6d}header small{display:block;color:#d0e1d8;font-size:12px}header .links{display:flex;gap:15px;flex-wrap:wrap;align-items:center}.topline{background:#244e43;color:#e5eee8;padding:8px 26px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px}.layout{display:grid;grid-template-columns:360px 1fr;height:calc(100dvh - 101px);min-height:520px}.side{display:flex;flex-direction:column;background:#fff;border-right:1px solid var(--line);overflow:auto}.pad{padding:18px}.title{font-size:22px;letter-spacing:-.6px;margin:0 0 4px}.mut{color:var(--mut);font-size:13px;margin:4px 0 12px}.label{display:block;font-size:12px;font-weight:650;margin:10px 0 5px}.input{width:100%;min-height:42px;padding:9px 10px;border:1px solid #c8d7cc;border-radius:9px;color:var(--ink);background:#fff}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.button{display:inline-flex;justify-content:center;align-items:center;gap:6px;padding:9px 12px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:650;text-decoration:none;min-height:38px}.primary{background:var(--green);color:#fff;border-color:var(--green)}.button:disabled{opacity:.55;cursor:not-allowed}.stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0}.stat{border:1px solid var(--line);border-radius:9px;padding:10px;background:#f6f9f6}.stat b{display:block;font-size:21px;color:var(--green);font-variant-numeric:tabular-nums}.stat span{font-size:11px;color:var(--mut)}.list{border-top:1px solid var(--line)}.item{width:100%;display:block;text-align:left;border:0;border-bottom:1px solid var(--line);background:#fff;padding:11px 18px;color:var(--ink)}.item:hover{background:#f1f6f2}.item b{display:block}.item span{display:block;font-size:12px;color:var(--mut)}.tag{display:inline-block!important;width:max-content;max-width:100%;font-weight:600;border-radius:5px;background:#edf2e8;padding:2px 5px;margin:4px 0}.mapwrap{position:relative;min-width:0;display:flex;flex-direction:column}.maphead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:white;border-bottom:1px solid var(--line);flex-wrap:wrap}.maphead b{font-size:16px}#map{flex:1;min-height:260px;background:#e4ebe4}.legend{position:absolute;z-index:500;bottom:24px;left:10px;max-width:220px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;box-shadow:0 3px 14px #0001;font-size:12px}.legend div{display:flex;gap:6px;align-items:center;margin:4px 0}.swatch{display:inline-block;width:13px;height:13px;border-radius:3px;flex:none}.note{padding:10px 18px;background:#f7f9f5;border-top:1px solid var(--line);color:var(--mut);font-size:12px}.notice{border-radius:8px;background:#f8f3e5;border:1px solid #ebdfc1;padding:11px;color:#644f24;font-size:13px}.empty{padding:18px;color:var(--mut)}.count{font-weight:700}.detail{width:min(580px,calc(100% - 24px));max-height:86dvh;overflow:auto;border:1px solid var(--line);border-radius:14px;padding:22px;color:var(--ink);box-shadow:0 8px 60px #0004}.detail::backdrop{background:#173c3477}.detail h2{margin:0}.detail dl{display:grid;grid-template-columns:115px 1fr;gap:7px;margin:14px 0}.detail dt{color:var(--mut);font-size:12px}.detail dd{margin:0;overflow-wrap:anywhere}.detail .close{float:right}.leaflet-tooltip{font:12px system-ui,sans-serif}.leaflet-control-attribution{font-size:10px}[hidden]{display:none!important}
-@media(max-width:760px){header{padding:12px 14px;align-items:flex-start}.topline{padding:8px 14px}.layout{display:flex;flex-direction:column;height:auto;min-height:0}.mapwrap{order:-1;height:53dvh;min-height:360px}.side{overflow:visible;border:0}.maphead{padding:9px 12px}.legend{bottom:26px;max-height:120px;overflow:auto}.pad{padding:14px}.detail dl{grid-template-columns:95px 1fr}}
-</style>
-<link rel="stylesheet" href="interface.css?v=9">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="interface.css?v=11">
 </head>
 <body>
-<div class="accessbar"><a href="#num">Ir para a busca</a><a href="#map">Ir para o mapa</a><span></span><button id="contraste" aria-pressed="false">Alto contraste</button><button id="fontMinus" aria-label="Diminuir texto">A−</button><button id="fontPlus" aria-label="Aumentar texto">A+</button></div>
-<header><a class="brand" href="./" aria-label="IntegraGeo, página inicial"><svg class="logo" viewBox="0 0 102 102" aria-hidden="true"><path d="M54.1 94.4L48.2 90.0L47.2 90.6L45.3 88.3L43.3 88.5L47.7 83.9L52.4 81.3L52.8 79.2L52.2 77.7L50.5 77.7L51.2 74.1L48.5 73.8L47.6 69.9L42.5 69.4L42.2 64.0L43.8 60.4L41.6 57.9L41.8 55.8L37.4 55.8L36.7 50.0L26.0 45.7L25.2 40.3L17.8 43.7L12.9 43.4L13.2 39.7L9.2 41.1L8.8 39.9L6.8 39.7L7.4 38.7L5.0 35.4L5.4 34.3L8.3 35.3L5.4 34.3L7.0 32.9L7.7 29.6L12.6 27.3L14.5 27.7L15.8 20.2L14.2 16.3L16.4 16.1L14.7 15.1L14.7 13.5L18.7 13.5L20.5 12.3L21.2 14.8L23.0 15.8L24.7 15.2L24.8 16.1L29.9 12.5L28.3 11.7L26.6 7.5L30.9 9.1L35.5 7.0L36.1 5.3L36.8 5.4L37.3 5.2L37.6 5.3L37.4 7.0L39.0 8.3L37.9 11.5L40.4 15.9L40.4 14.7L44.1 12.9L47.5 13.1L47.3 11.7L49.7 11.4L51.1 12.5L54.5 12.4L57.5 7.0L59.7 12.6L60.3 13.3L61.5 13.6L60.9 16.8L62.3 16.6L62.0 17.2L62.7 18.0L65.1 18.2L64.9 19.6L65.3 19.7L66.0 19.2L66.2 19.0L66.2 19.0L66.2 18.9L66.4 19.2L66.7 18.8L72.3 21.3L73.4 20.9L73.4 20.9L73.2 21.2L73.3 21.3L74.3 22.2L74.0 22.3L73.8 22.9L74.5 23.1L74.2 23.3L73.9 23.9L73.8 24.6L74.0 24.7L74.3 24.6L74.7 23.4L75.2 24.0L76.3 22.9L75.9 23.4L76.1 23.5L76.2 23.4L76.3 23.5L76.4 23.4L76.4 23.5L76.5 23.3L76.5 23.4L76.6 23.4L77.0 23.1L80.5 24.0L81.0 24.4L84.8 24.2L91.2 28.9L90.3 29.1L95.9 30.5L96.8 34.1L97.0 34.4L96.5 37.7L95.8 39.1L94.6 40.4L94.1 41.2L93.5 41.7L93.3 42.2L92.3 42.7L91.7 43.3L89.4 47.2L87.2 48.7L86.8 59.1L86.0 59.8L85.7 60.3L85.2 63.7L84.4 64.4L84.3 65.0L84.1 65.2L83.8 66.0L83.7 66.0L83.7 66.1L83.7 66.1L83.6 66.1L83.6 66.1L83.6 66.1L83.6 66.2L83.6 66.2L83.5 66.2L83.5 66.3L83.5 66.3L83.5 66.3L83.3 66.5L83.2 66.4L83.0 66.6L82.5 67.5L82.3 68.1L82.5 69.2L80.8 69.9L80.2 70.5L80.1 70.7L80.1 70.9L80.3 71.0L80.4 71.0L80.1 71.2L80.0 71.3L80.0 71.4L80.1 71.5L80.0 71.6L79.9 71.5L79.2 71.4L78.7 71.4L77.6 71.5L77.6 71.5L77.4 71.4L77.5 71.4L77.7 71.0L77.7 70.9L77.5 70.8L74.5 71.4L74.5 71.4L74.5 71.5L74.6 71.5L74.5 71.5L74.4 71.4L74.4 71.5L74.3 71.6L74.3 71.6L73.8 71.7L73.8 71.8L73.7 72.0L73.7 72.1L73.8 72.1L73.9 72.0L73.9 72.1L73.8 72.1L73.8 72.2L73.9 72.3L74.1 72.1L74.0 72.2L74.2 72.3L74.0 72.4L73.9 72.4L73.7 72.4L73.7 72.4L73.7 72.4L73.4 72.5L73.3 72.4L72.1 73.0L72.0 73.5L71.9 73.5L71.8 73.6L71.7 73.4L71.1 73.4L70.4 73.6L70.3 73.7L70.3 73.8L70.3 73.8L70.2 73.9L70.3 73.9L69.8 73.9L68.8 74.4L68.4 74.7L68.3 74.8L68.3 74.9L68.0 75.1L67.8 75.3L67.0 75.8L66.5 76.1L66.2 76.6L64.7 78.3L64.6 78.8L64.8 79.1L64.6 79.6L64.6 79.7L64.5 79.9L64.4 80.2L64.6 81.2L64.7 81.3L64.9 81.3L64.5 81.6L65.1 82.0L64.6 83.0L64.2 84.6L61.9 86.4L59.5 90.6L53.2 96.8L54.1 94.4Z" fill="#6d9b81" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><path d="M37.8 24.9L66.2 54.7L88.3 48.1L69.3 72.8M66.2 54.7L69.3 72.8" fill="none" stroke="#f0d99a" stroke-width="2.2" stroke-linejoin="round"/><g fill="#e6c16f" stroke="#173c34" stroke-width="1"><circle cx="37.8" cy="24.9" r="3.5"/><circle cx="66.2" cy="54.7" r="3.5"/><circle cx="88.3" cy="48.1" r="3.5"/><circle cx="69.3" cy="72.8" r="3.5"/></g></svg><h1>Integra<b>Geo</b></h1><span class="ufLabel">Brasil</span></a><nav class="links" aria-label="Menu principal">
-<button class="navbtn" data-view="explore" aria-current="true">Explorar</button><button class="navbtn" data-view="profile">Perfis</button><button class="navbtn" data-view="indicators">Indicadores</button><button class="navbtn" data-view="environment">Ambiente</button><button class="navbtn" data-view="saved">Salvos <span id="savedCount" class="countbadge" hidden></span></button><button class="navbtn" data-view="compare">Comparar <span id="compareCount" class="countbadge" hidden></span></button><button class="navbtn" data-view="about">Sobre os dados</button><a class="portalLink" href="../">Portal Goiás ↗</a></nav></header>
-<div class="topline"><span id="baseStatus" role="status">Conferindo publicação nacional…</span><span>ANM · SIGMINE · IBGE</span></div>
+<a class="skip" href="#num">Ir para a busca</a><a class="skip" href="#map">Ir para o mapa</a>
+
+<header class="appbar">
+ <a class="brand" href="./" aria-label="IntegraGeo Brasil, página inicial">
+  <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+   <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f8570"/><stop offset="1" stop-color="#14403a"/></linearGradient></defs>
+   <rect x="1.5" y="1.5" width="45" height="45" rx="12" fill="url(#lg)"/>
+   <path d="M5 35c6-3.5 11-4 16.5-1.5S33 37 43 32M5 41c7-3 13-3.4 18.5-1.2S35 42.5 43 39" fill="none" stroke="#9fd6c3" stroke-opacity=".45" stroke-width="1.5" stroke-linecap="round"/>
+   <path d="M16 9h16l6 8-14 16L10 17z" fill="#f0b429"/>
+   <path d="M10 17h28M20 17l4 16 4-16M16 9l4 8 4-8 4 8 4-8" fill="none" stroke="#a8740a" stroke-width="1.3" stroke-linejoin="round"/>
+   <path d="M16 9h8l-4 8h-10z" fill="#fff" fill-opacity=".28"/>
+  </svg>
+  <span class="wordmark">Integra<b>Geo</b></span><span class="ufLabel">Brasil</span>
+ </a>
+ <nav class="links" aria-label="Menu principal">
+  <button class="navbtn" data-view="explore" aria-current="true">Explorar</button>
+  <button class="navbtn" data-view="profile">Perfis</button>
+  <button class="navbtn" data-view="indicators">Indicadores</button>
+  <button class="navbtn" data-view="environment">Ambiente</button>
+  <button class="navbtn" data-view="saved">Salvos <span id="savedCount" class="countbadge" hidden></span></button>
+  <button class="navbtn" data-view="compare">Comparar <span id="compareCount" class="countbadge" hidden></span></button>
+  <button class="navbtn" data-view="about">Sobre os dados</button>
+  <a class="portalLink" href="../">Minera GO <span aria-hidden="true">↗</span></a>
+ </nav>
+</header>
+<div class="topline">
+ <span class="status"><i class="dot" aria-hidden="true"></i><span id="baseStatus" role="status">Conferindo publicação nacional…</span></span>
+ <span class="a11y"><span class="sources">Fontes: ANM · SIGMINE · IBGE</span><button id="contraste" aria-pressed="false">Alto contraste</button><button id="fontMinus" aria-label="Diminuir texto">A−</button><button id="fontPlus" aria-label="Aumentar texto">A+</button></span>
+</div>
+
 <main class="layout">
  <aside class="side">
- <div id="view-explore" class="view">
-  <div class="pad">
-   <h2 class="title">Explorar processos</h2><p class="mut">Selecione um estado ou localize um processo pelo número em todo o Brasil.</p>
-   <form id="pesquisaNacional"><label class="label" for="num">Número do processo (Brasil)</label><div class="row" style="flex-wrap:nowrap"><input class="input" id="num" placeholder="861.336/2004" autocomplete="off" required><button class="button primary" id="find" disabled>Buscar</button></div></form>
-   <p id="feedback" class="mut" role="status"></p>
-   <label class="label" for="uf">Estado / Unidade da Federação</label><select class="input" id="uf" disabled><option value="">Brasil – todos os estados</option></select>
-   <div id="stateFilters" hidden>
-    <div class="filtergrid"><div><label class="label" for="mun">Município</label><select class="input" id="mun"><option value="">Todos</option></select>
-    </div><div><label class="label" for="fase">Fase SIGMINE</label><select class="input" id="fase"><option value="">Todas</option></select>
-    </div><div><label class="label" for="sub">Substância mineral</label><select class="input" id="sub"><option value="">Todas</option></select>
-    </div><div><label class="label" for="consulta">Titular ou processo</label><input class="input" id="consulta" type="search" placeholder="Pesquisar" autocomplete="off"></div></div>
+  <div id="view-explore" class="view">
+   <div class="pad">
+    <h2 class="title">Explorar processos</h2>
+    <p class="mut">Escolha um estado no mapa ou localize um processo pelo número em todo o Brasil.</p>
+    <form id="pesquisaNacional" class="searchform"><label class="label" for="num">Número do processo</label><div class="searchrow"><input class="input" id="num" placeholder="Ex.: 861.336/2004" autocomplete="off" inputmode="numeric" required><button class="button primary" id="find" disabled>Buscar</button></div></form>
+    <p id="feedback" class="mut" role="status"></p>
+    <label class="label" for="uf">Estado</label>
+    <select class="input" id="uf" disabled><option value="">Brasil – todos os estados</option></select>
+    <div id="stateFilters" hidden>
+     <div class="filtergrid">
+      <div><label class="label" for="mun">Município</label><select class="input" id="mun"><option value="">Todos</option></select></div>
+      <div><label class="label" for="fase">Fase</label><select class="input" id="fase"><option value="">Todas</option></select></div>
+      <div><label class="label" for="sub">Substância</label><select class="input" id="sub"><option value="">Todas</option></select></div>
+      <div><label class="label" for="consulta">Titular ou processo</label><input class="input" id="consulta" type="search" placeholder="Pesquisar" autocomplete="off"></div>
+     </div>
+    </div>
+    <div class="row actions"><button id="limpar" class="button" type="button">Limpar filtros</button><button id="exportar" class="button" type="button" disabled hidden>Exportar GIS</button></div>
+    <div class="stats"><div class="stat"><b id="total">—</b><span>Processos no Brasil</span></div><div class="stat"><b id="subtotal">—</b><span id="rotuloTotal">UFs disponíveis</span></div></div>
+    <div class="notice" id="alerta" hidden></div>
+    <p class="mut" id="info">A visão nacional agrupa os processos por UF. Escolha um estado para ver as poligonais.</p>
    </div>
-   <div class="row" style="margin-top:12px"><button id="limpar" class="button" type="button">Limpar filtros</button><button id="exportar" class="button" type="button" disabled hidden>Exportar GIS</button></div>
-   <div class="stats"><div class="stat"><b id="total">—</b><span>Processos no Brasil</span></div><div class="stat"><b id="subtotal">—</b><span id="rotuloTotal">UFs disponíveis</span></div></div>
-   <div class="notice" id="alerta" hidden></div>
-   <p class="mut" id="info">A visão nacional utiliza agrupamento por UF. Escolha um estado para consultar as poligonais.</p>
+   <div class="list" id="lista" aria-live="polite"></div>
+   <div class="pad"><button class="button wide" id="mais" hidden>Mostrar mais</button></div>
+   <p class="note">Dados públicos da ANM. Um processo minerário não é necessariamente uma mina em operação; confirme sempre no Cadastro Mineiro.</p>
   </div>
-  <div class="list" id="lista" aria-live="polite"></div>
-  <div class="pad"><button class="button" id="mais" hidden>Mostrar mais</button></div>
-  <div class="note">Consulta nacional de processos, indicadores e fontes ambientais.</div>
- </div>
- <section id="view-profile" class="view pad" hidden><h2 class="title">Perfis minerários</h2><p class="mut" id="profileSubtitle"></p><div id="profileContent"></div></section>
- <section id="view-indicators" class="view pad" hidden><h2 class="title">Indicadores minerários</h2><p class="mut" id="indStatus" role="status">Aguardando primeira publicação das bases nacionais.</p>
-<label class="label" for="indUF">Recorte territorial</label><select class="input" id="indUF"><option value="">Brasil</option></select>
-<div class="sectiontabs" role="group" aria-label="Indicador"><button class="button primary" id="tabCFEM">CFEM</button><button class="button" id="tabAMB">Produção (AMB/RAL)</button><button class="button" id="tabTrade">Exportações</button><button class="button" id="tabJobs">Empregos</button></div>
-<div id="indicatorContent"></div><p class="mut" id="indMessage" role="status"></p></section>
-<section id="view-environment" class="view pad" hidden><h2 class="title">Licenciamento ambiental</h2><label class="label" for="envUF">Estado / UF</label><select class="input" id="envUF"><option value="">Selecione uma UF</option></select><div id="envContent"></div></section>
-<section id="view-saved" class="view pad" hidden><h2 class="title">Processos salvos</h2><p class="mut">Favoritos e alterações de fase, titular, evento ou área quando os dados são consultados novamente neste navegador.</p><div id="savedContent"></div></section>
- <section id="view-compare" class="view pad" hidden><h2 class="title">Comparar processos</h2><p class="mut">Selecione até três processos nas fichas. Pode comparar estados diferentes.</p><div id="compareContent"></div></section>
- <section id="view-about" class="view pad" hidden><h2 class="title">Sobre os dados</h2><div id="aboutContent"></div></section>
+  <section id="view-profile" class="view pad" hidden><h2 class="title">Perfis minerários</h2><p class="mut" id="profileSubtitle"></p><div id="profileContent"></div></section>
+  <section id="view-indicators" class="view pad" hidden><h2 class="title">Indicadores minerários</h2><p class="mut" id="indStatus" role="status">Aguardando primeira publicação das bases nacionais.</p>
+   <label class="label" for="indUF">Recorte territorial</label><select class="input" id="indUF"><option value="">Brasil</option></select>
+   <div class="sectiontabs" role="group" aria-label="Indicador"><button class="button primary" id="tabCFEM">CFEM</button><button class="button" id="tabAMB">Produção (AMB/RAL)</button><button class="button" id="tabTrade">Exportações</button><button class="button" id="tabJobs">Empregos</button></div>
+   <div id="indicatorContent"></div><p class="mut" id="indMessage" role="status"></p></section>
+  <section id="view-environment" class="view pad" hidden><h2 class="title">Licenciamento ambiental</h2><label class="label" for="envUF">Estado</label><select class="input" id="envUF"><option value="">Selecione uma UF</option></select><div id="envContent"></div></section>
+  <section id="view-saved" class="view pad" hidden><h2 class="title">Processos salvos</h2><p class="mut">Favoritos e alterações de fase, titular, evento ou área detectadas quando os dados são consultados novamente neste navegador.</p><div id="savedContent"></div></section>
+  <section id="view-compare" class="view pad" hidden><h2 class="title">Comparar processos</h2><p class="mut">Selecione até três processos nas fichas. Pode comparar estados diferentes.</p><div id="compareContent"></div></section>
+  <section id="view-about" class="view pad" hidden><h2 class="title">Sobre os dados</h2><div id="aboutContent"></div></section>
  </aside>
+
  <section class="mapwrap" aria-label="Mapa dos processos">
-  <div class="maphead"><b id="mapTitle">Visão nacional</b><span class="mut" id="mapStatus" style="margin:0">Selecione um estado no mapa</span></div>
-  <div class="mapstage"><div id="map" aria-label="Mapa interativo"></div>
-  <div class="maptools" aria-label="Ferramentas do mapa">
-   <button class="button maptool" id="mapHome">⌂ Brasil</button>
-   <button class="button maptool" id="baseSwitch" aria-pressed="false">▧ Satélite</button>
-   <button class="button maptool" id="layerToggle" aria-pressed="false">▤ Camadas</button><section class="measurepanel" id="layerPanel" hidden><b>Camadas nacionais</b><div id="layerOptions"><div class="layergroup">Processos minerários</div><label class="layerrow"><input type="checkbox" id="layerTotals" checked><span>Totais por UF <small>Mapa temático nacional</small></span></label><label class="layerrow"><input type="checkbox" id="layerProcesses" checked><span>Poligonais dos processos <small>Visão estadual e detalhes</small></span></label></div><p class="mut" id="layerMessage" role="status"></p><p class="mut">Serviços cartográficos oficiais. A visualização não substitui análise de restrições.</p></section><button class="button maptool" id="identifyToggle" aria-pressed="false" disabled>ⓘ Identificar</button><button class="button maptool" id="measureToggle" aria-pressed="false">⌗ Medir</button>
-   <section id="measurePanel" class="measurepanel" hidden><b>Medir distância e área</b><p id="measureValue" class="mut">Clique no mapa para marcar pontos.</p><div class="row"><button class="button" id="measureUndo">Desfazer</button><button class="button" id="measureClear">Limpar</button></div></section>
-  </div></div>
-  <details id="legendDock" class="legend" hidden><summary><b>Legenda do mapa</b> <span id="legendCount"></span></summary><div id="legendBody"><div id="legenda" hidden></div><div id="themeLegends"></div></div></details>
+  <div class="maphead"><b id="mapTitle">Visão nacional</b><span class="mut" id="mapStatus">Selecione um estado no mapa</span></div>
+  <div class="mapstage">
+   <div id="map" aria-label="Mapa interativo"></div>
+   <div class="maptools" role="toolbar" aria-label="Ferramentas do mapa">
+    <button class="maptool" id="mapHome" title="Voltar à visão nacional"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v10h12V10"/></svg><span>Brasil</span></button>
+    <button class="maptool" id="layerToggle" aria-pressed="false" aria-controls="layerPanel" title="Camadas e mapa de fundo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg><span>Camadas</span><em id="layerCount" class="countbadge" hidden></em></button>
+    <button class="maptool" id="identifyToggle" aria-pressed="false" disabled title="Clique no mapa para identificar as camadas ligadas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Identificar</span></button>
+    <button class="maptool" id="measureToggle" aria-pressed="false" title="Medir distância e área"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12 4 4L8 20z"/><path d="m8 12 2 2M11 9l2 2M14 6l2 2"/></svg><span>Medir</span></button>
+   </div>
+   <section class="floatpanel" id="layerPanel" hidden aria-label="Camadas">
+    <div class="floathead"><b>Camadas</b><button class="iconbtn" id="layerClose" aria-label="Fechar camadas">×</button></div>
+    <div class="floatbody">
+     <div class="layergroup">Mapa de fundo</div>
+     <div class="basemaps" id="basemaps" role="radiogroup" aria-label="Mapa de fundo"></div>
+     <div id="layerOptions">
+      <div class="layergroup">Processos minerários</div>
+      <label class="layerrow"><input type="checkbox" id="layerTotals" checked><i class="swatch" style="background:linear-gradient(90deg,#d9ece4,#14403a)"></i><span>Totais por UF <small>Mapa temático da visão nacional</small></span></label>
+      <label class="layerrow"><input type="checkbox" id="layerProcesses" checked><i class="swatch" style="background:#0070ff"></i><span>Poligonais dos processos <small>Cores oficiais das fases (ANM)</small></span></label>
+     </div>
+     <p class="mut small" id="layerMessage" role="status"></p>
+     <p class="mut small">Serviços cartográficos oficiais. A visualização não substitui a análise de restrições.</p>
+    </div>
+   </section>
+   <section id="measurePanel" class="floatpanel measure" hidden aria-label="Medir">
+    <div class="floathead"><b>Medir distância e área</b></div>
+    <div class="floatbody"><p id="measureValue" class="mut">Clique no mapa para marcar pontos.</p><div class="row"><button class="button" id="measureUndo">Desfazer</button><button class="button" id="measureClear">Limpar</button></div></div>
+   </section>
+   <section id="legendDock" class="legendpanel" hidden aria-label="Legenda do mapa">
+    <button class="legendhead" id="legendToggle" aria-expanded="true" aria-controls="legendBody"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/></svg><b>Legenda</b><span id="legendCount"></span><i class="chev" aria-hidden="true"></i></button>
+    <div id="legendBody"><div id="legenda" hidden></div><div id="themeLegends"></div></div>
+   </section>
+  </div>
  </section>
 </main>
-<dialog class="detail" id="ficha"><form method="dialog"><button class="button close" aria-label="Fechar ficha">×</button></form><div id="fichaC"></div></dialog>
-<dialog class="detail" id="gis"><form method="dialog"><button class="button close">Fechar</button></form><h2>Exportação GIS</h2><p id="gisInfo" class="mut"></p><p class="notice">Geometria simplificada para consulta. Não substitui a poligonal oficial. Área de disponibilidade associada permanece em atributo separado.</p><div class="row"><button class="button primary" id="shp">Shapefile (.zip)</button><button class="button" id="geo">GeoJSON</button></div><p id="gisMsg" role="status"></p></dialog>
+
+<dialog class="detail" id="ficha"><form method="dialog"><button class="iconbtn close" aria-label="Fechar ficha">×</button></form><div id="fichaC"></div></dialog>
+<dialog class="detail" id="gis"><form method="dialog"><button class="iconbtn close" aria-label="Fechar">×</button></form><h2>Exportação GIS</h2><p id="gisInfo" class="mut"></p><p class="notice">Geometria simplificada para consulta. Não substitui a poligonal oficial. A área de disponibilidade associada fica em atributo separado.</p><div class="row"><button class="button primary" id="shp">Shapefile (.zip)</button><button class="button" id="geo">GeoJSON</button></div><p id="gisMsg" role="status"></p></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="../js/ferramentas.js"></script>
-<script src="app.js?v=9"></script>
-<script src="dados-extra.js?v=9"></script>
+<script src="/js/ferramentas.js"></script>
+<script src="app.js?v=11"></script>
+<script src="dados-extra.js?v=11"></script>
 </body>
 </html>
-
