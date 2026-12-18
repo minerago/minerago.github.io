@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MineraGO | Brasil — Processos minerários</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--green:#173c34;--ink:#1c3029;--mut:#566b60;--line:#dbe4de;--soft:#f4f7f4;--accent:#b38b42;--white:#fff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--soft)}button,input,select{font:inherit}button,select{cursor:pointer}a{color:#24574a}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #b38b42;outline-offset:2px}header{display:flex;align-items:center;justify-content:space-between;gap:18px;background:var(--green);color:#fff;padding:15px 26px}header a{color:#fff;text-decoration:none;font-weight:600}header h1{font-size:25px;letter-spacing:-1px;margin:0}header h1 b{color:#dfbd6d}header small{display:block;color:#d0e1d8;font-size:12px}header .links{display:flex;gap:15px;flex-wrap:wrap;align-items:center}.topline{background:#244e43;color:#e5eee8;padding:8px 26px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px}.layout{display:grid;grid-template-columns:360px 1fr;height:calc(100dvh - 101px);min-height:520px}.side{display:flex;flex-direction:column;background:#fff;border-right:1px solid var(--line);overflow:auto}.pad{padding:18px}.title{font-size:22px;letter-spacing:-.6px;margin:0 0 4px}.mut{color:var(--mut);font-size:13px;margin:4px 0 12px}.label{display:block;font-size:12px;font-weight:650;margin:10px 0 5px}.input{width:100%;min-height:42px;padding:9px 10px;border:1px solid #c8d7cc;border-radius:9px;color:var(--ink);background:#fff}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.button{display:inline-flex;justify-content:center;align-items:center;gap:6px;padding:9px 12px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:650;text-decoration:none;min-height:38px}.primary{background:var(--green);color:#fff;border-color:var(--green)}.button:disabled{opacity:.55;cursor:not-allowed}.stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0}.stat{border:1px solid var(--line);border-radius:9px;padding:10px;background:#f6f9f6}.stat b{display:block;font-size:21px;color:var(--green);font-variant-numeric:tabular-nums}.stat span{font-size:11px;color:var(--mut)}.list{border-top:1px solid var(--line)}.item{width:100%;display:block;text-align:left;border:0;border-bottom:1px solid var(--line);background:#fff;padding:11px 18px;color:var(--ink)}.item:hover{background:#f1f6f2}.item b{display:block}.item span{display:block;font-size:12px;color:var(--mut)}.tag{display:inline-block!important;width:max-content;max-width:100%;font-weight:600;border-radius:5px;background:#edf2e8;padding:2px 5px;margin:4px 0}.mapwrap{position:relative;min-width:0;display:flex;flex-direction:column}.maphead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:white;border-bottom:1px solid var(--line);flex-wrap:wrap}.maphead b{font-size:16px}#map{flex:1;min-height:260px;background:#e4ebe4}.legend{position:absolute;z-index:500;bottom:24px;left:10px;max-width:220px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;box-shadow:0 3px 14px #0001;font-size:12px}.legend div{display:flex;gap:6px;align-items:center;margin:4px 0}.swatch{display:inline-block;width:13px;height:13px;border-radius:3px;flex:none}.note{padding:10px 18px;background:#f7f9f5;border-top:1px solid var(--line);color:var(--mut);font-size:12px}.notice{border-radius:8px;background:#f8f3e5;border:1px solid #ebdfc1;padding:11px;color:#644f24;font-size:13px}.empty{padding:18px;color:var(--mut)}.count{font-weight:700}.detail{width:min(580px,calc(100% - 24px));max-height:86dvh;overflow:auto;border:1px solid var(--line);border-radius:14px;padding:22px;color:var(--ink);box-shadow:0 8px 60px #0004}.detail::backdrop{background:#173c3477}.detail h2{margin:0}.detail dl{display:grid;grid-template-columns:115px 1fr;gap:7px;margin:14px 0}.detail dt{color:var(--mut);font-size:12px}.detail dd{margin:0;overflow-wrap:anywhere}.detail .close{float:right}.leaflet-tooltip{font:12px system-ui,sans-serif}.leaflet-control-attribution{font-size:10px}[hidden]{display:none!important}
+@media(max-width:760px){header{padding:12px 14px;align-items:flex-start}.topline{padding:8px 14px}.layout{display:flex;flex-direction:column;height:auto;min-height:0}.mapwrap{order:-1;height:53dvh;min-height:360px}.side{overflow:visible;border:0}.maphead{padding:9px 12px}.legend{bottom:26px;max-height:120px;overflow:auto}.pad{padding:14px}.detail dl{grid-template-columns:95px 1fr}}
+</style>
+</head>
+<body>
+<header><div><h1>Minera<b>GO</b> <span style="font-size:16px;letter-spacing:0;font-weight:500">Brasil</span></h1><small>Consulta nacional de processos minerários · versão beta</small></div><nav class="links"><a href="../">Portal Goiás ↗</a><a href="https://www.gov.br/anm/pt-br/acesso-a-informacao/processos/consulta-a-processos/cadastro-mineiro" target="_blank" rel="noopener">Cadastro Mineiro ↗</a></nav></header>
+<div class="topline"><span id="baseStatus" role="status">Conferindo publicação nacional…</span><span>Fontes: ANM / SIGMINE e IBGE</span></div>
+<main class="layout">
+ <aside class="side">
+  <div class="pad">
+   <h2 class="title">Consultar processos</h2><p class="mut">Selecione um estado ou localize um processo pelo número em todo o Brasil.</p>
+   <form id="pesquisaNacional"><label class="label" for="num">Número do processo (Brasil)</label><div class="row" style="flex-wrap:nowrap"><input class="input" id="num" placeholder="861.336/2004" autocomplete="off" required><button class="button primary" id="find" disabled>Buscar</button></div></form>
+   <p id="feedback" class="mut" role="status"></p>
+   <label class="label" for="uf">Unidade da Federação</label><select class="input" id="uf" disabled><option value="">Brasil – todos os estados</option></select>
+   <div id="stateFilters" hidden>
+    <label class="label" for="mun">Município</label><select class="input" id="mun"><option value="">Todos</option></select>
+    <label class="label" for="fase">Fase SIGMINE</label><select class="input" id="fase"><option value="">Todas</option></select>
+    <label class="label" for="sub">Substância mineral</label><select class="input" id="sub"><option value="">Todas</option></select>
+    <label class="label" for="consulta">Titular ou processo</label><input class="input" id="consulta" type="search" placeholder="Pesquisar no estado" autocomplete="off">
+    <div class="row" style="margin-top:12px"><button id="limpar" class="button">Limpar filtros</button><button id="exportar" class="button" disabled>Exportar GIS</button></div>
+   </div>
+   <div class="stats"><div class="stat"><b id="total">—</b><span>Processos no Brasil</span></div><div class="stat"><b id="subtotal">—</b><span id="rotuloTotal">UFs disponíveis</span></div></div>
+   <div class="notice" id="alerta" hidden></div>
+   <p class="mut" id="info">A visão nacional utiliza agrupamento por UF. Escolha um estado para consultar as poligonais.</p>
+  </div>
+  <div class="list" id="lista" aria-live="polite"></div>
+  <div class="pad"><button class="button" id="mais" hidden>Mostrar mais</button></div>
+  <div class="note">Versão nacional inicial: processos minerários do SIGMINE. Dados de CFEM, RAL, licenças e restrições ainda não integrados nacionalmente. Para Goiás, utilize o portal estadual completo.</div>
+ </aside>
+ <section class="mapwrap" aria-label="Mapa dos processos">
+  <div class="maphead"><b id="mapTitle">Visão nacional</b><span class="mut" id="mapStatus" style="margin:0">Selecione um estado no mapa</span></div>
+  <div id="map" aria-label="Mapa interativo"></div>
+  <div id="legenda" class="legend" hidden></div>
+ </section>
+</main>
+<dialog class="detail" id="ficha"><form method="dialog"><button class="button close" aria-label="Fechar ficha">×</button></form><div id="fichaC"></div></dialog>
+<dialog class="detail" id="gis"><form method="dialog"><button class="button close">Fechar</button></form><h2>Exportação GIS</h2><p id="gisInfo" class="mut"></p><p class="notice">Geometria simplificada para consulta. Não substitui a poligonal oficial. Área de disponibilidade associada permanece em atributo separado.</p><div class="row"><button class="button primary" id="shp">Shapefile (.zip)</button><button class="button" id="geo">GeoJSON</button></div><p id="gisMsg" role="status"></p></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="../js/ferramentas.js"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
