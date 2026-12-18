@@ -25,7 +25,7 @@ L.control.scale({imperial:false,position:'bottomright'}).addTo(map);
 map.createPane('mascara');map.getPane('mascara').style.zIndex=360;map.getPane('mascara').style.pointerEvents='none';
 map.createPane('destaque');map.getPane('destaque').style.zIndex=450;map.getPane('destaque').style.pointerEvents='none';
 
-let showTotals=true,showProcesses=true,overview=null,phaseFacet=new Map(),maskLayer=null;
+let processSecClosed=false,showTotals=true,showProcesses=true,overview=null,phaseFacet=new Map(),maskLayer=null;
 let manifest=null,states=null,stateLayer=null,poly=null,all=[],filtered=[],current='',page=40,seq=0,index=null,marker=null,selectedProcess=null,gisData=[],filterTimer=null,mapTimer=null;
 const group=L.layerGroup().addTo(map);
 function label(name,value){const o=document.createElement('option');o.textContent=name;o.value=value;return o}
@@ -84,13 +84,13 @@ function legendSection({key,title,subtitle='',swatch='',onClose=null,closed=fals
  const head=document.createElement('div');head.className='lsec-head';
  head.innerHTML=(swatch?'<i class="swatch" style="'+swatch+'"></i>':'')+'<h3>'+safe(title)+(subtitle?'<small>'+safe(subtitle)+'</small>':'')+'</h3>';
  const tog=document.createElement('button');tog.type='button';tog.className='lsec-toggle';tog.setAttribute('aria-label','Recolher '+title);tog.setAttribute('aria-expanded',String(!closed));tog.innerHTML='<i class="chev"></i>';
- tog.onclick=()=>{const c=sec.classList.toggle('closed');tog.setAttribute('aria-expanded',String(!c))};head.append(tog);
+ tog.onclick=()=>{const c=sec.classList.toggle('closed');tog.setAttribute('aria-expanded',String(!c));if(key==='processos')processSecClosed=c};head.append(tog);
  if(onClose){const x=document.createElement('button');x.type='button';x.className='lsec-toggle lsec-x';x.setAttribute('aria-label','Desligar '+title);x.title='Desligar camada';x.textContent='×';x.onclick=onClose;head.append(x)}
  const body=document.createElement('div');body.className='lsec-body';sec.append(head,body);
  const setSubtitle=t=>{let s=head.querySelector('h3 small');if(!s){s=document.createElement('small');head.querySelector('h3').append(s)}s.textContent=t};
  return {sec,head,body,setSubtitle};
 }
-window.IntegraLegend={section:legendSection,sync:syncLegendDock,fitOpts};
+window.IntegraLegend={section:legendSection,sync:syncLegendDock,fitOpts,collapseProcesses(){if(processSecClosed)return;processSecClosed=true;const sec=$('legenda').querySelector('.lsec');if(sec){sec.classList.add('closed');sec.querySelector('.lsec-toggle')?.setAttribute('aria-expanded','false')}}};
 
 /* Máscara fora da UF selecionada */
 function maskStyle(){return {stroke:false,fillColor:BASEMAPS[basemapKey].dark?'#0b2420':'#f4f6f5',fillOpacity:BASEMAPS[basemapKey].dark?.5:.62,interactive:false,pane:'mascara'}}
@@ -113,10 +113,9 @@ function statesMap(uf=''){
    l.on('mouseover',()=>{if(!uf)l.setStyle({weight:2.5,color:'#f0b429'})});l.on('mouseout',()=>{if(!uf)stateLayer.resetStyle(l)});
    l.on('click',()=>{if(!measuring&&!window.MineraExtra?.isIdentifying()&&u!==current){showView('explore');openUF(u)}})}
  }}).addTo(map);
- setMask(uf);
+ setMask(uf);renderProcessLegend();
  const active=uf?stateLayer.getLayers().find(l=>l.feature.properties.uf===uf):stateLayer;
  map.stop();if(active)map.fitBounds(active.getBounds(),uf?fitOpts({maxZoom:8}):{padding:[15,15],maxZoom:5});
- renderProcessLegend();
 }
 function fillStateOptions(){
  $('uf').replaceChildren(label('Brasil – todos os estados',''));
@@ -190,7 +189,7 @@ function renderProcessLegend(){
   root.append(s.sec);root.hidden=false;syncLegendDock();return;
  }
  const selected=$('fase').value,total=[...phaseFacet.values()].reduce((a,b)=>a+b,0);
- const s=legendSection({title:'Fases dos processos · ANM',subtitle:showProcesses?nf(total)+' processos · '+manifest.ufs[current].nome:'Camada desligada'});
+ const s=legendSection({key:'processos',closed:processSecClosed,title:'Fases dos processos · ANM',subtitle:showProcesses?nf(total)+' processos · '+manifest.ufs[current].nome:'Camada desligada'});
  if(!showProcesses){const b=document.createElement('button');b.className='button legend-reset';b.textContent='Mostrar poligonais';b.onclick=()=>{$('layerProcesses').checked=true;$('layerProcesses').onchange()};s.body.append(b);root.append(s.sec);root.hidden=false;syncLegendDock();return}
  const rows=[...phaseFacet].filter(([,n])=>n>0||selected).sort((a,b)=>phaseRank(a[0])-phaseRank(b[0]));
  for(const [p,n] of rows){const button=document.createElement('button');button.type='button';button.className='legend-item'+(selected&&selected!==p?' dim':'');button.setAttribute('aria-pressed',String(selected===p));button.title=selected===p?'Mostrar todas as fases':'Mostrar só esta fase';button.innerHTML='<i class="legend-symbol" style="background:'+phaseColor(p)+';border-color:'+phaseBorder(p)+'"></i><span>'+safe(nice(p))+'</span><strong>'+nf(n)+'</strong>';button.onclick=()=>{$('fase').value=selected===p?'':p;filter()};s.body.append(button)}

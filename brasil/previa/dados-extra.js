@@ -66,7 +66,7 @@ const EsriOverlay=L.TileLayer.extend({getTileUrl:function(coords){
  return this._url+'/export?'+params;
 }});
 const active={}, themeCache=new Map(), themeUI=new Map(), metaByKey=new Map();let identifying=false,identifySeq=0,identifyPopup=null;
-const highlight=L.layerGroup().addTo(map);
+const highlight=L.layerGroup().addTo(map);let themeLegendSeen=false;
 function updateLayerCount(){const n=Object.keys(active).length+($('carCheck')?.checked?1:0);$('layerCount').textContent=n;$('layerCount').hidden=!n}
 function closeLayers(){$('layerPanel').hidden=true;$('layerToggle').setAttribute('aria-pressed','false')}
 function stopIdentify(){identifying=false;identifySeq++;$('identifyToggle').setAttribute('aria-pressed','false');if(!measuring)map.getContainer().style.cursor='';if(identifyPopup){map.closePopup(identifyPopup);identifyPopup=null}}
@@ -211,7 +211,7 @@ function makeThemeLegend(c){
  const controls=document.createElement('label');controls.className='legend-controls';controls.innerHTML='Opacidade <input type="range" min="15" max="100" value="'+Math.round(active[key].options.opacity*100)+'" aria-label="Opacidade '+safe(c[1])+'">';body.append(controls);
  controls.querySelector('input').oninput=e=>{if(active[key])active[key].setOpacity(Number(e.target.value)/100)};
  const msg=document.createElement('p');msg.className='lsec-msg';msg.setAttribute('role','status');msg.textContent='Consultando legenda oficial…';body.append(msg);
- $('themeLegends').append(s.sec);if(legendCollapsed&&!isMobile()){legendCollapsed=false;applyLegendState()}syncLegendDock();
+ $('themeLegends').append(s.sec);if(!themeLegendSeen){themeLegendSeen=true;IntegraLegend.collapseProcesses()}if(legendCollapsed&&!isMobile()){legendCollapsed=false;applyLegendState()}syncLegendDock();
  const load=async()=>{msg.textContent='Consultando '+(uf?'classes em '+scope:'legenda oficial')+'…';try{
   const {entries,meta}=await legendData(c);if(!s.sec.isConnected)return;
   zoomBtn.onclick=()=>{if(meta?.minScale)map.setZoom(Math.max(map.getZoom()+1,minZoomFor(meta.minScale)))};syncScaleHints();
@@ -277,9 +277,10 @@ function makeThemeLegend(c){
      const grouped=new Map();for(const f of ordered){const values=[...new Set(rows.map(a=>fmtValue(a[f.name],f)).filter(Boolean))];if(values.length)grouped.set(f.alias||f.name,values.slice(0,6).join(' · '))}
      details.innerHTML='<h4>'+safe(choice.labels[0]||choice.item.label||c[1])+'</h4>'+(grouped.size?'<dl>'+[...grouped].slice(0,14).map(([k,v])=>'<dt>'+safe(k)+'</dt><dd>'+safe(v)+'</dd>').join('')+'</dl>':'<p class="mut">A fonte não informou atributos descritivos para esta classe.</p>')+'<div class="row"><button class="button" data-a="zoom">Aproximar</button><button class="button" data-a="clear">Mostrar todas</button></div><p class="mut">Fonte: '+safe(c[7])+'</p>';
      details.querySelector('[data-a=clear]').onclick=reset;
-     details.querySelector('[data-a=zoom]').onclick=async e=>{e.target.textContent='Localizando…';try{const ext=await themeQuery(c,{...stateGeometry(uf),where:choice.where,returnExtentOnly:'true',outSR:'4326'});const x=ext.extent;if(!x||!Number.isFinite(x.xmin))throw 0;map.fitBounds([[x.ymin,x.xmin],[x.ymax,x.xmax]],fitOpts({maxZoom:13}));e.target.textContent='Aproximar'}catch{e.target.textContent='Indisponível'}};
+     const zb=details.querySelector('[data-a=zoom]');zb.onclick=()=>zoomClass(choice.where,zb);zoomClass(choice.where,null);
     }catch{if(!s.sec.isConnected||token!==detailSeq)return;details.innerHTML='<h4>'+safe(choice.item.label||c[1])+'</h4><p class="mut">Descrição indisponível no serviço. Use Identificar para consultar um ponto no mapa.</p>'}
    }
+   async function zoomClass(where,btn){if(btn)btn.textContent='Localizando…';try{const ext=await themeQuery(c,{...stateGeometry(uf),where,returnExtentOnly:'true',outSR:'4326'});const x=ext.extent;if(!x||!Number.isFinite(x.xmin))throw 0;if(picked<0)return;map.fitBounds([[x.ymin,x.xmin],[x.ymax,x.xmax]],fitOpts({maxZoom:12}));if(btn)btn.textContent='Aproximar'}catch{if(btn)btn.textContent='Indisponível'}}
    function reset(){detailSeq++;picked=-1;setTheme(c,'',active[key]?.options.opacity);details.hidden=true;msg.textContent=baseMsg;allBtn.hidden=true;renderList()}
    function renderList(){
     list.replaceChildren();const term=clean(q.value);const matched=choices.filter(x=>clean([x.item.label,...x.labels,...x.lithologies].join(' ')).includes(term));
