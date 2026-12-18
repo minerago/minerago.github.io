@@ -94,7 +94,7 @@ BR.svgMap=function(camadas,W=640,H=380){
 };
 
 /* ---------- documento para imprimir / salvar em PDF ---------- */
-BR.printDoc=function(titulo,html){
+BR.printCSS=null;BR.printDoc=function(titulo,html){
  // Imprime por um quadro oculto: não depende de janela pop-up.
  document.getElementById('printFrame')?.remove();const fr=document.createElement('iframe');fr.id='printFrame';fr.title='Impressão';fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';document.body.append(fr);const w=fr.contentWindow;
  w.document.open();w.document.write('<!doctype html><html lang="'+(document.documentElement.lang||'pt-BR')+'"><head><meta charset="utf-8"><title>'+esc(titulo)+'</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;600;700&display=swap"><style>'+

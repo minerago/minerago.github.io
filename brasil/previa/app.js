@@ -285,11 +285,12 @@ async function shapeZip(name,fs,cars=[]){
  downloadFile(name+'.zip',await z.generateAsync({type:'blob',compression:'DEFLATE'}));
 }
 function downloadCSV(name,rows){const csv='\ufeff'+rows.map(r=>r.map(v=>{v=String(v??'');return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\r\n');downloadFile(name,new Blob([csv],{type:'text/csv;charset=utf-8'}))}
-function printFicha(f,cars){
+function printFicha(f,cars){IntegraBR.printDoc('Processo '+f.properties.p+' · IntegraGeo',fichaHTML(f,cars))}
+function fichaHTML(f,cars){
  const p=f.properties,e=IntegraBR.esc,logo=new URL('logo.svg',location.href).href;
  const map=IntegraBR.svgMap([...cars.map(c=>({geom:c.geometry,stroke:'#c17d22',fill:'#c17d22',fillOpacity:.07,width:1,dash:'4 3'})),...(p.disponibilidade?.geometry?[{geom:p.disponibilidade.geometry,stroke:'#986e35',fill:'#d7c29e',fillOpacity:.25,dash:'6 4'}]:[]),{geom:f.geometry,stroke:phaseBorder(p.fase),fill:phaseColor(p.fase),fillOpacity:.45,width:2.2}]);
  const extra=document.getElementById('extraFicha');const restr=extra?.querySelector('#restrictionResult')?.innerText?.trim(),cfem=extra?.querySelector('#processCFEMResult')?.innerText?.trim();
- IntegraBR.printDoc('Processo '+p.p+' · IntegraGeo',
+ return (
  '<div class="top"><img src="'+e(logo)+'" alt=""><b>Integra<i>Geo</i> Brasil</b><span>Ficha do processo minerário<br>Gerada em '+new Date().toLocaleString('pt-BR')+'</span></div>'+
  '<div class="noprint"><button onclick="print()">Imprimir / salvar PDF</button></div>'+
  '<h1>'+e(p.p)+'</h1><p class="sub"><b>'+e(p.tit||'Titular não informado')+'</b></p><span class="chip"><i style="background:'+phaseColor(p.fase)+'"></i>'+e(nice(p.fase))+'</span>'+
