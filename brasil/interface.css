@@ -36,3 +36,6 @@ header{background:var(--green);display:flex;padding:9px 20px;gap:12px;flex-wrap:
 #cfemRank{display:contents}
 @media(max-width:760px){#view-indicators .sectiontabs{grid-template-columns:1fr 1fr}#indicatorContent{grid-template-columns:1fr}#indicatorContent>.indicator-chart,#indicatorContent>.source-card{padding:14px}#indicatorContent .chartbar{font-size:12px;gap:7px}}
 #cfemRank>.indicator-chart{min-width:0;background:var(--white);border:1px solid var(--line);border-radius:12px;padding:18px}
+
+#indicatorContent>.source-card:only-child{grid-column:1/-1}
+.layout.dashboard .side{display:block}
