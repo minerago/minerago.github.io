@@ -1,0 +1,36 @@
+import gzip, json, sys, tempfile, unittest
+from pathlib import Path
+from shapely.geometry import box
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
+from atualizar_brasil import build, dump, uf_value
+
+class BrasilTest(unittest.TestCase):
+    def test_uf(self):
+        self.assertEqual(uf_value('GO / DF'),{'GO','DF'})
+        self.assertEqual(uf_value('XX'),set())
+
+    def test_processo_interestadual_e_disponibilidade(self):
+        p={'FASE':'REQUERIMENTO DE LAVRA','AREA_HA':298.17,'NOME':'Titular','SUBS':'QUARTZITO'}
+        a=box(-49,-16,-48.99,-15.99)
+        b=box(-48.98,-16,-48.97,-15.99)
+        groups={'861.336/2004':[(p,a),(p,a),(dict(p,FASE='DISPONIBILIDADE',AREA_HA=677.81),b)]}
+        buckets,idx,missing,ambiguous=build(groups,{'861.336/2004':{'GO'}},
+            [box(-49.1,-16.1,-48.995,-15.9),box(-48.995,-16.1,-48.9,-15.9)],
+            [('Mun A','GO','52'),('Mun B','DF','53')],None,{'GO','DF'})
+        self.assertEqual(idx,[['861.336/2004',['DF','GO']]])
+        self.assertEqual(len(buckets['GO']),1)
+        self.assertEqual(len(buckets['DF']),1)
+        pr=buckets['GO'][0]['properties']
+        self.assertEqual(pr['area'],298.17)
+        self.assertEqual(pr['disponibilidade']['area'],677.81)
+        self.assertEqual(set(pr['mun']),{'Mun A (GO)','Mun B (DF)'})
+        self.assertEqual((missing,ambiguous),(0,0))
+
+    def test_gzip_deterministico(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/'a.gz'
+            m1=dump(p,{'x':1},True)
+            self.assertEqual(json.loads(gzip.decompress(p.read_bytes())),{'x':1})
+            self.assertEqual(m1,dump(p,{'x':1},True))
+
+if __name__=='__main__':unittest.main()
