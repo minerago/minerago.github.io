@@ -23,6 +23,7 @@ let map=L.map('map',{preferCanvas:true,zoomControl:false}).setView([-14,-54],4);
 L.control.zoom({position:'topleft',zoomInTitle:'Aproximar',zoomOutTitle:'Afastar'}).addTo(map);
 L.control.scale({imperial:false,position:'bottomright'}).addTo(map);
 map.createPane('mascara');map.getPane('mascara').style.zIndex=360;map.getPane('mascara').style.pointerEvents='none';
+map.createPane('rotulos');map.getPane('rotulos').style.zIndex=430;map.getPane('rotulos').style.pointerEvents='none';
 map.createPane('destaque');map.getPane('destaque').style.zIndex=450;map.getPane('destaque').style.pointerEvents='none';
 
 let processSecClosed=false,showTotals=true,showProcesses=true,overview=null,phaseFacet=new Map(),maskLayer=null;
@@ -38,16 +39,18 @@ function readLocal(key,def){try{const x=JSON.parse(localStorage.getItem(prefKey+
 function writeLocal(key,value){try{localStorage.setItem(prefKey+key,JSON.stringify(value));return true}catch{return false}}
 
 /* Mapas de fundo */
+// Rótulos transparentes: o Leaflet mantém peças do zoom anterior por baixo (feitas para mapas opacos); aqui elas são removidas.
+function labelLayer(url,opts={}){const l=L.tileLayer(url,{maxNativeZoom:16,maxZoom:19,pane:'rotulos',...opts});l.on('load',()=>{const z=l._tileZoom;for(const k of Object.keys(l._tiles||{}))if(l._tiles[k].coords.z!==z)l._removeTile(k)});return l}
 const BASEMAPS={
- claro:{nome:'Claro',thumb:'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/4/8/5',make:()=>L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:19,attribution:'Base © Esri, HERE, Garmin, © OpenStreetMap'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:19,pane:'shadowPane'})])},
+ claro:{nome:'Claro',thumb:'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/4/8/5',make:()=>L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:19,attribution:'Base © Esri, HERE, Garmin, © OpenStreetMap'}),labelLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}')])},
  ruas:{nome:'Ruas',thumb:'https://tile.openstreetmap.org/4/5/8.png',make:()=>L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'})},
  topo:{nome:'Relevo',thumb:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/4/8/5',make:()=>L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'})},
- sat:{nome:'Satélite',thumb:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/4/8/5',make:()=>L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagens © Esri, Maxar, Earthstar'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,opacity:.85,pane:'shadowPane'})]),dark:true}
+ sat:{nome:'Satélite',thumb:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/4/8/5',make:()=>L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagens © Esri, Maxar, Earthstar'}),labelLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,opacity:.85})]),dark:true}
 };
 let basemapKey=BASEMAPS[readLocal('basemap','claro')]?readLocal('basemap','claro'):'claro',base=null;
 function setBasemap(k){
  if(!BASEMAPS[k])k='claro';basemapKey=k;if(base)map.removeLayer(base);base=BASEMAPS[k].make().addTo(map);
- (base.getLayers?base.getLayers():[base]).forEach(l=>{if(l.options.pane!=='shadowPane'&&l.bringToBack)l.bringToBack()});
+ (base.getLayers?base.getLayers():[base]).forEach(l=>{if(l.options.pane!=='rotulos'&&l.bringToBack)l.bringToBack()});
  document.querySelectorAll('.basemap').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.base===k)));
  writeLocal('basemap',k);if(maskLayer)maskLayer.setStyle(maskStyle());
 }
