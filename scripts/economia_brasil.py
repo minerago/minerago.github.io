@@ -13,6 +13,7 @@ BASE='https://balanca.economia.gov.br/balanca/bd/comexstat-bd/ncm/'
 RAIS='https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/acoes-e-programas/programas-projetos-acoes-obras-e-atividades/estatisticas-trabalho/rais/'
 IBGE='https://servicodados.ibge.gov.br/api/v3/agregados/'
 UFS=dict(zip('11 12 13 14 15 16 17 21 22 23 24 25 26 27 28 29 31 32 33 35 41 42 43 50 51 52 53'.split(),'RO AC AM RR PA AP TO MA PI CE RN PB PE AL SE BA MG ES RJ SP PR SC RS MS MT GO DF'.split()))
+UF_NAMES=dict(zip('rondonia|acre|amazonas|roraima|para|amapa|tocantins|maranhao|piaui|ceara|rio grande do norte|paraiba|pernambuco|alagoas|sergipe|bahia|minas gerais|espirito santo|rio de janeiro|sao paulo|parana|santa catarina|rio grande do sul|mato grosso do sul|mato grosso|goias|distrito federal'.split('|'), UFS.values()))
 GROUPS={'25':'Cap. 25 — sal, enxofre, terras e pedras; cal e cimento','26':'Cap. 26 — minérios, escórias e cinzas','7108':'SH 7108 — ouro (inclui formas processadas)'}
 def today():return dt.date.today().isoformat()
 def norm(s):return unicodedata.normalize('NFKD',str(s or '')).encode('ascii','ignore').decode().lower().strip()
@@ -71,9 +72,9 @@ def read_comex_api(year):
             sh=sh[1];gr=group(sh)
             if not gr or (g and gr!=g):raise ValueError('SH4 fora do recorte')
             state=str(row.get('coState') or row.get('stateCode') or row.get('state','')).strip()
-            uf=UFS.get(state,state)
+            uf=UFS.get(state,UF_NAMES.get(norm(state),state))
             if uf not in UFS.values():
-                if len(state)==2 and state.isalpha():uf='NI'
+                if (len(state)==2 and state.isalpha()) or any(x in norm(state) for x in ('nao declarad','nao especificad','nao definida','exterior','desconhecid','reexport','consumo de bordo','sem informacao')):uf='NI'
                 else:raise ValueError('UF API não mapeada: '+state)
             month=int(row.get('monthNumber') or row.get('month'))
             if not 1<=month<=last:raise ValueError('Mês API inválido')
@@ -124,8 +125,9 @@ def rais():
     y=dt.date.today().year-1
     page=RAIS+f'rais-{y}/'
     html=get(page).text
-    urls=re.findall(r'href=["\']([^"\']+\.xlsx(?:/@@download/file)?)["\']',html,re.I)
-    candidates=[urljoin(page,u) for u in urls if 'tabela' in norm(u)]
+    urls=re.findall(r'href=["\']([^"\']+)["\']',html,re.I)
+    candidates=[urljoin(page,u) for u in urls if 'tabela' in norm(u) and ('xlsx' in norm(u) or 'rais-2025-tabela' in norm(u))]
+    candidates=[u.removesuffix('/view') for u in candidates];candidates=[u if '/@@download/' in u else u+'/@@download/file' for u in candidates]
     if not candidates:raise ValueError('Link XLSX não localizado na página RAIS')
     with tempfile.TemporaryDirectory() as temp:
         f=Path(temp)/'rais.xlsx';download(candidates[0],f);series=parse_rais(f)
