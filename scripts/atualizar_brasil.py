@@ -6,7 +6,8 @@ from zoneinfo import ZoneInfo
 
 import requests
 import shapefile
-from shapely.geometry import shape, mapping
+from shapely.geometry import shape, mapping, Polygon
+from shapely import prepare
 from shapely.strtree import STRtree
 from shapely.validation import make_valid
 from processos import consolidar
@@ -76,12 +77,24 @@ def geom(rec):
     if not all(math.isfinite(x) for x in g.bounds): raise BaseInsegura("Coordenadas inválidas")
     return g
 
+def validar_poligonal_anm(g, p):
+    # Anomalias isoladas na fonte não devem virar polígonos falsos no mapa.
+    if g.is_empty or g.geom_type not in ("Polygon","MultiPolygon"):
+        p["_geo_alerta"]="geometria_vazia_ou_incompativel"
+        return Polygon()
+    x1,y1,x2,y2=g.bounds
+    if not all(math.isfinite(x) for x in g.bounds) or not (-81<=x1<=x2<=-25 and -40<=y1<=y2<=9):
+        p["_geo_alerta"]="geometria_fora_envelope_brasileiro"
+        p["_geo_bounds"]=[x if math.isfinite(x) else None for x in g.bounds]
+        return Polygon()
+    return g
+
 def uf_value(value):
     return set(re.findall(r"(?<![A-Z])[A-Z]{2}(?![A-Z])",str(value or "").upper())) & UFS.keys()
 
 def load_anm(path,tmp,previous,expected=set(UFS)):
     groups=collections.defaultdict(list)
-    info={}
+    info={}; anomalias=0
     with shp_reader(path,tmp) as (r,date):
         verificar_data(date, {"meta":{"atualizado":previous["base_anm"]}} if previous else None)
         fields={x[0].upper() for x in r.fields[1:]}
@@ -94,11 +107,18 @@ def load_anm(path,tmp,previous,expected=set(UFS)):
             if len(ids)!=1: raise BaseInsegura("Número do processo ausente ou divergente")
             pid=ids.pop()
             if int(p["ANO"] or 0)!=int(pid[-4:]): raise BaseInsegura("Ano divergente "+pid)
-            g=geom(rec.shape)
-            x1,y1,x2,y2=g.bounds
-            if not (-81<=x1<=x2<=-25 and -40<=y1<=y2<=9): raise BaseInsegura("Poligonal fora do envelope brasileiro "+pid)
+            if rec.shape.shapeType==0:
+                g=Polygon()
+            else:
+                g=shape(rec.shape.__geo_interface__)
+            g=validar_poligonal_anm(g,p)
+            if "_geo_alerta" in p:
+                anomalias+=1
+                if anomalias<=20:print("Geometria isolada:",pid,p["_geo_alerta"],p.get("_geo_bounds"),flush=True)
             groups[pid].append((p,g))
             info.setdefault(pid,set()).update(uf_value(p["UF"]))
+    print("Registros espaciais:",n,"; anomalias geométricas:",anomalias,flush=True)
+    if anomalias>max(3,min(1000,n*.005)):raise BaseInsegura("Volume anormal de geometrias suspeitas; conferir fonte")
     if sum(map(len,groups.values()))!=n: raise BaseInsegura("Leitura parcial")
     if not expected<=set().union(*info.values()): raise BaseInsegura("UFs ausentes na fonte nacional")
     verificar_quantidade("processos únicos",len(groups),previous.get("total") if previous else None)
@@ -131,37 +151,44 @@ def load_uf(path,tmp):
     return {"type":"FeatureCollection","features":features}
 
 def build(groups,info,mgeos,mattrs,uf_features,expected=set(UFS)):
+    for mg in mgeos:prepare(mg)
     tree=STRtree(mgeos); buckets={uf:[] for uf in expected}; idx=[]; missing=0; ambiguous=0
-    for pid in sorted(groups):
+    for count,pid in enumerate(sorted(groups),1):
+        if count%25000==0:print("Consolidação nacional:",count,"/",len(groups),flush=True)
         parts=groups[pid]; cns=consolidar(parts); g=cns["geometry"]
-        if g.is_empty or g.geom_type not in ("Polygon","MultiPolygon"):raise BaseInsegura("Consolidação sem polígono "+pid)
+        if not g.is_empty and g.geom_type not in ("Polygon","MultiPolygon"):raise BaseInsegura("Consolidação sem polígono "+pid)
         found=[]
-        for i in tree.query(g,predicate="intersects"):
-            a=mgeos[i].intersection(g).area
+        for i in tree.query(g):
+            mg=mgeos[i]
+            a=g.area if mg.covers(g) else (mg.intersection(g).area if mg.intersects(g) else 0)
             if a>0:found.append((a,mattrs[i]))
         found.sort(key=lambda x:-x[0])
         reported=info[pid]&expected
         # Acrescenta UF espacial somente em sobreposição material; UF declarada é mantida.
         spatial={m[1] for a,m in found if a>=max(1e-10,g.area*.001)}&expected
         ufs=sorted(reported|spatial)
-        if not ufs:raise BaseInsegura("Processo sem UF verificável "+pid)
+        # Sem UF: mantém no índice nacional, nunca atribui um estado arbitrário.
         mun=[f"{m[0]} ({m[1]})" for _,m in found if m[1] in ufs]
         mun=list(dict.fromkeys(mun))
         if not mun:missing+=1
         alerts=list(cns["alertas"])
+        anomalies=[{"motivo":p["_geo_alerta"],"limites":p.get("_geo_bounds")} for p,_ in parts if "_geo_alerta" in p]
+        if anomalies:alerts.extend(a["motivo"] for a in anomalies)
+        if not ufs:alerts.append("uf_nao_identificada")
         if not reported or spatial-reported:alerts.append("uf_cruzamento_geografico")
         if not mun:alerts.append("municipio_nao_identificado")
         if cns["area"] is None:ambiguous+=1
         pt=g.representative_point()
-        props={"p":pid,"ano":int(pid[-4:]),"fase":cns["fase"],**cns["campos"],"area":cns["area"],"uf":ufs,"uf_sigmine":sorted(reported),"mun":mun,"c":[round(pt.x,5),round(pt.y,5)],"n":cns["n"]}
+        props={"p":pid,"ano":int(pid[-4:]),"fase":cns["fase"],**cns["campos"],"area":cns["area"],"uf":ufs,"uf_sigmine":sorted(reported),"mun":mun,"c":None if pt.is_empty else [round(pt.x,5),round(pt.y,5)],"n":cns["n"]}
+        if anomalies:props["anomalias_geometria"]=anomalies
         if len(cns["fases"])>1:props["fases_sigmine"]=cns["fases"]
         if alerts:props["alertas_dados"]=sorted(set(alerts))
         disp=cns["disponibilidade"]
         if disp is not None:props["disponibilidade"]={**{k:v for k,v in disp.items() if k!="geometry"},"geometry":None if disp["geometry"].is_empty else geo(disp["geometry"])}
-        f={"type":"Feature","properties":props,"geometry":geo(g)}
-        idx.append([pid,ufs])
+        f={"type":"Feature","properties":props,"geometry":None if g.is_empty else geo(g)}
+        idx.append([pid,ufs] if ufs else [pid,ufs,f])
         for uf in ufs:buckets[uf].append(f)
-    if len(idx)!=len(groups) or any(not b for b in buckets.values()):raise BaseInsegura("Cobertura incompleta")
+    if len(idx)!=len(groups) or any(not b for b in buckets.values()) or sum(not row[1] for row in idx)>max(3,min(1000,len(idx)*.005)):raise BaseInsegura("Cobertura incompleta")
     return buckets,idx,missing,ambiguous
 
 def dump(path,data,compress=False):
@@ -174,7 +201,7 @@ def publish(out,groups,info,date,n,mgeos,mattrs,uf_features,previous):
     buckets,idx,missing,ambiguous=build(groups,info,mgeos,mattrs,uf_features)
     if previous:
         old=json.loads(gzip.decompress((out/"indice.json.gz").read_bytes()))
-        old_ids={p for p,_ in old};new_ids={p for p,_ in idx}
+        old_ids={row[0] for row in old};new_ids={row[0] for row in idx}
         if len(old_ids-new_ids)>.05*len(old_ids):raise BaseInsegura("Desaparecimento anormal de processos nacionais")
         for uf in UFS:verificar_quantidade("processos "+uf,len(buckets[uf]),previous["ufs"][uf]["total"])
     else:
@@ -191,7 +218,7 @@ def publish(out,groups,info,date,n,mgeos,mattrs,uf_features,previous):
             print(uf,len(items),"processos",files[uf]["bytes"],"bytes",flush=True)
         index={**dump(d/"indice.json.gz",idx,True),"arquivo":"indice.json.gz"}
         mapa={**dump(d/"ufs.json",uf_features),"arquivo":"ufs.json"}
-        manifest={"schema":1,"fonte":"ANM/SIGMINE","base_anm":date,"execucao":dt.datetime.now(ZoneInfo("America/Sao_Paulo")).isoformat(timespec="seconds"),"total":len(idx),"poligonos":n,"areas_indeterminadas":ambiguous,"sem_municipio":missing,"multiplas_ufs":sum(len(u)>1 for _,u in idx),"malha_ibge":2024,"ufs":files,"indice":index,"mapa":mapa}
+        manifest={"schema":1,"fonte":"ANM/SIGMINE","base_anm":date,"execucao":dt.datetime.now(ZoneInfo("America/Sao_Paulo")).isoformat(timespec="seconds"),"total":len(idx),"poligonos":n,"areas_indeterminadas":ambiguous,"sem_municipio":missing,"sem_uf":sum(not row[1] for row in idx),"multiplas_ufs":sum(len(row[1])>1 for row in idx),"anomalias_geometria":sum(any("_geo_alerta" in p for p,_ in parts) for parts in groups.values()),"malha_ibge":2024,"ufs":files,"indice":index,"mapa":mapa}
         dump(d/"manifest.json",manifest)
         if sum(x.stat().st_size for x in d.iterdir())>LIMIT:raise BaseInsegura("Dados excedem orçamento da hospedagem")
         out.mkdir(parents=True,exist_ok=True)

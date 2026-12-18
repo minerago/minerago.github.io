@@ -34,14 +34,14 @@ function nationalList(){
   const b=document.createElement('button');b.className='item';b.innerHTML='<b>'+safe(m.nome)+' ('+uf+')</b><span>'+nf(m.total)+' processos</span>';b.onclick=()=>openUF(uf);$('lista').append(b)}
  $('mais').hidden=true;
 }
-function boundsFor(g){let a=[Infinity,Infinity,-Infinity,-Infinity];function walk(c){if(typeof c[0]==='number'){a[0]=Math.min(a[0],c[0]);a[1]=Math.min(a[1],c[1]);a[2]=Math.max(a[2],c[0]);a[3]=Math.max(a[3],c[1])}else c.forEach(walk)}walk(g.coordinates);return a}
+function boundsFor(g){if(!g)return null;let a=[Infinity,Infinity,-Infinity,-Infinity];function walk(c){if(typeof c[0]==='number'){a[0]=Math.min(a[0],c[0]);a[1]=Math.min(a[1],c[1]);a[2]=Math.max(a[2],c[0]);a[3]=Math.max(a[3],c[1])}else c.forEach(walk)}walk(g.coordinates);return a}
 function opts(id,values,defaultTitle){$(id).replaceChildren(label(defaultTitle,''));for(const [v,n] of [...values.entries()].sort((a,b)=>a[0].localeCompare(b[0],'pt-BR')))$(id).append(label(v+' ('+nf(n)+')',v))}
 function counts(arr,fn){const m=new Map();arr.forEach(f=>fn(f.properties).forEach(v=>{if(v)m.set(v,(m.get(v)||0)+1)}));return m}
 function syncUrl(){const url=new URL(location.href);if(current)url.searchParams.set('uf',current);else url.searchParams.delete('uf');url.searchParams.delete('processo');history.replaceState(null,'',url)}
 async function openUF(uf,pid=null){
  const token=++seq;current=uf;$('uf').value=uf;notice('');group.clearLayers();if(poly)map.removeLayer(poly);poly=null;if(stateLayer)map.removeLayer(stateLayer);if(marker)map.removeLayer(marker);marker=null;
  all=[];filtered=[];$('stateFilters').hidden=!uf;$('exportar').disabled=true;setText('feedback','');setText('mapTitle',uf?manifest.ufs[uf].nome:'Visão nacional');
- if(!uf){setText('subtotal',nf(Object.keys(manifest.ufs).length));setText('rotuloTotal','UFs disponíveis');setText('info','Selecione um estado. Processos presentes em mais de uma UF aparecem nas respectivas listas, mas contam uma única vez no Brasil.');setText('mapStatus','Selecione um estado no mapa');statesMap();nationalList();syncUrl();return true}
+ if(!uf){setText('subtotal',nf(Object.keys(manifest.ufs).length));setText('rotuloTotal','UFs disponíveis');setText('info','Selecione um estado. Processos presentes em mais de uma UF aparecem nas respectivas listas, mas contam uma única vez no Brasil.'+(manifest.sem_uf?' '+nf(manifest.sem_uf)+' sem UF verificável.':'')+(manifest.anomalias_geometria?' '+nf(manifest.anomalias_geometria)+' com alerta geométrico.':''));setText('mapStatus','Selecione um estado no mapa');statesMap();nationalList();syncUrl();return true}
  setText('rotuloTotal','Processos na seleção');setText('subtotal','…');setText('mapStatus','Carregando poligonais…');$('lista').innerHTML='<p class="empty">Carregando dados de '+safe(manifest.ufs[uf].nome)+'…</p>';
  $('legenda').hidden=true;
  try{
@@ -64,34 +64,35 @@ function list(){
 }
 function draw(){
  if(!current||!all.length)return;if(poly)map.removeLayer(poly);poly=null;const b=map.getBounds();
- const visible=filtered.filter(f=>{const a=f._bounds;return a[0]<=b.getEast()&&a[2]>=b.getWest()&&a[1]<=b.getNorth()&&a[3]>=b.getSouth()});
+ const visible=filtered.filter(f=>{const a=f._bounds;return a&&a[0]<=b.getEast()&&a[2]>=b.getWest()&&a[1]<=b.getNorth()&&a[3]>=b.getSouth()});
  // Não recortar silenciosamente nem travar em celulares com dezenas de milhares de polígonos.
  if(visible.length>6500){setText('mapStatus',nf(visible.length)+' na vista — aproxime ou filtre para desenhar');}
- else{poly=L.geoJSON(visible,{style:f=>({color:phaseColor(f.properties.fase),weight:0.9,fillOpacity:.35}),onEachFeature:(f,l)=>l.on('click',()=>detail(f,false))}).addTo(map);setText('mapStatus',nf(visible.length)+' poligonais na vista · '+nf(filtered.length)+' na seleção')}
+ else{poly=L.geoJSON(visible,{style:f=>({color:phaseColor(f.properties.fase),weight:0.9,fillOpacity:.35}),onEachFeature:(f,l)=>l.on('click',()=>detail(f,false))}).addTo(map);setText('mapStatus',nf(visible.length)+' poligonais na vista · '+nf(filtered.length)+' na seleção'+(filtered.some(f=>!f.geometry)?' · '+nf(filtered.filter(f=>!f.geometry).length)+' sem poligonal válida':''))}
  const phases=counts(filtered,p=>[p.fase]);$('legenda').hidden=false;$('legenda').innerHTML='<details><summary>Legenda das fases</summary>'+[...phases].map(([p,n])=>'<div><i class="swatch" style="background:'+phaseColor(p)+'"></i>'+safe(p)+' · '+nf(n)+'</div>').join('')+'</details>';
 }
 function detail(f,zoom){
  const p=f.properties;selectedProcess=f;group.clearLayers();const l=L.geoJSON(f,{interactive:false,style:{color:'#173c34',weight:3,fillOpacity:.12}}).addTo(group);if(p.disponibilidade?.geometry)L.geoJSON(p.disponibilidade.geometry,{interactive:false,style:{color:'#986e35',weight:2,dashArray:'6 5',fillOpacity:.12}}).addTo(group);
- if(zoom)map.fitBounds(l.getBounds(),{padding:[45,45],maxZoom:15});
+ if(zoom&&f.geometry&&l.getBounds().isValid())map.fitBounds(l.getBounds(),{padding:[45,45],maxZoom:15});
  const row=(k,v)=>'<dt>'+safe(k)+'</dt><dd>'+safe(v??'—')+'</dd>';
- $('fichaC').innerHTML='<h2>'+safe(p.p)+'</h2><p class="mut">'+safe(p.tit)+'</p><div class="notice">Fase SIGMINE: '+safe(p.fase)+'</div><dl>'+row('Substância',p.subs)+row('Uso',p.uso)+row('Área principal',fmtArea(p.area))+(p.disponibilidade?row('Disponibilidade associada',fmtArea(p.disponibilidade.area)):'')+row('UFs',p.uf.join(', '))+row('Municípios',p.mun.join(', ')||'Não identificado')+row('Último evento',p.ev)+row('Base ANM',brdate(manifest.base_anm))+row('Alertas',p.alertas_dados?.join('; ')||'Sem alerta de consolidação')+'</dl><div class="row"><button class="button" id="copiarPid">Copiar número</button><button class="button" id="gisFicha">Exportar GIS</button><a class="button" href="https://www.gov.br/anm/pt-br/acesso-a-informacao/processos/consulta-a-processos/cadastro-mineiro" target="_blank" rel="noopener">Cadastro Mineiro ↗</a></div><p class="mut">Dados cartográficos do SIGMINE; confirme a situação administrativa no Cadastro Mineiro.</p>';
+ $('fichaC').innerHTML='<h2>'+safe(p.p)+'</h2><p class="mut">'+safe(p.tit)+'</p><div class="notice">Fase SIGMINE: '+safe(p.fase)+'</div><dl>'+row('Substância',p.subs)+row('Uso',p.uso)+row('Área principal',fmtArea(p.area))+(p.disponibilidade?row('Disponibilidade associada',fmtArea(p.disponibilidade.area)):'')+row('UFs',p.uf.join(', ')||'Não identificada')+row('Municípios',p.mun.join(', ')||'Não identificado')+row('Último evento',p.ev)+row('Base ANM',brdate(manifest.base_anm))+row('Alertas',p.alertas_dados?.join('; ')||'Sem alerta de consolidação')+'</dl><div class="row"><button class="button" id="copiarPid">Copiar número</button><button class="button" id="gisFicha">Exportar GIS</button><a class="button" href="https://www.gov.br/anm/pt-br/acesso-a-informacao/processos/consulta-a-processos/cadastro-mineiro" target="_blank" rel="noopener">Cadastro Mineiro ↗</a></div><p class="mut">Dados cartográficos do SIGMINE; confirme a situação administrativa no Cadastro Mineiro.</p>';
  $('copiarPid').onclick=()=>navigator.clipboard.writeText(p.p).then(()=>{$('copiarPid').textContent='Copiado'}).catch(()=>{$('copiarPid').textContent='Não foi possível copiar'});
  $('gisFicha').onclick=()=>{$('ficha').close();gisOpen([f])};$('ficha').showModal()
 }
-function gisOpen(fs){gisData=fs.slice();setText('gisInfo',nf(fs.length)+' processo(s) · SIGMINE '+brdate(manifest.base_anm));setText('gisMsg','');$('gis').showModal()}
+function gisOpen(fs){gisData=fs.slice();setText('gisInfo',nf(fs.length)+' processo(s) · SIGMINE '+brdate(manifest.base_anm)+(fs.some(f=>!f.geometry)?' · Shapefile inclui somente poligonais válidas; GeoJSON mantém todos os registros.':''));setText('gisMsg','');$('gis').showModal()}
 function downloadFile(name,blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),20000)}
 async function gisExport(shp){$('shp').disabled=$('geo').disabled=true;setText('gisMsg','Preparando arquivo…');try{
  await new Promise(r=>setTimeout(r,25));const f=MineraFerramentas.features(gisData,manifest.base_anm),name='minerago-brasil-'+(gisData.length===1?dig(gisData[0].properties.p):current)+'-'+manifest.base_anm;
- if(shp){if(!window.JSZip)await new Promise((resolve,reject)=>{let s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=resolve;s.onerror=reject;document.head.append(s)});const z=new JSZip();for(const [ext,v] of Object.entries(MineraFerramentas.shape(f)))z.file(name+'.'+ext,v);z.file('LEIA-ME.txt','ANM/SIGMINE; base '+manifest.base_anm+'. SIRGAS 2000 (EPSG:4674). Geometrias simplificadas. Disponibilidade associada em atributo separado; confirme dados oficiais.');downloadFile(name+'.zip',await z.generateAsync({type:'blob',compression:'DEFLATE'}))}
+ if(shp){if(!window.JSZip)await new Promise((resolve,reject)=>{let s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=resolve;s.onerror=reject;document.head.append(s)});const z=new JSZip();for(const [ext,v] of Object.entries(MineraFerramentas.shape(f.filter(x=>x.geometry))))z.file(name+'.'+ext,v);z.file('LEIA-ME.txt','ANM/SIGMINE; base '+manifest.base_anm+'. SIRGAS 2000 (EPSG:4674). Geometrias simplificadas. Disponibilidade associada em atributo separado; confirme dados oficiais.');downloadFile(name+'.zip',await z.generateAsync({type:'blob',compression:'DEFLATE'}))}
  else downloadFile(name+'.geojson',new Blob([JSON.stringify({type:'FeatureCollection',features:f})],{type:'application/geo+json'}));
- setText('gisMsg','Arquivo gerado.')
+ setText('gisMsg','Arquivo gerado.'+(shp&&f.some(x=>!x.geometry)?' '+nf(f.filter(x=>!x.geometry).length)+' registro(s) sem polígono não incluído(s).':''))
  }catch(e){setText('gisMsg','Não foi possível exportar: '+e.message)}finally{$('shp').disabled=$('geo').disabled=false}}
 $('uf').onchange=()=>openUF($('uf').value);['mun','fase','sub'].forEach(id=>$(id).onchange=filter);$('consulta').oninput=()=>{clearTimeout(filterTimer);filterTimer=setTimeout(filter,180)};
 $('limpar').onclick=()=>{['mun','fase','sub','consulta'].forEach(id=>$(id).value='');filter()};$('mais').onclick=()=>{page+=40;list()};$('exportar').onclick=()=>gisOpen(filtered);$('shp').onclick=()=>gisExport(true);$('geo').onclick=()=>gisExport(false);
 map.on('moveend',()=>{clearTimeout(mapTimer);mapTimer=setTimeout(draw,120)});
 $('pesquisaNacional').onsubmit=async e=>{e.preventDefault();const id=dig($('num').value);if(!/^\d{5,10}$/.test(id)||id.length<5){setText('feedback','Digite o número e o ano do processo.');return} $('find').disabled=true;setText('feedback','Buscando no índice nacional…');try{
  index=index||await getJSON(manifest.indice,true);const pid=id.slice(0,-4).padStart(6,'0')+'/'+id.slice(-4);const match=index.find(([p])=>dig(p)===dig(pid));if(!match){setText('feedback','Processo não identificado na base publicada.');return}
- const uf=match[1].includes(current)?current:match[1][0];await openUF(uf,match[0]);setText('feedback','Processo encontrado em '+match[1].join(', ')+'.')
+ if(!match[1].length){setText('feedback','Processo encontrado, mas sem UF verificável. Consulte a ANM.');if(match[2])detail(match[2],false);return}
+ const uf=match[1].includes(current)?current:match[1][0];if(await openUF(uf,match[0]))setText('feedback','Processo encontrado em '+match[1].join(', ')+'.')
  }catch(e){setText('feedback','Não foi possível consultar o índice nacional.')}finally{$('find').disabled=false}};
 async function init(){
  try{const r=await fetch('dados/manifest.json',{cache:'no-store'});if(!r.ok)throw Error('Publicação ainda não disponível');manifest=await r.json();if(manifest.schema!==1||Object.keys(manifest.ufs).length!==27)throw Error('Manifesto nacional incompleto');

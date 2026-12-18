@@ -2,7 +2,7 @@ import gzip, json, sys, tempfile, unittest
 from pathlib import Path
 from shapely.geometry import box
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
-from atualizar_brasil import build, dump, uf_value
+from atualizar_brasil import build, dump, uf_value, validar_poligonal_anm
 
 class BrasilTest(unittest.TestCase):
     def test_uf(self):
@@ -25,6 +25,23 @@ class BrasilTest(unittest.TestCase):
         self.assertEqual(pr['disponibilidade']['area'],677.81)
         self.assertEqual(set(pr['mun']),{'Mun A (GO)','Mun B (DF)'})
         self.assertEqual((missing,ambiguous),(0,0))
+
+    def test_geometria_fora_do_brasil_nao_invalida_uf(self):
+        p={'FASE':'REQUERIMENTO DE LAVRA','AREA_HA':50,'NOME':'Titular'}
+        p2=dict(p)
+        bad=validar_poligonal_anm(box(0,0,1,1),p2)
+        good=box(-49,-16,-48.99,-15.99)
+        groups={'001.001/2004':[(p,good)],'001.002/2004':[(p2,bad)]}
+        buckets,idx,missing,ambiguous=build(groups,{'001.001/2004':{'GO'},'001.002/2004':{'GO'}},[good],[('Mun','GO','52')],None,{'GO'})
+        self.assertEqual(len(buckets['GO']),2)
+        f=buckets['GO'][1]
+        self.assertIsNone(f['geometry'])
+        self.assertIsNone(f['properties']['area'])
+        self.assertIn('geometria_fora_envelope_brasileiro',f['properties']['alertas_dados'])
+        self.assertEqual((missing,ambiguous),(1,1))
+        buckets,idx,_,_=build(groups,{'001.001/2004':{'GO'},'001.002/2004':set()},[good],[('Mun','GO','52')],None,{'GO'})
+        self.assertEqual(idx[1][1],[])
+        self.assertEqual(idx[1][2]['properties']['p'],'001.002/2004')
 
     def test_gzip_deterministico(self):
         with tempfile.TemporaryDirectory() as d:
