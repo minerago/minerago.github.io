@@ -8,9 +8,10 @@ let comm=null;
 async function commodities(){if(comm)return comm;const v=encodeURIComponent(manifest?.execucao||'');for(const base of [typeof dataBase!=='undefined'?dataBase:'','/brasil/dados/']){try{const r=await fetch(base+'commodities.json?v='+v);if(r.ok)return comm=await r.json()}catch{}}return null}
 const ICO={mapa:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',comm:'<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/>',ind:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',nov:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="4"/>',area:'<rect x="4" y="5" width="16" height="14" rx="1" stroke-dasharray="3 2.5"/><path d="M12 9v6M9 12h6"/>',cam:'<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>'};
 function atalho(id,ic,t,d){return '<button class="hcard" data-go="'+id+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICO[ic]+'</svg><b>'+safe(t)+'</b><span>'+safe(d)+'</span></button>'}
-async function render(){
+async function render(){try{return await draw()}catch(e){console.error(e);$('homeContent').innerHTML='<p class="mut">Não foi possível montar a página inicial agora. <button class="button" onclick="IntegraHome.render()">Tentar de novo</button></p>'}}
+async function draw(){
  const root=$('homeContent');if(!manifest){root.innerHTML='<p class="mut">Conferindo a base nacional…</p>';return}
- const [c,nac]=await Promise.all([commodities(),window.MineraExtra?.cfemNac?.().catch(()=>null)]);
+ const [c,nac]=await Promise.all([commodities(),Promise.resolve().then(()=>window.MineraExtra?.cfemNac?.()).catch(()=>null)]);
  const y=new Date().getFullYear(),cf=(nac||[]).filter(x=>+x[0]<y).at(-1);
  const titulos=c?Object.values(c.commodities).reduce((s,x)=>s+x.titulos,0):null;
  const topC=c?Object.entries(c.commodities).map(([n,x])=>[n,x.cfem.find(z=>z[0]===String(cf?.[0]))?.[1]||0,x]).sort((a,b)=>b[1]-a[1]).slice(0,8):[];
