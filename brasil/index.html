@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IntegraGeo Brasil · Inteligência territorial e mineral</title>
 <meta name="description" content="Processos minerários do Brasil (ANM/SIGMINE) no mapa, com fases, substâncias, camadas de geologia, áreas protegidas, infraestrutura e indicadores de CFEM, produção, exportações e empregos.">
-<meta name="theme-color" content="#0f3029">
+<meta name="theme-color" content="#1b2b3c">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="interface.css?v=14">
+<script src="i18n.js?v=20"></script>
+<link rel="stylesheet" href="interface.css?v=20">
 </head>
 <body>
 <a class="skip" href="#num">Ir para a busca</a><a class="skip" href="#map">Ir para o mapa</a>
@@ -34,14 +35,14 @@
 </header>
 <div class="topline">
  <span class="status"><i class="dot" aria-hidden="true"></i><span id="baseStatus" role="status">Conferindo publicação nacional…</span></span>
- <span class="a11y"><span class="sources">Fontes: ANM · SIGMINE · IBGE</span><button id="faleConosco" type="button">Fale conosco</button><button id="contraste" aria-pressed="false">Alto contraste</button><button id="fontMinus" aria-label="Diminuir texto">A−</button><button id="fontPlus" aria-label="Aumentar texto">A+</button></span>
+ <span class="a11y"><span class="sources">Fontes: ANM · SIGMINE · IBGE</span><span class="langs" id="langSwitch" data-notr role="group" aria-label="Idioma"><button data-lang="pt">PT</button><button data-lang="en">EN</button><button data-lang="es">ES</button></span><button id="faleConosco" type="button">Fale conosco</button><button id="contraste" aria-pressed="false">Alto contraste</button><button id="fontMinus" aria-label="Diminuir texto">A−</button><button id="fontPlus" aria-label="Aumentar texto">A+</button></span>
 </div>
 
 <main class="layout">
  <aside class="side">
   <div id="view-explore" class="view">
    <div class="pad">
-    <h2 class="title">Explorar processos</h2>
+    <span class="eyebrow">Consulta nacional · ANM/SIGMINE</span><h2 class="title">Explorar processos</h2>
     <p class="mut">Escolha um estado no mapa ou localize um processo pelo número em todo o Brasil.</p>
     <form id="pesquisaNacional" class="searchform"><label class="label" for="num">Número do processo</label><div class="searchrow"><input class="input" id="num" placeholder="Ex.: 861.336/2004" autocomplete="off" inputmode="numeric" required><button class="button primary" id="find" disabled>Buscar</button></div></form>
     <p id="feedback" class="mut" role="status"></p>
@@ -56,7 +57,7 @@
       <div><label class="label" for="ano">Ano do processo</label><select class="input" id="ano"><option value="">Todos</option></select></div>
       <div class="span2"><label class="label" for="consulta">Titular ou processo</label><input class="input" id="consulta" type="search" placeholder="Nome da empresa, CNPJ ou número" autocomplete="off"></div>
      </div>
-     <div class="areachip" id="areaChip" hidden><span>▭ Filtrando pela área desenhada no mapa</span><button class="button" type="button" id="areaClear">Limpar área</button></div>
+     <div class="areachip" id="areaChip" hidden><span id="areaChipTxt">▭ Filtrando pela área desenhada no mapa</span><button class="button" type="button" id="areaClear">Limpar área</button></div>
     </div>
     <div class="row actions"><button id="limpar" class="button" type="button">Limpar filtros</button><button id="exportar" class="button" type="button" disabled hidden>Exportar GIS</button><button id="planilha" class="button" type="button" hidden>Baixar planilha</button><button id="copiarLink" class="button" type="button" hidden>Copiar link</button></div>
     <div class="stats"><div class="stat"><b id="total">—</b><span>Processos no Brasil</span></div><div class="stat"><b id="subtotal">—</b><span id="rotuloTotal">UFs disponíveis</span></div></div>
@@ -68,18 +69,18 @@
    <div class="pad"><button class="button wide" id="mais" hidden>Mostrar mais</button></div>
    <p class="note">Dados públicos da ANM. Um processo minerário não é necessariamente uma mina em operação; confirme sempre no Cadastro Mineiro.</p>
   </div>
-  <section id="view-news" class="view pad" hidden><h2 class="title">Novidades</h2><p class="mut">O que mudou no SIGMINE de um dia para o outro em todo o Brasil: processos novos, mudanças de fase, de titular, novos eventos e processos que saíram da base ativa.</p>
+  <section id="view-news" class="view pad" hidden><span class="eyebrow">Atualização diária</span><h2 class="title">Novidades</h2><p class="mut">O que mudou no SIGMINE de um dia para o outro em todo o Brasil: processos novos, mudanças de fase, de titular, novos eventos e processos que saíram da base ativa.</p>
    <div class="filtergrid"><div><label class="label" for="newsDay">Atualização</label><select class="input" id="newsDay"></select></div><div><label class="label" for="newsUF">Estado</label><select class="input" id="newsUF"><option value="">Brasil</option></select></div><div class="span2"><label class="label" for="newsQ">Filtrar</label><input class="input" id="newsQ" type="search" placeholder="Substância, titular, município ou número" autocomplete="off"></div></div>
    <div class="newstypes" id="newsTypes" role="group" aria-label="Tipo de mudança"></div><div id="newsContent" aria-live="polite"><p class="mut">Carregando…</p></div></section>
-  <section id="view-profile" class="view pad" hidden><h2 class="title">Perfis minerários</h2><p class="mut" id="profileSubtitle"></p><div id="profileContent"></div></section>
-  <section id="view-indicators" class="view pad" hidden><h2 class="title">Indicadores minerários</h2><p class="mut" id="indStatus" role="status">Aguardando primeira publicação das bases nacionais.</p>
+  <section id="view-profile" class="view pad" hidden><span class="eyebrow">Panorama</span><h2 class="title">Perfis minerários</h2><p class="mut" id="profileSubtitle"></p><div id="profileContent"></div></section>
+  <section id="view-indicators" class="view pad" hidden><span class="eyebrow">Painel de indicadores</span><h2 class="title">Indicadores minerários</h2><p class="mut" id="indStatus" role="status">Aguardando primeira publicação das bases nacionais.</p>
    <label class="label" for="indUF">Recorte territorial</label><select class="input" id="indUF"><option value="">Brasil</option></select>
    <div class="sectiontabs" role="group" aria-label="Indicador"><button class="button primary" id="tabCFEM">CFEM</button><button class="button" id="tabAMB">Produção (AMB/RAL)</button><button class="button" id="tabTrade">Exportações</button><button class="button" id="tabJobs">Empregos</button></div>
    <div id="indicatorContent"></div><p class="mut" id="indMessage" role="status"></p></section>
-  <section id="view-environment" class="view pad" hidden><h2 class="title">Licenciamento ambiental</h2><label class="label" for="envUF">Estado</label><select class="input" id="envUF"><option value="">Selecione uma UF</option></select><div id="envContent"></div></section>
-  <section id="view-saved" class="view pad" hidden><h2 class="title">Processos salvos</h2><p class="mut">Favoritos e alterações de fase, titular, evento ou área detectadas quando os dados são consultados novamente neste navegador.</p><div id="savedContent"></div></section>
-  <section id="view-compare" class="view pad" hidden><h2 class="title">Comparar processos</h2><p class="mut">Selecione até três processos nas fichas. Pode comparar estados diferentes.</p><div id="compareContent"></div></section>
-  <section id="view-about" class="view pad" hidden><h2 class="title">Sobre os dados</h2><div id="aboutContent"></div></section>
+  <section id="view-environment" class="view pad" hidden><span class="eyebrow">Órgãos licenciadores</span><h2 class="title">Licenciamento ambiental</h2><label class="label" for="envUF">Estado</label><select class="input" id="envUF"><option value="">Selecione uma UF</option></select><div id="envContent"></div></section>
+  <section id="view-saved" class="view pad" hidden><span class="eyebrow">Neste navegador</span><h2 class="title">Processos salvos</h2><p class="mut">Favoritos e alterações de fase, titular, evento ou área detectadas quando os dados são consultados novamente neste navegador.</p><div id="savedContent"></div></section>
+  <section id="view-compare" class="view pad" hidden><span class="eyebrow">Lado a lado</span><h2 class="title">Comparar processos</h2><p class="mut">Selecione até três processos nas fichas. Pode comparar estados diferentes.</p><div id="compareContent"></div></section>
+  <section id="view-about" class="view pad" hidden><span class="eyebrow">Fontes e método</span><h2 class="title">Sobre os dados</h2><div id="aboutContent"></div></section>
  </aside>
 
  <section class="mapwrap" aria-label="Mapa dos processos">
@@ -100,12 +101,19 @@
      <div class="basemaps" id="basemaps" role="radiogroup" aria-label="Mapa de fundo"></div>
      <div id="layerOptions">
       <div class="layergroup">Processos minerários</div>
-      <label class="layerrow"><input type="checkbox" id="layerTotals" checked><i class="swatch" style="background:linear-gradient(90deg,#d9ece4,#14403a)"></i><span>Totais por UF <small>Mapa temático da visão nacional</small></span></label>
+      <label class="layerrow"><input type="checkbox" id="layerTotals" checked><i class="swatch" style="background:linear-gradient(90deg,#dff1f0,#1b2b3c)"></i><span>Totais por UF <small>Mapa temático da visão nacional</small></span></label>
       <label class="layerrow"><input type="checkbox" id="layerProcesses" checked><i class="swatch" style="background:#0070ff"></i><span>Poligonais dos processos <small>Cores oficiais das fases (ANM)</small></span></label>
      </div>
      <p class="mut small" id="layerMessage" role="status"></p>
      <p class="mut small">Serviços cartográficos oficiais. A visualização não substitui a análise de restrições.</p>
     </div>
+   </section>
+   <section id="areaPanel" class="floatpanel measure" hidden aria-label="Buscar por área">
+    <div class="floathead"><b>Buscar por área</b><button class="iconbtn" id="areaClose" aria-label="Fechar">×</button></div>
+    <div class="floatbody"><p class="mut">Liste os processos que tocam uma área: desenhe no mapa ou envie o arquivo da área (fazenda, CAR, projeto).</p>
+     <button class="button primary wide" id="areaDraw" type="button">▭ Desenhar retângulo no mapa</button>
+     <label class="dropzone" id="areaDrop"><input type="file" id="areaFile" accept=".kml,.kmz,.geojson,.json,.zip"><b>Enviar arquivo da área</b><small>KML ou KMZ (Google Earth), shapefile em .zip (ex.: CAR) ou GeoJSON</small></label>
+     <p class="mut small">🔒 O arquivo é lido só no seu navegador: nada é enviado para servidor nenhum.</p><p class="mut small" id="areaMsg" role="status"></p></div>
    </section>
    <section id="measurePanel" class="floatpanel measure" hidden aria-label="Medir">
     <div class="floathead"><b>Medir distância e área</b></div>
@@ -120,10 +128,11 @@
 </main>
 
 <dialog class="detail" id="ficha"><form method="dialog"><button class="iconbtn close" aria-label="Fechar ficha">×</button></form><div id="fichaC"></div></dialog>
-<dialog class="detail" id="gis"><form method="dialog"><button class="iconbtn close" aria-label="Fechar">×</button></form><h2>Exportação GIS</h2><p id="gisInfo" class="mut"></p><p class="notice">Geometria simplificada para consulta. Não substitui a poligonal oficial. A área de disponibilidade associada fica em atributo separado.</p><div class="row"><button class="button primary" id="shp">Shapefile (.zip)</button><button class="button" id="geo">GeoJSON</button></div><p id="gisMsg" role="status"></p></dialog>
+<dialog class="detail" id="gis"><form method="dialog"><button class="iconbtn close" aria-label="Fechar">×</button></form><h2>Exportação GIS</h2><p id="gisInfo" class="mut"></p><p class="notice">Geometria simplificada para consulta. Não substitui a poligonal oficial. A área de disponibilidade associada fica em atributo separado.</p><div class="row"><button class="button primary" id="shp">Shapefile (.zip)</button><button class="button" id="kmlList">KML (Google Earth)</button><button class="button" id="geo">GeoJSON</button></div><p id="gisMsg" role="status"></p></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="/js/ferramentas.js"></script>
-<script src="app.js?v=14"></script>
-<script src="dados-extra.js?v=14"></script>
+<script src="ferramentas-br.js?v=20"></script>
+<script src="app.js?v=20"></script>
+<script src="dados-extra.js?v=20"></script>
 </body>
 </html>
