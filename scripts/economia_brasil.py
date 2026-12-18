@@ -10,7 +10,7 @@ ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'brasil'/'economia'
 COMEX='https://www.gov.br/mdic/pt-br/assuntos/comercio-exterior/estatisticas/base-de-dados-bruta'
 BASE='https://balanca.economia.gov.br/balanca/bd/comexstat-bd/ncm/'
-RAIS='https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/estatisticas-trabalho/rais/'
+RAIS='https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/acoes-e-programas/programas-projetos-acoes-obras-e-atividades/estatisticas-trabalho/rais/'
 IBGE='https://servicodados.ibge.gov.br/api/v3/agregados/'
 UFS=dict(zip('11 12 13 14 15 16 17 21 22 23 24 25 26 27 28 29 31 32 33 35 41 42 43 50 51 52 53'.split(),'RO AC AM RR PA AP TO MA PI CE RN PB PE AL SE BA MG ES RJ SP PR SC RS MS MT GO DF'.split()))
 GROUPS={'25':'Cap. 25 — sal, enxofre, terras e pedras; cal e cimento','26':'Cap. 26 — minérios, escórias e cinzas','7108':'SH 7108 — ouro (inclui formas processadas)'}
@@ -52,6 +52,40 @@ def read_comex(path,year):
             sums[k][0]+=v;sums[k][1]+=kg
     if n<100000 or len(ufs.intersection(UFS.values()))!=27 or months!=set(range(1,max(months)+1)) or (year<dt.date.today().year and len(months)!=12) or not sums:raise ValueError('Cobertura Comex incompleta')
     return {'ano':year,'meses':max(months),'linhas':n,'data':[[*k,*v] for k,v in sorted(sums.items())]}
+def read_comex_api(year):
+    endpoint='https://api-comexstat.mdic.gov.br/general'
+    now=dt.date.today()
+    last=12 if year<now.year else (now.month-1)
+    result=defaultdict(lambda:[0,0]);months=set();count=0
+    for fil,vals,g in [('chapter',[25,26],None),('heading',[7108],'7108')]:
+        payload={'flow':'export','monthDetail':True,'period':{'from':f'{year}-01','to':f'{year}-{last:02d}'},'filters':[{'filter':fil,'values':vals}],'details':['state','heading'],'metrics':['metricFOB','metricKG']}
+        r=requests.post(endpoint,params={'language':'pt'},json=payload,timeout=(20,120));r.raise_for_status()
+        rows=r.json()['data']['list']
+        if not rows:raise ValueError('API Comex vazia')
+        print('API Comex campos',list(rows[0]),flush=True)
+        seen=set();used=set()
+        for row in rows:
+            sh=str(row.get('coHeading') or row.get('headingCode') or row.get('heading','')).strip()
+            sh=re.match(r'^([0-9]{4})',sh)
+            if not sh:raise ValueError('Código SH4 da API ausente')
+            sh=sh[1];gr=group(sh)
+            if not gr or (g and gr!=g):raise ValueError('SH4 fora do recorte')
+            state=str(row.get('coState') or row.get('stateCode') or row.get('state','')).strip()
+            uf=UFS.get(state,state)
+            if uf not in UFS.values():
+                if len(state)==2 and state.isalpha():uf='NI'
+                else:raise ValueError('UF API não mapeada: '+state)
+            month=int(row.get('monthNumber') or row.get('month'))
+            if not 1<=month<=last:raise ValueError('Mês API inválido')
+            months.add(month);used.add(month);k=(uf,gr,sh,month)
+            if k in seen:raise ValueError('Duplicidade API')
+            seen.add(k)
+            v=int(row['metricFOB']);kg=int(row['metricKG'])
+            if min(v,kg)<0:raise ValueError('Valor negativo')
+            result[k[:3]][0]+=v;result[k[:3]][1]+=kg;count+=1
+        if used!=set(range(1,last+1)):raise ValueError('Meses incompletos API')
+    if len({k[0] for k in result if k[0]!='NI'})<25:raise ValueError('Cobertura UF incompleta')
+    return {'ano':year,'meses':last,'linhas':count,'data':[[*k,*v] for k,v in sorted(result.items())],'metodo':'API Comex Stat (agregados mensais)','origem':endpoint}
 def comex():
     year=dt.date.today().year
     failures=[]
@@ -60,11 +94,14 @@ def comex():
         if p.exists() and y<year:continue
         try:
             with tempfile.TemporaryDirectory() as temp:
-                f=Path(temp)/'base.csv';lm=download(BASE+f'EXP_{y}.csv',f);d=read_comex(f,y)
+                f=Path(temp)/'base.csv'
+                try:lm=download(BASE+f'EXP_{y}.csv',f);d=read_comex(f,y);d['origem']=BASE+f'EXP_{y}.csv';d['metodo']='CSV NCM'
+                except requests.RequestException as e:
+                    print('CSV indisponível; testando API oficial',e,flush=True);d=read_comex_api(y);lm=None
             if p.exists():
                 old=json.loads(p.read_text())
-                if d['meses']<old['meses'] or d['linhas']<old['linhas']*.9:raise ValueError('Base inferior à última validada')
-            d.update(fonte=COMEX,grupos=GROUPS,atualizado=today(),origem=BASE+f'EXP_{y}.csv',last_modified=lm)
+                if d['meses']<old['meses'] or (d.get('metodo')==old.get('metodo') and d['linhas']<old['linhas']*.9):raise ValueError('Base inferior à última validada')
+            d.update(fonte=COMEX,grupos=GROUPS,atualizado=today(),last_modified=lm)
             publish(p,d);print('COMEX OK',y,d['linhas'],d['meses'],flush=True)
         except Exception as e:
             failures.append(str(y));print('COMEX FALHA',y,e,flush=True)

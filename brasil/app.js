@@ -118,7 +118,7 @@ if(!saved||typeof saved!=='object'||Array.isArray(saved))saved={};
 if(!Array.isArray(compared))compared=[];
 function showView(v){view=v;document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!=='view-'+v);document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-current',String(x.dataset.view===v)));document.querySelector('.side').scrollTop=0;renderActive()}
 function updateCounts(){const n=Object.keys(saved).length;setText('savedCount',n);$('savedCount').hidden=!n;setText('compareCount',compared.length);$('compareCount').hidden=!compared.length}
-function renderActive(){updateCounts();if(view==='profile')renderProfile();if(view==='saved')renderSaved();if(view==='compare')renderCompare();if(view==='about')renderAbout();if(view==='indicators'&&window.MineraExtra)window.MineraExtra.render()}
+function renderActive(){updateCounts();if(view==='profile')renderProfile();if(view==='saved')renderSaved();if(view==='compare')renderCompare();if(view==='about')renderAbout();if(view==='indicators'&&window.MineraExtra)window.MineraExtra.render();if(view==='environment'&&window.MineraExtra)window.MineraExtra.renderEnvironment()}
 function bars(entries){if(!entries.length)return '<p class="mut">Sem dados para esta seleção.</p>';const max=Math.max(...entries.map(x=>x[1]),1);return entries.map(([name,n])=>'<div class="barrow"><div class="barlabels"><span>'+safe(name)+'</span><b>'+nf(n)+'</b></div><div class="bartrack"><div class="barfill" style="width:'+100*n/max+'%"></div></div></div>').join('')}
 function ordered(map){return [...map].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'pt-BR'))}
 function renderProfile(){if(!manifest){setText('profileSubtitle','Aguardando a base nacional.');return}
