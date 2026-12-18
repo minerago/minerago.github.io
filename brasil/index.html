@@ -6,29 +6,23 @@
 <title>IntegraGeo Brasil · Inteligência territorial e mineral</title>
 <meta name="description" content="Processos minerários do Brasil (ANM/SIGMINE) no mapa, com fases, substâncias, camadas de geologia, áreas protegidas, infraestrutura e indicadores de CFEM, produção, exportações e empregos.">
 <meta name="theme-color" content="#0f3029">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='2' y='2' width='44' height='44' rx='12' fill='%231b5448'/%3E%3Cpath d='M16 13h16l6 8-14 16L10 21z' fill='%23f0b429'/%3E%3Cpath d='M10 21h28M20 21l4 16 4-16M16 13l4 8 4-8 4 8 4-8' fill='none' stroke='%23b07d0c' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="interface.css?v=12">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="interface.css?v=13">
 </head>
 <body>
 <a class="skip" href="#num">Ir para a busca</a><a class="skip" href="#map">Ir para o mapa</a>
 
 <header class="appbar">
  <a class="brand" href="./" aria-label="IntegraGeo Brasil, página inicial">
-  <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
-   <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f8570"/><stop offset="1" stop-color="#14403a"/></linearGradient></defs>
-   <rect x="1.5" y="1.5" width="45" height="45" rx="12" fill="url(#lg)"/>
-   <path d="M5 35c6-3.5 11-4 16.5-1.5S33 37 43 32M5 41c7-3 13-3.4 18.5-1.2S35 42.5 43 39" fill="none" stroke="#9fd6c3" stroke-opacity=".45" stroke-width="1.5" stroke-linecap="round"/>
-   <path d="M16 9h16l6 8-14 16L10 17z" fill="#f0b429"/>
-   <path d="M10 17h28M20 17l4 16 4-16M16 9l4 8 4-8 4 8 4-8" fill="none" stroke="#a8740a" stroke-width="1.3" stroke-linejoin="round"/>
-   <path d="M16 9h8l-4 8h-10z" fill="#fff" fill-opacity=".28"/>
-  </svg>
+  <img class="logo" src="logo.svg" alt="" width="42" height="42">
   <span class="wordmark">Integra<b>Geo</b></span><span class="ufLabel">Brasil</span>
  </a>
  <nav class="links" aria-label="Menu principal">
   <button class="navbtn" data-view="explore" aria-current="true">Explorar</button>
+  <button class="navbtn" data-view="news">Novidades <span id="newsCount" class="countbadge" hidden></span></button>
   <button class="navbtn" data-view="profile">Perfis</button>
   <button class="navbtn" data-view="indicators">Indicadores</button>
   <button class="navbtn" data-view="environment">Ambiente</button>
@@ -40,7 +34,7 @@
 </header>
 <div class="topline">
  <span class="status"><i class="dot" aria-hidden="true"></i><span id="baseStatus" role="status">Conferindo publicação nacional…</span></span>
- <span class="a11y"><span class="sources">Fontes: ANM · SIGMINE · IBGE</span><button id="contraste" aria-pressed="false">Alto contraste</button><button id="fontMinus" aria-label="Diminuir texto">A−</button><button id="fontPlus" aria-label="Aumentar texto">A+</button></span>
+ <span class="a11y"><span class="sources">Fontes: ANM · SIGMINE · IBGE</span><button id="faleConosco" type="button">Fale conosco</button><button id="contraste" aria-pressed="false">Alto contraste</button><button id="fontMinus" aria-label="Diminuir texto">A−</button><button id="fontPlus" aria-label="Aumentar texto">A+</button></span>
 </div>
 
 <main class="layout">
@@ -58,18 +52,25 @@
       <div><label class="label" for="mun">Município</label><select class="input" id="mun"><option value="">Todos</option></select></div>
       <div><label class="label" for="fase">Fase</label><select class="input" id="fase"><option value="">Todas</option></select></div>
       <div><label class="label" for="sub">Substância</label><select class="input" id="sub"><option value="">Todas</option></select></div>
-      <div><label class="label" for="consulta">Titular ou processo</label><input class="input" id="consulta" type="search" placeholder="Pesquisar" autocomplete="off"></div>
+      <div><label class="label" for="uso">Uso</label><select class="input" id="uso"><option value="">Todos</option></select></div>
+      <div><label class="label" for="ano">Ano do processo</label><select class="input" id="ano"><option value="">Todos</option></select></div>
+      <div class="span2"><label class="label" for="consulta">Titular ou processo</label><input class="input" id="consulta" type="search" placeholder="Nome da empresa, CNPJ ou número" autocomplete="off"></div>
      </div>
+     <div class="areachip" id="areaChip" hidden><span>▭ Filtrando pela área desenhada no mapa</span><button class="button" type="button" id="areaClear">Limpar área</button></div>
     </div>
-    <div class="row actions"><button id="limpar" class="button" type="button">Limpar filtros</button><button id="exportar" class="button" type="button" disabled hidden>Exportar GIS</button></div>
+    <div class="row actions"><button id="limpar" class="button" type="button">Limpar filtros</button><button id="exportar" class="button" type="button" disabled hidden>Exportar GIS</button><button id="planilha" class="button" type="button" hidden>Baixar planilha</button><button id="copiarLink" class="button" type="button" hidden>Copiar link</button></div>
     <div class="stats"><div class="stat"><b id="total">—</b><span>Processos no Brasil</span></div><div class="stat"><b id="subtotal">—</b><span id="rotuloTotal">UFs disponíveis</span></div></div>
     <div class="notice" id="alerta" hidden></div>
     <p class="mut" id="info">A visão nacional agrupa os processos por UF. Escolha um estado para ver as poligonais.</p>
    </div>
+   <div class="listhead" id="listHead" hidden><label for="ordem">Ordenar</label><select id="ordem" class="input"><option value="recentes">Mais recentes</option><option value="antigos">Mais antigos</option><option value="area">Maior área</option><option value="numero">Número</option><option value="titular">Titular (A–Z)</option></select></div>
    <div class="list" id="lista" aria-live="polite"></div>
    <div class="pad"><button class="button wide" id="mais" hidden>Mostrar mais</button></div>
    <p class="note">Dados públicos da ANM. Um processo minerário não é necessariamente uma mina em operação; confirme sempre no Cadastro Mineiro.</p>
   </div>
+  <section id="view-news" class="view pad" hidden><h2 class="title">Novidades</h2><p class="mut">O que mudou no SIGMINE de um dia para o outro em todo o Brasil: processos novos, mudanças de fase, de titular, novos eventos e processos que saíram da base ativa.</p>
+   <div class="filtergrid"><div><label class="label" for="newsDay">Atualização</label><select class="input" id="newsDay"></select></div><div><label class="label" for="newsUF">Estado</label><select class="input" id="newsUF"><option value="">Brasil</option></select></div><div class="span2"><label class="label" for="newsQ">Filtrar</label><input class="input" id="newsQ" type="search" placeholder="Substância, titular, município ou número" autocomplete="off"></div></div>
+   <div class="newstypes" id="newsTypes" role="group" aria-label="Tipo de mudança"></div><div id="newsContent" aria-live="polite"><p class="mut">Carregando…</p></div></section>
   <section id="view-profile" class="view pad" hidden><h2 class="title">Perfis minerários</h2><p class="mut" id="profileSubtitle"></p><div id="profileContent"></div></section>
   <section id="view-indicators" class="view pad" hidden><h2 class="title">Indicadores minerários</h2><p class="mut" id="indStatus" role="status">Aguardando primeira publicação das bases nacionais.</p>
    <label class="label" for="indUF">Recorte territorial</label><select class="input" id="indUF"><option value="">Brasil</option></select>
@@ -89,6 +90,7 @@
     <button class="maptool" id="mapHome" title="Voltar à visão nacional"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v10h12V10"/></svg><span>Brasil</span></button>
     <button class="maptool" id="layerToggle" aria-pressed="false" aria-controls="layerPanel" title="Camadas e mapa de fundo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg><span>Camadas</span><em id="layerCount" class="countbadge" hidden></em></button>
     <button class="maptool" id="identifyToggle" aria-pressed="false" disabled title="Clique no mapa para identificar as camadas ligadas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Identificar</span></button>
+    <button class="maptool" id="areaToggle" aria-pressed="false" title="Desenhar um retângulo e listar os processos dentro dele"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1" stroke-dasharray="3 2.5"/><path d="M15 15l5 5"/></svg><span>Buscar por área</span></button>
     <button class="maptool" id="measureToggle" aria-pressed="false" title="Medir distância e área"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12 4 4L8 20z"/><path d="m8 12 2 2M11 9l2 2M14 6l2 2"/></svg><span>Medir</span></button>
    </div>
    <section class="floatpanel" id="layerPanel" hidden aria-label="Camadas">
@@ -121,7 +123,7 @@
 <dialog class="detail" id="gis"><form method="dialog"><button class="iconbtn close" aria-label="Fechar">×</button></form><h2>Exportação GIS</h2><p id="gisInfo" class="mut"></p><p class="notice">Geometria simplificada para consulta. Não substitui a poligonal oficial. A área de disponibilidade associada fica em atributo separado.</p><div class="row"><button class="button primary" id="shp">Shapefile (.zip)</button><button class="button" id="geo">GeoJSON</button></div><p id="gisMsg" role="status"></p></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="/js/ferramentas.js"></script>
-<script src="app.js?v=12"></script>
-<script src="dados-extra.js?v=12"></script>
+<script src="app.js?v=13"></script>
+<script src="dados-extra.js?v=13"></script>
 </body>
 </html>

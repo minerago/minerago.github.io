@@ -197,6 +197,66 @@ def dump(path,data,compress=False):
     path.write_bytes(contents)
     return {"sha256":hashlib.sha256(contents).hexdigest(),"bytes":len(contents)}
 
+NOVIDADES_DIAS = 30
+NOVIDADES_MAX_ITENS = 40000
+
+def resumo_processos(buckets):
+    """Mapa processo -> atributos usados nas novidades (um registro por processo, todas as UFs)."""
+    out = {}
+    for uf, items in buckets.items():
+        for f in items:
+            p = f["properties"]
+            r = out.get(p["p"])
+            if r is None:
+                out[p["p"]] = {"uf": sorted(p.get("uf") or [uf]), "f": p.get("fase"), "s": p.get("subs"), "ti": p.get("tit"),
+                               "m": (p.get("mun") or [])[:3], "e": p.get("ev"), "a": p.get("area")}
+    return out
+
+def comparar_processos(antes, depois):
+    """Lista do que mudou entre duas bases: novo, saiu, fase, titular, evento."""
+    itens = []
+    for pid, d in depois.items():
+        a = antes.get(pid)
+        base = {"p": pid, "uf": d["uf"], "f": d["f"], "s": d["s"], "ti": d["ti"], "m": d["m"], "e": d["e"]}
+        if a is None:
+            itens.append({"t": "novo", **base})
+            continue
+        if a["f"] != d["f"]:
+            itens.append({"t": "fase", "fa": a["f"], **base})
+        elif a["e"] != d["e"] and d["e"]:
+            itens.append({"t": "evento", "ea": a["e"], **base})
+        if (a["ti"] or "") != (d["ti"] or ""):
+            itens.append({"t": "titular", "ta": a["ti"], **base})
+    for pid, a in antes.items():
+        if pid not in depois:
+            itens.append({"t": "saiu", "p": pid, "uf": a["uf"], "f": a["f"], "s": a["s"], "ti": a["ti"], "m": a["m"], "e": a["e"]})
+    ordem = {"novo": 0, "fase": 1, "titular": 2, "evento": 3, "saiu": 4}
+    itens.sort(key=lambda x: (ordem[x["t"]], x["uf"][0] if x["uf"] else "ZZ", x["p"]))
+    return itens
+
+def historico_novidades(out, buckets, date, prev_date):
+    """Compara com os arquivos ainda publicados e devolve o histórico dos últimos dias (ou None)."""
+    antigo = {}
+    for uf in UFS:
+        f = out / f"{uf}.json.gz"
+        if not f.exists():
+            return None
+        data = json.loads(gzip.decompress(f.read_bytes()))
+        antigo.update({k: v for k, v in resumo_processos({uf: data["features"]}).items() if k not in antigo})
+        del data
+    itens = comparar_processos(antigo, resumo_processos(buckets))
+    hist_file = out / "novidades.json.gz"
+    dias = json.loads(gzip.decompress(hist_file.read_bytes()))["dias"] if hist_file.exists() else []
+    dias = [d for d in dias if d["data"] != date]
+    contagem = collections.Counter(i["t"] for i in itens)
+    dia = {"data": date, "anterior": prev_date, "resumo": dict(contagem), "total": len(itens),
+           "truncado": len(itens) > NOVIDADES_MAX_ITENS, "itens": itens[:NOVIDADES_MAX_ITENS]}
+    if prev_date != date:
+        dias.insert(0, dia)
+    elif not dias:
+        return None
+    return {"schema": 1, "dias": dias[:NOVIDADES_DIAS]}
+
 def publish(out,groups,info,date,n,mgeos,mattrs,uf_features,previous):
     buckets,idx,missing,ambiguous=build(groups,info,mgeos,mattrs,uf_features)
     if previous:
@@ -218,7 +278,15 @@ def publish(out,groups,info,date,n,mgeos,mattrs,uf_features,previous):
             print(uf,len(items),"processos",files[uf]["bytes"],"bytes",flush=True)
         index={**dump(d/"indice.json.gz",idx,True),"arquivo":"indice.json.gz"}
         mapa={**dump(d/"ufs.json",uf_features),"arquivo":"ufs.json"}
-        manifest={"schema":1,"fonte":"ANM/SIGMINE","base_anm":date,"execucao":dt.datetime.now(ZoneInfo("America/Sao_Paulo")).isoformat(timespec="seconds"),"total":len(idx),"poligonos":n,"areas_indeterminadas":ambiguous,"sem_municipio":missing,"sem_uf":sum(not row[1] for row in idx),"multiplas_ufs":sum(len(row[1])>1 for row in idx),"anomalias_geometria":sum(any("_geo_alerta" in p for p,_ in parts) for parts in groups.values()),"malha_ibge":2024,"ufs":files,"indice":index,"mapa":mapa}
+        novidades=None
+        try:
+            hist=historico_novidades(out,buckets,date,previous["base_anm"]) if previous else None
+            if hist is None and (out/"novidades.json.gz").exists():
+                hist=json.loads(gzip.decompress((out/"novidades.json.gz").read_bytes()))
+            if hist:novidades={**dump(d/"novidades.json.gz",hist,True),"arquivo":"novidades.json.gz"}
+        except Exception as e:
+            print("Novidades não geradas:",e,flush=True)
+        manifest={"schema":1,"fonte":"ANM/SIGMINE","base_anm":date,"execucao":dt.datetime.now(ZoneInfo("America/Sao_Paulo")).isoformat(timespec="seconds"),"total":len(idx),"poligonos":n,"areas_indeterminadas":ambiguous,"sem_municipio":missing,"sem_uf":sum(not row[1] for row in idx),"multiplas_ufs":sum(len(row[1])>1 for row in idx),"anomalias_geometria":sum(any("_geo_alerta" in p for p,_ in parts) for parts in groups.values()),"malha_ibge":2024,"ufs":files,"indice":index,"mapa":mapa,**({"novidades":novidades} if novidades else {})}
         dump(d/"manifest.json",manifest)
         if sum(x.stat().st_size for x in d.iterdir())>LIMIT:raise BaseInsegura("Dados excedem orçamento da hospedagem")
         out.mkdir(parents=True,exist_ok=True)

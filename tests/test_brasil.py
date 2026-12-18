@@ -2,7 +2,7 @@ import gzip, json, sys, tempfile, unittest
 from pathlib import Path
 from shapely.geometry import box
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
-from atualizar_brasil import build, dump, uf_value, validar_poligonal_anm
+from atualizar_brasil import build, dump, uf_value, validar_poligonal_anm, comparar_processos, resumo_processos
 
 class BrasilTest(unittest.TestCase):
     def test_uf(self):
@@ -49,5 +49,15 @@ class BrasilTest(unittest.TestCase):
             m1=dump(p,{'x':1},True)
             self.assertEqual(json.loads(gzip.decompress(p.read_bytes())),{'x':1})
             self.assertEqual(m1,dump(p,{'x':1},True))
+
+    def test_novidades(self):
+        f=lambda p,fase,ev,tit='T':{'properties':{'p':p,'uf':['GO'],'fase':fase,'subs':'OURO','tit':tit,'mun':['A (GO)'],'ev':ev,'area':1}}
+        antes=resumo_processos({'GO':[f('1','REQUERIMENTO DE PESQUISA','e1'),f('2','AUTORIZAÇÃO DE PESQUISA','e1'),f('3','LICENCIAMENTO','e1'),f('4','LICENCIAMENTO','e1')]})
+        depois=resumo_processos({'GO':[f('1','AUTORIZAÇÃO DE PESQUISA','e2'),f('2','AUTORIZAÇÃO DE PESQUISA','e9'),f('3','LICENCIAMENTO','e1','Outro'),f('5','REQUERIMENTO DE PESQUISA','e0')],'DF':[f('5','REQUERIMENTO DE PESQUISA','e0')]})
+        itens=comparar_processos(antes,depois)
+        tipos={(i['t'],i['p']) for i in itens}
+        self.assertEqual(tipos,{('fase','1'),('evento','2'),('titular','3'),('saiu','4'),('novo','5')})
+        self.assertEqual([i for i in itens if i['t']=='fase'][0]['fa'],'REQUERIMENTO DE PESQUISA')
+        self.assertEqual(sum(1 for i in itens if i['p']=='5'),1)
 
 if __name__=='__main__':unittest.main()

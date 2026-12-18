@@ -26,7 +26,7 @@ map.createPane('mascara');map.getPane('mascara').style.zIndex=360;map.getPane('m
 map.createPane('rotulos');map.getPane('rotulos').style.zIndex=430;map.getPane('rotulos').style.pointerEvents='none';
 map.createPane('destaque');map.getPane('destaque').style.zIndex=450;map.getPane('destaque').style.pointerEvents='none';
 
-let processSecClosed=false,showTotals=true,showProcesses=true,overview=null,phaseFacet=new Map(),maskLayer=null;
+let areaBounds=null,areaRect=null,areaMode=false,areaStart=null,pendingParams=null,processSecClosed=false,showTotals=true,showProcesses=true,overview=null,phaseFacet=new Map(),maskLayer=null;
 let manifest=null,states=null,stateLayer=null,poly=null,all=[],filtered=[],current='',page=40,seq=0,index=null,marker=null,selectedProcess=null,gisData=[],filterTimer=null,mapTimer=null;
 const group=L.layerGroup().addTo(map);
 function label(name,value){const o=document.createElement('option');o.textContent=name;o.value=value;return o}
@@ -76,11 +76,11 @@ async function getJSON(file,compressed=false){
 
 /* Legenda: painel com seções recolhíveis, uma por camada ligada. */
 const legendPanel=$('legendDock');
-let legendCollapsed=readLocal('legendCollapsed',null);if(legendCollapsed===null)legendCollapsed=isMobile();
+let legendCollapsed=readLocal('legendCollapsed',null);if(legendCollapsed===null)legendCollapsed=isMobile()||map.getSize().x<720;
 function applyLegendState(){legendPanel.classList.toggle('collapsed',!!legendCollapsed);$('legendToggle').setAttribute('aria-expanded',String(!legendCollapsed))}
 $('legendToggle').onclick=()=>{legendCollapsed=!legendCollapsed;writeLocal('legendCollapsed',legendCollapsed);applyLegendState()};applyLegendState();
 // Margens para enquadrar o mapa sem esconder nada atrás da legenda e das ferramentas.
-function fitOpts(extra={}){const open=!legendPanel.hidden&&!legendCollapsed&&!isMobile();return {paddingTopLeft:[open?legendPanel.offsetWidth+36:36,36],paddingBottomRight:[isMobile()?50:76,36],...extra}}
+function fitOpts(extra={}){const open=!legendPanel.hidden&&!legendCollapsed&&!isMobile(),w=map.getSize().x,right=isMobile()?50:76;let left=open?legendPanel.offsetWidth+36:36;if(w-left-right<300)left=36;return {paddingTopLeft:[left,36],paddingBottomRight:[right,36],...extra}}
 function syncLegendDock(){const n=$('legendBody').querySelectorAll('.lsec').length;legendPanel.hidden=!n;$('legendCount').textContent=n;$('legendCount').hidden=n<2}
 function legendSection({key,title,subtitle='',swatch='',onClose=null,closed=false}){
  const sec=document.createElement('section');sec.className='lsec'+(closed?' closed':'');if(key)sec.dataset.theme=key;
@@ -114,7 +114,7 @@ function statesMap(uf=''){
   const u=f.properties.uf,m=manifest.ufs[u];
   if(u!==uf){l.bindTooltip('<b>'+safe(m.nome)+'</b><br>'+nf(m.total)+' processos',{sticky:true});
    l.on('mouseover',()=>{if(!uf)l.setStyle({weight:2.5,color:'#f0b429'})});l.on('mouseout',()=>{if(!uf)stateLayer.resetStyle(l)});
-   l.on('click',()=>{if(!measuring&&!window.MineraExtra?.isIdentifying()&&u!==current){showView('explore');openUF(u)}})}
+   l.on('click',()=>{if(!measuring&&!areaMode&&!window.MineraExtra?.isIdentifying()&&u!==current){showView('explore');openUF(u)}})}
  }}).addTo(map);
  setMask(uf);renderProcessLegend();
  const active=uf?stateLayer.getLayers().find(l=>l.feature.properties.uf===uf):stateLayer;
@@ -132,10 +132,31 @@ function nationalList(){
 function boundsFor(g){if(!g)return null;let a=[Infinity,Infinity,-Infinity,-Infinity];function walk(c){if(typeof c[0]==='number'){a[0]=Math.min(a[0],c[0]);a[1]=Math.min(a[1],c[1]);a[2]=Math.max(a[2],c[0]);a[3]=Math.max(a[3],c[1])}else c.forEach(walk)}walk(g.coordinates);return a}
 function opts(id,values,defaultTitle,sorter){$(id).replaceChildren(label(defaultTitle,''));for(const [v,n] of [...values.entries()].sort(sorter||((a,b)=>a[0].localeCompare(b[0],'pt-BR'))))$(id).append(label(nice(v)+' ('+nf(n)+')',v))}
 function counts(arr,fn){const m=new Map();arr.forEach(f=>fn(f.properties).forEach(v=>{if(v)m.set(v,(m.get(v)||0)+1)}));return m}
-function syncUrl(){const url=new URL(location.href);if(current)url.searchParams.set('uf',current);else url.searchParams.delete('uf');url.searchParams.delete('processo');history.replaceState(null,'',url)}
+const URL_FILTERS=[['mun','municipio'],['fase','fase'],['sub','substancia'],['uso','uso'],['ano','ano'],['consulta','q'],['ordem','ordem']];
+function syncUrl(){const url=new URL(location.href);if(current)url.searchParams.set('uf',current);else url.searchParams.delete('uf');url.searchParams.delete('processo');for(const [id,k] of URL_FILTERS){const v=current?$(id).value:'';if(v&&!(id==='ordem'&&v==='recentes'))url.searchParams.set(k,v);else url.searchParams.delete(k)}if(areaBounds&&current)url.searchParams.set('area',areaBounds.toBBoxString().split(',').map(x=>(+x).toFixed(4)).join(','));else url.searchParams.delete('area');history.replaceState(null,'',url)}
+// Filtros vindos de um link copiado (?uf=MG&substancia=OURO&fase=…)
+function applyParams(){const q=pendingParams;pendingParams=null;if(!q)return;for(const [id,k] of URL_FILTERS){const v=q.get(k);if(v&&[...($(id).options||[{value:v}])].some(o=>o.value===v))$(id).value=v;else if(v&&id==='consulta')$(id).value=v}const a=q.get('area');if(a){const n=a.split(',').map(Number);if(n.length===4&&n.every(Number.isFinite))setArea(L.latLngBounds([n[1],n[0]],[n[3],n[2]]),false)}}
+const ORDENS={recentes:(a,b)=>(b.properties.ano||0)-(a.properties.ano||0)||b.properties.p.slice(-4).localeCompare(a.properties.p.slice(-4))||b.properties.p.localeCompare(a.properties.p),antigos:(a,b)=>(a.properties.ano||9999)-(b.properties.ano||9999)||a.properties.p.localeCompare(b.properties.p),area:(a,b)=>(b.properties.area??-1)-(a.properties.area??-1),numero:(a,b)=>a.properties.p.slice(-4).localeCompare(b.properties.p.slice(-4))||a.properties.p.localeCompare(b.properties.p),titular:(a,b)=>String(a.properties.tit||'~').localeCompare(String(b.properties.tit||'~'),'pt-BR')};
+function sortFiltered(){filtered.sort(ORDENS[$('ordem').value]||ORDENS.recentes)}
+/* Busca por área: dois cliques definem um retângulo */
+function clearArea(silent){areaBounds=null;if(areaRect){map.removeLayer(areaRect);areaRect=null}$('areaChip').hidden=true;if(!silent&&current)filter()}
+function setArea(b,run=true){if(areaRect)map.removeLayer(areaRect);areaBounds=b;areaRect=L.rectangle(b,{pane:'destaque',color:'#f0b429',weight:2.5,dashArray:'7 5',fill:true,fillOpacity:.06,interactive:false}).addTo(map);$('areaChip').hidden=false;if(run&&current)filter()}
+function stopAreaMode(){areaMode=false;areaStart=null;$('areaToggle').setAttribute('aria-pressed','false');map.getContainer().style.cursor='';map.off('mousemove',areaMove)}
+function areaMove(e){if(areaStart&&areaRect)areaRect.setBounds(L.latLngBounds(areaStart,e.latlng))}
+$('areaToggle').onclick=()=>{if(areaMode){stopAreaMode();if(!areaBounds&&areaRect){map.removeLayer(areaRect);areaRect=null}setText('mapStatus','Busca por área cancelada');return}if(measuring)$('measureToggle').click();window.MineraExtra?.stopIdentify?.();window.MineraExtra?.closeLayers?.();areaMode=true;$('areaToggle').setAttribute('aria-pressed','true');map.getContainer().style.cursor='crosshair';setText('mapStatus','Clique no primeiro canto da área e depois no canto oposto');map.on('mousemove',areaMove)};
+map.on('click',async e=>{if(!areaMode)return;if(!areaStart){areaStart=e.latlng;if(areaRect)map.removeLayer(areaRect);areaRect=L.rectangle(L.latLngBounds(e.latlng,e.latlng),{pane:'destaque',color:'#f0b429',weight:2.5,dashArray:'7 5',fillOpacity:.06,interactive:false}).addTo(map);setText('mapStatus','Agora clique no canto oposto');return}
+ const b=L.latLngBounds(areaStart,e.latlng);stopAreaMode();const c=b.getCenter();
+ if(!current){const hit=stateLayer?.getLayers().filter(l=>l.getBounds().contains(c)).sort((x,y)=>{const a=x.getBounds(),bb=y.getBounds();return (a.getEast()-a.getWest())*(a.getNorth()-a.getSouth())-(bb.getEast()-bb.getWest())*(bb.getNorth()-bb.getSouth())})[0];if(!hit){setText('mapStatus','Desenhe a área dentro de um estado');if(areaRect){map.removeLayer(areaRect);areaRect=null}return}
+  await openUF(hit.feature.properties.uf);map.fitBounds(b,fitOpts({maxZoom:14}))}
+ setArea(b);showView('explore');setText('feedback',nf(filtered.length)+' processos na área desenhada.')});
+$('areaClear').onclick=()=>clearArea(false);
+/* Planilha (abre no Excel) e link da consulta */
+$('planilha').onclick=()=>{const rows=[['Processo','Titular','Fase','Substância','Uso','Ano','Área (ha)','Municípios','UFs','Último evento','Base SIGMINE']];for(const f of filtered){const p=f.properties;rows.push([p.p,p.tit,nice(p.fase),nice(p.subs),p.uso,p.ano??'',p.area==null?'':String(p.area).replace('.',','),p.mun.join('; '),p.uf.join('; '),p.ev,brdate(manifest.base_anm)])}
+ const csv='\ufeff'+rows.map(r=>r.map(v=>{v=String(v??'');return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\r\n');downloadFile('integrageo-'+current+'-'+manifest.base_anm+'.csv',new Blob([csv],{type:'text/csv;charset=utf-8'}))};
+$('copiarLink').onclick=()=>{syncUrl();navigator.clipboard.writeText(location.href).then(()=>{setText('copiarLink','Link copiado ✓');setTimeout(()=>setText('copiarLink','Copiar link'),2200)}).catch(()=>setText('copiarLink','Copie da barra de endereço'))};
 async function openUF(uf,pid=null){
  const token=++seq;clearTimeout(filterTimer);clearTimeout(mapTimer);current=uf;selectedProcess=null;$('layerTotals').disabled=!!uf;$('uf').value=uf;notice('');group.clearLayers();clearMineralLayers();if(marker)map.removeLayer(marker);marker=null;
- all=[];filtered=[];phaseFacet=new Map();$('stateFilters').hidden=!uf;$('exportar').hidden=!uf;$('exportar').disabled=true;['mun','fase','sub','consulta'].forEach(id=>$(id).value='');setText('feedback','');setText('mapTitle',uf?manifest.ufs[uf].nome:'Visão nacional');
+ all=[];filtered=[];phaseFacet=new Map();$('stateFilters').hidden=!uf;$('exportar').hidden=!uf;$('exportar').disabled=true;['mun','fase','sub','uso','ano','consulta'].forEach(id=>$(id).value='');clearArea(true);$('planilha').hidden=$('copiarLink').hidden=$('listHead').hidden=!uf;setText('feedback','');setText('mapTitle',uf?manifest.ufs[uf].nome:'Visão nacional');
  if(!uf){setText('subtotal',nf(Object.keys(manifest.ufs).length));setText('rotuloTotal','UFs disponíveis');setText('info','Escolha um estado. Processos presentes em mais de uma UF aparecem nas respectivas listas, mas contam uma única vez no Brasil.'+(manifest.sem_uf?' '+nf(manifest.sem_uf)+' sem UF verificável.':'')+(manifest.anomalias_geometria?' '+nf(manifest.anomalias_geometria)+' com alerta geométrico.':''));setText('mapStatus','Clique num estado para ver os processos');statesMap();nationalList();syncUrl();window.MineraExtra?.refreshThemes?.();renderActive();return true}
  setText('rotuloTotal','Processos na seleção');setText('subtotal','…');setText('mapStatus','Carregando poligonais…');$('lista').innerHTML='<p class="empty">Carregando dados de '+safe(manifest.ufs[uf].nome)+'…</p>';
  statesMap(uf);syncUrl();window.MineraExtra?.refreshThemes?.();
@@ -143,15 +164,15 @@ async function openUF(uf,pid=null){
   const data=await getJSON(manifest.ufs[uf],true);if(token!==seq)return false;
   if(!Array.isArray(data.features)||data.features.length!==manifest.ufs[uf].total)throw Error('Dados divergentes do manifesto');
   all=data.features;all.forEach(f=>{f._bounds=boundsFor(f.geometry);const p=f.properties;p._search=clean(p.tit+' '+p.p)+' '+dig(p.p)});
-  opts('mun',counts(all,p=>p.mun.filter(m=>m.endsWith('('+uf+')'))),'Todos');opts('fase',counts(all,p=>[p.fase]),'Todas',(a,b)=>phaseRank(a[0])-phaseRank(b[0]));opts('sub',counts(all,p=>[p.subs]),'Todas');$('consulta').value='';
+  opts('mun',counts(all,p=>p.mun.filter(m=>m.endsWith('('+uf+')'))),'Todos');opts('fase',counts(all,p=>[p.fase]),'Todas',(a,b)=>phaseRank(a[0])-phaseRank(b[0]));opts('sub',counts(all,p=>[p.subs]),'Todas');opts('uso',counts(all,p=>[p.uso]),'Todos');opts('ano',counts(all,p=>[p.ano?String(p.ano):'']),'Todos',(a,b)=>b[0].localeCompare(a[0]));$('consulta').value='';applyParams();
   filter();syncUrl();checkSaved(all);renderActive();if(pid){const f=all.find(x=>x.properties.p===pid);if(f)detail(f,true)}return true
  }catch(e){if(token===seq){notice('Não foi possível carregar esta UF. Tente novamente.');setText('mapStatus','Falha ao carregar');$('lista').textContent='';setText('feedback',e.message)}return false}
 }
 function filter(){
- if(!current)return;const mun=$('mun').value,fase=$('fase').value,sub=$('sub').value,s=clean($('consulta').value.trim());
- const eligible=all.filter(f=>{const p=f.properties;return(!mun||p.mun.includes(mun))&&(!sub||p.subs===sub)&&(!s||p._search.includes(s))});
+ if(!current)return;const mun=$('mun').value,fase=$('fase').value,sub=$('sub').value,uso=$('uso').value,ano=$('ano').value,s=clean($('consulta').value.trim()),ab=areaBounds;
+ const eligible=all.filter(f=>{const p=f.properties,a=f._bounds;return(!mun||p.mun.includes(mun))&&(!sub||p.subs===sub)&&(!uso||p.uso===uso)&&(!ano||String(p.ano)===ano)&&(!s||p._search.includes(s))&&(!ab||(a&&a[0]<=ab.getEast()&&a[2]>=ab.getWest()&&a[1]<=ab.getNorth()&&a[3]>=ab.getSouth()))});
  phaseFacet=counts(eligible,p=>[p.fase]);if(fase&&!phaseFacet.has(fase))phaseFacet.set(fase,0);
- filtered=eligible.filter(f=>!fase||f.properties.fase===fase);page=40;setText('subtotal',nf(filtered.length));setText('info',nf(filtered.length)+' processos filtrados de '+nf(all.length)+' em '+manifest.ufs[current].nome+'.');$('exportar').disabled=!filtered.length;list();draw();renderProcessLegend();renderActive();
+ filtered=eligible.filter(f=>!fase||f.properties.fase===fase);sortFiltered();page=40;setText('subtotal',nf(filtered.length));setText('info',nf(filtered.length)+' processos filtrados de '+nf(all.length)+' em '+manifest.ufs[current].nome+'.');$('exportar').disabled=!filtered.length;list();draw();renderProcessLegend();syncUrl();renderActive();
 }
 function list(){
  $('lista').replaceChildren();for(const f of filtered.slice(0,page)){const p=f.properties,b=document.createElement('button');b.className='item';b.innerHTML='<b>'+safe(p.p)+'</b><span class="holder">'+safe(p.tit||'Titular não informado')+'</span><span class="tag" style="'+phaseStyle(p.fase)+'">'+safe(nice(p.fase))+'</span><span>'+safe(nice(p.subs)||'Substância não informada')+' · '+safe(fmtArea(p.area))+'</span><span>'+safe(p.mun.join(', ')||'Município não identificado')+'</span>';b.onclick=()=>detail(f,true);$('lista').append(b)}
@@ -179,7 +200,7 @@ function draw(){
  if(!showProcesses){setText('mapStatus','Poligonais desligadas · '+nf(filtered.length)+' na seleção');return}
  const b=map.getBounds(),visible=filtered.filter(f=>{const a=f._bounds;return a&&a[0]<=b.getEast()&&a[2]>=b.getWest()&&a[1]<=b.getNorth()&&a[3]>=b.getSouth()});
  if(visible.length>6500){drawOverview(visible);setText('mapStatus',nf(visible.length)+' processos na vista · aproxime para clicar nas poligonais')}
- else{poly=L.geoJSON(visible,{style:f=>({color:phaseBorder(f.properties.fase),fillColor:phaseColor(f.properties.fase),weight:.9,fillOpacity:.55}),onEachFeature:(f,l)=>{l.bindTooltip('<b>'+safe(f.properties.p)+'</b><br>'+safe(nice(f.properties.fase))+'<br>'+safe(nice(f.properties.subs)),{sticky:true,direction:'top'});l.on('click',()=>{if(!measuring&&!window.MineraExtra?.isIdentifying())detail(f,false)})}}).addTo(map);setText('mapStatus',nf(visible.length)+' poligonais na vista · '+nf(filtered.length)+' na seleção'+(filtered.some(f=>!f.geometry)?' · '+nf(filtered.filter(f=>!f.geometry).length)+' sem poligonal válida':''))}
+ else{poly=L.geoJSON(visible,{style:f=>({color:phaseBorder(f.properties.fase),fillColor:phaseColor(f.properties.fase),weight:.9,fillOpacity:.55}),onEachFeature:(f,l)=>{l.bindTooltip('<b>'+safe(f.properties.p)+'</b><br>'+safe(nice(f.properties.fase))+'<br>'+safe(nice(f.properties.subs)),{sticky:true,direction:'top'});l.on('click',()=>{if(!measuring&&!areaMode&&!window.MineraExtra?.isIdentifying())detail(f,false)})}}).addTo(map);setText('mapStatus',nf(visible.length)+' poligonais na vista · '+nf(filtered.length)+' na seleção'+(filtered.some(f=>!f.geometry)?' · '+nf(filtered.filter(f=>!f.geometry).length)+' sem poligonal válida':''))}
 }
 // Seção da legenda dos processos: totais por UF na visão nacional, fases (clicáveis) na visão estadual.
 function renderProcessLegend(){
@@ -220,8 +241,8 @@ async function gisExport(shp){$('shp').disabled=$('geo').disabled=true;setText('
  else downloadFile(name+'.geojson',new Blob([JSON.stringify({type:'FeatureCollection',features:f})],{type:'application/geo+json'}));
  setText('gisMsg','Arquivo gerado.'+(shp&&f.some(x=>!x.geometry)?' '+nf(f.filter(x=>!x.geometry).length)+' registro(s) sem polígono não incluído(s).':''))
  }catch(e){setText('gisMsg','Não foi possível exportar: '+e.message)}finally{$('shp').disabled=$('geo').disabled=false}}
-$('uf').onchange=()=>openUF($('uf').value);['mun','fase','sub'].forEach(id=>$(id).onchange=filter);$('consulta').oninput=()=>{clearTimeout(filterTimer);filterTimer=setTimeout(filter,180)};
-$('limpar').onclick=()=>{if(!manifest)return;clearTimeout(filterTimer);['num','mun','fase','sub','consulta'].forEach(id=>$(id).value='');$('ficha').close();if(current)filter();else openUF('')};$('mais').onclick=()=>{page+=40;list()};$('exportar').onclick=()=>gisOpen(filtered);$('shp').onclick=()=>gisExport(true);$('geo').onclick=()=>gisExport(false);
+$('uf').onchange=()=>openUF($('uf').value);['mun','fase','sub','uso','ano'].forEach(id=>$(id).onchange=filter);$('ordem').onchange=()=>{page=40;sortFiltered();list();syncUrl()};$('consulta').oninput=()=>{clearTimeout(filterTimer);filterTimer=setTimeout(filter,180)};
+$('limpar').onclick=()=>{if(!manifest)return;clearTimeout(filterTimer);['num','mun','fase','sub','uso','ano','consulta'].forEach(id=>$(id).value='');clearArea(true);$('ficha').close();if(current)filter();else openUF('')};$('mais').onclick=()=>{page+=40;list()};$('exportar').onclick=()=>gisOpen(filtered);$('shp').onclick=()=>gisExport(true);$('geo').onclick=()=>gisExport(false);
 map.on('moveend',()=>{clearTimeout(mapTimer);mapTimer=setTimeout(()=>{if(view!=='indicators')draw()},120)});
 $('pesquisaNacional').onsubmit=async e=>{e.preventDefault();const searchSeq=seq,id=dig($('num').value);if(!/^\d{5,10}$/.test(id)){setText('feedback','Digite o número e o ano do processo, por exemplo 861.336/2004.');return} $('find').disabled=true;setText('feedback','Buscando no índice nacional…');try{
  index=index||await getJSON(manifest.indice,true);if(searchSeq!==seq)return;const pid=id.slice(0,-4).padStart(6,'0')+'/'+id.slice(-4);const match=index.find(([p])=>dig(p)===dig(pid));if(!match){setText('feedback','Processo não identificado na base publicada.');return}
@@ -231,7 +252,8 @@ $('pesquisaNacional').onsubmit=async e=>{e.preventDefault();const searchSeq=seq,
 async function init(){
  try{manifest=await getManifest();if(manifest.schema!==1||Object.keys(manifest.ufs).length!==27)throw Error('Manifesto nacional incompleto');
  states=await getJSON(manifest.mapa);document.querySelector('.topline').classList.add('ok');setText('baseStatus','Base SIGMINE de '+brdate(manifest.base_anm)+' · atualizada em '+new Date(manifest.execucao).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'})+(dataBase!==ONLINE_DATA?' · cópia local':''));setText('total',nf(manifest.total));fillStateOptions();$('uf').disabled=$('find').disabled=false;
- const q=new URLSearchParams(location.search);const uf=q.get('uf')||'';await openUF(manifest.ufs[uf]?uf:'',q.get('processo'))
+ if(manifest.novidades){getJSON(manifest.novidades,true).then(d=>{newsData=d;const n=d.dias[0]?.total;if(n){setText('newsCount',n>999?Math.round(n/1000)+' mil':nf(n));$('newsCount').hidden=false}}).catch(()=>{})}
+ const q=new URLSearchParams(location.search);const uf=q.get('uf')||'';pendingParams=q;await openUF(manifest.ufs[uf]?uf:'',q.get('processo'))
  }catch(e){setText('baseStatus','Base nacional em validação');notice('A atualização nacional está sendo preparada. O portal de Goiás continua disponível.');setText('mapStatus','Aguardando dados validados');console.error(e)}
 }
 
@@ -243,7 +265,7 @@ if(!saved||typeof saved!=='object'||Array.isArray(saved))saved={};
 if(!Array.isArray(compared))compared=[];
 function showView(v){const wasDashboard=view==='indicators';view=v;document.querySelector('.layout').classList.toggle('dashboard',v==='indicators');if(wasDashboard&&v!=='indicators')requestAnimationFrame(()=>{map.invalidateSize();draw()});document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!=='view-'+v);document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-current',String(x.dataset.view===v)));document.querySelector('.side').scrollTop=0;renderActive()}
 function updateCounts(){const n=Object.keys(saved).length;setText('savedCount',n);$('savedCount').hidden=!n;setText('compareCount',compared.length);$('compareCount').hidden=!compared.length}
-function renderActive(){updateCounts();if(view==='profile')renderProfile();if(view==='saved')renderSaved();if(view==='compare')renderCompare();if(view==='about')renderAbout();if(view==='indicators'&&window.MineraExtra)window.MineraExtra.render();if(view==='environment'&&window.MineraExtra)window.MineraExtra.renderEnvironment()}
+function renderActive(){updateCounts();if(view==='news')renderNews();if(view==='profile')renderProfile();if(view==='saved')renderSaved();if(view==='compare')renderCompare();if(view==='about')renderAbout();if(view==='indicators'&&window.MineraExtra)window.MineraExtra.render();if(view==='environment'&&window.MineraExtra)window.MineraExtra.renderEnvironment()}
 function bars(entries,fmt=x=>x){if(!entries.length)return '<p class="mut">Sem dados para esta seleção.</p>';const max=Math.max(...entries.map(x=>x[1]),1);return entries.map(([name,n])=>'<div class="barrow"><div class="barlabels"><span>'+safe(fmt(name))+'</span><b>'+nf(n)+'</b></div><div class="bartrack"><div class="barfill" style="width:'+100*n/max+'%"></div></div></div>').join('')}
 function ordered(m){return [...m].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'pt-BR'))}
 function renderProfile(){if(!manifest){setText('profileSubtitle','Aguardando a base nacional.');return}
@@ -257,6 +279,36 @@ function renderCompare(){const root=$('compareContent');root.replaceChildren();i
  const wrap=document.createElement('div');wrap.className='comparegrid';const rows=[['Titular',p=>p.tit],['UF',p=>(p.uf||[]).join(', ')],['Fase',p=>nice(p.fase)],['Substância',p=>nice(p.subs)],['Área',p=>fmtArea(p.area)],['Disponibilidade',p=>fmtArea(p.disp)],['Municípios',p=>(p.mun||[]).join(', ')],['Último evento',p=>p.ev],['Base consultada',p=>brdate(p.base)]];
  wrap.innerHTML='<table><thead><tr><th>Dados do processo</th>'+compared.map(p=>'<th>'+safe(p.p)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([k,f])=>'<tr><td>'+safe(k)+'</td>'+compared.map(p=>'<td>'+safe(f(p)||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table>';root.append(wrap);compared.forEach((p,i)=>{let d=document.createElement('div');d.className='snapshot';d.innerHTML='<h3>'+safe(p.p)+'</h3><div class="row"><button class="button" data-action="open">Abrir</button><button class="button" data-action="remove">Remover</button></div>';d.querySelector('[data-action=open]').onclick=()=>openStored(p);d.querySelector('[data-action=remove]').onclick=()=>{compared.splice(i,1);writeLocal('compare',compared);renderActive()};root.append(d)});let p=document.createElement('p');p.className='mut';p.textContent='Comparação de registros nas datas indicadas; abra as fichas para consultar a publicação mais recente.';root.append(p)}
 function renderAbout(){if(!manifest)return;const facts=[['Processos únicos',manifest.total],['Registros espaciais',manifest.poligonos],['Áreas indeterminadas',manifest.areas_indeterminadas],['Anomalias geométricas',manifest.anomalias_geometria],['Sem UF verificável',manifest.sem_uf],['Sem município',manifest.sem_municipio]];$('aboutContent').innerHTML='<p class="mut">Base SIGMINE de '+safe(brdate(manifest.base_anm))+' · Limites administrativos IBGE '+safe(manifest.malha_ibge)+'.</p><div class="datafacts">'+facts.map(([k,n])=>'<div class="stat"><b>'+nf(n??0)+'</b><span>'+safe(k)+'</span></div>').join('')+'</div><h3 class="sectiontitle">Fases e cores</h3><p class="mut">As cores das poligonais seguem a legenda oficial do SIGMINE (ANM).</p>'+PHASE_ORDER.map(p=>'<div class="legend-item static"><i class="legend-symbol" style="background:'+phaseColor(p)+';border-color:'+phaseBorder(p)+'"></i><span>'+safe(nice(p))+'</span></div>').join('')+'<h3 class="sectiontitle">Fontes oficiais</h3><div class="abouttext"><p><a href="https://dadosabertos.anm.gov.br/SIGMINE/PROCESSOS_MINERARIOS/" target="_blank" rel="noopener">ANM / SIGMINE</a> — informações cartográficas e processuais da base pública.</p><p><a href="https://geo.anm.gov.br/arcgis/rest/services/SIGMINE" target="_blank" rel="noopener">Serviços geográficos da ANM</a> — geologia, áreas protegidas, hidrografia e infraestrutura usadas nas camadas.</p><p><a href="https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais.html" target="_blank" rel="noopener">IBGE</a> — limites de estados e municípios.</p><p>Um processo minerário não representa necessariamente uma mina em operação. Confirme a situação administrativa, as licenças e a poligonal oficial nos órgãos competentes.</p><p>O robô nacional atualiza diariamente e mantém a última base válida em caso de falha.</p><p><a href="https://github.com/minerago/minerago.github.io/actions" target="_blank" rel="noopener">Acompanhar atualizações no GitHub ↗</a></p></div>'}
+
+/* Novidades nacionais (diferença diária gerada pelo robô) */
+const NEWS_TYPES=[['','Tudo'],['novo','Novos'],['fase','Mudança de fase'],['titular','Mudança de titular'],['evento','Novo evento'],['saiu','Saíram da base']];
+let newsData=null,newsType='',newsPage=50;
+async function renderNews(){
+ const root=$('newsContent');
+ if(!manifest){root.innerHTML='<p class="mut">Aguardando a base nacional.</p>';return}
+ if(!manifest.novidades){$('newsDay').replaceChildren(label('—',''));root.innerHTML='<div class="notice">As novidades começam a aparecer depois da próxima atualização diária do robô: a primeira comparação precisa de duas bases publicadas. Volte amanhã.</div>';return}
+ try{newsData=newsData||await getJSON(manifest.novidades,true)}catch(e){root.innerHTML='<p class="notice">Não foi possível carregar as novidades agora.</p>';return}
+ if($('newsUF').options.length===1)Object.entries(manifest.ufs).sort((a,b)=>a[1].nome.localeCompare(b[1].nome,'pt-BR')).forEach(([u,m])=>$('newsUF').append(label(m.nome,u)));
+ if(!$('newsDay').options.length||$('newsDay').options[0].value===''){$('newsDay').replaceChildren(...newsData.dias.map(d=>label(brdate(d.data)+' · '+nf(d.total)+' mudanças'+(d.anterior?' (desde '+brdate(d.anterior)+')':''),d.data)));if(current)$('newsUF').value=current}
+ const day=newsData.dias.find(d=>d.data===$('newsDay').value)||newsData.dias[0];if(!day){root.innerHTML='<p class="mut">Sem registros.</p>';return}
+ const uf=$('newsUF').value,q=clean($('newsQ').value.trim());
+ const base=day.itens.filter(i=>(!uf||i.uf.includes(uf))&&(!q||clean([i.p,i.ti,i.s,(i.m||[]).join(' '),i.f].join(' ')).includes(q)||dig(i.p).includes(dig(q))&&dig(q).length>3));
+ const cnt=new Map();base.forEach(i=>cnt.set(i.t,(cnt.get(i.t)||0)+1));
+ $('newsTypes').replaceChildren(...NEWS_TYPES.map(([k,t])=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',String(newsType===k));b.innerHTML=safe(t)+' <b>'+nf(k?cnt.get(k)||0:base.length)+'</b>';b.onclick=()=>{newsType=k;newsPage=50;renderNews()};return b}));
+ const rows=base.filter(i=>!newsType||i.t===newsType);
+ root.replaceChildren();
+ if(day.truncado){const n=document.createElement('p');n.className='notice';n.textContent='Dia com volume atípico: mostrando os primeiros '+nf(day.itens.length)+' de '+nf(day.total)+' registros.';root.append(n)}
+ for(const i of rows.slice(0,newsPage)){const b=document.createElement('button');b.type='button';b.className='newsitem';
+  const lbl={novo:'Novo',fase:'Fase',titular:'Titular',evento:'Evento',saiu:'Saiu'}[i.t];
+  b.innerHTML='<div class="nhead"><b>'+safe(i.p)+'</b><span class="ntype t-'+i.t+'">'+lbl+'</span></div><p class="holder">'+safe(i.ti||'Titular não informado')+'</p>'+
+   (i.t==='fase'?'<div class="change"><span class="tag" style="'+phaseStyle(i.fa)+'">'+safe(nice(i.fa))+'</span>→<span class="tag" style="'+phaseStyle(i.f)+'">'+safe(nice(i.f))+'</span></div>':'<span class="tag" style="'+phaseStyle(i.f)+'">'+safe(nice(i.f))+'</span>')+
+   (i.t==='titular'?'<p>Antes: '+safe(i.ta||'não informado')+'</p>':'')+
+   '<p>'+safe(nice(i.s)||'Substância não informada')+' · '+safe((i.m||[]).join(', ')||i.uf.join(', '))+'</p>'+(i.e&&i.t!=='saiu'?'<p>'+safe(i.e)+'</p>':'');
+  b.onclick=()=>{if(i.t==='saiu'){setText('feedback','');b.querySelector('.nhead').insertAdjacentHTML('afterend','<p class="mut">Este processo saiu da base ativa do SIGMINE e não está mais no mapa.</p>');b.onclick=null;return}showView('explore');openUF(i.uf.includes(current)?current:i.uf[0],i.p)};root.append(b)}
+ if(!rows.length)root.innerHTML='<p class="empty">Nenhuma mudança com esses filtros.</p>';
+ if(rows.length>newsPage){const m=document.createElement('button');m.className='button wide';m.textContent='Mostrar mais ('+nf(rows.length-newsPage)+')';m.onclick=()=>{newsPage+=50;renderNews()};root.append(m)}
+}
+$('newsDay').onchange=$('newsUF').onchange=()=>{newsPage=50;renderNews()};let newsTimer;$('newsQ').oninput=()=>{clearTimeout(newsTimer);newsTimer=setTimeout(()=>{newsPage=50;renderNews()},200)};
 document.querySelectorAll('[data-view]').forEach(x=>x.onclick=()=>showView(x.dataset.view));
 let fontScale=Number(readLocal('fontScale',1))||1;
 function setScale(s){fontScale=Math.max(.9,Math.min(1.25,s));document.documentElement.style.setProperty('--ui-scale',fontScale);writeLocal('fontScale',fontScale);map.invalidateSize()}
@@ -268,6 +320,12 @@ $('mapHome').onclick=()=>{if(manifest){showView('explore');openUF('')}};
 /* Medição */
 let measuring=false,measurePoints=[];const measureLayer=L.layerGroup().addTo(map);
 function measureRender(){measureLayer.clearLayers();measurePoints.forEach(p=>L.circleMarker(p,{radius:4,color:'#14403a',fillColor:'#fff',fillOpacity:1,interactive:false}).addTo(measureLayer));if(measurePoints.length>=2)L.polyline(measurePoints,{color:'#14403a',dashArray:'5 5',interactive:false}).addTo(measureLayer);let length=0;for(let i=1;i<measurePoints.length;i++)length+=map.distance(measurePoints[i-1],measurePoints[i]);let msg=measurePoints.length<2?'Clique no mapa para marcar pontos.':(length>=1000?(length/1000).toLocaleString('pt-BR',{maximumFractionDigits:2})+' km':nf(Math.round(length))+' m')+' de distância';if(measurePoints.length>=3){L.polygon(measurePoints,{color:'#14403a',fillOpacity:.12,interactive:false}).addTo(measureLayer);const rad=Math.PI/180,R=6378137;let a=0;for(let i=0;i<measurePoints.length;i++){const p=measurePoints[i],q=measurePoints[(i+1)%measurePoints.length];a+=(q.lng-p.lng)*rad*(2+Math.sin(p.lat*rad)+Math.sin(q.lat*rad))}const area=Math.abs(a*R*R/2);msg+=' · área aproximada '+nf(Math.round(area/100)/100)+' ha'}setText('measureValue',msg)}
-$('measureToggle').onclick=()=>{measuring=!measuring;if(measuring&&window.MineraExtra){window.MineraExtra.closeLayers();window.MineraExtra.stopIdentify();}$('measureToggle').setAttribute('aria-pressed',String(measuring));$('measurePanel').hidden=!measuring;map.getContainer().style.cursor=measuring?'crosshair':'';if(!measuring){measurePoints=[];measureRender()}};map.on('click',e=>{if(measuring){measurePoints.push(e.latlng);measureRender()}});$('measureUndo').onclick=()=>{measurePoints.pop();measureRender()};$('measureClear').onclick=()=>{measurePoints=[];measureRender()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('layerPanel').hidden)window.MineraExtra?.closeLayers();if(measuring)$('measureToggle').click()}});
+$('measureToggle').onclick=()=>{measuring=!measuring;if(measuring&&areaMode)stopAreaMode();if(measuring&&window.MineraExtra){window.MineraExtra.closeLayers();window.MineraExtra.stopIdentify();}$('measureToggle').setAttribute('aria-pressed',String(measuring));$('measurePanel').hidden=!measuring;map.getContainer().style.cursor=measuring?'crosshair':'';if(!measuring){measurePoints=[];measureRender()}};map.on('click',e=>{if(measuring){measurePoints.push(e.latlng);measureRender()}});$('measureUndo').onclick=()=>{measurePoints.pop();measureRender()};$('measureClear').onclick=()=>{measurePoints=[];measureRender()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(areaMode)$('areaToggle').click();if(!$('layerPanel').hidden)window.MineraExtra?.closeLayers();if(measuring)$('measureToggle').click()}});
+/* Contato, contador de visitas (GoatCounter, sem cookies) e VLibras — iguais ao Minera GO */
+const CONTATO_EMAIL='francisco.neto@goias.gov.br';
+$('faleConosco').onclick=()=>{location.href='mailto:'+CONTATO_EMAIL+'?subject='+encodeURIComponent('[IntegraGeo Brasil] Contato')+'&body='+encodeURIComponent('Página: '+location.href+'\n\nEscreva sua mensagem, sugestão ou o erro que encontrou:\n')};
+if(location.hostname.endsWith('github.io')){const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter='https://minerago.goatcounter.com/count';document.head.appendChild(s);
+ const d=document.createElement('div');d.setAttribute('vw','');d.className='enabled';d.innerHTML='<div vw-access-button class="active"></div><div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>';document.body.appendChild(d);
+ const v=document.createElement('script');v.src='https://vlibras.gov.br/app/vlibras-plugin.js';v.onload=()=>{try{new window.VLibras.Widget('https://vlibras.gov.br/app');if(document.readyState==='complete')window.dispatchEvent(new Event('load'))}catch(e){}};v.onerror=()=>d.remove();document.head.appendChild(v)}
 updateCounts();init();
