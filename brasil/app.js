@@ -11,7 +11,13 @@ const group=L.layerGroup().addTo(map);
 function label(name,value){const o=document.createElement('option');o.textContent=name;o.value=value;return o}
 function setText(id,t){$(id).textContent=t}
 function notice(t){$('alerta').hidden=!t;setText('alerta',t||'')}
-function getUrl(file){return 'dados/'+file.arquivo+'?sha='+file.sha256.slice(0,16)}
+const ONLINE_DATA='https://raw.githubusercontent.com/minerago/minerago.github.io/main/brasil/dados/';
+let dataBase=ONLINE_DATA;
+function getUrl(file){return dataBase+file.arquivo+'?sha='+file.sha256.slice(0,16)}
+async function getManifest(){
+ try{const r=await fetch(ONLINE_DATA+'manifest.json',{cache:'no-store'});if(!r.ok)throw Error('Manifesto remoto indisponível');const m=await r.json();if(m.schema!==1||Object.keys(m.ufs).length!==27)throw Error('Manifesto remoto incompleto');dataBase=ONLINE_DATA;return m}
+ catch(e){dataBase='dados/';const r=await fetch(dataBase+'manifest.json',{cache:'no-store'});if(!r.ok)throw e;return r.json()}
+}
 async function getJSON(file,compressed=false){
  const r=await fetch(getUrl(file));if(!r.ok)throw Error('Arquivo indisponível: '+file.arquivo);
  let b=await r.arrayBuffer();const u=new Uint8Array(b);
@@ -95,8 +101,8 @@ $('pesquisaNacional').onsubmit=async e=>{e.preventDefault();const id=dig($('num'
  const uf=match[1].includes(current)?current:match[1][0];if(await openUF(uf,match[0]))setText('feedback','Processo encontrado em '+match[1].join(', ')+'.')
  }catch(e){setText('feedback','Não foi possível consultar o índice nacional.')}finally{$('find').disabled=false}};
 async function init(){
- try{const r=await fetch('dados/manifest.json',{cache:'no-store'});if(!r.ok)throw Error('Publicação ainda não disponível');manifest=await r.json();if(manifest.schema!==1||Object.keys(manifest.ufs).length!==27)throw Error('Manifesto nacional incompleto');
- states=await getJSON(manifest.mapa);setText('baseStatus','SIGMINE '+brdate(manifest.base_anm)+' · Processado em '+new Date(manifest.execucao).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}));setText('total',nf(manifest.total));fillStateOptions();$('uf').disabled=$('find').disabled=false;
+ try{manifest=await getManifest();if(manifest.schema!==1||Object.keys(manifest.ufs).length!==27)throw Error('Manifesto nacional incompleto');
+ states=await getJSON(manifest.mapa);setText('baseStatus','SIGMINE '+brdate(manifest.base_anm)+' · Processado em '+new Date(manifest.execucao).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})+(dataBase!==ONLINE_DATA?' · Cópia local; consulta à atualização remota indisponível':''));setText('total',nf(manifest.total));fillStateOptions();$('uf').disabled=$('find').disabled=false;
  const q=new URLSearchParams(location.search);const uf=q.get('uf')||'';await openUF(manifest.ufs[uf]?uf:'',q.get('processo'))
  }catch(e){setText('baseStatus','Base nacional ainda em validação');notice('A primeira atualização está sendo preparada. O portal estadual de Goiás continua disponível.');setText('mapStatus','Aguardando dados validados');console.error(e)}
 }
