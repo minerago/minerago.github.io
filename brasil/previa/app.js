@@ -76,6 +76,8 @@ const legendPanel=$('legendDock');
 let legendCollapsed=readLocal('legendCollapsed',null);if(legendCollapsed===null)legendCollapsed=isMobile();
 function applyLegendState(){legendPanel.classList.toggle('collapsed',!!legendCollapsed);$('legendToggle').setAttribute('aria-expanded',String(!legendCollapsed))}
 $('legendToggle').onclick=()=>{legendCollapsed=!legendCollapsed;writeLocal('legendCollapsed',legendCollapsed);applyLegendState()};applyLegendState();
+// Margens para enquadrar o mapa sem esconder nada atrás da legenda e das ferramentas.
+function fitOpts(extra={}){const open=!legendPanel.hidden&&!legendCollapsed&&!isMobile();return {paddingTopLeft:[open?legendPanel.offsetWidth+36:36,36],paddingBottomRight:[isMobile()?50:76,36],...extra}}
 function syncLegendDock(){const n=$('legendBody').querySelectorAll('.lsec').length;legendPanel.hidden=!n;$('legendCount').textContent=n;$('legendCount').hidden=n<2}
 function legendSection({key,title,subtitle='',swatch='',onClose=null,closed=false}){
  const sec=document.createElement('section');sec.className='lsec'+(closed?' closed':'');if(key)sec.dataset.theme=key;
@@ -88,7 +90,7 @@ function legendSection({key,title,subtitle='',swatch='',onClose=null,closed=fals
  const setSubtitle=t=>{let s=head.querySelector('h3 small');if(!s){s=document.createElement('small');head.querySelector('h3').append(s)}s.textContent=t};
  return {sec,head,body,setSubtitle};
 }
-window.IntegraLegend={section:legendSection,sync:syncLegendDock};
+window.IntegraLegend={section:legendSection,sync:syncLegendDock,fitOpts};
 
 /* Máscara fora da UF selecionada */
 function maskStyle(){return {stroke:false,fillColor:BASEMAPS[basemapKey].dark?'#0b2420':'#f4f6f5',fillOpacity:BASEMAPS[basemapKey].dark?.5:.62,interactive:false,pane:'mascara'}}
@@ -113,7 +115,7 @@ function statesMap(uf=''){
  }}).addTo(map);
  setMask(uf);
  const active=uf?stateLayer.getLayers().find(l=>l.feature.properties.uf===uf):stateLayer;
- map.stop();if(active)map.fitBounds(active.getBounds(),{padding:uf?[30,30]:[15,15],maxZoom:uf?8:5});
+ map.stop();if(active)map.fitBounds(active.getBounds(),uf?fitOpts({maxZoom:8}):{padding:[15,15],maxZoom:5});
  renderProcessLegend();
 }
 function fillStateOptions(){
@@ -202,7 +204,7 @@ $('layerTotals').onchange=()=>{showTotals=$('layerTotals').checked;if(!current&&
 $('layerProcesses').onchange=()=>{showProcesses=$('layerProcesses').checked;if(showProcesses)group.addTo(map);else map.removeLayer(group);draw();renderProcessLegend()};
 function detail(f,zoom){
  const p=f.properties;selectedProcess=f;group.clearLayers();const l=L.geoJSON(f,{interactive:false,pane:'destaque',style:{color:'#f0b429',weight:3.5,fillColor:'#f0b429',fillOpacity:.15}}).addTo(group);if(p.disponibilidade?.geometry)L.geoJSON(p.disponibilidade.geometry,{interactive:false,pane:'destaque',style:{color:'#986e35',weight:2,dashArray:'6 5',fillOpacity:.12}}).addTo(group);
- if(zoom&&f.geometry&&l.getBounds().isValid())map.fitBounds(l.getBounds(),{padding:[45,45],maxZoom:15});
+ if(zoom&&f.geometry&&l.getBounds().isValid())map.fitBounds(l.getBounds(),fitOpts({maxZoom:15}));
  const row=(k,v)=>'<dt>'+safe(k)+'</dt><dd>'+safe(v??'—')+'</dd>';
  $('fichaC').innerHTML='<p class="mut" style="margin:0 0 2px">Processo minerário · ANM</p><h2>'+safe(p.p)+'</h2><p style="margin:4px 0 0;font-weight:600">'+safe(p.tit||'Titular não informado')+'</p><span class="phasechip" style="'+phaseStyle(p.fase)+'">'+safe(nice(p.fase))+'</span><div class="summarybox"><p><b>'+safe(nice(p.subs)||'Substância não informada')+'</b> · '+safe(fmtArea(p.area))+' · '+safe(p.mun.join(', ')||'Município não identificado')+'</p><p class="mut" style="margin:2px 0 0">Último evento: '+safe(p.ev||'Não informado')+'</p></div><dl>'+row('Substância',nice(p.subs))+row('Uso',p.uso)+row('Ano do processo',p.ano)+row('Área principal',fmtArea(p.area))+(p.disponibilidade?row('Disponibilidade associada',fmtArea(p.disponibilidade.area)):'')+row('UFs',p.uf.join(', ')||'Não identificada')+row('Municípios',p.mun.join(', ')||'Não identificado')+row('Último evento',p.ev)+row('Base ANM',brdate(manifest.base_anm))+row('Alertas',p.alertas_dados?.join('; ')||'Sem alerta de consolidação')+'</dl><div class="row"><button class="button" id="favDetail"></button><button class="button" id="cmpDetail"></button><button class="button" id="copiarPid">Copiar número</button><button class="button" id="gisFicha">Exportar GIS</button><a class="button primary" href="https://www.gov.br/anm/pt-br/acesso-a-informacao/processos/consulta-a-processos/cadastro-mineiro" target="_blank" rel="noopener">Cadastro Mineiro ↗</a></div><div id="extraFicha"></div><p class="mut">Dados cartográficos do SIGMINE; confirme a situação administrativa no Cadastro Mineiro.</p>';
  $('copiarPid').onclick=()=>navigator.clipboard.writeText(p.p).then(()=>{$('copiarPid').textContent='Copiado ✓'}).catch(()=>{$('copiarPid').textContent='Não foi possível copiar'});

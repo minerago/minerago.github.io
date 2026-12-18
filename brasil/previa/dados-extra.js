@@ -195,11 +195,11 @@ async function themeGeoJSON(c,params){
 function showHighlight(geojson,c){
  highlight.clearLayers();
  const l=L.geoJSON(geojson,{pane:'destaque',interactive:false,style:{color:'#f0b429',weight:3,fillColor:'#f0b429',fillOpacity:.18},pointToLayer:(f,ll)=>L.circleMarker(ll,{pane:'destaque',radius:8,color:'#14403a',weight:2,fillColor:'#f0b429',fillOpacity:1})}).addTo(highlight);
- const b=l.getBounds();if(b.isValid())map.fitBounds(b,{padding:[50,50],maxZoom:c[0]==='port'?11:13});return l;
+ const b=l.getBounds();if(b.isValid())map.fitBounds(b,fitOpts({maxZoom:c[0]==='port'?11:13}));return l;
 }
 function attributesHTML(meta,props,skip=[]){
  const byName=new Map((meta?.fields||[]).map(f=>[f.name,f]));
- const rows=Object.entries(props||{}).filter(([k,v])=>!skip.includes(k)&&!/^(objectid|fid|shape|globalid|st_area|st_length)/i.test(k)&&fmtValue(v,byName.get(k))!=='');
+ const rows=Object.entries(props||{}).filter(([k,v])=>!skip.includes(k)&&!/^(objectid|fid|shape|globalid|st_area|st_length|CD[A-Z])/.test(k)&&!/^(objectid|fid|shape|globalid)/i.test(k)&&!(Number(v)===0&&/^(NR|QT|ano|area)/i.test(k))&&fmtValue(v,byName.get(k))!=='');
  return rows.length?'<dl>'+rows.slice(0,16).map(([k,v])=>'<dt>'+safe(byName.get(k)?.alias||k)+'</dt><dd>'+safe(fmtValue(v,byName.get(k)))+'</dd>').join('')+'</dl>':'<p class="mut">A fonte não informou atributos descritivos.</p>';
 }
 function makeThemeLegend(c){
@@ -246,7 +246,7 @@ function makeThemeLegend(c){
      if(t!==tok||!s.sec.isConnected)return;
      showHighlight(d,c);const props=d.features[0]?.properties||{};
      details.innerHTML='<h4>'+safe(nice(n))+'</h4>'+(d.features.length>1?'<p class="mut">'+nf(d.features.length)+' feições com este nome'+(uf&&['hidro','rod','fer'].includes(key)?' em '+safe(scope):'')+'.</p>':'')+attributesHTML(meta,props,[c[6]])+'<div class="row"><button class="button" data-a="zoom">Aproximar</button><button class="button" data-a="clear">Limpar seleção</button></div>';
-     details.querySelector('[data-a=zoom]').onclick=()=>{const b=L.featureGroup(highlight.getLayers()).getBounds();if(b.isValid())map.fitBounds(b,{padding:[50,50],maxZoom:13})};
+     details.querySelector('[data-a=zoom]').onclick=()=>{const b=L.featureGroup(highlight.getLayers()).getBounds();if(b.isValid())map.fitBounds(b,fitOpts({maxZoom:13}))};
      details.querySelector('[data-a=clear]').onclick=()=>pick(n);
     }catch{if(t===tok)details.innerHTML='<h4>'+safe(nice(n))+'</h4><p class="mut">Não foi possível localizar esta unidade no serviço agora.</p>'}
    }
@@ -277,7 +277,7 @@ function makeThemeLegend(c){
      const grouped=new Map();for(const f of ordered){const values=[...new Set(rows.map(a=>fmtValue(a[f.name],f)).filter(Boolean))];if(values.length)grouped.set(f.alias||f.name,values.slice(0,6).join(' · '))}
      details.innerHTML='<h4>'+safe(choice.labels[0]||choice.item.label||c[1])+'</h4>'+(grouped.size?'<dl>'+[...grouped].slice(0,14).map(([k,v])=>'<dt>'+safe(k)+'</dt><dd>'+safe(v)+'</dd>').join('')+'</dl>':'<p class="mut">A fonte não informou atributos descritivos para esta classe.</p>')+'<div class="row"><button class="button" data-a="zoom">Aproximar</button><button class="button" data-a="clear">Mostrar todas</button></div><p class="mut">Fonte: '+safe(c[7])+'</p>';
      details.querySelector('[data-a=clear]').onclick=reset;
-     details.querySelector('[data-a=zoom]').onclick=async e=>{e.target.textContent='Localizando…';try{const ext=await themeQuery(c,{...stateGeometry(uf),where:choice.where,returnExtentOnly:'true',outSR:'4326'});const x=ext.extent;if(!x||!Number.isFinite(x.xmin))throw 0;map.fitBounds([[x.ymin,x.xmin],[x.ymax,x.xmax]],{padding:[40,40],maxZoom:13});e.target.textContent='Aproximar'}catch{e.target.textContent='Indisponível'}};
+     details.querySelector('[data-a=zoom]').onclick=async e=>{e.target.textContent='Localizando…';try{const ext=await themeQuery(c,{...stateGeometry(uf),where:choice.where,returnExtentOnly:'true',outSR:'4326'});const x=ext.extent;if(!x||!Number.isFinite(x.xmin))throw 0;map.fitBounds([[x.ymin,x.xmin],[x.ymax,x.xmax]],fitOpts({maxZoom:13}));e.target.textContent='Aproximar'}catch{e.target.textContent='Indisponível'}};
     }catch{if(!s.sec.isConnected||token!==detailSeq)return;details.innerHTML='<h4>'+safe(choice.item.label||c[1])+'</h4><p class="mut">Descrição indisponível no serviço. Use Identificar para consultar um ponto no mapa.</p>'}
    }
    function reset(){detailSeq++;picked=-1;setTheme(c,'',active[key]?.options.opacity);details.hidden=true;msg.textContent=baseMsg;allBtn.hidden=true;renderList()}
