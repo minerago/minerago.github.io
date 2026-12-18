@@ -39,15 +39,15 @@ function writeLocal(key,value){try{localStorage.setItem(prefKey+key,JSON.stringi
 
 /* Mapas de fundo */
 const BASEMAPS={
- claro:{nome:'Claro',thumb:'https://a.basemaps.cartocdn.com/light_all/4/5/8.png',make:()=>L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20,attribution:'© OpenStreetMap · © CARTO'})},
+ claro:{nome:'Claro',thumb:'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/4/8/5',make:()=>L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:19,attribution:'Base © Esri, HERE, Garmin, © OpenStreetMap'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:19,pane:'shadowPane'})])},
  ruas:{nome:'Ruas',thumb:'https://tile.openstreetmap.org/4/5/8.png',make:()=>L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'})},
  topo:{nome:'Relevo',thumb:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/4/8/5',make:()=>L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'})},
- sat:{nome:'Satélite',thumb:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/4/8/5',make:()=>L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagens © Esri, Maxar, Earthstar'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,opacity:.85})]),dark:true}
+ sat:{nome:'Satélite',thumb:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/4/8/5',make:()=>L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagens © Esri, Maxar, Earthstar'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,opacity:.85,pane:'shadowPane'})]),dark:true}
 };
 let basemapKey=BASEMAPS[readLocal('basemap','claro')]?readLocal('basemap','claro'):'claro',base=null;
 function setBasemap(k){
  if(!BASEMAPS[k])k='claro';basemapKey=k;if(base)map.removeLayer(base);base=BASEMAPS[k].make().addTo(map);
- (base.getLayers?base.getLayers():[base]).forEach(l=>l.bringToBack&&l.bringToBack());
+ (base.getLayers?base.getLayers():[base]).forEach(l=>{if(l.options.pane!=='shadowPane'&&l.bringToBack)l.bringToBack()});
  document.querySelectorAll('.basemap').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.base===k)));
  writeLocal('basemap',k);if(maskLayer)maskLayer.setStyle(maskStyle());
 }
@@ -184,7 +184,7 @@ function renderProcessLegend(){
  if(!current){
   if(!showTotals){root.hidden=true;syncLegendDock();return}
   const s=legendSection({title:'Processos por UF',subtitle:nf(manifest.total)+' processos no Brasil'});
-  s.body.innerHTML='<div class="choro">'+CHORO.map(c=>'<i style="background:'+c[1]+'"></i>').join('')+'</div>'+CHORO.map(c=>'<div class="legend-item static"><i class="legend-symbol" style="background:'+c[1]+';border-color:#ffffff"></i><span>'+c[2]+' processos</span><strong>'+Object.values(manifest.ufs).filter(m=>stateColor(m.total)===c[1]).length+' UF</strong></div>').join('')+'<p class="legend-help">Clique num estado para abrir os processos.</p>';
+  s.body.innerHTML='<div class="choro">'+CHORO.map(c=>'<i style="background:'+c[1]+'"></i>').join('')+'</div><div class="choro-labels"><span>até 1 mil</span><span>5 mil</span><span>10 mil</span><span>20 mil</span><span>+20 mil</span></div><p class="legend-help">Cor = quantidade de processos na UF. Clique num estado para abrir as poligonais.</p>';
   root.append(s.sec);root.hidden=false;syncLegendDock();return;
  }
  const selected=$('fase').value,total=[...phaseFacet.values()].reduce((a,b)=>a+b,0);
