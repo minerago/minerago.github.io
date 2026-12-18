@@ -26,10 +26,20 @@ async function getJSON(file,compressed=false){
  if(compressed&&u[0]===31&&u[1]===139){if(!window.DecompressionStream)throw Error('Atualize o navegador para ler os dados compactados.');b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
  return JSON.parse(new TextDecoder().decode(b));
 }
-function statesMap(){
- if(stateLayer)map.removeLayer(stateLayer);stateLayer=L.geoJSON(states,{style:f=>({color:'#fff',weight:1.1,fillColor:stateColor(manifest.ufs[f.properties.uf].total),fillOpacity:showTotals?.82:0}),onEachFeature:(f,l)=>{
- const u=f.properties.uf, m=manifest.ufs[u];l.bindTooltip(safe(m.nome)+' · '+nf(m.total)+' processos',{sticky:true});
- l.on('click',()=>{if(!measuring){showView('explore');openUF(u)}});}}).addTo(map);map.fitBounds(stateLayer.getBounds(),{padding:[15,15],maxZoom:5});
+function statesMap(uf=''){
+ // Preserve all state boundaries as click targets even while viewing a single UF.
+ if(stateLayer)map.removeLayer(stateLayer);
+ stateLayer=L.geoJSON(states,{style:f=>{
+  const selected=f.properties.uf===uf;
+  return {color:uf?(selected?'#24604a':'#6d867b'):'#fff',weight:uf?(selected?2:.7):1.1,opacity:uf&&!selected?.45:1,fill:true,fillColor:stateColor(manifest.ufs[f.properties.uf].total),fillOpacity:uf?(selected?.03:0):(showTotals?.82:0),interactive:!selected};
+ },onEachFeature:(f,l)=>{
+  const u=f.properties.uf,m=manifest.ufs[u];
+  if(u!==uf){l.bindTooltip(safe(m.nome)+' · '+nf(m.total)+' processos',{sticky:true});
+   l.on('click',()=>{if(!measuring&&u!==current){showView('explore');openUF(u)}})}
+ }}).addTo(map);
+ const active=uf?stateLayer.getLayers().find(l=>l.feature.properties.uf===uf):stateLayer;
+ map.stop();if(active)map.fitBounds(active.getBounds(),{padding:uf?[25,25]:[15,15],maxZoom:uf?8:5});
+ if(uf){$('legenda').hidden=true;return}
  $('legenda').hidden=!showTotals;$('legenda').innerHTML='<b>Processos por UF</b>'+[['#dbe8d6','Até 1.000'],['#a5c5a2','1.001–5.000'],['#6a9971','5.001–10.000'],['#38785a','10.001–20.000'],['#174b3b','Mais de 20.000']].map(([c,t])=>'<div><i class="swatch" style="background:'+c+'"></i>'+t+'</div>').join('');
 }
 function fillStateOptions(){
@@ -46,17 +56,16 @@ function opts(id,values,defaultTitle){$(id).replaceChildren(label(defaultTitle,'
 function counts(arr,fn){const m=new Map();arr.forEach(f=>fn(f.properties).forEach(v=>{if(v)m.set(v,(m.get(v)||0)+1)}));return m}
 function syncUrl(){const url=new URL(location.href);if(current)url.searchParams.set('uf',current);else url.searchParams.delete('uf');url.searchParams.delete('processo');history.replaceState(null,'',url)}
 async function openUF(uf,pid=null){
- const token=++seq;current=uf;$('layerTotals').disabled=!!uf;$('uf').value=uf;notice('');group.clearLayers();clearMineralLayers();if(stateLayer)map.removeLayer(stateLayer);if(marker)map.removeLayer(marker);marker=null;
- all=[];filtered=[];$('stateFilters').hidden=!uf;$('exportar').disabled=true;setText('feedback','');setText('mapTitle',uf?manifest.ufs[uf].nome:'Visão nacional');
+ const token=++seq;clearTimeout(filterTimer);clearTimeout(mapTimer);current=uf;selectedProcess=null;$('layerTotals').disabled=!!uf;$('uf').value=uf;notice('');group.clearLayers();clearMineralLayers();if(marker)map.removeLayer(marker);marker=null;
+ all=[];filtered=[];$('stateFilters').hidden=!uf;$('exportar').hidden=!uf;$('exportar').disabled=true;['mun','fase','sub','consulta'].forEach(id=>$(id).value='');setText('feedback','');setText('mapTitle',uf?manifest.ufs[uf].nome:'Visão nacional');
  if(!uf){setText('subtotal',nf(Object.keys(manifest.ufs).length));setText('rotuloTotal','UFs disponíveis');setText('info','Selecione um estado. Processos presentes em mais de uma UF aparecem nas respectivas listas, mas contam uma única vez no Brasil.'+(manifest.sem_uf?' '+nf(manifest.sem_uf)+' sem UF verificável.':'')+(manifest.anomalias_geometria?' '+nf(manifest.anomalias_geometria)+' com alerta geométrico.':''));setText('mapStatus','Selecione um estado no mapa');statesMap();nationalList();syncUrl();renderActive();return true}
  setText('rotuloTotal','Processos na seleção');setText('subtotal','…');setText('mapStatus','Carregando poligonais…');$('lista').innerHTML='<p class="empty">Carregando dados de '+safe(manifest.ufs[uf].nome)+'…</p>';
- $('legenda').hidden=true;
+ $('legenda').hidden=true;statesMap(uf);syncUrl();
  try{
   const data=await getJSON(manifest.ufs[uf],true);if(token!==seq)return false;
   if(!Array.isArray(data.features)||data.features.length!==manifest.ufs[uf].total)throw Error('Dados divergentes do manifesto');
   all=data.features;all.forEach(f=>{f._bounds=boundsFor(f.geometry);const p=f.properties;p._search=clean(p.tit+' '+p.p)+' '+dig(p.p)});
   opts('mun',counts(all,p=>p.mun.filter(m=>m.endsWith('('+uf+')'))),'Todos');opts('fase',counts(all,p=>[p.fase]),'Todas');opts('sub',counts(all,p=>[p.subs]),'Todas');$('consulta').value='';
-  if(states){const f=states.features.find(f=>f.properties.uf===uf);if(f){stateLayer=L.geoJSON(f,{interactive:false,style:{color:'#24604a',weight:2,fillOpacity:0.03}}).addTo(map);map.fitBounds(stateLayer.getBounds(),{padding:[25,25],maxZoom:8})}}
   filter();syncUrl();checkSaved(all);renderActive();if(pid){const f=all.find(x=>x.properties.p===pid);if(f)detail(f,true)}return true
  }catch(e){if(token===seq){notice('Não foi possível carregar esta UF. A base anterior não foi substituída pelo navegador. Tente novamente.');setText('mapStatus','Falha ao carregar');$('lista').textContent='';setText('feedback',e.message)}return false}
 }
@@ -111,13 +120,13 @@ async function gisExport(shp){$('shp').disabled=$('geo').disabled=true;setText('
  setText('gisMsg','Arquivo gerado.'+(shp&&f.some(x=>!x.geometry)?' '+nf(f.filter(x=>!x.geometry).length)+' registro(s) sem polígono não incluído(s).':''))
  }catch(e){setText('gisMsg','Não foi possível exportar: '+e.message)}finally{$('shp').disabled=$('geo').disabled=false}}
 $('uf').onchange=()=>openUF($('uf').value);['mun','fase','sub'].forEach(id=>$(id).onchange=filter);$('consulta').oninput=()=>{clearTimeout(filterTimer);filterTimer=setTimeout(filter,180)};
-$('limpar').onclick=()=>{['mun','fase','sub','consulta'].forEach(id=>$(id).value='');filter()};$('mais').onclick=()=>{page+=40;list()};$('exportar').onclick=()=>gisOpen(filtered);$('shp').onclick=()=>gisExport(true);$('geo').onclick=()=>gisExport(false);
+$('limpar').onclick=()=>{if(!manifest)return;clearTimeout(filterTimer);['num','mun','fase','sub','consulta'].forEach(id=>$(id).value='');$('ficha').close();showView('explore');openUF('')};$('mais').onclick=()=>{page+=40;list()};$('exportar').onclick=()=>gisOpen(filtered);$('shp').onclick=()=>gisExport(true);$('geo').onclick=()=>gisExport(false);
 map.on('moveend',()=>{clearTimeout(mapTimer);mapTimer=setTimeout(()=>{if(view!=='indicators')draw()},120)});
-$('pesquisaNacional').onsubmit=async e=>{e.preventDefault();const id=dig($('num').value);if(!/^\d{5,10}$/.test(id)||id.length<5){setText('feedback','Digite o número e o ano do processo.');return} $('find').disabled=true;setText('feedback','Buscando no índice nacional…');try{
- index=index||await getJSON(manifest.indice,true);const pid=id.slice(0,-4).padStart(6,'0')+'/'+id.slice(-4);const match=index.find(([p])=>dig(p)===dig(pid));if(!match){setText('feedback','Processo não identificado na base publicada.');return}
+$('pesquisaNacional').onsubmit=async e=>{e.preventDefault();const searchSeq=seq,id=dig($('num').value);if(!/^\d{5,10}$/.test(id)||id.length<5){setText('feedback','Digite o número e o ano do processo.');return} $('find').disabled=true;setText('feedback','Buscando no índice nacional…');try{
+ index=index||await getJSON(manifest.indice,true);if(searchSeq!==seq)return;const pid=id.slice(0,-4).padStart(6,'0')+'/'+id.slice(-4);const match=index.find(([p])=>dig(p)===dig(pid));if(!match){setText('feedback','Processo não identificado na base publicada.');return}
  if(!match[1].length){setText('feedback','Processo encontrado, mas sem UF verificável. Consulte a ANM.');if(match[2])detail(match[2],false);return}
  const uf=match[1].includes(current)?current:match[1][0];if(await openUF(uf,match[0]))setText('feedback','Processo encontrado em '+match[1].join(', ')+'.')
- }catch(e){setText('feedback','Não foi possível consultar o índice nacional.')}finally{$('find').disabled=false}};
+ }catch(e){if(searchSeq===seq)setText('feedback','Não foi possível consultar o índice nacional.')}finally{$('find').disabled=false}};
 async function init(){
  try{manifest=await getManifest();if(manifest.schema!==1||Object.keys(manifest.ufs).length!==27)throw Error('Manifesto nacional incompleto');
  states=await getJSON(manifest.mapa);setText('baseStatus','SIGMINE '+brdate(manifest.base_anm)+' · Processado em '+new Date(manifest.execucao).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})+(dataBase!==ONLINE_DATA?' · Cópia local; consulta à atualização remota indisponível':''));setText('total',nf(manifest.total));fillStateOptions();$('uf').disabled=$('find').disabled=false;

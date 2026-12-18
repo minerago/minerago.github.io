@@ -30,8 +30,8 @@
     </div><div><label class="label" for="fase">Fase SIGMINE</label><select class="input" id="fase"><option value="">Todas</option></select>
     </div><div><label class="label" for="sub">Substância mineral</label><select class="input" id="sub"><option value="">Todas</option></select>
     </div><div><label class="label" for="consulta">Titular ou processo</label><input class="input" id="consulta" type="search" placeholder="Pesquisar" autocomplete="off"></div></div>
-    <div class="row" style="margin-top:12px"><button id="limpar" class="button">Limpar filtros</button><button id="exportar" class="button" disabled>Exportar GIS</button></div>
    </div>
+   <div class="row" style="margin-top:12px"><button id="limpar" class="button" type="button">Limpar filtros</button><button id="exportar" class="button" type="button" disabled hidden>Exportar GIS</button></div>
    <div class="stats"><div class="stat"><b id="total">—</b><span>Processos no Brasil</span></div><div class="stat"><b id="subtotal">—</b><span id="rotuloTotal">UFs disponíveis</span></div></div>
    <div class="notice" id="alerta" hidden></div>
    <p class="mut" id="info">A visão nacional utiliza agrupamento por UF. Escolha um estado para consultar as poligonais.</p>
@@ -66,7 +66,7 @@
 <dialog class="detail" id="gis"><form method="dialog"><button class="button close">Fechar</button></form><h2>Exportação GIS</h2><p id="gisInfo" class="mut"></p><p class="notice">Geometria simplificada para consulta. Não substitui a poligonal oficial. Área de disponibilidade associada permanece em atributo separado.</p><div class="row"><button class="button primary" id="shp">Shapefile (.zip)</button><button class="button" id="geo">GeoJSON</button></div><p id="gisMsg" role="status"></p></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="../js/ferramentas.js"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 <script src="dados-extra.js?v=6"></script>
 </body>
 </html>
