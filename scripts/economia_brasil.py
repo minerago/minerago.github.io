@@ -134,6 +134,20 @@ def rais():
     p=OUT/'rais.json'
     if p.exists() and series[-1][0]<json.loads(p.read_text())['data'][-1][0]:raise ValueError('RAIS regressiva')
     publish(p,{'fonte':page,'atualizado':today(),'data':series,'escopo':'Brasil – indústrias extrativas, inclusive petróleo e gás; estoque de vínculos formais.'});print('RAIS OK',series,flush=True)
+def emprego_series(endpoint,cls,cat):
+    d=get(endpoint,params={'localidades':'N1[all]|N3[all]','classificacao':f"{cls['id']}[{cat['id']}]"}).json()
+    results=d[0]['resultados']
+    if len(results)!=1:raise ValueError('Resultado CEMPRE inesperado')
+    data=[]
+    for s in results[0]['series']:
+        id=str(s['localidade']['id']);uf='BR' if id=='1' else UFS.get(id)
+        if not uf:continue
+        for y,v in s['serie'].items():
+            data.append([uf,y,int(v) if re.fullmatch(r'\d+',str(v)) else None])
+    years=sorted({x[1] for x in data})
+    if not years or any({r[0] for r in data if r[1]==y}!=set(UFS.values())|{'BR'} or len([r for r in data if r[1]==y])!=28 for y in years):raise ValueError('Cobertura territorial incompleta')
+    return data
+
 def emprego():
     # Metadados oficiais: selecionar variável por nome, classe CNAE e cobertura estadual.
     table='9528';meta=get(IBGE+table+'/metadados').json()
@@ -141,21 +155,19 @@ def emprego():
     cls=next(c for c in meta['classificacoes'] if any('industrias extrativas' in norm(x['nome']) for x in c['categorias']))
     cat=next(x for x in cls['categorias'] if re.search(r'\bindustrias extrativas\b',norm(x['nome'])) and not re.search(r'apoio|petroleo',norm(x['nome'])))
     endpoint=IBGE+table+'/periodos/-3/variaveis/'+str(var['id'])
-    d=get(endpoint,params={'localidades':'N1[all]|N3[all]','classificacao':f"{cls['id']}[{cat['id']}]"}).json()
-    results=d[0]['resultados'];assert len(results)==1
-    data=[]
-    for s in results[0]['series']:
-        id=str(s['localidade']['id']);uf='BR' if id=='1' else UFS.get(id)
-        if not uf:continue
-        for y,v in s['serie'].items():
-            if re.fullmatch(r'\d+',str(v)):data.append([uf,y,int(v)])
-            else:data.append([uf,y,None])
+    data=emprego_series(endpoint,cls,cat)
     years=sorted({x[1] for x in data})
-    if not years or any(len([x for x in data if x[1]==y])!=28 for y in years):raise ValueError('Cobertura territorial incompleta')
     if not all(any(x[0]=='BR' and x[1]==y and isinstance(x[2],int) and x[2]>10000 for x in data) for y in years):raise ValueError('Brasil ausente')
+    # Exact CNAE division prefixes exclude constituent groups/classes and prevent double counting.
+    divisoes=[]
+    for codigo in ('05','06','07','08','09'):
+        categoria=next(x for x in cls['categorias'] if re.match(r'^'+codigo+r'\s',norm(x['nome'])))
+        dados=emprego_series(endpoint,cls,categoria)
+        if sorted({x[1] for x in dados})!=years:raise ValueError('Anos divergentes na divisão '+codigo)
+        divisoes.append({'codigo':codigo,'nome':re.sub(r'^'+codigo+r'\s+','',categoria['nome']),'dados':dados})
     p=OUT/'emprego.json'
     if p.exists() and years[-1]<max(x[1] for x in json.loads(p.read_text())['data']):raise ValueError('Base regressiva')
-    publish(p,{'fonte':'https://sidra.ibge.gov.br/tabela/'+table,'atualizado':today(),'data':data,'escopo':'Pessoal ocupado assalariado em indústrias extrativas (inclui petróleo e gás), CEMPRE/IBGE. Não corresponde à RAIS.'});print('CEMPRE OK',years,flush=True)
+    publish(p,{'fonte':'https://sidra.ibge.gov.br/tabela/'+table,'atualizado':today(),'data':data,'divisoes':divisoes,'escopo':'Pessoal ocupado assalariado em indústrias extrativas (inclui petróleo e gás), CEMPRE/IBGE. Não corresponde à RAIS.'});print('CEMPRE OK',years,flush=True)
 def main():
     OUT.mkdir(parents=True,exist_ok=True)
     status={}

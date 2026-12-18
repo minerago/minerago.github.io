@@ -13,6 +13,21 @@ function chart(entries,format=compactMoney){if(!entries.length)return '<p class=
 function rank(rows,key,value){let m=new Map();rows.forEach(r=>m.set(key(r),(m.get(key(r))||0)+value(r)));return [...m].sort((a,b)=>b[1]-a[1])}
 function ufname(u){return manifest?.ufs[u]?.nome||'UF não informada'}
 function ensureUfs(){if($('indUF').options.length>1||!manifest)return;Object.entries(manifest.ufs).sort((a,b)=>a[1].nome.localeCompare(b[1].nome,'pt-BR')).forEach(([u,m])=>$('indUF').append(label(m.nome,u)));if(current)$('indUF').value=current}
+function dashboardLayout(){
+ const root=$('indicatorContent');
+ // Group each chart with its title and keep the controls/KPIs full-width.
+ for(const parent of [root,$('cfemRank')].filter(Boolean)){
+  let wrapper=null;
+  for(const el of [...parent.children]){
+   if(el.classList.contains('sectiontitle')){wrapper=document.createElement('section');wrapper.className='indicator-chart';el.before(wrapper);wrapper.append(el)}
+   else if(wrapper&&el.classList.contains('chartbar'))wrapper.append(el);
+   else wrapper=null;
+  }
+ }
+ const controls=document.createElement('div');controls.className='indicator-controls';
+ for(const el of [...root.children]){if(el.matches('label.label')&&el.nextElementSibling?.matches('select.input')){const field=document.createElement('div'),sel=el.nextElementSibling;field.append(el,sel);controls.append(field)}else if(el.classList.contains('indicator-select'))controls.append(el)}
+ if(controls.children.length)root.prepend(controls);
+}
 async function render(){const token=++renderToken;ensureUfs();status('Consultando fontes oficiais…');$('indicatorContent').innerHTML='<p class="mut">Carregando indicadores…</p>';try{if(tab==='trade'||tab==='jobs'){await renderEconomy(token);return}let m=await manifestInd();if(token!==renderToken)return;let uf=cur();if(tab==='cfem'){let meta=m.fontes.cfem;if(!meta)throw Error('CFEM ainda não validada pelo robô');let data=await file(meta.resumo);if(token!==renderToken)return;let annual=uf?data.est.filter(x=>x[0]===uf).map(x=>[x[1],x[2]]):data.nac;let years=annual.map(x=>x[0]).sort().reverse();if(!years.includes(selYear))selYear=years[0];let total=annual.find(x=>x[0]===selYear)?.[1];let root=$('indicatorContent');root.innerHTML='<label class="label" for="cfemYear">Ano</label><select class="input" id="cfemYear">'+options(years,selYear)+'</select><div class="stats"><div class="stat" style="grid-column:1/-1"><span>CFEM arrecadada · '+safe(selYear)+'</span><b>'+safe(money(total??0))+'</b></div></div><p class="mut">Valores nominais em reais; o ano corrente pode estar incompleto. Arrecadação não equivale à distribuição aos municípios.</p><h3 class="sectiontitle">Série anual</h3>'+chart(annual.slice(-10))+'<div id="cfemRank"></div>';
 $('cfemYear').onchange=()=>{selYear=$('cfemYear').value;render()};status('CFEM · ANM · '+brdate(meta.base)+(source!==REMOTE?' · cópia local':''));
 if(!uf){$('cfemRank').innerHTML='<h3 class="sectiontitle">Arrecadação por UF</h3>'+chart(data.est.filter(x=>x[1]===selYear).map(x=>[ufname(x[0]),x[2]]).sort((a,b)=>b[1]-a[1]).slice(0,15))+'<p class="mut">Selecione um estado para ver substâncias e municípios.</p>'}
@@ -23,7 +38,7 @@ $('indicatorContent').innerHTML='<label class="label" for="ambKind">Produção</
 for(const [id,set] of [['ambKind',v=>{ambKind=v;ambSub='';ambUnit='';ambYear=''}],['ambSub',v=>{ambSub=v;ambUnit='';ambYear=''}],['ambUnit',v=>{ambUnit=v;ambYear=''}],['ambYear',v=>ambYear=v]])$(id).onchange=()=>{set($(id).value);render()};status('AMB/RAL · ANM · '+(meta.base?brdate(meta.base):'data de referência não informada')+(source!==REMOTE?' · cópia local':''));
 }
 if(token!==renderToken)return;setText('indMessage',m.falhas?.length?'Uma ou mais fontes não atualizaram na última execução. A versão válida anterior é preservada.':'');
-}catch(e){if(token!==renderToken)return;status('Base em validação');$('indicatorContent').innerHTML='<p class="notice">'+safe(e.message)+'. Os indicadores não serão apresentados como zero.</p>'}}
+}catch(e){if(token!==renderToken)return;status('Base em validação');$('indicatorContent').innerHTML='<p class="notice">'+safe(e.message)+'. Os indicadores não serão apresentados como zero.</p>'}finally{if(token===renderToken)dashboardLayout()}}
 $('indUF').onchange=render;for(const [id,k] of [['tabCFEM','cfem'],['tabAMB','amb'],['tabTrade','trade'],['tabJobs','jobs']])$(id).onclick=()=>{tab=k;for(const [bid,bk] of [['tabCFEM','cfem'],['tabAMB','amb'],['tabTrade','trade'],['tabJobs','jobs']])$(bid).classList.toggle('primary',k===bk);render()};
 const SERVER='https://geo.anm.gov.br/arcgis/rest/services/SIGMINE/';
 const configs=[
@@ -89,6 +104,11 @@ async function ecoFile(path){if(epCache.has(path))return epCache.get(path);const
 const usd=x=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(x);
 const usdCompact=x=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:2}).format(x);
 const link=(url,title)=>'<a class="button" target="_blank" rel="noopener" href="'+safe(url)+'">'+safe(title)+' ↗</a>';
+function jobBreakdown(d,uf,year){
+ const rows=(d.divisoes||[]).map(x=>[x.nome,x.dados.find(r=>r[0]===(uf||'BR')&&r[1]===year)?.[2]??null]);
+ if(!rows.length)return '<p class="mut">Detalhamento por atividade econômica aguardando publicação validada.</p>';
+ return '<h3 class="sectiontitle">Empregos por atividade econômica (CNAE)</h3>'+chart(rows.filter(x=>x[1]!==null).sort((a,b)=>b[1]-a[1]),nf)+rows.filter(x=>x[1]===null).map(x=>'<p class="mut">'+safe(x[0])+': não divulgado</p>').join('')+'<p class="mut">Divisões da indústria extrativa; não são cargos ou profissões individuais. Valores sigilosos ou ausentes não são tratados como zero.</p>';
+}
 async function renderEconomy(token){
  const uf=cur(),root=$('indicatorContent');setText('indMessage','');status('Consultando fonte oficial…');
  if(tab==='trade'){
@@ -103,7 +123,7 @@ async function renderEconomy(token){
   const [rais,cempre]=await Promise.all([ecoFile('rais.json').catch(()=>null),ecoFile('emprego.json').catch(()=>null)]);
   if(token!==renderToken)return;let html='';
   if(rais&&!uf){html+='<div class="source-card"><h3>RAIS · Brasil</h3><div class="stats"><div class="stat" style="grid-column:1/-1"><span>Vínculos formais · '+safe(rais.data.at(-1)[0])+'</span><b>'+nf(rais.data.at(-1)[1])+'</b></div></div>'+chart(rais.data,nf)+'<p class="mut">'+safe(rais.escopo)+'</p>'+link(rais.fonte,'RAIS / MTE')+'</div>'}
-  if(cempre){const rows=cempre.data.filter(x=>x[0]===(uf||'BR'));const years=[...new Set(rows.map(r=>r[1]))].sort().reverse();if(!years.includes(jobYear))jobYear=years[0];let n=rows.find(r=>r[1]===jobYear)?.[2];html+='<div class="source-card"><h3>CEMPRE · IBGE</h3><label class="label" for="jobYear">Ano-base</label><select class="input" id="jobYear">'+options(years,jobYear)+'</select><div class="stats"><div class="stat" style="grid-column:1/-1"><span>Pessoal ocupado assalariado</span><b>'+safe(n==null?'Não divulgado':nf(n))+'</b></div></div>'+chart(rows.filter(r=>r[2]!=null).sort((a,b)=>a[1].localeCompare(b[1])).map(r=>[r[1],r[2]]),nf)+(!uf?'<h3 class="sectiontitle">Principais UFs</h3>'+chart(cempre.data.filter(r=>r[0]!=='BR'&&r[1]===jobYear&&r[2]!=null).map(r=>[ufname(r[0]),r[2]]).sort((a,b)=>b[1]-a[1]).slice(0,15),nf):'')+'<p class="mut">'+safe(cempre.escopo)+'</p>'+link(cempre.fonte,'SIDRA / IBGE')+'</div>'}
+  if(cempre){const rows=cempre.data.filter(x=>x[0]===(uf||'BR'));const years=[...new Set(rows.map(r=>r[1]))].sort().reverse();if(!years.includes(jobYear))jobYear=years[0];let n=rows.find(r=>r[1]===jobYear)?.[2];html+='<div class="source-card"><h3>CEMPRE · IBGE</h3><label class="label" for="jobYear">Ano-base</label><select class="input" id="jobYear">'+options(years,jobYear)+'</select><div class="stats"><div class="stat" style="grid-column:1/-1"><span>Pessoal ocupado assalariado</span><b>'+safe(n==null?'Não divulgado':nf(n))+'</b></div></div>'+chart(rows.filter(r=>r[2]!=null).sort((a,b)=>a[1].localeCompare(b[1])).map(r=>[r[1],r[2]]),nf)+(!uf?'<h3 class="sectiontitle">Principais UFs</h3>'+chart(cempre.data.filter(r=>r[0]!=='BR'&&r[1]===jobYear&&r[2]!=null).map(r=>[ufname(r[0]),r[2]]).sort((a,b)=>b[1]-a[1]).slice(0,15),nf):'')+jobBreakdown(cempre,uf,jobYear)+'<p class="mut">'+safe(cempre.escopo)+'</p>'+link(cempre.fonte,'SIDRA / IBGE')+'</div>'}
   if(!html)html='<p class="notice">Dados de empregos ainda não publicados para este recorte. Consulte a fonte oficial.</p>'+link('https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/estatisticas-trabalho/rais','RAIS / MTE');
   root.innerHTML=html;if($('jobYear'))$('jobYear').onchange=()=>{jobYear=$('jobYear').value;render()};status('Empregos · RAIS / MTE e CEMPRE / IBGE');
  }

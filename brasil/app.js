@@ -6,6 +6,7 @@ const FASES={'CONCESSÃO DE LAVRA':'#af4a43','LICENCIAMENTO':'#dd8b3d','LAVRA GA
 const phaseColor=s=>FASES[s]||'#819389';
 const stateColor=n=>n>20000?'#174b3b':n>10000?'#38785a':n>5000?'#6a9971':n>1000?'#a5c5a2':'#dbe8d6';
 let map=L.map('map',{preferCanvas:true}).setView([-14,-54],4), base=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19}).addTo(map);
+let showTotals=true,showProcesses=true,overview=null;
 let manifest=null,states=null,stateLayer=null,poly=null,selection=null,all=[],filtered=[],current='',page=40,seq=0,index=null,marker=null,selectedProcess=null,gisData=[],filterTimer=null,mapTimer=null;
 const group=L.layerGroup().addTo(map);
 function label(name,value){const o=document.createElement('option');o.textContent=name;o.value=value;return o}
@@ -26,10 +27,10 @@ async function getJSON(file,compressed=false){
  return JSON.parse(new TextDecoder().decode(b));
 }
 function statesMap(){
- if(stateLayer)map.removeLayer(stateLayer);stateLayer=L.geoJSON(states,{style:f=>({color:'#fff',weight:1.1,fillColor:stateColor(manifest.ufs[f.properties.uf].total),fillOpacity:.82}),onEachFeature:(f,l)=>{
+ if(stateLayer)map.removeLayer(stateLayer);stateLayer=L.geoJSON(states,{style:f=>({color:'#fff',weight:1.1,fillColor:stateColor(manifest.ufs[f.properties.uf].total),fillOpacity:showTotals?.82:0}),onEachFeature:(f,l)=>{
  const u=f.properties.uf, m=manifest.ufs[u];l.bindTooltip(safe(m.nome)+' · '+nf(m.total)+' processos',{sticky:true});
  l.on('click',()=>{if(!measuring){showView('explore');openUF(u)}});}}).addTo(map);map.fitBounds(stateLayer.getBounds(),{padding:[15,15],maxZoom:5});
- $('legenda').hidden=false;$('legenda').innerHTML='<b>Processos por UF</b>'+[['#dbe8d6','Até 1.000'],['#a5c5a2','1.001–5.000'],['#6a9971','5.001–10.000'],['#38785a','10.001–20.000'],['#174b3b','Mais de 20.000']].map(([c,t])=>'<div><i class="swatch" style="background:'+c+'"></i>'+t+'</div>').join('');
+ $('legenda').hidden=!showTotals;$('legenda').innerHTML='<b>Processos por UF</b>'+[['#dbe8d6','Até 1.000'],['#a5c5a2','1.001–5.000'],['#6a9971','5.001–10.000'],['#38785a','10.001–20.000'],['#174b3b','Mais de 20.000']].map(([c,t])=>'<div><i class="swatch" style="background:'+c+'"></i>'+t+'</div>').join('');
 }
 function fillStateOptions(){
  $('uf').replaceChildren(label('Brasil – todos os estados',''));
@@ -45,7 +46,7 @@ function opts(id,values,defaultTitle){$(id).replaceChildren(label(defaultTitle,'
 function counts(arr,fn){const m=new Map();arr.forEach(f=>fn(f.properties).forEach(v=>{if(v)m.set(v,(m.get(v)||0)+1)}));return m}
 function syncUrl(){const url=new URL(location.href);if(current)url.searchParams.set('uf',current);else url.searchParams.delete('uf');url.searchParams.delete('processo');history.replaceState(null,'',url)}
 async function openUF(uf,pid=null){
- const token=++seq;current=uf;$('uf').value=uf;notice('');group.clearLayers();if(poly)map.removeLayer(poly);poly=null;if(stateLayer)map.removeLayer(stateLayer);if(marker)map.removeLayer(marker);marker=null;
+ const token=++seq;current=uf;$('layerTotals').disabled=!!uf;$('uf').value=uf;notice('');group.clearLayers();clearMineralLayers();if(stateLayer)map.removeLayer(stateLayer);if(marker)map.removeLayer(marker);marker=null;
  all=[];filtered=[];$('stateFilters').hidden=!uf;$('exportar').disabled=true;setText('feedback','');setText('mapTitle',uf?manifest.ufs[uf].nome:'Visão nacional');
  if(!uf){setText('subtotal',nf(Object.keys(manifest.ufs).length));setText('rotuloTotal','UFs disponíveis');setText('info','Selecione um estado. Processos presentes em mais de uma UF aparecem nas respectivas listas, mas contam uma única vez no Brasil.'+(manifest.sem_uf?' '+nf(manifest.sem_uf)+' sem UF verificável.':'')+(manifest.anomalias_geometria?' '+nf(manifest.anomalias_geometria)+' com alerta geométrico.':''));setText('mapStatus','Selecione um estado no mapa');statesMap();nationalList();syncUrl();renderActive();return true}
  setText('rotuloTotal','Processos na seleção');setText('subtotal','…');setText('mapStatus','Carregando poligonais…');$('lista').innerHTML='<p class="empty">Carregando dados de '+safe(manifest.ufs[uf].nome)+'…</p>';
@@ -68,14 +69,31 @@ function list(){
  if(!filtered.length)$('lista').innerHTML='<p class="empty">Nenhum processo com esses filtros.</p>';
  $('mais').hidden=page>=filtered.length;
 }
+function clearMineralLayers(){if(poly)map.removeLayer(poly);poly=null;if(overview){overview.remove();overview=null}}
+// At statewide scale render every visible process on one canvas, avoiding tens of thousands of Leaflet objects.
+function drawOverview(visible){
+ const size=map.getSize();const canvas=document.createElement('canvas');const ratio=Math.min(window.devicePixelRatio||1,2);
+ canvas.width=Math.max(1,size.x*ratio);canvas.height=Math.max(1,size.y*ratio);canvas.style.cssText='position:absolute;pointer-events:none;width:'+size.x+'px;height:'+size.y+'px';
+ L.DomUtil.setPosition(canvas,map.containerPointToLayerPoint([0,0]));map.getPanes().overlayPane.appendChild(canvas);overview=canvas;
+ const ctx=canvas.getContext('2d');ctx.scale(ratio,ratio);ctx.lineWidth=.65;
+ const project=c=>map.latLngToContainerPoint([c[1],c[0]]);
+ for(const f of visible){const col=phaseColor(f.properties.fase),a=f._bounds;const p=project([a[0],a[1]]),q=project([a[2],a[3]]);ctx.fillStyle=ctx.strokeStyle=col;
+ if(Math.abs(q.x-p.x)<2&&Math.abs(q.y-p.y)<2){ctx.globalAlpha=.85;ctx.fillRect((p.x+q.x)/2-1,(p.y+q.y)/2-1,2,2);continue}
+ const polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;
+ for(const rings of polys){ctx.beginPath();for(const ring of rings){ring.forEach((c,i)=>{const t=project(c);if(i)ctx.lineTo(t.x,t.y);else ctx.moveTo(t.x,t.y)});ctx.closePath()}ctx.globalAlpha=.30;ctx.fill('evenodd');ctx.globalAlpha=.8;ctx.stroke()}
+ }ctx.globalAlpha=1;
+}
 function draw(){
- if(!current||!all.length)return;if(poly)map.removeLayer(poly);poly=null;const b=map.getBounds();
- const visible=filtered.filter(f=>{const a=f._bounds;return a&&a[0]<=b.getEast()&&a[2]>=b.getWest()&&a[1]<=b.getNorth()&&a[3]>=b.getSouth()});
- // Não recortar silenciosamente nem travar em celulares com dezenas de milhares de polígonos.
- if(visible.length>6500){setText('mapStatus',nf(visible.length)+' na vista — aproxime ou filtre para desenhar');}
+ if(!current)return;clearMineralLayers();
+ if(!all.length)return;
+ if(!showProcesses){$('legenda').hidden=true;setText('mapStatus','Poligonais desativadas · '+nf(filtered.length)+' na seleção');return}
+ const b=map.getBounds(),visible=filtered.filter(f=>{const a=f._bounds;return a&&a[0]<=b.getEast()&&a[2]>=b.getWest()&&a[1]<=b.getNorth()&&a[3]>=b.getSouth()});
+ if(visible.length>6500){drawOverview(visible);setText('mapStatus',nf(visible.length)+' processos na vista · visão geral; aproxime para selecionar no mapa')}
  else{poly=L.geoJSON(visible,{style:f=>({color:phaseColor(f.properties.fase),weight:0.9,fillOpacity:.35}),onEachFeature:(f,l)=>l.on('click',()=>{if(!measuring)detail(f,false)})}).addTo(map);setText('mapStatus',nf(visible.length)+' poligonais na vista · '+nf(filtered.length)+' na seleção'+(filtered.some(f=>!f.geometry)?' · '+nf(filtered.filter(f=>!f.geometry).length)+' sem poligonal válida':''))}
  const phases=counts(filtered,p=>[p.fase]);const wasOpen=$('legenda').querySelector('details')?.open;$('legenda').hidden=false;$('legenda').innerHTML='<details '+(wasOpen?'open':'')+'><summary>Legenda das fases</summary>'+[...phases].map(([p,n])=>'<div><i class="swatch" style="background:'+phaseColor(p)+'"></i>'+safe(p)+' · '+nf(n)+'</div>').join('')+'</details>';
 }
+$('layerTotals').onchange=()=>{showTotals=$('layerTotals').checked;if(!current&&stateLayer){stateLayer.setStyle({fillOpacity:showTotals?.82:0});$('legenda').hidden=!showTotals}};
+$('layerProcesses').onchange=()=>{showProcesses=$('layerProcesses').checked;if(showProcesses)group.addTo(map);else map.removeLayer(group);draw()};
 function detail(f,zoom){
  const p=f.properties;selectedProcess=f;group.clearLayers();const l=L.geoJSON(f,{interactive:false,style:{color:'#173c34',weight:3,fillOpacity:.12}}).addTo(group);if(p.disponibilidade?.geometry)L.geoJSON(p.disponibilidade.geometry,{interactive:false,style:{color:'#986e35',weight:2,dashArray:'6 5',fillOpacity:.12}}).addTo(group);
  if(zoom&&f.geometry&&l.getBounds().isValid())map.fitBounds(l.getBounds(),{padding:[45,45],maxZoom:15});
@@ -87,14 +105,14 @@ function detail(f,zoom){
 function gisOpen(fs){gisData=fs.slice();setText('gisInfo',nf(fs.length)+' processo(s) · SIGMINE '+brdate(manifest.base_anm)+(fs.some(f=>!f.geometry)?' · Shapefile inclui somente poligonais válidas; GeoJSON mantém todos os registros.':''));setText('gisMsg','');$('gis').showModal()}
 function downloadFile(name,blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),20000)}
 async function gisExport(shp){$('shp').disabled=$('geo').disabled=true;setText('gisMsg','Preparando arquivo…');try{
- await new Promise(r=>setTimeout(r,25));const f=MineraFerramentas.features(gisData,manifest.base_anm),name='minerago-brasil-'+(gisData.length===1?dig(gisData[0].properties.p):current)+'-'+manifest.base_anm;
+ await new Promise(r=>setTimeout(r,25));const f=MineraFerramentas.features(gisData,manifest.base_anm),name='integrageo-'+(gisData.length===1?dig(gisData[0].properties.p):current)+'-'+manifest.base_anm;
  if(shp){if(!window.JSZip)await new Promise((resolve,reject)=>{let s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=resolve;s.onerror=reject;document.head.append(s)});const z=new JSZip();for(const [ext,v] of Object.entries(MineraFerramentas.shape(f.filter(x=>x.geometry))))z.file(name+'.'+ext,v);z.file('LEIA-ME.txt','ANM/SIGMINE; base '+manifest.base_anm+'. SIRGAS 2000 (EPSG:4674). Geometrias simplificadas. Disponibilidade associada em atributo separado; confirme dados oficiais.');downloadFile(name+'.zip',await z.generateAsync({type:'blob',compression:'DEFLATE'}))}
  else downloadFile(name+'.geojson',new Blob([JSON.stringify({type:'FeatureCollection',features:f})],{type:'application/geo+json'}));
  setText('gisMsg','Arquivo gerado.'+(shp&&f.some(x=>!x.geometry)?' '+nf(f.filter(x=>!x.geometry).length)+' registro(s) sem polígono não incluído(s).':''))
  }catch(e){setText('gisMsg','Não foi possível exportar: '+e.message)}finally{$('shp').disabled=$('geo').disabled=false}}
 $('uf').onchange=()=>openUF($('uf').value);['mun','fase','sub'].forEach(id=>$(id).onchange=filter);$('consulta').oninput=()=>{clearTimeout(filterTimer);filterTimer=setTimeout(filter,180)};
 $('limpar').onclick=()=>{['mun','fase','sub','consulta'].forEach(id=>$(id).value='');filter()};$('mais').onclick=()=>{page+=40;list()};$('exportar').onclick=()=>gisOpen(filtered);$('shp').onclick=()=>gisExport(true);$('geo').onclick=()=>gisExport(false);
-map.on('moveend',()=>{clearTimeout(mapTimer);mapTimer=setTimeout(draw,120)});
+map.on('moveend',()=>{clearTimeout(mapTimer);mapTimer=setTimeout(()=>{if(view!=='indicators')draw()},120)});
 $('pesquisaNacional').onsubmit=async e=>{e.preventDefault();const id=dig($('num').value);if(!/^\d{5,10}$/.test(id)||id.length<5){setText('feedback','Digite o número e o ano do processo.');return} $('find').disabled=true;setText('feedback','Buscando no índice nacional…');try{
  index=index||await getJSON(manifest.indice,true);const pid=id.slice(0,-4).padStart(6,'0')+'/'+id.slice(-4);const match=index.find(([p])=>dig(p)===dig(pid));if(!match){setText('feedback','Processo não identificado na base publicada.');return}
  if(!match[1].length){setText('feedback','Processo encontrado, mas sem UF verificável. Consulte a ANM.');if(match[2])detail(match[2],false);return}
@@ -116,7 +134,7 @@ function changes(a,b){return [['fase','Fase'],['tit','Titular'],['ev','Último e
 let saved=readLocal('saved',{}), compared=readLocal('compare',[]), view='explore';
 if(!saved||typeof saved!=='object'||Array.isArray(saved))saved={};
 if(!Array.isArray(compared))compared=[];
-function showView(v){view=v;document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!=='view-'+v);document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-current',String(x.dataset.view===v)));document.querySelector('.side').scrollTop=0;renderActive()}
+function showView(v){const wasDashboard=view==='indicators';view=v;document.querySelector('.layout').classList.toggle('dashboard',v==='indicators');if(wasDashboard&&v!=='indicators')requestAnimationFrame(()=>{map.invalidateSize();draw()});document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!=='view-'+v);document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-current',String(x.dataset.view===v)));document.querySelector('.side').scrollTop=0;renderActive()}
 function updateCounts(){const n=Object.keys(saved).length;setText('savedCount',n);$('savedCount').hidden=!n;setText('compareCount',compared.length);$('compareCount').hidden=!compared.length}
 function renderActive(){updateCounts();if(view==='profile')renderProfile();if(view==='saved')renderSaved();if(view==='compare')renderCompare();if(view==='about')renderAbout();if(view==='indicators'&&window.MineraExtra)window.MineraExtra.render();if(view==='environment'&&window.MineraExtra)window.MineraExtra.renderEnvironment()}
 function bars(entries){if(!entries.length)return '<p class="mut">Sem dados para esta seleção.</p>';const max=Math.max(...entries.map(x=>x[1]),1);return entries.map(([name,n])=>'<div class="barrow"><div class="barlabels"><span>'+safe(name)+'</span><b>'+nf(n)+'</b></div><div class="bartrack"><div class="barfill" style="width:'+100*n/max+'%"></div></div></div>').join('')}
