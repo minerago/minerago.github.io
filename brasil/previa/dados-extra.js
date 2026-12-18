@@ -85,20 +85,20 @@ const configs=[
  ['explora','Investimento em pesquisa mineral','PEM_Explora2025',0,'#00897b',false,'Município','ANM · Plano de Mineração 2025',{vector:true,cls:'Substância',clsLabel:'Substância',uf:'UF',r:5}],
  ['geo','Geologia','geociencias',2,'#a9874f',false,null,'SGB/CPRM via ANM',{g:'Geologia e solos'}],
  ['solos','Pedologia','https://geoportal.sgb.gov.br/server/rest/services/pronasolos/IBGE_solos_250k/MapServer',0,'#af7950',false,null,'IBGE/SGB · PronaSolos',{}],
- ['ocor','Ocorrências e recursos minerais','https://geoportal.sgb.gov.br/server/rest/services/geologia/ocorrencias/MapServer',0,'#c2185b',false,'TOPONIMIA','SGB · GeoSGB',{g:'Geociências (SGB)'}],
- ['lito','Geologia do Brasil 1:1.000.000','https://geoportal.sgb.gov.br/server/rest/services/geologia/litoestratigrafia_1000000/MapServer',0,'#b08d57',false,null,'SGB · Carta Geológica 2004',{}],
- ['provaur','Províncias auríferas','https://geoportal.sgb.gov.br/server/rest/services/Províncias_e_Distritos_Auríferos_do_Brasil/MapServer',0,'#f9a825',false,'PROV_AURIF','SGB',{}],
- ['distaur','Distritos auríferos','https://geoportal.sgb.gov.br/server/rest/services/Províncias_e_Distritos_Auríferos_do_Brasil/MapServer',1,'#ffca28',false,null,'SGB',{}],
- ['provest','Províncias estruturais','https://geoportal.sgb.gov.br/server/rest/services/Mapa_de_Províncias_Estruturais/MapServer',0,'#90a4ae',false,'PROVINCIA','SGB',{}],
- ['bacsed','Bacias sedimentares','https://geoportal.sgb.gov.br/server/rest/services/geologia/bacias_sedimentares/MapServer',0,'#bcaaa4',false,'nome_bacia','SGB',{}],
- ['aero','Aerolevantamentos geofísicos','https://geoportal.sgb.gov.br/server/rest/services/geofisica/aerogeofisica/MapServer',0,'#5c6bc0',false,'TITULO','SGB',{}],
- ['furos','Furos de sondagem','https://geoportal.sgb.gov.br/server/rest/services/geologia/furos_sondagem/MapServer',0,'#37474f',false,'PROJETO','SGB',{}],
- ['geocron','Datações geocronológicas','https://geoportal.sgb.gov.br/server/rest/services/geologia/geocronologia/MapServer',0,'#8d6e63',false,'TOPONIMIA','SGB',{}],
- ['geodiv','Geodiversidade 1:1.000.000','https://geoportal.sgb.gov.br/server/rest/services/gestaoterritorial/geodiversidade_1000000/MapServer',0,'#7cb342',false,null,'SGB',{}],
- ['hidrogeo','Domínios hidrogeológicos','https://geoportal.sgb.gov.br/server/rest/services/hidrologia/Dominios_hidrogeologicos_Brasil/MapServer',0,'#4fc3f7',false,null,'SGB',{}],
- ['hidromin','Fontes hidrominerais','https://geoportal.sgb.gov.br/server/rest/services/hidrologia/fontes_hidrominerais/MapServer',0,'#0288d1',false,'cidade','SGB',{}],
- ['geossit','Geossítios','https://geoportal.sgb.gov.br/server/rest/services/gestaoterritorial/geossit/MapServer',0,'#43a047',false,'nome','SGB · Geossit',{}],
- ['risco','Setores de risco geológico','https://geoportal.sgb.gov.br/server/rest/services/gestaoterritorial/risco/MapServer',0,'#e53935',false,'municipio','SGB',{}],
+ ['ocor','Ocorrências e recursos minerais','https://geoportal.sgb.gov.br/server/rest/services/geologia/ocorrencias/MapServer',0,'#c2185b',false,'TOPONIMIA','SGB · GeoSGB',{g:'Geociências (SGB)',noQuery:true}],
+ ['lito','Geologia do Brasil 1:1.000.000','https://geoportal.sgb.gov.br/server/rest/services/geologia/litoestratigrafia_1000000/MapServer',0,'#b08d57',false,null,'SGB · Carta Geológica 2004',{noQuery:true}],
+ ['provaur','Províncias auríferas','https://geoportal.sgb.gov.br/server/rest/services/Províncias_e_Distritos_Auríferos_do_Brasil/MapServer',0,'#f9a825',false,'PROV_AURIF','SGB',{noQuery:true}],
+ ['distaur','Distritos auríferos','https://geoportal.sgb.gov.br/server/rest/services/Províncias_e_Distritos_Auríferos_do_Brasil/MapServer',1,'#ffca28',false,null,'SGB',{noQuery:true}],
+ ['provest','Províncias estruturais','https://geoportal.sgb.gov.br/server/rest/services/Mapa_de_Províncias_Estruturais/MapServer',0,'#90a4ae',false,'PROVINCIA','SGB',{noQuery:true}],
+ ['bacsed','Bacias sedimentares','https://geoportal.sgb.gov.br/server/rest/services/geologia/bacias_sedimentares/MapServer',0,'#bcaaa4',false,'nome_bacia','SGB',{noQuery:true}],
+ ['aero','Aerolevantamentos geofísicos','https://geoportal.sgb.gov.br/server/rest/services/geofisica/aerogeofisica/MapServer',0,'#5c6bc0',false,'TITULO','SGB',{noQuery:true}],
+ ['furos','Furos de sondagem','https://geoportal.sgb.gov.br/server/rest/services/geologia/furos_sondagem/MapServer',0,'#37474f',false,'PROJETO','SGB',{noQuery:true}],
+ ['geocron','Datações geocronológicas','https://geoportal.sgb.gov.br/server/rest/services/geologia/geocronologia/MapServer',0,'#8d6e63',false,'TOPONIMIA','SGB',{noQuery:true}],
+ ['geodiv','Geodiversidade 1:1.000.000','https://geoportal.sgb.gov.br/server/rest/services/gestaoterritorial/geodiversidade_1000000/MapServer',0,'#7cb342',false,null,'SGB',{noQuery:true}],
+ ['hidrogeo','Domínios hidrogeológicos','https://geoportal.sgb.gov.br/server/rest/services/hidrologia/Dominios_hidrogeologicos_Brasil/MapServer',0,'#4fc3f7',false,null,'SGB',{noQuery:true}],
+ ['hidromin','Fontes hidrominerais','https://geoportal.sgb.gov.br/server/rest/services/hidrologia/fontes_hidrominerais/MapServer',0,'#0288d1',false,'cidade','SGB',{noQuery:true}],
+ ['geossit','Geossítios','https://geoportal.sgb.gov.br/server/rest/services/gestaoterritorial/geossit/MapServer',0,'#43a047',false,'nome','SGB · Geossit',{noQuery:true}],
+ ['risco','Setores de risco geológico','https://geoportal.sgb.gov.br/server/rest/services/gestaoterritorial/risco/MapServer',0,'#e53935',false,'municipio','SGB',{noQuery:true}],
  ['uc','Unidades de conservação','protecao_conservacao_natureza',0,'#33864a',true,'NMUnidadeConservacao','ICMBio/MMA via ANM',{g:'Áreas protegidas e restrições'}],
  ['ti','Terras indígenas','sociedade_cultura',2,'#7951a0',true,'NMTerraIndigena','FUNAI via ANM',{}],
  ['quil','Territórios quilombolas','sociedade_cultura',3,'#a65d93',true,'NMTerritorioQuilombola','INCRA via ANM',{}],
@@ -235,7 +235,7 @@ function scopedLegend(c,uf,entries,meta){
  const p=(async()=>{
   const r=meta?.drawingInfo?.renderer,codeFields=r?.type==='uniqueValue'?[r.field1,r.field2,r.field3].filter(Boolean):[];
   const names=geologyFields(meta,codeFields);
-  if(!uf||!codeFields.length)return {entries,codeFields,names,attributes:new Map()};
+  if(!uf||!codeFields.length||c[8]?.noQuery)return {entries,codeFields,names,attributes:new Map()};
   const geometry=stateGeometry(uf);
   if(codeFields.some(n=>!/^[A-Za-z_][A-Za-z0-9_]*$/.test(n)))throw Error('Campos de classificação indisponíveis');
   const code=a=>codeFields.map(n=>String(a[n])).join(r.fieldDelimiter||', ');
@@ -340,7 +340,7 @@ function makeThemeLegend(c){
  const load=async()=>{msg.textContent='Consultando '+(uf?'classes em '+scope:'legenda oficial')+'…';try{
   const {entries,meta}=await legendData(c);if(!s.sec.isConnected)return;
   zoomBtn.onclick=()=>{if(meta?.minScale)map.setZoom(Math.max(map.getZoom()+1,minZoomFor(meta.minScale)))};syncScaleHints();
-  const r=meta?.drawingInfo?.renderer,hasClasses=r?.type==='uniqueValue'&&entries.length>1,hasUnits=!!c[6];
+  const r=meta?.drawingInfo?.renderer,hasClasses=r?.type==='uniqueValue'&&entries.length>1,hasUnits=!!c[6]&&!c[8]?.noQuery;
   const rgba=x=>Array.isArray(x)?'rgba('+x.slice(0,3).join(',')+','+((x[3]??255)/255).toFixed(2)+')':null,sym=r?.type==='simple'?r.symbol:null;
   const unitFill=rgba(sym?.color)||c[4]+'40',unitLine=rgba(sym?.outline?.color)||rgba(sym?.color)||c[4];
   if(sym){const sw=s.head.querySelector('.swatch');if(sw)sw.style.background=rgba(sym.color&&sym.color[3]?[...sym.color.slice(0,3),255]:sym.outline?.color)||c[4]}
@@ -386,7 +386,7 @@ function makeThemeLegend(c){
    let scoped;try{scoped=await scopedLegend(c,uf,entries,meta)}catch{if(!s.sec.isConnected||mode!=='classes')return;msg.textContent=uf?'Não foi possível verificar as classes em '+scope+'.':'Legenda oficial indisponível neste momento.';const b=document.createElement('button');b.className='button legend-reset';b.textContent='Tentar novamente';b.onclick=()=>show('classes');content.append(b);return}
    if(!s.sec.isConnected||mode!=='classes')return;
    const names=scoped.names,primary=nameField(names),lith=lithField(names);
-   const baseMsg=nf(scoped.entries.length)+(scoped.entries.length===1?' classe':' classes')+' em '+scope+' · clique para filtrar';
+   const baseMsg=nf(scoped.entries.length)+(scoped.entries.length===1?' classe':' classes')+(c[8]?.noQuery?' · legenda nacional':' em '+scope)+' · clique para filtrar';
    msg.textContent=baseMsg;if(!hasUnits)s.setSubtitle(scope+' · '+nf(scoped.entries.length)+' classes');
    const tools=document.createElement('div');tools.className='legend-tools';const q=document.createElement('input');q.type='search';q.className='input legend-search';q.placeholder=key==='geo'?'Buscar unidade, sigla ou rocha':'Buscar classe';q.setAttribute('aria-label','Buscar classe em '+c[1]);tools.append(q);
    const allBtn=document.createElement('button');allBtn.className='button legend-reset';allBtn.textContent='Mostrar todas';tools.append(allBtn);if(scoped.entries.length>6)content.append(tools);
