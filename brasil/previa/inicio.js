@@ -77,5 +77,6 @@ function step(i){
  ov.querySelector('[data-t=next]').focus();
 }
 function endTour(){ov?.remove();ov=null;ti=-1;last?.focus?.()}
+if(!$('view-home').hidden&&manifest)setTimeout(render,0);
 window.IntegraHome={render,startTour,autoTour(){try{if(!localStorage.getItem('integrageo:tour')&&!matchMedia('(max-width:760px)').matches)setTimeout(startTour,1200)}catch{}}};
 })();

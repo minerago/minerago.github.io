@@ -322,7 +322,7 @@ $('pesquisaNacional').onsubmit=async e=>{e.preventDefault();const searchSeq=seq,
  }catch(e){if(searchSeq===seq)setText('feedback','Não foi possível consultar o índice nacional.')}finally{$('find').disabled=false}};
 let initTries=0,initTimer=null;
 async function init(){
- try{manifest=await getManifest();if(manifest.schema!==1||Object.keys(manifest.ufs).length!==27)throw Error('Manifesto nacional incompleto');
+ try{manifest=await getManifest();if(manifest.schema!==1||Object.keys(manifest.ufs).length!==27)throw Error('Manifesto nacional incompleto');if(!$('view-home').hidden)window.IntegraHome?.render();
  states=await getJSON(manifest.mapa);document.querySelector('.topline').classList.add('ok');setText('baseStatus','Base SIGMINE de '+brdate(manifest.base_anm)+' · atualizada em '+new Date(manifest.execucao).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'})+(dataBase!==ONLINE_DATA?' · cópia local':''));setText('total',nf(manifest.total));fillStateOptions();$('uf').disabled=$('find').disabled=false;
  if(manifest.novidades){getJSON(manifest.novidades,true).then(d=>{newsData=d;const n=d.dias[0]?.total;if(n){setText('newsCount',n>999?Math.round(n/1000)+' mil':nf(n));$('newsCount').hidden=false}}).catch(()=>{})}
  const q=new URLSearchParams(location.search);const uf=q.get('uf')||'';pendingParams=q;if(!uf&&!q.get('processo')&&!q.get('view'))showView('home');else if(q.get('view'))showView(q.get('view'));await openUF(manifest.ufs[uf]?uf:'',q.get('processo'))
