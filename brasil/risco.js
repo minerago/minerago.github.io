@@ -49,7 +49,7 @@ const FONTES={sigmine:['ANM · SIGMINE','https://dados.gov.br/dados/conjuntos-da
 async function avaliar(f,o={}){
  const p=f.properties,n=p.p,base=o.base||new Date().toISOString().slice(0,10),anoBase=+base.slice(0,4),uf=o.uf||(p.uf||[])[0];
  const itens=[],bons=[],faltou=[];
- const add=(cat,pts,txt,fonte,link)=>itens.push({cat,pts,txt,fonte,link});
+ const add=(cat,pts,txt,fonte,imp)=>itens.push({cat,pts,txt,fonte,imp:!!imp});
  const [sob,lic,cf,nov,barr]=await Promise.all([
   get('ambiental/sobreposicoes.json.gz').catch(()=>{faltou.push('checagem de áreas protegidas');return null}),
   get('ambiental/licencas.json.gz').catch(()=>{faltou.push('licenças e embargos');return null}),
@@ -59,7 +59,7 @@ async function avaliar(f,o={}){
  const fase=String(p.fase||'').toUpperCase(),ev=String(p.ev||'').toUpperCase(),lavra=LAVRA.test(fase);
  /* ---- Titularidade ---- */
  const m=ev.match(/(\d{2})\/(\d{2})\/(\d{4})/),dEv=m?m[3]+'-'+m[2]+'-'+m[1]:null,anosEv=dEv?(new Date(base)-new Date(dEv))/31557600000:null;
- if(/CADUCIDADE|NULIDADE|INDEFER|CANCELAD|EXTIN/.test(ev))add('tit',15,'O último evento registrado na ANM indica caducidade, nulidade, indeferimento ou extinção: o direito pode estar sendo perdido.','sigmine');
+ if(/CADUCIDADE|NULIDADE|INDEFER|CANCELAD|EXTIN/.test(ev))add('tit',15,'O último evento registrado na ANM indica caducidade, nulidade, indeferimento ou extinção: o direito pode estar sendo perdido.','sigmine',true);
  if(/RENÚNCIA|RENUNCIA|DESIST/.test(ev))add('tit',8,'O último evento registrado é de renúncia ou desistência.','sigmine');
  if(/EXIG[EÊ]NCIA/.test(ev))add('tit',8,'Há exigência publicada como último evento. Confira no Cadastro Mineiro se o prazo para cumprir já passou.','scm');
  if(/DISPONIBILIDADE/.test(fase))add('tit',10,'A área está em disponibilidade: o direito anterior caiu e a área pode ser oferecida a terceiros.','sigmine');
@@ -72,8 +72,8 @@ async function avaliar(f,o={}){
  /* ---- Território ---- */
  const sobre=sob?.proc?.[n]||[];
  sobre.forEach(([i,pc])=>{const a=sob.areas[i];if(!a)return;const [t,nome,cat]=a,txtP=' ('+dec(pc)+'% da área do processo)';
-  if(t==='ti')add('ter',25,'Toca a terra indígena '+nome+(cat?' · '+cat:'')+txtP+'. Mineração em terra indígena não é permitida sem lei específica.','funai');
-  else if(t==='uc'&&/integral/i.test(cat))add('ter',25,'Toca a unidade de conservação de proteção integral '+nome+txtP+'. A mineração é vedada nessas unidades.','icmbio');
+  if(t==='ti')add('ter',25,'Toca a terra indígena '+nome+(cat?' · '+cat:'')+txtP+'. Mineração em terra indígena não é permitida sem lei específica.','funai',true);
+  else if(t==='uc'&&/integral/i.test(cat))add('ter',25,'Toca a unidade de conservação de proteção integral '+nome+txtP+'. A mineração é vedada nessas unidades.','icmbio',true);
   else if(t==='uc')add('ter',pc>=50?10:6,'Toca a unidade de conservação de uso sustentável '+nome+txtP+'. Depende do plano de manejo e de anuência do órgão gestor.','icmbio');
   else if(t==='quil')add('ter',12,'Toca o território quilombola '+nome+txtP+'. Exige consulta prévia às comunidades.','incra');
   else if(t==='assent')add('ter',5,'Toca o assentamento '+nome+txtP+'.','incra')});
@@ -121,20 +121,22 @@ async function avaliar(f,o={}){
  faltou.push('multas, débitos e exigências detalhadas no Cadastro Mineiro e no Diário Oficial','processos judiciais e situação cadastral do CNPJ');
  /* ---- Nota ---- */
  const cats=CATS.map(([id,nome,max,perg])=>{const its=itens.filter(i=>i.cat===id).sort((a,b)=>b.pts-a.pts);const bruto=its.reduce((s,i)=>s+i.pts,0);return {id,nome,max,perg,pts:Math.min(max,bruto),bruto,itens:its}});
- const nota=cats.reduce((s,c)=>s+c.pts,0),cl=classe(nota);
- return {processo:n,nota,classe:cl[1],cor:cl[2],cats,bons,faltou:[...new Set(faltou)],base,versao:VERSAO,resumo:resumo(p,nota,cl[1],cats,bons)};
+ const soma=cats.reduce((s,c)=>s+c.pts,0),imp=itens.filter(i=>i.imp),nota=imp.length?Math.max(soma,70):soma,cl=classe(nota);
+ return {processo:n,nota,soma,impeditivos:imp.map(i=>i.txt),classe:cl[1],cor:cl[2],cats,bons,faltou:[...new Set(faltou)],base,versao:VERSAO,resumo:resumo(p,nota,cl[1],cats,bons,imp.length)};
 }
-function resumo(p,nota,cl,cats,bons){
+const frase=t=>t.split(/\.\s/)[0].replace(/\.$/,'').replace(/^./,c=>c.toLowerCase());
+function resumo(p,nota,cl,cats,bons,imp){
  const top=cats.flatMap(c=>c.itens.map(i=>({...i,c:c.nome}))).sort((a,b)=>b.pts-a.pts).slice(0,3);
  const fase=String(p.fase||'').toLowerCase();
  let t='Processo '+p.p+', '+fase+' de '+String(p.subs||'').toLowerCase()+' em nome de '+p.tit+'. Nota de risco '+nota+' de 100 ('+cl.toLowerCase()+').';
- t+=top.length?' Os pontos que mais pesam: '+top.map(i=>i.txt.replace(/\.$/,'').replace(/^./,c=>c.toLowerCase())).join('; ')+'.':' Nenhum dos critérios verificados acendeu alerta.';
- if(bons.length)t+=' A favor: '+bons.slice(0,2).map(b=>b.replace(/\.$/,'').replace(/^./,c=>c.toLowerCase())).join('; ')+'.';
+ if(imp)t+=' Há fator impeditivo, por isso a nota parte de 70.';
+ t+=top.length?' Os pontos que mais pesam: '+top.map(i=>frase(i.txt)).join('; ')+'.':' Nenhum dos critérios verificados acendeu alerta.';
+ if(bons.length)t+=' A favor: '+bons.slice(0,2).map(frase).join('; ')+'.';
  return t}
 function html(r){
  const barra=c=>'<div class="rkcat"><div class="rkcath"><b>'+E(c.nome)+'</b><span>'+c.pts+' de '+c.max+'</span></div><div class="rkbar"><i style="width:'+(c.pts/c.max*100)+'%;background:'+(c.pts/c.max>=.6?'#b3261e':c.pts/c.max>=.3?'#d9731a':c.pts?'#c9a227':'#2e8b57')+'"></i></div><p class="mut small">'+E(c.perg)+'</p>'+
-  (c.itens.length?'<ul class="rkitens">'+c.itens.map(i=>'<li><span class="rkpts">+'+i.pts+'</span><span>'+E(i.txt)+' <a href="'+E(FONTES[i.fonte]?.[1]||'#')+'" target="_blank" rel="noopener" class="rkfonte">'+E(FONTES[i.fonte]?.[0]||i.fonte)+' ↗</a></span></li>').join('')+'</ul>'+(c.bruto>c.max?'<p class="mut small">Soma limitada ao máximo da categoria ('+c.max+').</p>':''):'<p class="rkok">Nenhum alerta nesta categoria.</p>')+'</div>';
- return '<div class="rkhead"><div class="rknota" style="--c:'+r.cor+'"><b>'+r.nota+'</b><small>de 100</small></div><div><span class="rkclasse" style="background:'+r.cor+'">Risco '+E(r.classe.toLowerCase())+'</span><p class="rkresumo">'+E(r.resumo)+'</p><p class="mut small">Escala: 0–19 baixo · 20–39 moderado · 40–59 elevado · 60–100 alto. Regras versão '+E(r.versao)+', avaliadas em '+brd(r.base)+'.</p></div></div>'+
+  (c.itens.length?'<ul class="rkitens">'+c.itens.map(i=>'<li><span class="rkpts">+'+i.pts+(i.imp?'<em class="rkimptag">impede</em>':'')+'</span><span>'+E(i.txt)+' <a href="'+E(FONTES[i.fonte]?.[1]||'#')+'" target="_blank" rel="noopener" class="rkfonte">'+E(FONTES[i.fonte]?.[0]||i.fonte)+' ↗</a></span></li>').join('')+'</ul>'+(c.bruto>c.max?'<p class="mut small">Soma limitada ao máximo da categoria ('+c.max+').</p>':''):'<p class="rkok">Nenhum alerta nesta categoria.</p>')+'</div>';
+ return '<div class="rkhead"><div class="rknota" style="--c:'+r.cor+'"><b>'+r.nota+'</b><small>de 100</small></div><div><span class="rkclasse" style="background:'+r.cor+'">Risco '+E(r.classe.toLowerCase())+'</span><p class="rkresumo">'+E(r.resumo)+'</p>'+(r.impeditivos.length?'<p class="rkimp"><b>Fator impeditivo:</b> '+E(r.impeditivos.map(t=>t.split(/\.\s/)[0]).join('; '))+'. Quando há impedimento legal, a nota é no mínimo 70 (soma dos critérios: '+r.soma+').</p>':'')+'<p class="mut small">Escala: 0–19 baixo · 20–39 moderado · 40–59 elevado · 60–100 alto. Regras versão '+E(r.versao)+', avaliadas em '+brd(r.base)+'.</p></div></div>'+
   '<div class="rkgrid">'+r.cats.map(barra).join('')+'</div>'+
   (r.bons.length?'<div class="rkbons"><h3>Pontos a favor</h3><ul>'+r.bons.map(b=>'<li>'+E(b)+'</li>').join('')+'</ul></div>':'')+
   '<div class="rkfalta"><h3>O que esta nota ainda não cobre</h3><ul>'+r.faltou.map(b=>'<li>'+E(b)+'</li>').join('')+'</ul><p class="mut small">A nota é uma triagem automática feita com dados públicos, para orientar a análise. Não substitui parecer jurídico, laudo geológico, certidões nem consulta aos órgãos. O resumo acima é montado por regras a partir dos itens listados; não há texto inventado.</p></div>'}
