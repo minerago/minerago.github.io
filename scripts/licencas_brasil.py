@@ -73,6 +73,15 @@ def wfs(base, layer, filtro=None, props=None, page=5000, sort=None):
         off += page
 
 
+DOC = re.compile(r"\s*[-–,(]?\s*\b(CPF|CNPJ)\b\s*(N[ºo°.]*)?\s*:?\s*[\d.\-/*xX]+\)?|\b\d{3}\.\d{3}\.\d{3}-\d{2}\b|\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b", re.I)
+
+
+def limpo(t):
+    """Tira CPF/CNPJ que às vezes vêm colados no nome ou na descrição e corrige caracteres do Windows-1252."""
+    t = str(t or "").replace("\x92", "’").replace("\x93", "“").replace("\x94", "”").replace("\x96", "–")
+    return re.sub(r"\s{2,}", " ", DOC.sub("", t)).strip(" -–,")
+
+
 def iso(d):
     d = (d or "").strip()
     m = re.match(r"(\d{2})/(\d{2})/(\d{4})", d)
@@ -111,8 +120,8 @@ def lic_mg():
         if lon and lat:
             pt = Point(float(lon), float(lat))
             anm = [procs[i][0] for i in tree.query(pt, predicate="intersects")][:6]
-        out.append({"uf": "MG", "n": a.get("n_processo") or a.get("n_solicit") or "", "emp": (a.get("nome_pf_pj") or "").strip(),
-                    "at": f'{a.get("cod_atvpri") or ""} {a.get("des_atvpri") or ""}'.strip(), "tipo": a.get("modl_licen") or "",
+        out.append({"uf": "MG", "n": a.get("n_processo") or a.get("n_solicit") or "", "emp": limpo(a.get("nome_pf_pj")),
+                    "at": limpo(f'{a.get("cod_atvpri") or ""} {a.get("des_atvpri") or ""}'), "tipo": a.get("modl_licen") or "",
                     "fase": a.get("fase_licen") or "", "classe": a.get("classe"), "mun": a.get("mun_solic") or "",
                     "em": iso(a.get("data_emiss")), "val": iso(a.get("data_val")), "st": a.get("status_pro") or "",
                     "link": a.get("link") or "", "lat": lat, "lon": lon, "anm": anm})
@@ -125,7 +134,7 @@ def lic_go():
     at = d.get("at", {})
     out = []
     for x in d["itens"]:
-        out.append({"uf": "GO", "n": x.get("n") or "", "emp": x.get("tit") or x.get("emp") or "", "at": "; ".join(f"{c} {at.get(c, '')}".strip() for c in x.get("at", [])),
+        out.append({"uf": "GO", "n": x.get("n") or "", "emp": limpo(x.get("tit") or x.get("emp")), "at": "; ".join(f"{c} {at.get(c, '')}".strip() for c in x.get("at", [])),
                     "tipo": x.get("tipo") or "", "fase": "", "classe": None, "mun": (x.get("mun") or "").title(), "em": x.get("em") or "", "val": x.get("val") or "",
                     "st": (x.get("st") or "").replace("_", " ").capitalize(), "link": "https://dadosabertos.go.gov.br/dataset/licencas-ambientais-ipe",
                     "lat": None, "lon": None, "anm": x.get("anm") or []})
@@ -173,7 +182,7 @@ def embargos():
         c = g.centroid if g is not None else None
         regs.append({"tad": a.get("num_tad") or "", "uf": (a.get("uf") or "").upper(), "mun": (a.get("municipio") or "").strip(), "d": (a.get("dat_embarg") or "")[:10],
                      "ha": round(float(a.get("qtd_area_e") or 0), 2), "tipo": a.get("tipo_area") or "", "inf": a.get("des_infrac") or "",
-                     "desc": re.sub(r"\s+", " ", a.get("des_tad") or "")[:260], "lat": round(c.y, 5) if c else None, "lon": round(c.x, 5) if c else None, "anm": anm})
+                     "desc": limpo(a.get("des_tad"))[:260], "lat": round(c.y, 5) if c else None, "lon": round(c.x, 5) if c else None, "anm": anm})
     log("embargos de mineração com geometria:", len(regs), "sobre processo ANM:", sum(1 for r in regs if r["anm"]))
     out = {}
     for u, s in stats.items():
