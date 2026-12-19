@@ -1,3 +1,4 @@
+import sys
 import gzip, json, sys, tempfile, unittest
 from pathlib import Path
 from shapely.geometry import box
@@ -59,5 +60,23 @@ class BrasilTest(unittest.TestCase):
         self.assertEqual(tipos,{('fase','1'),('evento','2'),('titular','3'),('saiu','4'),('novo','5')})
         self.assertEqual([i for i in itens if i['t']=='fase'][0]['fa'],'REQUERIMENTO DE PESQUISA')
         self.assertEqual(sum(1 for i in itens if i['p']=='5'),1)
+
+
+
+class TestEmpresasRSS(unittest.TestCase):
+    def test_chave_empresa(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+        import empresas_brasil as e
+        self.assertEqual(e.chave("Vale S.A."), e.chave("VALE S/A"))
+        self.assertEqual(e.chave("Mineração Ltda."), "MINERACAO LTDA")
+        self.assertTrue(0 <= e.fatia("VALE S A") < e.FATIAS)
+
+    def test_rss_item(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+        import rss_brasil as r
+        x = r.item({"t": "novo", "p": "1/2026", "uf": ["GO"], "f": "A", "s": "OURO", "ti": "A & B", "m": [], "e": ""}, {"data": "2026-12-17"})
+        self.assertIn("&amp;", x)
+        self.assertEqual(r.slug("Água mineral"), "agua-mineral")
+
 
 if __name__=='__main__':unittest.main()

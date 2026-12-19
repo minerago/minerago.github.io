@@ -39,12 +39,14 @@ jobs:
         run: |
           python scripts/atualizar_brasil.py
           python scripts/commodities_brasil.py
+          python scripts/empresas_brasil.py
+          python scripts/rss_brasil.py
       - name: Conferir orçamento da publicação e salvar
         run: |
           python -c "from pathlib import Path; n=sum(p.stat().st_size for p in Path('brasil/dados').glob('*') if p.is_file()); assert n<750*1024**2; print('Dados nacionais:',n)"
           git config user.name "minera-go-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add brasil/dados/
+          git add brasil/dados/ brasil/rss/
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Base SIGMINE Brasil $(date +%F)"
           git pull --rebase origin "${GITHUB_REF_NAME}"
