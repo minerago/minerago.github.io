@@ -99,14 +99,17 @@ function bindComuns(nome,fs,mapa){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+body],{type:'text/csv;charset=utf-8'}));a.download='perfil-'+norm(nome).toLowerCase().replace(/[^a-z0-9]+/g,'-')+(escopo?'-'+escopo:'')+'.csv';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
 }
 
+async function cfemSub(c,nome){
+ if(!escopo)return c.cfem;let serie=Object.keys(c.cfem_uf||{}).sort().map(a=>[a,c.cfem_uf[a]?.[escopo]||0]);
+ try{const cf=await G('indicadores/cfem-'+escopo+'.json.gz');const alvo=new Set(c.subs.map(s=>norm(s[0])).concat([norm(nome)]));const m=new Map();(cf.sub||[]).forEach(x=>{const s=norm(x[1]);if(alvo.has(s)||[...alvo].some(a=>a.length>3&&(s.startsWith(a+' ')||s.endsWith(' '+a))))m.set(x[0],(m.get(x[0])||0)+x[2])});if(m.size)serie=[...m].sort((a,b)=>a[0].localeCompare(b[0]))}catch{}
+ return serie}
+const graficoCfem=(serie,ano)=>serie.some(x=>x[1]>0)?B.columnChart(serie,{fmt:brlFull,fmtAxis:brl,highlight:ano}):'<p class="mut">Sem arrecadação de CFEM registrada.</p>';
 async function perfilSub(nome){
  const d=await G('dados/commodities.json',{raw:false}),c=d.commodities[nome];if(!c)throw Error('commodity não encontrada');
  const subs=new Set(c.subs.map(s=>s[0]));const ano=anoRef();
  const [fs,sob,P]=await Promise.all([escopo?feats(escopo).then(l=>l.filter(f=>subs.has(f.properties.subs))):Promise.resolve(null),window.IntegraAmbiente?.sob?.().catch(()=>null),G('economia/precos.json').catch(()=>null)]);
  const r=fs?resumo(fs):{n:c.total,area:c.area,tit:c.titulos,titulares:null};
- let serie=c.cfem;
- if(escopo){serie=Object.keys(c.cfem_uf||{}).sort().map(a=>[a,c.cfem_uf[a]?.[escopo]||0]);
-  try{const cf=await G('indicadores/cfem-'+escopo+'.json.gz');const alvo=new Set(c.subs.map(s=>norm(s[0])).concat([norm(nome)]));const m=new Map();(cf.sub||[]).forEach(x=>{const s=norm(x[1]);if(alvo.has(s)||[...alvo].some(a=>a.length>3&&(s.startsWith(a+' ')||s.endsWith(' '+a))))m.set(x[0],(m.get(x[0])||0)+x[2])});if(m.size)serie=[...m].sort((a,b)=>a[0].localeCompare(b[0]))}catch{}}
+ const serie=await cfemSub(c,nome);
  const cfAno=(serie.find(x=>x[0]===ano)||[ano,0])[1],cfPrev=(serie.find(x=>+x[0]===+ano-1)||[0,0])[1];
  const fases=fs?conta(fs,p=>p.fase,20):Object.entries(c.fases).sort((a,b)=>b[1]-a[1]);
  const muns=fs?conta(fs,p=>(p.mun||[]).filter(m=>m.endsWith('('+escopo+')')),12):c.municipios.slice(0,12);
@@ -180,7 +183,7 @@ async function metricas(t,k){
  if(t==='sub'){
   const d=await G('dados/commodities.json',{raw:false}),c=d.commodities[k];if(!c)throw Error(k+' não encontrada');const subs=new Set(c.subs.map(s=>s[0]));
   const fs=escopo?(await feats(escopo)).filter(f=>subs.has(f.properties.subs)):null;const r=fs?resumo(fs):{n:c.total,area:c.area,tit:c.titulos,titulares:Object.keys(c.titulares||{}).length||null};
-  let serie=escopo?Object.keys(c.cfem_uf||{}).sort().map(a=>[a,c.cfem_uf[a]?.[escopo]||0]):c.cfem;
+  const serie=await cfemSub(c,k);
   const fases=fs?conta(fs,p=>p.fase,20):Object.entries(c.fases).sort((a,b)=>b[1]-a[1]);
   const top=fs?conta(fs,p=>(p.mun||[]).filter(m=>m.endsWith('('+escopo+')')),3):c.municipios.slice(0,3);
   return {nome:k,tipo:'Commodity',fs,r,serie,fases,top,topLbl:'Municípios com mais processos',ano}}
@@ -201,7 +204,7 @@ async function comparar(chave){
  cont().innerHTML=seletor()+'<div id="pfDoc"><button class="button" id="pfVolta">← Perfis</button><span class="eyebrow">Comparação lado a lado</span><h2 class="pftit">'+E(A.nome)+' × '+E(Bm.nome)+(A.tipo==='Commodity'?(escopo?' em '+E(ufNome(escopo)):' no Brasil'):'')+'</h2>'+
   '<div class="tablewrap"><table class="reltab pfcmptab"><tr><th></th><th>'+E(A.nome)+'</th><th>'+E(Bm.nome)+'</th></tr>'+linhas.map(([t,f])=>'<tr><th>'+E(t)+'</th><td>'+X.map(f).join('</td><td>')+'</td></tr>').join('')+'</table></div>'+
   '<div class="row pfacts"><button class="button" id="pfLink">Copiar link da comparação</button><button class="button" id="pfPrint">Imprimir / salvar PDF</button></div>'+
-  '<div class="commgrid2">'+X.map(m=>B.card('CFEM por ano · '+m.nome,B.columnChart(m.serie.filter(x=>+x[0]>=2010),{fmt:brlFull,fmtAxis:brl,highlight:ano}),{note:'Valores nominais (ANM).'})).join('')+
+  '<div class="commgrid2">'+X.map(m=>B.card('CFEM por ano · '+m.nome,graficoCfem(m.serie.filter(x=>+x[0]>=2010),ano),{note:'Valores nominais (ANM).'})).join('')+
   X.map(m=>'<section class="indicator-chart"><h3 class="sectiontitle">Fases · '+E(m.nome)+'</h3>'+(window.IntegraCommodities?.phaseDonut?IntegraCommodities.phaseDonut(m.fases,m.fases.reduce((a,x)=>a+x[1],0)):'')+'</section>').join('')+
   '</div><p class="mut small">Fontes: ANM (SIGMINE de '+brdate(manifest.base_anm)+', CFEM) e camadas oficiais.</p></div>';
  bindSel();$('pfVolta').onclick=voltar;
