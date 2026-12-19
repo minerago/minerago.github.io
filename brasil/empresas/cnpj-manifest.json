@@ -1,0 +1,8 @@
+{
+ "mes_receita": "2026-12",
+ "gerado": "2026-12-19T21:28:41+00:00",
+ "titulares_ligados": 22748,
+ "ambiguos_descartados": 484,
+ "fonte": "Receita Federal · Dados abertos do CNPJ",
+ "regra": "só empresas; nada de CPF, endereço de pessoa ou nome de sócio pessoa física"
+}
