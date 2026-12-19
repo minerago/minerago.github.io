@@ -7,9 +7,16 @@ const UF_GEO={AC:29,AL:30,AP:0,AM:1,CE:2,ES:3,GO:4,MA:5,MT:6,MS:7,MG:8,PA:9,PR:1
 const SKIP=/^(objectid|fid|shape|shape_|shape\.|globalid|record_hash|id_|st_|gid$|ogc_fid|grupo$|created|last_edited)/i;
 const km=(a,b)=>{const R=6371,r=Math.PI/180,dl=(b[1]-a[1])*r,dg=(b[0]-a[0])*r,x=Math.sin(dl/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const fkm=d=>d<1?Math.round(d*1000)+' m':d.toLocaleString('pt-BR',{maximumFractionDigits:1})+' km';
+let jsN=0;
+function jsonp(url,params,timeout){return new Promise((ok,fail)=>{const cb='__igq'+(++jsN)+Date.now().toString(36),sc=document.createElement('script');let t;
+ const end=()=>{clearTimeout(t);try{delete window[cb]}catch{window[cb]=undefined}sc.remove()};
+ window[cb]=j=>{end();ok(j)};const u=new URL(url);for(const [k,v] of Object.entries({...params,callback:cb}))u.searchParams.set(k,v);
+ sc.src=u.href;sc.onerror=()=>{end();fail(Error('serviço indisponível'))};t=setTimeout(()=>{end();fail(Error('tempo esgotado'))},timeout);document.head.append(sc)})}
 async function q(url,params,timeout=22000){
- const body=new URLSearchParams({f:'json',where:'1=1',outFields:'*',returnGeometry:'false',...params});
- const r=await B.fetchRetry(url+'/query',{method:'POST',body,signal:AbortSignal.timeout(timeout)},1);const j=await r.json();if(j.error)throw Error(j.error.message||'consulta recusada');return j}
+ const all={f:'json',where:'1=1',outFields:'*',returnGeometry:'false',...params};let j;
+ if(url.startsWith(SGB)){try{j=await jsonp(url+'/query',all,timeout)}catch(e){j=await jsonp(url+'/query',all,timeout)}}
+ else{const r=await B.fetchRetry(url+'/query',{method:'POST',body:new URLSearchParams(all),signal:AbortSignal.timeout(timeout)},1);j=await r.json()}
+ if(j?.error)throw Error(j.error.message||'consulta recusada');return j}
 const pt=(lng,lat,dist)=>({geometry:lng.toFixed(6)+','+lat.toFixed(6),geometryType:'esriGeometryPoint',inSR:'4326',spatialRel:'esriSpatialRelIntersects',...(dist?{distance:String(dist),units:'esriSRUnit_Meter'}:{})});
 function attrs(a,prefer){
  const keys=Object.keys(a||{}),pick=prefer?prefer.filter(k=>keys.includes(k)):[];
