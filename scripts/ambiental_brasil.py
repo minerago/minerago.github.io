@@ -275,13 +275,21 @@ def deter(procs, areas):
         biomas[bioma] = n
         log(f"DETER {bioma}: {n} alertas desde {ini}")
         # geometrias só da classe mineração
-        for f in wfs_paginas(tipo, f"view_date>='{ini}' AND classname LIKE '%MINERA%'", ["classname", "view_date", "areamunkm", "uf", "municipality"], geom=True, page=20000):
-            if not f.get("geometry"):
-                continue
-            g = valid(shape(f["geometry"]))
-            if g is not None:
-                p = f["properties"]
-                minas.append({"d": p.get("view_date") or "", "km": float(p.get("areamunkm") or 0), "uf": (p.get("uf") or "").upper(), "g": g})
+        classes_min = [c for c in stats["BR"]["classes"] if "MINER" in c.upper()]
+        if not classes_min:
+            log(f"DETER {bioma}: sem classe de mineração")
+            continue
+        filtro = " OR ".join(f"classname='{c}'" for c in classes_min)
+        try:
+            for f in wfs_paginas(tipo, f"view_date>='{ini}' AND ({filtro})", ["classname", "view_date", "areamunkm", "uf", "municipality"], geom=True, page=20000):
+                if not f.get("geometry"):
+                    continue
+                g = valid(shape(f["geometry"]))
+                if g is not None:
+                    p = f["properties"]
+                    minas.append({"d": p.get("view_date") or "", "km": float(p.get("areamunkm") or 0), "uf": (p.get("uf") or "").upper(), "g": g})
+        except Exception as e:
+            log(f"DETER {bioma}: geometrias de mineração indisponíveis:", repr(e)[:200])
     log("alertas DETER de mineração com geometria:", len(minas))
     # mineração dentro e fora de processos e de áreas protegidas
     tp = STRtree([pr["g"] for pr in procs])
