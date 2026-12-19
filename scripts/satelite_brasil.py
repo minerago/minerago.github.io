@@ -4,7 +4,7 @@ IntegraGeo Brasil - índices de satélite por processo (protótipo da etapa 2).
 
 Compara duas estações secas (julho a setembro) de imagens Sentinel-2 L2A, gratuitas, lidas do
 Microsoft Planetary Computer, para todos os processos de um estado:
-  - solo exposto (classe "não vegetado" da cena + NDVI baixo) dentro da poligonal;
+  - solo exposto (classe "não vegetado" do Sen2Cor, SCL 5, com NDVI < 0,15) dentro da poligonal;
   - o mesmo num anel de 500 m em volta da poligonal (atividade fora do limite);
   - NDVI médio dentro da poligonal (perda de vegetação).
 Resolução de trabalho: 40 m (visões reduzidas dos arquivos COG), suficiente para triagem.
