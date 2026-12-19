@@ -108,7 +108,7 @@ function queimadas(el,u){
 }
 const COBERTURA={MG:'Semad-MG (SLA, licenças de atividades minerárias)',GO:'Semad-GO (licenças de mineração)'};
 const vig=x=>x.val&&x.val>=new Date().toISOString().slice(0,10);
-const semDoc=t=>String(t||'').replace(/\s*[-–,(]?\s*\b(CPF|CNPJ)\b\s*(N[ºo°.]*)?\s*:?\s*[\d.\-\/*xX]+\)?|\b\d{3}\.\d{3}\.\d{3}-\d{2}\b|\b\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}\b/gi,'').replace(/\x92/g,'’').trim();
+const semDoc=t=>String(t||'').replace(/\s*[-–,(]?\s*(CPF|CNPJ)\s*(N[ºo°.]*)?\s*:?\s*[\d.\-\/*xX]+\)?|(?<!\d)\d{3}\.\d{3}\.\d{3}-\d{2}(?!\d)|(?<!\d)\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}(?!\d)/gi,'').replace(/\x92/g,'’').trim();
 function licencas(el,u){
  const R=lic.lic_resumo[u],E=lic.emb_resumo?.[u]||{},y=String(new Date().getFullYear());
  const temLic=!!R,lista=lic.lic.filter(x=>u==='BR'||x.uf===u);

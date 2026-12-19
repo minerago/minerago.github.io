@@ -73,7 +73,7 @@ def wfs(base, layer, filtro=None, props=None, page=5000, sort=None):
         off += page
 
 
-DOC = re.compile(r"\s*[-–,(]?\s*\b(CPF|CNPJ)\b\s*(N[ºo°.]*)?\s*:?\s*[\d.\-/*xX]+\)?|\b\d{3}\.\d{3}\.\d{3}-\d{2}\b|\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b", re.I)
+DOC = re.compile(r"\s*[-–,(]?\s*(CPF|CNPJ)\s*(N[ºo°.]*)?\s*:?\s*[\d.\-/*xX]+\)?|(?<!\d)\d{3}\.\d{3}\.\d{3}-\d{2}(?!\d)|(?<!\d)\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}(?!\d)", re.I)
 
 
 def limpo(t):
