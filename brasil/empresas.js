@@ -21,12 +21,15 @@ function render(){
  if(!indice)root.innerHTML='<p class="mut">Carregando os titulares do Brasil…</p>';
  loadIndice().then(()=>atual?perfil(atual):lista()).catch(e=>{root.innerHTML='<div class="notice">'+safe(e.message)+'. <button class="button" id="empRetry">Tentar de novo</button></div>';$('empRetry').onclick=render});
 }
+let cnpjIdx=null,cnpjPedido=false;
 function lista(){
  const root=$('empContent'),E=indice.empresas,termo=clean(busca),d=dig(busca);
  const comms=[...new Set(E.slice(0,4000).map(r=>r[5]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
- let vis=E.filter(r=>(!fUF||r[4]===fUF)&&(!fCom||r[5]===fCom)&&(!termo||clean(r[0]).includes(termo)||(d.length>=8&&dig(r[0]).includes(d))));
+ const porCnpj=(d.length===14||d.length===8)&&cnpjIdx?new Set(Object.entries(cnpjIdx).filter(([c])=>c.startsWith(d)).map(([,n])=>n)):null;
+ if((d.length===14||d.length===8)&&!cnpjIdx&&!cnpjPedido){cnpjPedido=true;window.IntegraMercado.getJSON('empresas/cnpj-indice.json.gz').then(x=>{cnpjIdx=x;lista()}).catch(()=>{})}
+ let vis=E.filter(r=>(!fUF||r[4]===fUF)&&(!fCom||r[5]===fCom)&&(porCnpj?.size?porCnpj.has(r[0]):(!termo||clean(r[0]).includes(termo)||(d.length>=8&&dig(r[0]).includes(d)))));
  const [col]=ORD[ordem];if(ordem!=='processos')vis=vis.slice().sort((a,b)=>b[col]-a[col]);
- root.innerHTML='<div class="empbar"><div class="span2"><label class="label" for="empBusca">Empresa ou pessoa titular</label><input class="input" id="empBusca" type="search" placeholder="Ex.: Vale, CBPM, Anglo American, Mineração Taboca" value="'+safe(busca)+'" autocomplete="off"></div>'+
+ root.innerHTML='<div class="empbar"><div class="span2"><label class="label" for="empBusca">Empresa ou pessoa titular</label><input class="input" id="empBusca" type="search" placeholder="Nome ou CNPJ. Ex.: Vale, Anglo American, 33.592.510/0001-54" value="'+safe(busca)+'" autocomplete="off"></div>'+
   '<div><label class="label" for="empUF">Estado principal</label><select class="input" id="empUF"><option value="">Brasil</option>'+Object.entries(manifest.ufs).sort((a,b)=>a[1].nome.localeCompare(b[1].nome,'pt-BR')).map(([u,m])=>'<option value="'+u+'"'+(u===fUF?' selected':'')+'>'+safe(m.nome)+'</option>').join('')+'</select></div>'+
   '<div><label class="label" for="empCom">Commodity principal</label><select class="input" id="empCom"><option value="">Todas</option>'+comms.map(c=>'<option'+(c===fCom?' selected':'')+'>'+safe(c)+'</option>').join('')+'</select></div>'+
   '<div><label class="label" for="empOrdem">Ordenar</label><select class="input" id="empOrdem">'+Object.entries(ORD).map(([k,[,t]])=>'<option value="'+k+'"'+(k===ordem?' selected':'')+'>'+t+'</option>').join('')+'</select></div></div>'+
@@ -60,7 +63,7 @@ async function perfil(nome){
   (anos.length>1?B.card('Processos por ano de protocolo',B.columnChart(anos,{fmt:x=>nf(x)+' processos',fmtAxis:nf}),{wide:true,note:'Ano do número do processo na ANM, só dos processos que continuam ativos.'}):'')+
   '</div>'+
   '<section class="indicator-chart wide empproc"><h3 class="sectiontitle">Processos ('+nf(e.t)+')</h3><input class="input" id="empProcQ" type="search" placeholder="Filtrar por número, fase, substância ou estado" value="'+safe(filtroProc)+'"><div id="empProcList"></div></section>';
- procList(e);cfemEmpresa(e).then(()=>historicoEmpresa(e));
+ procList(e);receitaEmpresa(e);cfemEmpresa(e).then(()=>historicoEmpresa(e)).then(()=>transferenciasEmpresa(e));
  $('empVoltar').onclick=voltar;
  $('empKML').onclick=()=>geoEmpresa(e,'kml');$('empGeo').onclick=()=>geoEmpresa(e,'geojson');
  const mapa=uf=>{try{const u=new URL(location.href);u.searchParams.delete('empresa');u.searchParams.delete('view');history.replaceState(null,'',u)}catch{}pendingParams=new URLSearchParams({q:e.n});showView('explore');openUF(uf)};
@@ -128,7 +131,42 @@ function csv(e){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+body],{type:'text/csv;charset=utf-8'}));
  a.download='processos-'+clean(e.n).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)+'.csv';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
 }
-async function buscar(q){await loadIndice();const t=clean(q);if(t.length<3)return [];return indice.empresas.filter(r=>clean(r[0]).includes(t)).slice(0,8)}
+async function buscar(q){await loadIndice();const d=String(q).replace(/\D/g,'');
+ if(d.length===14||d.length===8){try{const idx=await window.IntegraMercado.getJSON('empresas/cnpj-indice.json.gz');const nomes=Object.entries(idx).filter(([c])=>c.startsWith(d)).map(([,n])=>n);if(nomes.length)return indice.empresas.filter(r=>nomes.includes(r[0])).slice(0,8)}catch{}}
+ const t=clean(q);if(t.length<3)return [];return indice.empresas.filter(r=>clean(r[0]).includes(t)).slice(0,8)}
+const h32=t=>{let h=0;for(const ch of t)h=(Math.imul(h,31)+ch.codePointAt(0))>>>0;return h%32};
+const normN=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
+async function receitaEmpresa(e){
+ const sec=document.createElement('section');sec.className='indicator-chart wide';$('empContent')?.querySelector('.empproc')?.before(sec);
+ sec.innerHTML='<h3 class="sectiontitle">Dados da Receita Federal (CNPJ)</h3><p class="mut small">Carregando…</p>';
+ let r=null,man=null;try{const nomes=[e.n,...(e.outros||[])];for(const n of nomes){const f=await window.IntegraMercado.getJSON('empresas/cnpj-'+String(h32(n)).padStart(2,'0')+'.json.gz');if(f[n]){r=f[n];break}}man=await window.IntegraMercado.getJSON('empresas/cnpj-manifest.json').catch(()=>null)}catch{}
+ if(!sec.isConnected)return;
+ if(!r){sec.innerHTML='<h3 class="sectiontitle">Dados da Receita Federal (CNPJ)</h3><p class="mut">'+(man?'Não foi possível ligar este titular a um CNPJ com segurança (pessoa física, empresário individual, nome diferente na Receita ou mais de uma empresa com o mesmo nome).':'A ligação com a base de CNPJ da Receita ainda está sendo montada pelo robô.')+'</p>';return}
+ const c=r.cnpj.length===14?r.cnpj.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5'):r.cnpj;
+ const brd=x=>x?x.slice(8,10)+'/'+x.slice(5,7)+'/'+x.slice(0,4):'—';const idade=r.abertura?Math.floor((Date.now()-new Date(r.abertura))/31557600000):null;
+ const alerta=r.situacao&&r.situacao!=='Ativa';
+ sec.innerHTML='<h3 class="sectiontitle">Dados da Receita Federal (CNPJ)</h3>'+(alerta?'<p class="notice">Situação cadastral na Receita: <b>'+safe(r.situacao)+'</b>. Empresa com CNPJ '+safe(String(r.situacao).toLowerCase())+' não deveria seguir operando direitos minerários: confira.</p>':'')+
+  '<div class="cnpjgrid"><div><small>CNPJ</small><b>'+safe(c)+'</b></div><div><small>Razão social</small><b>'+safe(r.razao)+'</b></div><div><small>Situação</small><b>'+safe(r.situacao||'—')+'</b></div><div><small>Abertura</small><b>'+brd(r.abertura)+(idade!=null?' · '+idade+' anos':'')+'</b></div>'+
+  '<div><small>Porte</small><b>'+safe(r.porte||'—')+'</b></div><div><small>Capital social</small><b>'+(r.capital?new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}).format(r.capital):'—')+'</b></div><div><small>Natureza jurídica</small><b>'+safe(r.natureza||'—')+'</b></div><div><small>Matriz</small><b>'+safe((r.municipio||'—')+(r.uf?' · '+r.uf:''))+'</b></div>'+
+  '<div class="wide"><small>Atividade principal (CNAE)</small><b>'+safe(r.cnae||'—')+'</b></div><div class="wide"><small>Sócios</small><b>'+nf(r.socios)+' no quadro societário'+(r.socios_pj?.length?' · empresas sócias: '+r.socios_pj.map(safe).join(', '):'')+'</b></div></div>'+
+  '<p class="mut small">Receita Federal, dados abertos do CNPJ'+(man?.mes_receita?' ('+safe(man.mes_receita)+')':'')+'. Ligação automática pelo nome do titular na ANM; confira o CNPJ antes de usar. Por privacidade, nomes de sócios pessoas físicas não são exibidos.</p>'}
+async function transferenciasEmpresa(e){
+ let d=null;try{d=await window.IntegraMercado.getJSON('historico/transferencias.json.gz')}catch{}
+ if(!d)return;const alvo=new Set([e.n,...(e.outros||[])].map(normN));
+ const deu=d.itens.filter(x=>alvo.has(normN(x[3]))),rec=d.itens.filter(x=>alvo.has(normN(x[4])));
+ const sec=document.createElement('section');sec.className='indicator-chart wide';$('empContent')?.querySelector('.empproc')?.before(sec);
+ if(!deu.length&&!rec.length){sec.innerHTML='<h3 class="sectiontitle">Cessões e transferências de direitos</h3><p class="mut">Nenhuma mudança de titular envolvendo esta empresa desde que o robô passou a registrar ('+safe(d.itens[0]?d.itens[0][0].split('-').reverse().join('/'):'dez/2026')+').</p>';return}
+ const agrup=(l,i)=>{const m=new Map();l.forEach(x=>{const k=x[i];const o=m.get(k)||{n:k,p:[]};o.p.push(x[1]);m.set(k,o)});return [...m.values()].sort((a,b)=>b.p.length-a.p.length)};
+ const A=agrup(rec,3).slice(0,8),Bv=agrup(deu,4).slice(0,8),W=760,H=Math.max(160,Math.max(A.length,Bv.length)*34+40),cy=H/2;
+ const no=(x,y,t,cls)=>'<g class="gnode '+cls+'"><rect x="'+(x-110)+'" y="'+(y-13)+'" width="220" height="26" rx="13"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle">'+safe(String(t).slice(0,30))+'</text></g>';
+ const svg='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Grafo de transferências de direitos">'+
+  A.map((o,i)=>{const y=30+i*34;return '<path d="M230 '+y+' C 300 '+y+', 300 '+cy+', 270 '+cy+'" class="gedge in" stroke-width="'+Math.min(8,1+o.p.length)+'"/>'+no(120,y,o.n,'de')}).join('')+
+  Bv.map((o,i)=>{const y=30+i*34;return '<path d="M490 '+cy+' C 460 '+cy+', 460 '+y+', 530 '+y+'" class="gedge out" stroke-width="'+Math.min(8,1+o.p.length)+'"/>'+no(640,y,o.n,'para')}).join('')+
+  no(380,cy,e.n,'centro')+'</svg>';
+ sec.innerHTML='<h3 class="sectiontitle">Cessões e transferências de direitos</h3><p class="mut small">À esquerda, de quem a empresa recebeu processos; à direita, para quem passou. A espessura da linha mostra o número de processos.</p>'+svg+
+  '<div class="commgrid2">'+(rec.length?B.card('Recebeu ('+nf(rec.length)+')','<ul class="plist">'+rec.slice(-15).reverse().map(x=>'<li><a href="processo.html?n='+encodeURIComponent(x[1])+'" target="_blank" rel="noopener">'+safe(x[1])+'</a> · de '+safe(x[3])+' <span class="mut">· '+x[0].split('-').reverse().join('/')+'</span></li>').join('')+'</ul>'):'')+
+  (deu.length?B.card('Passou adiante ('+nf(deu.length)+')','<ul class="plist">'+deu.slice(-15).reverse().map(x=>'<li><a href="processo.html?n='+encodeURIComponent(x[1])+'" target="_blank" rel="noopener">'+safe(x[1])+'</a> · para '+safe(x[4])+' <span class="mut">· '+x[0].split('-').reverse().join('/')+'</span></li>').join('')+'</ul>'):'')+'</div>'+
+  '<p class="mut small">Mudanças de titular detectadas pelo robô diário na base SIGMINE desde '+safe(d.itens[0][0].split('-').reverse().join('/'))+'. O histórico cresce a cada dia.</p>'}
 const p0=new URLSearchParams(location.search).get('empresa');if(p0)atual=p0;
 window.IntegraEmpresas={render,open,buscar,lista:()=>loadIndice()};
 })();

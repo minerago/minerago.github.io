@@ -200,3 +200,11 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 - Página própria de cada processo (`brasil/processo.html?n=...`) e mapa do site para o Google (`brasil/sitemap.xml`, `robots.txt`).
 - Robôs novos: CFEM mensal por município e por processo; histórico mensal (`brasil/historico/`).
 - Traduções das telas novas para inglês e espanhol.
+
+## v36 — Etapa 2 (satélite) e extras
+- Busca de processo mostra só ele no mapa (com botão "Ver todos").
+- Dossiê (processo.html): imagens Sentinel-2 antes/depois (EOX 2018–2025 e Esri atual), índices de solo exposto dentro e em volta (robô satelite_brasil.py, Goiás primeiro), previsão de desfecho por idade e titularidade/CNPJ.
+- Nota de risco usa os índices de satélite; correções de falsos positivos.
+- Empresas: busca por CNPJ, cartão da Receita (robô cnpj_brasil.py) e grafo de transferências.
+- Perfis de GO: seção AMIC/GO. Ficha: barragem mais próxima.
+- Novas páginas: carteira.html (modo consultoria) e demo.html (dossiê demonstrativo).

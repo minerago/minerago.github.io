@@ -242,7 +242,7 @@ function renderProcessLegend(){
 }
 
 $('layerTotals').onchange=()=>{showTotals=$('layerTotals').checked;if(!current&&stateLayer)stateLayer.setStyle(f=>({fillOpacity:showTotals?.85:0}));renderProcessLegend()};
-$('layerProcesses').onchange=()=>{showProcesses=$('layerProcesses').checked;if(showProcesses)group.addTo(map);else map.removeLayer(group);draw();renderProcessLegend()};
+$('layerProcesses').onchange=()=>{showProcesses=$('layerProcesses').checked;draw();renderProcessLegend()};
 function propsRows(p){return [['Substância',nice(p.subs)],['Uso',p.uso],['Ano do processo',p.ano],['Área principal',fmtArea(p.area)],...(p.disponibilidade?[['Disponibilidade associada',fmtArea(p.disponibilidade.area)]]:[]),['UFs',p.uf.join(', ')||'Não identificada'],['Municípios',p.mun.join(', ')||'Não identificado'],['Último evento',p.ev],['Base ANM',brdate(manifest.base_anm)],['Alertas',p.alertas_dados?.map(a=>nice(String(a).replace(/_/g,' '))).join('; ')||'Sem alerta de consolidação']]}
 const carLayerGroup=L.layerGroup().addTo(map);
 // CAR (imóveis rurais declarados) que tocam a poligonal do processo
@@ -315,10 +315,15 @@ async function gisExport(kind){['shp','geo','kmlList'].forEach(id=>$(id).disable
 $('uf').onchange=()=>openUF($('uf').value);['mun','fase','sub','uso','ano'].forEach(id=>$(id).onchange=filter);$('ordem').onchange=()=>{page=40;sortFiltered();list();syncUrl()};$('consulta').oninput=()=>{clearTimeout(filterTimer);filterTimer=setTimeout(filter,180)};
 $('limpar').onclick=()=>{if(!manifest)return;clearTimeout(filterTimer);['num','mun','fase','sub','uso','ano','consulta'].forEach(id=>$(id).value='');clearArea(true);commodityFilter=null;$('commChip').hidden=true;$('ficha').close();if(current)filter();else openUF('')};$('mais').onclick=()=>{page+=40;list()};$('exportar').onclick=()=>gisOpen(filtered);$('shp').onclick=()=>gisExport('shp');$('geo').onclick=()=>gisExport('geo');$('kmlList').onclick=()=>gisExport('kml');
 map.on('moveend',()=>{clearTimeout(mapTimer);mapTimer=setTimeout(()=>{if(!DASH.includes(view))draw()},120)});
+function soProcesso(pid,ufs){
+ if(!$('layerProcesses').checked){$('layerProcesses').checked=true;showProcesses=true}
+ $('consulta').value=pid;filter();const f=all.find(x=>x.properties.p===pid);if(f)detail(f,true);
+ $('feedback').innerHTML='Processo encontrado em '+safe(ufs.join(', '))+'. Mostrando só ele no mapa. <button type="button" class="linkbtn" id="verTodos">Ver todos os processos</button>';
+ $('verTodos').onclick=()=>{$('consulta').value='';setText('feedback','');filter()}}
 $('pesquisaNacional').onsubmit=async e=>{e.preventDefault();const searchSeq=seq,id=dig($('num').value);if(!/^\d{5,10}$/.test(id)){setText('feedback','Digite o número e o ano do processo, por exemplo 861.336/2004.');return} $('find').disabled=true;setText('feedback','Buscando no índice nacional…');try{
  index=index||await getJSON(manifest.indice,true);if(searchSeq!==seq)return;const pid=id.slice(0,-4).padStart(6,'0')+'/'+id.slice(-4);const match=index.find(([p])=>dig(p)===dig(pid));if(!match){setText('feedback','Processo não identificado na base publicada.');return}
  if(!match[1].length){setText('feedback','Processo encontrado, mas sem UF verificável. Consulte a ANM.');if(match[2])detail(match[2],false);return}
- const uf=match[1].includes(current)?current:match[1][0];if(await openUF(uf,match[0]))setText('feedback','Processo encontrado em '+match[1].join(', ')+'.')
+ const uf=match[1].includes(current)?current:match[1][0];if(await openUF(uf,match[0]))soProcesso(match[0],match[1])
  }catch(e){if(searchSeq===seq)setText('feedback','Não foi possível consultar o índice nacional.')}finally{$('find').disabled=false}};
 let initTries=0,initTimer=null;
 async function init(){

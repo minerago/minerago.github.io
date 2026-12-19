@@ -116,21 +116,27 @@ function vizinhanca(f){
  sec.querySelectorAll('[data-proc]').forEach(b=>b.onclick=()=>openUF(current,b.dataset.proc));
  const bb=B.bbox?B.bbox(f.geometry):null,env=Array.isArray(bb)&&bb.length===4?bb.map(x=>(+x).toFixed(6)).join(','):null;
  Promise.all([vizANM('Producao/Empreendimentos/MapServer/0',c[0],c[1],['Nmempreend','Substancia','NMMunicipio'],10000,env),vizANM('Producao/Barragens_Dashboard_Publico/MapServer/0',c[0],c[1],['NMBarragem','DSCategoriaRisco','DSDanoPotencialAssociado'],10000,env)]).then(([m,b])=>{
-  const box=sec.querySelector('#vizANM');if(box)box.innerHTML=listaANM('Minas declaradas (RAL)',m,c)+listaANM('Barragens de mineração',b,c)});
+  const box=sec.querySelector('#vizANM');if(!box)return;
+  let resumoB='';if(b&&b.length){b.forEach(r=>r.d=r.xy?km(c,r.xy):null);const o=b.filter(r=>r.d!=null).sort((x,y)=>x.d-y.d)[0];
+   if(o){const v=k=>(o.a.find(x=>x[0]===k)||[])[1]||'?',ris=v('DSCategoriaRisco'),dpa=v('DSDanoPotencialAssociado'),alto=/alto/i.test(ris+dpa);
+    resumoB='<div class="barrnear'+(alto?' alto':'')+'"><b>Barragem mais próxima: '+fkm(o.d)+'</b> · '+E(v('NMBarragem'))+'<br>Categoria de risco <span class="tag">'+E(ris)+'</span> · Dano potencial associado <span class="tag">'+E(dpa)+'</span><small>Fonte: ANM · SIGBM. Risco = estado de conservação da estrutura; dano potencial = impacto se romper.</small></div>'}}
+  else if(b)resumoB='<div class="barrnear ok"><b>Nenhuma barragem de mineração</b> cadastrada no SIGBM num raio de 10 km.</div>';
+  box.innerHTML=resumoB+listaANM('Minas declaradas (RAL)',m,c)+listaANM('Barragens de mineração',b,c)});
  return sec}
 
 /* ---------- Cortina: comparar mapas lado a lado ---------- */
 map.createPane('cortina');const pane=map.getPane('cortina');pane.style.zIndex=360;pane.style.pointerEvents='none';
 const DIREITA={sat:['Satélite (Esri World Imagery)','https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
  topo:['Relevo (Esri World Topo)','https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}'],
- osm:['Ruas (OpenStreetMap)','https://tile.openstreetmap.org/{z}/{x}/{y}.png']};
+ osm:['Ruas (OpenStreetMap)','https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+ s2018:['Sentinel-2 · 2018 (EOX)','https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2018_3857/default/g/{z}/{y}/{x}.jpg'],s2019:['Sentinel-2 · 2019 (EOX)','https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2019_3857/default/g/{z}/{y}/{x}.jpg'],s2023:['Sentinel-2 · 2023 (EOX)','https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2023_3857/default/g/{z}/{y}/{x}.jpg'],s2025:['Sentinel-2 · 2025 (EOX)','https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/{z}/{y}/{x}.jpg']};
 let cort=null,frac=.5,qual='sat';
 function clip(){if(!cort)return;const s=map.getSize(),nw=map.containerPointToLayerPoint([0,0]),se=map.containerPointToLayerPoint(s),x=map.containerPointToLayerPoint([s.x*frac,0]).x;pane.style.clip='rect('+[nw.y,se.x,se.y,x].map(v=>Math.round(v)+'px').join(',')+')';cort.bar.style.left=(frac*100)+'%'}
 function startCortina(){
  if(cort)return stopCortina();
  const ativa=['lito','litouf','lito250','geo'].some(k=>window.MineraExtra?.isActive?.(k));
  if(!ativa)window.MineraExtra?.setLayer?.('lito',true);
- const tl=L.tileLayer(DIREITA[qual][1],{pane:'cortina',maxZoom:19,attribution:'Esri, Maxar, OpenStreetMap'}).addTo(map);
+ const tl=L.tileLayer(DIREITA[qual][1],{pane:'cortina',maxZoom:19,maxNativeZoom:qual.startsWith('s2')?15:19,attribution:'Esri, Maxar, OpenStreetMap, Sentinel-2 cloudless © EOX'}).addTo(map);
  const bar=L.DomUtil.create('div','cortina-bar',map.getContainer());
  bar.innerHTML='<span class="cl">Mapa e camadas ligadas</span><button class="cortina-h" aria-label="Arrastar a cortina. Use as setas." type="button">⟷</button><span class="cr"><select aria-label="Mapa da direita">'+Object.entries(DIREITA).map(([k,v])=>'<option value="'+k+'"'+(k===qual?' selected':'')+'>'+v[0]+'</option>').join('')+'</select></span>';
  L.DomEvent.disableClickPropagation(bar);L.DomEvent.disableScrollPropagation(bar);
