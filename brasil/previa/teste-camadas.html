@@ -10,7 +10,7 @@ const txt=src.slice(src.indexOf('const configs=[')+14,src.indexOf('];\nconst ANM
 const configs=Function('return '+txt)();
 const SERVER='https://geo.anm.gov.br/arcgis/rest/services/SIGMINE/',ANM_ROOT='https://geo.anm.gov.br/arcgis/rest/services/';
 const urlFor=c=>c[2].startsWith('https://')?c[2]:(c[2].includes('/')||/^PEM_/.test(c[2])?ANM_ROOT:SERVER)+c[2]+'/MapServer';
-const st=await (await fetch('dados/ufs.json').catch(()=>null))?.json?.().catch(()=>null);
+const st=await (await fetch('/brasil/dados/ufs.json').catch(()=>null))?.json?.().catch(()=>null);
 let bb=null;try{const g=st.features.find(f=>f.properties.uf===uf).geometry;const ps=g.type==='Polygon'?[g.coordinates]:g.coordinates;bb=[180,90,-180,-90];ps.forEach(p=>p[0].forEach(([x,y])=>{bb=[Math.min(bb[0],x),Math.min(bb[1],y),Math.max(bb[2],x),Math.max(bb[3],y)]}))}catch{}
 if(!bb)bb={GO:[-53.25,-19.5,-45.9,-12.39],MG:[-51.05,-22.93,-39.85,-14.23],PA:[-58.9,-9.85,-46.06,2.6],BA:[-46.62,-18.35,-37.34,-8.53]}[uf]||[-53.25,-19.5,-45.9,-12.39];
 const tb=document.getElementById('t');const T=ms=>AbortSignal.timeout(ms);
