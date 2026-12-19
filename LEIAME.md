@@ -167,3 +167,11 @@ As mensagens dos botões "Fale conosco" e "Reportar erro" vão para o e-mail em 
   - alertas DETER (INPE) por UF e ano, com a classe MINERAÇÃO cruzada com processos e áreas protegidas;
   - focos de queimadas do satélite de referência (INPE) por UF, ano, bioma e município.
 - Tela: `brasil/ambiente.js` (aba Ambiente, camadas do INPE no mapa e "Checagem ambiental" na ficha). Se uma fonte falhar, o robô mantém o bloco anterior e registra o status.
+
+### IntegraGeo Brasil · Licenças e embargos (Etapa 4)
+- `scripts/licencas_brasil.py` (no robô `atualizar-ambiental.yml`) gera `brasil/ambiental/licencas.json.gz`:
+  - MG: licenças do SLA da Semad (IDE-Sisema, listagem A, atividades minerárias), ligadas aos processos da ANM pelo ponto da licença;
+  - GO: licenças de mineração já tratadas em `data/licencas.json`, ligadas pelo número do processo citado;
+  - Brasil: embargos do IBAMA (lista pública, espelho no geoportal da Sedam-RO), com os ligados à mineração cruzados com os processos.
+- CPF/CNPJ que venham colados em nomes ou descrições são removidos antes de publicar.
+- Para integrar outro estado, acrescente uma função `lic_<uf>()` que devolva o mesmo formato de registro.
