@@ -228,3 +228,6 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 
 ## v40 — Mapas por UF
 - Mapas do Brasil por UF (indicadores, perfis, ambiente etc.) mostram a sigla dentro de cada estado e têm uma lista "Estado" ordenada do maior para o menor valor, que filtra igual ao clique no mapa.
+
+## v41 — Comparar com listas
+- Em Perfis > Comparar lado a lado, os campos Primeiro e Segundo viraram listas de seleção (commodities em ordem alfabética com o número de processos, ou municípios).
