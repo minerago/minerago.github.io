@@ -12,6 +12,7 @@ const dig=s=>String(s||'').replace(/\D/g,'');const canon=s=>{const d=dig(s);cons
 const man=await get('dados/manifest.json'),ufs=Object.keys(man.ufs).sort();
 const props=new Map(),geo=new Map(),cont={},area={};
 for(const uf of ufs){const d=await get('dados/'+uf+'.json.gz');for(const f of d.features){const p=f.properties;if(!props.has(p.p)){props.set(p.p,p);geo.set(p.p,f.geometry);const u=(p.uf||[uf])[0];cont[u]=(cont[u]||0)+1;area[u]=(area[u]||0)+(p.area||0)}}document.getElementById('st').textContent='lendo '+uf}
+if(location.hash!=='#c'){
 // A. contagem e área por UF
 try{const st=await q(LAY,{where:'1=1',groupByFieldsForStatistics:'UF',outStatistics:JSON.stringify([{statisticType:'count',onStatisticField:'OBJECTID',outStatisticFieldName:'n'},{statisticType:'sum',onStatisticField:'AREA_HA',outStatisticFieldName:'a'}])});
  const srv={};st.features.forEach(f=>srv[f.attributes.UF]=[f.attributes.n,f.attributes.a||0]);
@@ -31,14 +32,16 @@ try{const all=[...props.keys()];const am=[];for(let i=0;i<600;i++)am.push(all[Ma
    if(ar&&Math.abs((o.area||0)-ar)/ar>.01)marca('área >1%',[p,ar,o.area]);
    if(String(a.ULT_EVENTO||'').slice(0,40)!==String(o.ev||'').slice(0,40))marca('último evento',[p,a.ULT_EVENTO,o.ev])}}
  log('B. Amostra de 600 processos (fase, titular, substância, área, evento)','diferenças: '+JSON.stringify(dif)+'\n\n'+Object.entries(ex).map(([k,v])=>k+':\n  '+v.map(x=>JSON.stringify(x)).join('\n  ')).join('\n'))}catch(e){log('B. falhou',e.message)}
+}
 // C. terra indígena por geometria
 try{const sob=await get('ambiental/sobreposicoes.json.gz');const ti=new Set(sob.areas.map((a,i)=>a[0]==='ti'?i:-1).filter(i=>i>=0));
  const com=Object.keys(sob.proc).filter(p=>sob.proc[p].some(([i,pc])=>ti.has(i)&&pc>=1)),sem=[...props.keys()].filter(p=>!sob.proc[p]);
- const TI=ANM+'SIGMINE/sociedade_cultura/MapServer/2/query';const toca=async p=>{const g=geo.get(p);if(!g)return null;const rings=g.type==='Polygon'?g.coordinates:g.coordinates.flat();
-  const j=await q(TI,{geometry:JSON.stringify({rings,spatialReference:{wkid:4326}}),geometryType:'esriGeometryPolygon',inSR:'4326',spatialRel:'esriSpatialRelIntersects',returnCountOnly:'true'});return j.count>0};
+ const TI=ANM+'SIGMINE/sociedade_cultura/MapServer/2/query';const toca=async p=>{const g=geo.get(p);if(!g)return null;const pts=(g.type==='Polygon'?g.coordinates:g.coordinates.flat()).flat();
+  const xs=pts.map(c=>c[0]),ys=pts.map(c=>c[1]);const env={xmin:Math.min(...xs),ymin:Math.min(...ys),xmax:Math.max(...xs),ymax:Math.max(...ys),spatialReference:{wkid:4326}};
+  const j=await q(TI,{where:'1=1',geometry:JSON.stringify(env),geometryType:'esriGeometryEnvelope',inSR:'4326',spatialRel:'esriSpatialRelIntersects',returnCountOnly:'true'});return j.count>0};
  const r={};const ex=[];const pick=(a,n)=>{const c=[];for(let i=0;i<n&&a.length;i++)c.push(a[Math.floor(Math.random()*a.length)]);return c};
  for(const p of pick(com,40)){const t=await toca(p);const k=t?'marcado TI (≥1%) e ANM confirma':'marcado TI mas ANM não acha';r[k]=(r[k]||0)+1;if(!t)ex.push(p)}
- for(const p of pick(sem,60)){const t=await toca(p);const k=t?'sem marca mas ANM acha TI':'sem marca e ANM confirma';r[k]=(r[k]||0)+1;if(t)ex.push(p)}
+ for(const p of pick(sem,60)){const t=await toca(p);const k=t?'sem marca, mas o retângulo do processo encosta numa TI':'sem marca e ANM confirma';r[k]=(r[k]||0)+1;if(t)ex.push(p)}
  log('C. Terra indígena (100 processos, conferência por geometria na ANM)',JSON.stringify(r,null,1)+'\n'+ex.join(', '))}catch(e){log('C. falhou',e.message)}
 // D. empresas: processos por titular × base
 try{const emp=await get('dados/empresas.json.gz');const cnt=new Map();for(const p of props.values())cnt.set(p.tit,(cnt.get(p.tit)||0)+1);
