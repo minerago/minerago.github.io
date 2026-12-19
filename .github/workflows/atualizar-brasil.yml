@@ -49,4 +49,4 @@ jobs:
           git add brasil/dados/ brasil/rss/
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Base SIGMINE Brasil $(date +%F)"
-          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep $((i*15)); done; exit 1
+          for i in 1 2 3 4 5; do { git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" || { git rebase --abort; false; }; } && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep $((i*15)); done; exit 1
