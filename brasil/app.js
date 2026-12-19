@@ -174,7 +174,7 @@ $('planilha').onclick=()=>{const rows=[['Processo','Titular','Fase','Substância
 $('copiarLink').onclick=()=>{syncUrl();navigator.clipboard.writeText(location.href).then(()=>{setText('copiarLink','Link copiado ✓');setTimeout(()=>setText('copiarLink','Copiar link'),2200)}).catch(()=>setText('copiarLink','Copie da barra de endereço'))};
 async function openUF(uf,pid=null){
  const token=++seq;clearTimeout(filterTimer);clearTimeout(mapTimer);current=uf;selectedProcess=null;$('layerTotals').disabled=!!uf;$('uf').value=uf;notice('');group.clearLayers();clearMineralLayers();if(marker)map.removeLayer(marker);marker=null;
- all=[];filtered=[];phaseFacet=new Map();$('stateFilters').hidden=!uf;$('exportar').hidden=!uf;$('exportar').disabled=true;['mun','fase','sub','uso','ano','consulta'].forEach(id=>$(id).value='');clearArea(true);$('planilha').hidden=$('copiarLink').hidden=$('listHead').hidden=!uf;setText('feedback','');setText('mapTitle',uf?manifest.ufs[uf].nome:'Visão nacional');
+ all=[];filtered=[];phaseFacet=new Map();$('stateFilters').hidden=!uf;$('exportar').hidden=!uf;$('relatorioBtn').hidden=!uf;$('exportar').disabled=true;['mun','fase','sub','uso','ano','consulta'].forEach(id=>$(id).value='');clearArea(true);$('planilha').hidden=$('copiarLink').hidden=$('listHead').hidden=!uf;setText('feedback','');setText('mapTitle',uf?manifest.ufs[uf].nome:'Visão nacional');
  if(!uf){setText('subtotal',nf(Object.keys(manifest.ufs).length));setText('rotuloTotal','UFs disponíveis');setText('info','Escolha um estado. Processos presentes em mais de uma UF aparecem nas respectivas listas, mas contam uma única vez no Brasil.'+(manifest.sem_uf?' '+nf(manifest.sem_uf)+' sem UF verificável.':'')+(manifest.anomalias_geometria?' '+nf(manifest.anomalias_geometria)+' com alerta geométrico.':''));setText('mapStatus','Clique num estado para ver os processos');statesMap();nationalList();syncUrl();window.MineraExtra?.refreshThemes?.();renderActive();return true}
  setText('rotuloTotal','Processos na seleção');setText('subtotal','…');setText('mapStatus','Carregando poligonais…');$('lista').innerHTML='<p class="empty">Carregando dados de '+safe(manifest.ufs[uf].nome)+'…</p>';
  statesMap(uf);syncUrl();window.MineraExtra?.refreshThemes?.();
@@ -414,6 +414,7 @@ $('fontMinus').onclick=()=>setScale(fontScale-.05);$('fontPlus').onclick=()=>set
 const contrast=readLocal('contrast',false);document.body.classList.toggle('highcontrast',contrast);$('contraste').setAttribute('aria-pressed',String(!!contrast));$('contraste').onclick=()=>{const state=document.body.classList.toggle('highcontrast');$('contraste').setAttribute('aria-pressed',String(state));writeLocal('contrast',state)};
 document.documentElement.style.setProperty('--ui-scale',fontScale);
 window.IntegraNews=()=>newsData?.dias?.[0];
+$('relatorioBtn').onclick=$('areaRelatorio').onclick=()=>window.IntegraRelatorio?.gerar();
 // Aviso discreto (também lido por leitores de tela)
 const toastEl=document.createElement('div');toastEl.className='toast';toastEl.setAttribute('role','status');toastEl.setAttribute('aria-live','polite');document.body.append(toastEl);
 window.igToast=t=>{toastEl.textContent=t;toastEl.classList.add('on');clearTimeout(toastEl._t);toastEl._t=setTimeout(()=>toastEl.classList.remove('on'),6000)};

@@ -475,3 +475,13 @@ button.emprow:hover,button.procrow:hover{background:var(--brand-50)}
 .envlist li.t-lic{border-left-color:var(--brand-600)}.envlist li.t-emb{border-left-color:#8b1a1a;background:#fbeeee}
 .envlist small a{font-weight:600}
 @media(max-width:760px){.licrow{grid-template-columns:1fr 1fr}.licrow.head{display:none}.licbar{grid-template-columns:1fr}}
+
+/* Relatório da seleção */
+dialog.detail.wide{width:min(1180px,96vw);max-width:none}
+.relhead{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap;margin:0 0 14px}
+.relhead h2{font:800 22px/1.2 Montserrat,Inter,sans-serif;color:var(--brand-900);margin:6px 0 4px;max-width:760px}
+.relamb{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:18px}
+.relamb h3{font:800 16px Montserrat,Inter,sans-serif;color:var(--brand-900);margin:18px 0 8px}.relamb h3:first-child{margin-top:0}
+.reltab{width:100%;border-collapse:collapse;font-size:12.5px;margin:4px 0 8px}.reltab th{text-align:left;background:var(--bg);color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:7px 8px}.reltab td{border-top:1px solid var(--line);padding:7px 8px;vertical-align:top}
+.areachip{flex-wrap:wrap;gap:6px}
+#relatorioBtn{order:-1}

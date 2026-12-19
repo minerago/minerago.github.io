@@ -79,6 +79,7 @@ DOC = re.compile(r"\s*[-–,(]?\s*(CPF|CNPJ)\s*(N[ºo°.]*)?\s*:?\s*[\d.\-/*xX]+
 def limpo(t):
     """Tira CPF/CNPJ que às vezes vêm colados no nome ou na descrição e corrige caracteres do Windows-1252."""
     t = str(t or "").replace("\x92", "’").replace("\x93", "“").replace("\x94", "”").replace("\x96", "–")
+    t = re.sub(r"(?<=\w)\?(?=[a-zà-ú])", "’", t, flags=re.I)
     return re.sub(r"\s{2,}", " ", DOC.sub("", t)).strip(" -–,")
 
 

@@ -211,5 +211,5 @@ function fichaBlock(p){
  }).catch(()=>{out.innerHTML='<p class="mut small">Checagem ambiental indisponível agora.</p>'});
  return el}
 
-window.IntegraAmbiente={render,fichaBlock,toggleInpe,activeCount:()=>inpeOn.size};
+window.IntegraAmbiente={render,fichaBlock,toggleInpe,activeCount:()=>inpeOn.size,sob:loadSob,lic:loadLic,sobSync:()=>sob,licSync:()=>lic};
 })();

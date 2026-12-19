@@ -175,3 +175,11 @@ As mensagens dos botões "Fale conosco" e "Reportar erro" vão para o e-mail em 
   - Brasil: embargos do IBAMA (lista pública, espelho no geoportal da Sedam-RO), com os ligados à mineração cruzados com os processos.
 - CPF/CNPJ que venham colados em nomes ou descrições são removidos antes de publicar.
 - Para integrar outro estado, acrescente uma função `lic_<uf>()` que devolva o mesmo formato de registro.
+
+## Etapa 5 · Relatório da seleção
+
+Botão **📄 Relatório da seleção** (na barra de ações e no aviso de área desenhada/enviada) gera, para os processos filtrados no mapa,
+um relatório de diligência territorial: resumo (processos, titulares, títulos de lavra, área), fases, substâncias, titulares e municípios,
+áreas protegidas tocadas por cada processo (UC, TI, quilombola, assentamento), alertas DETER de mineração, embargos do IBAMA,
+licenças estaduais (MG/GO) e, quando há área, a consulta ao vivo das áreas protegidas oficiais que tocam a própria área.
+Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Código: `brasil/relatorio.js`.
