@@ -150,7 +150,7 @@ function embList(lista){
  const el=$('embList');lista=lista.slice().sort((a,b)=>(b.d||'').localeCompare(a.d||''));
  if(!lista.length){el.innerHTML='<p class="mut">Nenhum embargo do IBAMA ligado à mineração neste recorte.</p>';return}
  el.innerHTML='<p class="mut small">'+nf(lista.length)+' embargos com área desenhada · '+nf(lista.filter(x=>x.anm.length).length)+' sobre processos da ANM</p><div class="lictable"><div class="licrow head"><span>Local e descrição</span><span>Termo</span><span>Área</span><span>Processo ANM</span></div>'+
-  lista.slice(0,embPag).map(x=>'<div class="licrow"><span><b>'+safe(x.mun)+' ('+x.uf+')</b><small>'+safe(semDoc(x.desc||x.inf))+'</small></span>'<span>'+safe(x.tipo||'Embargo')+'<small>TAD '+safe(x.tad)+(x.d?' · '+brdate(x.d):'')+'</small></span><span>'+(x.ha?nf(x.ha)+' ha':'—')+'</span><span>'+procLinks(x.anm,x.uf)+'</span></div>').join('')+'</div>'+
+  lista.slice(0,embPag).map(x=>'<div class="licrow"><span><b>'+safe(x.mun)+' ('+x.uf+')</b><small>'+safe(semDoc(x.desc||x.inf))+'</small></span><span>'+safe(x.tipo||'Embargo')+'<small>TAD '+safe(x.tad)+(x.d?' · '+brdate(x.d):'')+'</small></span><span>'+(x.ha?nf(x.ha)+' ha':'—')+'</span><span>'+procLinks(x.anm,x.uf)+'</span></div>').join('')+'</div>'+
   (lista.length>embPag?'<button class="button wide" id="embMais">Mostrar mais ('+nf(lista.length-embPag)+')</button>':'')+
   '<div class="row envacts"><button class="button" data-ink="emb_ibama">Ver embargos do IBAMA no mapa</button>'+(lista.some(x=>x.uf==='MG')||ufSel==='MG'?'<button class="button" data-ink="lic_mg">Ver licenças de MG no mapa</button>':'')+'</div>';
  bindProc(el);if($('embMais'))$('embMais').onclick=()=>{embPag+=100;embList(lista)};
