@@ -38,7 +38,7 @@ async function inicio(){
  if(fs){const idx=new Map();C.forEach(([n,c])=>c.subs.forEach(([s])=>idx.set(s,n)));fs.forEach(f=>{const n=idx.get(f.properties.subs);if(n)contagem.set(n,(contagem.get(n)||0)+1)})}
  else C.forEach(([n,c])=>contagem.set(n,c.total));
  const card=([n,c])=>{const v=contagem.get(n)||0;return '<button class="pfcard'+(v?'':' zero')+'" data-sub="'+E(n)+'"><b>'+E(n)+'</b>'+(c.critico===true||c.classe==='criticos'?'<em class="crit">Crítico</em>':'')+'<small>'+nf(v)+' processos</small></button>'};
- const crit=C.filter(([n,c])=>c.critico===true||c.classe==='criticos').sort((a,b)=>(contagem.get(b[0])||0)-(contagem.get(a[0])||0));
+ const crit=C.filter(([n,c])=>(c.critico===true||c.classe==='criticos')&&(contagem.get(n)||0)>0).sort((a,b)=>(contagem.get(b[0])||0)-(contagem.get(a[0])||0));
  const top=C.filter(([n])=>!crit.some(x=>x[0]===n)).sort((a,b)=>(contagem.get(b[0])||0)-(contagem.get(a[0])||0)).slice(0,12);
  let muns=[];if(fs){const m=new Map();fs.forEach(f=>(f.properties.mun||[]).forEach(x=>{if(x.endsWith('('+escopo+')'))m.set(x,(m.get(x)||0)+1)}));muns=[...m].sort((a,b)=>a[0].localeCompare(b[0],'pt'))}
  cont().innerHTML=seletor()+
@@ -48,7 +48,7 @@ async function inicio(){
   '<h3 class="pfh">Todas as commodities</h3><input class="input" id="pfQ" type="search" placeholder="Buscar commodity (ex.: lítio, granito, água mineral)" value="'+E(busca)+'"><div class="pfgrid" id="pfTodas"></div>'+
   '<h3 class="pfh">Municípios</h3>'+(escopo?'<input class="input" id="pfMQ" type="search" placeholder="Buscar município de '+E(ufNome(escopo))+'" value="'+E(buscaMun)+'"><div class="pfmuns" id="pfMuns"></div>':'<p class="mut">Escolha um estado no recorte acima para ver o perfil de cada município.</p>');
  bindSel();
- const todas=()=>{const q=norm(busca);$('pfTodas').innerHTML=C.filter(([n,c])=>!q||norm(n+' '+c.subs.map(s=>s[0]).join(' ')).includes(q)).sort((a,b)=>(contagem.get(b[0])||0)-(contagem.get(a[0])||0)).map(card).join('');bindCards()};
+ const todas=()=>{const q=norm(busca);$('pfTodas').innerHTML=C.filter(([n,c])=>(contagem.get(n)||0)>0).filter(([n,c])=>!q||norm(n+' '+c.subs.map(s=>s[0]).join(' ')).includes(q)).sort((a,b)=>(contagem.get(b[0])||0)-(contagem.get(a[0])||0)).map(card).join('');bindCards()};
  const lm=()=>{if(!$('pfMuns'))return;const q=norm(buscaMun);$('pfMuns').innerHTML=muns.filter(([m])=>!q||norm(m).includes(q)).map(([m,n])=>'<button data-mun="'+E(m)+'"><span>'+E(m.replace(/\s*\([A-Z]{2}\)$/,''))+'</span><small>'+nf(n)+'</small></button>').join('')||'<p class="mut">Nenhum município encontrado.</p>';$('pfMuns').querySelectorAll('[data-mun]').forEach(b=>b.onclick=()=>{sel={t:'mun',k:b.dataset.mun};url();abrir('mun',b.dataset.mun)})};
  const bindCards=()=>cont().querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{sel={t:'sub',k:b.dataset.sub};url();abrir('sub',b.dataset.sub);window.scrollTo?.(0,0)});
  let t;$('pfQ').oninput=()=>{clearTimeout(t);t=setTimeout(()=>{busca=$('pfQ').value;todas()},200)};
@@ -66,7 +66,8 @@ const conta=(fs,fn,max=10)=>{const m=new Map();fs.forEach(f=>[].concat(fn(f.prop
 function ambiente(fs,sob){
  if(!sob)return '';let prot=0,urb=0,det=0,cav=0;const tipos={uc:0,ti:0,quil:0,assent:0};
  fs.forEach(f=>{const p=f.properties.p,l=sob.proc?.[p];if(l){prot++;new Set(l.map(([i])=>sob.areas[i][0])).forEach(x=>tipos[x]=(tipos[x]||0)+1)}if(sob.urb?.[p])urb++;if(sob.deter?.[p])det++;const d=sob.dist?.[p];if(d&&d[0]!=null&&d[0]<=1)cav++});
- return B.card('Checagem ambiental dos processos',B.barList([['Tocam unidade de conservação',tipos.uc],['Tocam terra indígena',tipos.ti],['Tocam território quilombola',tipos.quil],['Tocam assentamento',tipos.assent],['Sobre área urbana',urb],['Com alerta DETER de mineração',det],['Com caverna a até 1 km',cav]].filter(x=>x[1]),{fmt:nf,max:8})||'<p class="mut">Nenhum processo com sobreposição nas camadas oficiais.</p>',{note:nf(prot)+' de '+nf(fs.length)+' processos tocam alguma área protegida. Cruzamento automático; confirme nos órgãos.'})}
+ const linhas=[['Tocam unidade de conservação',tipos.uc],['Tocam terra indígena',tipos.ti],['Tocam território quilombola',tipos.quil],['Tocam assentamento',tipos.assent],['Sobre área urbana',urb],['Com alerta DETER de mineração',det],['Com caverna a até 1 km',cav]].filter(x=>x[1]);
+ return B.card('Checagem ambiental dos processos',linhas.length?'<ul class="pfamb">'+linhas.map(([t,v])=>'<li><span>'+E(t)+'</span><b>'+nf(v)+'</b><i style="--w:'+Math.max(2,v/fs.length*100)+'%"></i><small>'+(v/fs.length*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'% dos processos</small></li>').join('')+'</ul>':'<p class="mut">Nenhum processo com sobreposição nas camadas oficiais.</p>',{note:nf(prot)+' de '+nf(fs.length)+' processos tocam alguma área protegida. Cruzamento automático; confirme nos órgãos.'})}
 function botoes(extra=''){return '<div class="row pfacts"><button class="button primary" id="pfMapa">Ver os processos no mapa</button><button class="button" id="pfCSV">Baixar planilha</button><button class="button" id="pfLink">Copiar link do perfil</button><button class="button" id="pfPrint">Imprimir / salvar PDF</button>'+extra+'</div>'}
 function bindComuns(nome,fs,mapa){
  $('pfVolta').onclick=voltar;$('pfMapa').onclick=mapa;
@@ -83,7 +84,9 @@ async function perfilSub(nome){
  const subs=new Set(c.subs.map(s=>s[0]));const ano=anoRef();
  const [fs,sob,P]=await Promise.all([escopo?feats(escopo).then(l=>l.filter(f=>subs.has(f.properties.subs))):Promise.resolve(null),window.IntegraAmbiente?.sob?.().catch(()=>null),G('economia/precos.json').catch(()=>null)]);
  const r=fs?resumo(fs):{n:c.total,area:c.area,tit:c.titulos,titulares:null};
- const serie=escopo?Object.keys(c.cfem_uf||{}).sort().map(a=>[a,c.cfem_uf[a]?.[escopo]||0]).filter(x=>x[1]||true):c.cfem;
+ let serie=c.cfem;
+ if(escopo){serie=Object.keys(c.cfem_uf||{}).sort().map(a=>[a,c.cfem_uf[a]?.[escopo]||0]);
+  try{const cf=await G('indicadores/cfem-'+escopo+'.json.gz');const alvo=new Set(c.subs.map(s=>norm(s[0])).concat([norm(nome)]));const m=new Map();(cf.sub||[]).forEach(x=>{const s=norm(x[1]);if(alvo.has(s)||[...alvo].some(a=>a.length>3&&(s.startsWith(a+' ')||s.endsWith(' '+a))))m.set(x[0],(m.get(x[0])||0)+x[2])});if(m.size)serie=[...m].sort((a,b)=>a[0].localeCompare(b[0]))}catch{}}
  const cfAno=(serie.find(x=>x[0]===ano)||[ano,0])[1],cfPrev=(serie.find(x=>+x[0]===+ano-1)||[0,0])[1];
  const fases=fs?conta(fs,p=>p.fase,20):Object.entries(c.fases).sort((a,b)=>b[1]-a[1]);
  const muns=fs?conta(fs,p=>(p.mun||[]).filter(m=>m.endsWith('('+escopo+')')),12):c.municipios.slice(0,12);
