@@ -66,25 +66,38 @@ def arred(coords, nd):
 
 
 def baixar(uf, layer, tol):
-    feats, offset = [], 0
-    while True:
-        j = get(SERV + f"{layer}/query", {"where": "1=1", "outFields": CAMPOS, "returnGeometry": "true", "outSR": "4326",
-                                         "maxAllowableOffset": str(tol), "geometryPrecision": "4", "f": "geojson",
-                                         "resultOffset": str(offset), "resultRecordCount": "1000", "orderByFields": "OBJECTID"})
-        lote = j.get("features") or []
-        for f in lote:
+    """O serviço não aceita paginação: pega a lista de IDs e baixa em lotes por objectIds."""
+    ids = get(SERV + f"{layer}/query", {"where": "1=1", "returnIdsOnly": "true", "f": "json"}).get("objectIds") or []
+    ids.sort()
+    feats = []
+    for k in range(0, len(ids), 250):
+        lote_ids = ",".join(map(str, ids[k:k + 250]))
+        j = post(SERV + f"{layer}/query", {"objectIds": lote_ids, "outFields": CAMPOS, "returnGeometry": "true", "outSR": "4326",
+                                          "maxAllowableOffset": str(tol), "geometryPrecision": "4", "f": "geojson"})
+        for f in j.get("features") or []:
             g, p = f.get("geometry"), f.get("properties") or {}
             if not g or not g.get("coordinates"):
                 continue
             lit = " ".join(str(p.get("LITOTIPOS") or "").split())
             feats.append({"type": "Feature", "geometry": {"type": g["type"], "coordinates": arred(g["coordinates"], 4)},
                           "properties": [p.get("ID_UNIDADE_ESTRATIGRAFICA"), p.get("SIGLA"), p.get("NOME"), lit[:220], p.get("ERA_MAX")]})
-        if len(lote) < 1000 and not j.get("exceededTransferLimit"):
-            break
-        offset += len(lote)
-        if not lote:
-            break
     return feats
+
+
+def post(url, data, tries=4):
+    for i in range(tries):
+        try:
+            r = requests.post(url, data=data, headers=UA, timeout=240)
+            r.raise_for_status()
+            j = r.json()
+            if "error" in j:
+                raise RuntimeError(j["error"].get("message", "erro do serviço"))
+            return j
+        except Exception as e:
+            if i == tries - 1:
+                raise
+            print("  tentativa", i + 1, "falhou:", e, flush=True)
+            time.sleep(10 * (i + 1))
 
 
 def main():
