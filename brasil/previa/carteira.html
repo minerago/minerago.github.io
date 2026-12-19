@@ -84,7 +84,7 @@ function desenhar(){
  const media=ok.length?Math.round(ok.reduce((s,x)=>s+x.r.nota,0)/ok.length):0,imp=ok.filter(x=>x.r.impeditivos?.length).length;
  const val=(x,k)=>k==='nota'?(x.r?.nota??-1):k==='p'?x.f.properties.p:k==='tit'?x.f.properties.tit:k==='fase'?x.f.properties.fase:k==='uf'?x.uf:0;
  const lista=[...res].sort((a,b)=>{const A=val(a,ordem.k),B=val(b,ordem.k);return (A>B?1:A<B?-1:0)*ordem.d});
- const top=r=>{const it=r.cats.flatMap(c=>c.itens).sort((a,b)=>b.pts-a.pts)[0];return it?it.txt.split(/\.\s/)[0]:'Nenhum alerta'};
+ const top=r=>{const it=r.cats.flatMap(c=>c.itens).sort((a,b)=>b.pts-a.pts)[0];return it?it.txt.split(/\.\s/)[0].replace(/\.$/,''):'Nenhum alerta'};
  const catq=r=>'<span class="ccat" title="'+r.cats.map(c=>c.nome+': '+c.pts+' de '+c.max).join(' · ')+'">'+r.cats.map(c=>'<i style="background:'+(c.pts/c.max>=.6?'#b3261e':c.pts/c.max>=.3?'#d9731a':c.pts?'#c9a227':'#cfe8d8')+'"></i>').join('')+'</span>';
  const th=(k,t,cls='')=>'<th data-k="'+k+'" class="'+cls+'">'+t+(ordem.k===k?(ordem.d>0?' ▲':' ▼'):'')+'</th>';
  $('cOut').innerHTML='<div class="ckpi"><div><small>Processos na carteira</small><b>'+nf(res.length)+'</b></div><div><small>Nota média</small><b>'+media+'</b></div><div><small>Risco alto</small><b style="color:#b3261e">'+nf(cont.Alto)+'</b></div><div><small>Risco elevado</small><b style="color:#d9731a">'+nf(cont.Elevado)+'</b></div><div><small>Moderado · baixo</small><b>'+nf(cont.Moderado)+' · '+nf(cont.Baixo)+'</b></div><div><small>Com fator impeditivo</small><b>'+nf(imp)+'</b></div></div>'+

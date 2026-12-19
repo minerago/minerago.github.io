@@ -188,7 +188,7 @@ function satelite(fs,uf,n){
    '<div><small>Solo exposto até 500 m fora do limite</small><b>'+f(a0)+'% → '+f(a1)+'%</b><small>'+(a1!=null&&a0!=null&&haA?((a1-a0>=0?'+':'')+f(Math.round((a1-a0)*10)/10)+' pontos · cerca de '+f(Math.round((a1-a0)*haA/100))+' ha'):'')+'</small></div>'+
    '<div><small>Vegetação (NDVI médio)</small><b>'+f(n0)+' → '+f(n1)+'</b><small>quanto maior, mais vegetação</small></div>'+
    '<div><small>Pixels sem nuvem</small><b>'+f(c0)+'% · '+f(c1)+'%</b><small>abaixo de 60% o índice não entra na nota</small></div></div>'+
-   '<p class="mut small">Sentinel-2 L2A (Copernicus, via Microsoft Planetary Computer), melhor cena de julho a setembro de cada ano, a 40 m. Solo exposto = classe “não vegetado” da cena ou NDVI abaixo de 0,2, sem água nem nuvem. Triagem automática, sujeita a erro por queimadas, safra e nuvens finas: confira nas imagens acima.</p>';
+   '<p class="mut small">Sentinel-2 L2A (Copernicus, via Microsoft Planetary Computer), melhor cena de julho a setembro de cada ano, a 40 m. Solo exposto = classe “não vegetado” da cena ou NDVI abaixo de 0,2, sem água nem nuvem. Entre um ano e outro há variação natural (seca, queimadas, safra, versão do processamento da ESA); por isso a nota só considera mudanças muito acima do normal no estado (45 pontos ou mais) e maiores que as do entorno. Triagem automática: confira nas imagens acima.</p>';
  }).catch(()=>{$('satIdx').innerHTML='<p class="mut small">Índices automáticos de satélite ainda não calculados para '+E(uf)+'. O protótipo começa por Goiás.</p>'});
 }
 main().catch(e=>{$('ppSub').textContent='Não foi possível carregar o processo agora ('+e.message+'). Tente de novo em instantes.'});

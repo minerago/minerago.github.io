@@ -25,6 +25,8 @@ const polys=g=>!g?[]:g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?
 function bbox(g){let a=[180,90,-180,-90];polys(g).forEach(p=>p[0].forEach(([x,y])=>{a=[Math.min(a[0],x),Math.min(a[1],y),Math.max(a[2],x),Math.max(a[3],y)]}));return a}
 function dentro(pt,ring){let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const [xi,yi]=ring[i],[xj,yj]=ring[j];if((yi>pt[1])!==(yj>pt[1])&&pt[0]<(xj-xi)*(pt[1]-yi)/(yj-yi)+xi)c=!c}return c}
 const contem=(g,pt)=>polys(g).some(p=>dentro(pt,p[0])&&!p.slice(1).some(h=>dentro(pt,h)));
+function sobrepoe(a,b){const A=a._bb||(a._bb=bbox(a.geometry)),Bb=b._bb||(b._bb=bbox(b.geometry));if(A[2]<Bb[0]||A[0]>Bb[2]||A[3]<Bb[1]||A[1]>Bb[3])return 0;
+ let dentroA=0,ambos=0;const nx=24,ny=24,dx=(A[2]-A[0])/nx,dy=(A[3]-A[1])/ny;for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const pt=[A[0]+(i+.5)*dx,A[1]+(j+.5)*dy];if(!contem(a.geometry,pt))continue;dentroA++;if(pt[0]>=Bb[0]&&pt[0]<=Bb[2]&&pt[1]>=Bb[1]&&pt[1]<=Bb[3]&&contem(b.geometry,pt))ambos++}return dentroA?ambos/dentroA:0}
 function tocam(a,b){const A=a._bb||(a._bb=bbox(a.geometry)),Bb=b._bb||(b._bb=bbox(b.geometry));if(A[2]<Bb[0]||A[0]>Bb[2]||A[3]<Bb[1]||A[1]>Bb[3])return false;
  const pa=polys(a.geometry),pb=polys(b.geometry);const amostra=g=>g.flatMap(p=>p[0].filter((_,i)=>i%Math.max(1,Math.floor(p[0].length/30))===0));
  return amostra(pa).some(pt=>contem(b.geometry,pt))||amostra(pb).some(pt=>contem(a.geometry,pt))}
@@ -63,7 +65,9 @@ async function avaliar(f,o={}){
  const m=ev.match(/(\d{2})\/(\d{2})\/(\d{4})/),dEv=m?m[3]+'-'+m[2]+'-'+m[1]:null,anosEv=dEv?(new Date(base)-new Date(dEv))/31557600000:null;
  if(/CADUCIDADE|NULIDADE|INDEFER|CANCELAD|EXTIN/.test(ev))add('tit',15,'O último evento registrado na ANM indica caducidade, nulidade, indeferimento ou extinção: o direito pode estar sendo perdido.','sigmine',true);
  if(/RENÚNCIA|RENUNCIA|DESIST/.test(ev))add('tit',8,'O último evento registrado é de renúncia ou desistência.','sigmine');
- if(/EXIG[EÊ]NCIA/.test(ev))add('tit',8,'Há exigência publicada como último evento. Confira no Cadastro Mineiro se o prazo para cumprir já passou.','scm');
+ if(/CUMPRIMENTO.{0,4}EXIG/.test(ev))bons.push('A última exigência da ANM foi respondida ('+(dEv?brd(dEv):'data não informada')+').');
+ else if(/PRORROGA.{0,20}EXIG/.test(ev))add('tit',4,'O titular pediu mais prazo para cumprir uma exigência da ANM ('+(dEv?brd(dEv):'data não informada')+'). Confira se foi atendida.','scm');
+ else if(/EXIG[EÊ]NCIA PUBL/.test(ev))add('tit',8,'Há exigência da ANM publicada e ainda sem resposta registrada'+(dEv?' (publicada em '+brd(dEv)+')':'')+'. Confira o prazo no Cadastro Mineiro.','scm');
  if(/DISPONIBILIDADE/.test(fase))add('tit',10,'A área está em disponibilidade: o direito anterior caiu e a área pode ser oferecida a terceiros.','sigmine');
  if(fase==='REQUERIMENTO DE PESQUISA')add('tit',4,'Ainda é um requerimento: o direito de pesquisa não foi outorgado.','sigmine');
  if(fase==='AUTORIZAÇÃO DE PESQUISA'&&p.ano&&anoBase-p.ano>=6)add('tit',6,'Autorização de pesquisa de '+p.ano+' ('+(anoBase-p.ano)+' anos). O alvará costuma valer de 1 a 3 anos, prorrogáveis: confirme a vigência e o relatório final.','scm');
@@ -75,15 +79,16 @@ async function avaliar(f,o={}){
  const sobre=sob?.proc?.[n]||[];
  sobre.forEach(([i,pc])=>{const a=sob.areas[i];if(!a)return;const [t,nome,cat]=a,txtP=' ('+dec(pc)+'% da área do processo)';
   if(t==='ti')add('ter',25,'Toca a terra indígena '+nome+(cat?' · '+cat:'')+txtP+'. Mineração em terra indígena não é permitida sem lei específica.','funai',true);
+  else if(pc<1)add('ter',2,'Encosta '+({uc:'na unidade de conservação',ti:'na terra indígena',quil:'no território quilombola',assent:'no assentamento'}[t]||'em')+' '+nome+' (menos de 1% da área do processo). Confira o limite.',{uc:'icmbio',ti:'funai',quil:'incra',assent:'incra'}[t]||'sigmine');
   else if(t==='uc'&&/integral/i.test(cat))add('ter',25,'Toca a unidade de conservação de proteção integral '+nome+txtP+'. A mineração é vedada nessas unidades.','icmbio',true);
   else if(t==='uc')add('ter',pc>=50?10:6,'Toca a unidade de conservação de uso sustentável '+nome+txtP+'. Depende do plano de manejo e de anuência do órgão gestor.','icmbio');
   else if(t==='quil')add('ter',12,'Toca o território quilombola '+nome+txtP+'. Exige consulta prévia às comunidades.','incra');
   else if(t==='assent')add('ter',5,'Toca o assentamento '+nome+txtP+'.','incra')});
- const urb=sob?.urb?.[n];if(urb)add('ter',urb>=20?8:4,'Cerca de '+dec(urb)+'% da área está sobre mancha urbana.','ibge');
+ const urb=sob?.urb?.[n];if(urb>=1)add('ter',urb>=20?8:4,'Cerca de '+dec(urb)+'% da área está sobre mancha urbana.','ibge');
  const ds=sob?.dist?.[n];
- if(ds&&ds[0]!=null){if(ds[0]<=0.25)add('ter',10,'Caverna a '+dec(ds[0],2)+' km: provável área de influência de cavidade, que exige estudo espeleológico.','cecav');else if(ds[0]<=1)add('ter',6,'Caverna a '+dec(ds[0],2)+' km.','cecav')}
- if(ds&&ds[2]!=null&&ds[2]<=1)add('ter',5,'Sítio arqueológico a '+dec(ds[2],2)+' km.','iphan');
- if(o.todos&&f.geometry){const viz=o.todos.filter(g=>g!==f&&g.properties.p!==n&&g.geometry&&tocam(f,g));if(viz.length)add('ter',5,'A poligonal encosta ou se sobrepõe a '+nf(viz.length)+' outro(s) processo(s): '+viz.slice(0,4).map(g=>g.properties.p).join(', ')+(viz.length>4?'…':'')+'. Confira prioridade e limites.','sigmine')}
+ if(ds&&ds[0]!=null){if(ds[0]<=0.25)add('ter',10,(ds[0]<0.1?'Caverna dentro da área ou a menos de 100 m':'Caverna a '+dec(ds[0],2)+' km')+': provável área de influência de cavidade, que exige estudo espeleológico.','cecav');else if(ds[0]<=1)add('ter',6,'Caverna a '+dec(ds[0],2)+' km.','cecav')}
+ if(ds&&ds[2]!=null&&ds[2]<=1)add('ter',5,ds[2]<0.1?'Sítio arqueológico do IPHAN dentro da área ou a menos de 100 m. Exige avaliação de impacto ao patrimônio.':'Sítio arqueológico a '+dec(ds[2],2)+' km.','iphan');
+ if(o.todos&&f.geometry){const viz=o.todos.filter(g=>g!==f&&g.properties.p!==n&&g.geometry).map(g=>[g,sobrepoe(f,g)]).filter(x=>x[1]>=0.05).sort((a,b)=>b[1]-a[1]);if(viz.length)add('ter',5,'Sobreposição de '+dec(viz[0][1]*100,0)+'% ou mais da área com '+nf(viz.length)+' outro(s) processo(s): '+viz.slice(0,4).map(x=>x[0].properties.p+' ('+dec(x[1]*100,0)+'%)').join(', ')+(viz.length>4?'…':'')+'. Confira prioridade e limites (pode ser área em disponibilidade sobre o próprio título).','sigmine')}
  if(sob&&!sobre.length&&!urb)bons.push('Nenhuma sobreposição com terra indígena, unidade de conservação, quilombo, assentamento ou área urbana.');
  /* ---- Operação ---- */
  const dt=sob?.deter?.[n];
@@ -94,10 +99,11 @@ async function avaliar(f,o={}){
   const d=b1!=null&&b0!=null?b1-b0:0,dha=d*ha/100,dA=a1!=null&&a0!=null?a1-a0:0,dhaA=dA*(haA||0)/100;
   if(!ok)faltou.push('satélite: muita nuvem nas cenas de '+A+' ou '+Bn+' para esta área');
   else{
-   if(d>=15&&dha>=5)add('op',lavra?4:12,'Solo exposto dentro da área passou de '+dec(b0)+'% para '+dec(b1)+'% entre '+A+' e '+Bn+' (cerca de '+dec(dha,0)+' ha a mais)'+(lavra?'.':', sem título de lavra: verifique se há extração sem autorização.'),'s2');
-   if(dA>=10&&dhaA>=5)add('op',8,'No entorno de 500 m fora do limite, o solo exposto passou de '+dec(a0)+'% para '+dec(a1)+'% (cerca de '+dec(dhaA,0)+' ha a mais): possível atividade fora da poligonal ou de vizinhos.','s2');
+   const exIn=d-dA,exA=dA-d;
+   if(d>=45&&exIn>=15&&dha>=10)add('op',lavra?4:12,'Solo exposto dentro da área passou de '+dec(b0)+'% para '+dec(b1)+'% entre '+A+' e '+Bn+' (cerca de '+dec(dha,0)+' ha a mais), bem acima da mudança no entorno'+(lavra?'.':', sem título de lavra: verifique se há extração sem autorização.'),'s2');
+   if(dA>=45&&exA>=15&&dhaA>=10)add('op',8,'No entorno de 500 m fora do limite, o solo exposto passou de '+dec(a0)+'% para '+dec(a1)+'% (cerca de '+dec(dhaA,0)+' ha a mais), mais do que dentro da área: possível atividade fora da poligonal (ou de vizinhos).','s2');
    if(n0!=null&&n1!=null&&n0-n1>=0.15)add('op',4,'A vegetação dentro da área caiu (NDVI médio de '+dec(n0,2)+' para '+dec(n1,2)+' entre '+A+' e '+Bn+').','s2');
-   if(d<5&&dA<5)bons.push('Sem aumento relevante de solo exposto dentro nem em volta da área entre '+A+' e '+Bn+' (Sentinel-2).')}}
+   if(d<20&&dA<20)bons.push('Sem aumento relevante de solo exposto dentro nem em volta da área entre '+A+' e '+Bn+' (Sentinel-2).')}}
  else faltou.push(sat?'satélite: processo sem cena válida que cubra a área':'satélite: índices ainda não calculados para '+uf+' (o protótipo começa por Goiás)');
  /* ---- Meio ambiente e barragens ---- */
  const L=lic?.proc?.[n];
