@@ -7,6 +7,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/ambiental_brasil.py'
+      - 'scripts/licencas_brasil.py'
       - '.github/workflows/atualizar-ambiental.yml'
 concurrency:
   group: ambiental-brasil
@@ -25,6 +26,8 @@ jobs:
       - run: pip install "shapely>=2" requests
       - name: Gerar panorama ambiental
         run: python scripts/ambiental_brasil.py
+      - name: Licenças e embargos
+        run: python scripts/licencas_brasil.py || echo 'licenças: falha total, dados anteriores mantidos'
       - name: Salvar
         run: |
           git config user.name "minera-go-bot"
