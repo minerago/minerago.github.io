@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Processo minerário · IntegraGeo Brasil</title>
+<meta name="description" content="Ficha pública de processo minerário da ANM (SIGMINE): titular, fase, substância, área, municípios, CFEM e checagem ambiental, com mapa.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a2f5c">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
+<script src="i18n.js?v=39"></script>
+<link rel="stylesheet" href="interface.css?v=39">
+<style>
+body{overflow:auto;height:auto;min-height:100%}
+.pp{max-width:1080px;margin:0 auto;padding:22px 20px 60px}
+.pp h1{font:900 clamp(26px,4vw,38px)/1.1 Montserrat,system-ui,sans-serif;color:var(--brand-900);margin:6px 0 4px}
+.pp .sub{color:var(--mut);margin:0 0 16px}
+.ppgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+#ppmap{height:420px;border-radius:14px;border:1px solid var(--line);overflow:hidden}
+.pptab{width:100%;border-collapse:collapse;font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.pptab th{text-align:left;width:38%;color:var(--mut);font-weight:600;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.pptab td{padding:9px 12px;border-bottom:1px solid var(--line)}
+.ppsec{margin-top:18px}
+.ppsec h2{font-size:17px;margin:0 0 8px;color:var(--brand-900)}
+.ppbtns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.pplist{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px}
+.rkhead{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.rknota{width:110px;height:110px;border-radius:50%;border:10px solid var(--c);display:grid;place-content:center;text-align:center}
+.rknota b{font:900 38px/1 Montserrat,system-ui;color:var(--c)}.rknota small{color:var(--mut);font-size:12px}
+.rkclasse{display:inline-block;color:#fff;font-weight:700;border-radius:999px;padding:3px 12px;font-size:13px}
+.rkresumo{margin:8px 0;font-size:15px;line-height:1.5}
+.rkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:12px}
+.rkcat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.rkcath{display:flex;justify-content:space-between;font-size:15px}.rkcath span{font-weight:700}
+.rkbar{height:8px;border-radius:5px;background:var(--bg);margin:8px 0;overflow:hidden}.rkbar i{display:block;height:100%}
+.rkitens{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px;font-size:13.5px}.rkitens li{display:flex;gap:8px}
+.rkpts{flex:0 0 auto;font-weight:800;color:#b3261e;min-width:32px}.rkfonte{font-size:12px;white-space:nowrap}
+.rkimp{background:#fdecea;border-left:4px solid #b3261e;padding:6px 10px;border-radius:6px;font-size:13.5px;margin:6px 0}.rkimptag{display:block;font-style:normal;font-size:10px;color:#b3261e;text-transform:uppercase}
+.rkok{color:#2e8b57;font-size:13.5px;margin:6px 0 0}
+.rkbons,.rkfalta{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px}.rkbons h3,.rkfalta h3{font-size:15px;margin:0 0 6px}
+.rkbons ul,.rkfalta ul{margin:0;padding-left:18px;font-size:13.5px;display:grid;gap:3px}
+.ppdoc{display:none}
+.prevtab{display:grid;gap:6px;margin:8px 0}.prevrow{display:grid;grid-template-columns:200px 1fr;gap:10px;align-items:center;font-size:13.5px}.prevrow small{display:block;color:var(--mut);font-size:11.5px}.prevrow.eu{font-weight:600}.prevbar{display:flex;height:16px;border-radius:6px;overflow:hidden;background:var(--bg)}.prevbar i{display:block;height:100%}.prevleg{display:inline-flex;gap:5px;align-items:center;margin-right:12px}.prevleg i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.satctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 10px;font-size:14px}.satctl select{padding:6px 8px;border-radius:8px;border:1px solid var(--line)}
+.satgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.satgrid>div{position:relative}.satgrid .satmap{height:340px;border-radius:12px;border:1px solid var(--line)}
+.satlbl{position:absolute;z-index:500;top:8px;left:50%;transform:translateX(-50%);background:rgba(10,47,92,.85);color:#fff;font-weight:700;border-radius:999px;padding:2px 12px;font-size:13px}
+.satidx{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}.satidx div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.satidx b{display:block;font-size:20px;color:var(--brand-900)}.satidx small{color:var(--mut)}
+@media(max-width:820px){.satgrid{grid-template-columns:1fr}.satgrid .satmap{height:260px}}
+@media print{.appbar,.ppbtns,noscript{display:none!important}.ppdoc{display:block;border-bottom:2px solid #0a2f5c;margin-bottom:10px;padding-bottom:6px;font-size:12px}
+ body{background:#fff}.pp{padding:0;max-width:none}#ppmap{height:320px;break-inside:avoid}.rkcat,.rkhead,.pptab,.ppsec{break-inside:avoid}a{color:inherit}.ppgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:820px){.ppgrid{grid-template-columns:1fr}#ppmap{height:300px}}
+</style>
+</head>
+<body>
+<header class="appbar">
+ <a class="brand" href="./" aria-label="IntegraGeo Brasil, página inicial">
+  <img class="logo" src="logo.svg" alt="" width="42" height="42">
+  <span class="wordmark">Integra<b>Geo</b></span><span class="ufLabel">Brasil</span>
+ </a>
+ <nav class="links" aria-label="Menu principal"><a class="navbtn" href="./">Mapa</a><a class="navbtn" href="./?view=profile">Perfis</a><a class="navbtn" href="./?view=alertas">Alertas</a></nav>
+</header>
+<main class="pp" id="pp">
+ <div class="ppdoc"><b>Dossiê de risco · IntegraGeo Brasil</b> · gerado em <span id="ppGerado"></span> · dados públicos oficiais</div>
+ <span class="eyebrow">Processo minerário · ANM/SIGMINE</span>
+ <h1 id="ppTitulo">Carregando…</h1>
+ <p class="sub" id="ppSub">Buscando o processo na base nacional.</p>
+ <noscript><p>Esta página precisa de JavaScript para carregar os dados da ANM. Veja também o <a href="https://www.gov.br/anm/pt-br/acesso-a-informacao/dados-abertos">Cadastro Mineiro da ANM</a>.</p></noscript>
+ <div id="ppCorpo"></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="risco.js?v=39"></script>
+<script src="copernicus.js?v=39"></script>
+<script>
+(function(){
+'use strict';
+const RAW='https://raw.githubusercontent.com/minerago/minerago.github.io/main/brasil/',LOCAL='/brasil/';
+const $=id=>document.getElementById(id);
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=n=>Number(n||0).toLocaleString('pt-BR');
+const nice=s=>{s=String(s||'');if(!s)return '';return s.charAt(0)+s.slice(1).toLowerCase().replace(/\b(de|da|do|das|dos|e)\b/g,m=>m)};
+const brdate=d=>d?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'';
+const brl=c=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}).format(c/100);
+async function get(path,gz){
+ for(const base of [RAW,LOCAL]){try{const r=await fetch(base+path,{cache:'no-cache'});if(!r.ok)continue;let b=await r.arrayBuffer();const u=new Uint8Array(b);
+  if(u[0]===31&&u[1]===139)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();return JSON.parse(new TextDecoder().decode(b))}catch{}}
+ throw Error('arquivo indisponível: '+path)}
+function canon(s){const m=String(s||'').replace(/\s/g,'').match(/^(\d{1,3})\.?(\d{3})\/?(\d{4})$/)||String(s||'').match(/^(\d{3})(\d{3})(\d{4})$/);if(!m)return null;return m[1].padStart(3,'0')+'.'+m[2]+'/'+m[3]}
+function setMeta(nome,conteudo){let m=document.querySelector('meta[name="'+nome+'"]');if(!m){m=document.createElement('meta');m.name=nome;document.head.append(m)}m.content=conteudo}
+async function main(){
+ const q=new URLSearchParams(location.search),n=canon(q.get('n')||q.get('processo'));
+ if(!n){$('ppTitulo').textContent='Processo não informado';$('ppSub').innerHTML='Use o endereço no formato <code>processo.html?n=861.336/2004</code> ou procure no <a href="./">mapa</a>.';return}
+ $('ppTitulo').textContent='Processo '+n;
+ const [man,idx]=await Promise.all([get('dados/manifest.json'),get('dados/indice.json.gz')]);
+ const row=idx.find(r=>r[0]===n);
+ if(!row){$('ppSub').innerHTML='Este número não está na base SIGMINE de '+brdate(man.base_anm)+'. Ele pode ter sido arquivado ou ainda não ter poligonal publicada. Confira no <a href="https://www.gov.br/anm/pt-br/assuntos/acesso-a-sistemas" target="_blank" rel="noopener">Cadastro Mineiro da ANM ↗</a>.';document.title='Processo '+n+' · IntegraGeo Brasil';return}
+ const uf=row[1][0];$('ppSub').textContent='Carregando dados de '+(man.ufs[uf]?.nome||uf)+'…';
+ const todos=(await get('dados/'+uf+'.json.gz')).features,fs=todos.filter(f=>f.properties.p===n);
+ const f=fs[0],p=f.properties;
+ const titulo='Processo '+n+' · '+nice(p.subs)+' · '+p.tit;
+ document.title=titulo+' · IntegraGeo Brasil';
+ setMeta('description','Processo minerário '+n+' na ANM: '+nice(p.fase)+' de '+nice(p.subs)+', titular '+p.tit+', '+nf(p.area)+' ha em '+(p.mun||[]).join(', ')+'. Base SIGMINE de '+brdate(man.base_anm)+'.');
+ const ld={'@context':'https://schema.org','@type':'Dataset',name:'Processo minerário '+n,description:document.querySelector('meta[name=description]').content,url:location.origin+location.pathname+'?n='+encodeURIComponent(n),creator:{'@type':'Organization',name:'Agência Nacional de Mineração (ANM)'},spatialCoverage:{'@type':'Place',name:(p.mun||[]).join(', '),geo:p.c?{'@type':'GeoCoordinates',longitude:p.c[0],latitude:p.c[1]}:undefined},dateModified:man.base_anm,license:'https://dados.gov.br/'};
+ const s=document.createElement('script');s.type='application/ld+json';s.textContent=JSON.stringify(ld);document.head.append(s);
+ $('ppTitulo').textContent='Processo '+n;
+ $('ppSub').textContent=nice(p.fase)+' · '+nice(p.subs)+' · '+(p.mun||[]).join(', ');
+ const appLink='./?uf='+encodeURIComponent(uf)+'&processo='+encodeURIComponent(n);
+ const linhas=[['Titular',E(p.tit)],['Fase',E(nice(p.fase))],['Substância',E(nice(p.subs))],['Uso',E(p.uso)],['Ano do processo',E(p.ano)],['Área',nf(p.area)+' ha'],['Estado(s)',E((p.uf||[]).map(u=>man.ufs[u]?.nome||u).join(', '))],['Municípios',E((p.mun||[]).join(', '))],['Último evento',E(p.ev)],['Base ANM',brdate(man.base_anm)]];
+ $('ppCorpo').innerHTML='<div class="ppbtns"><button class="button primary" id="ppPDF">Relatório em PDF</button><a class="button" href="'+appLink+'">Abrir no mapa completo</a><button class="button" id="ppCopiar">Copiar link desta página</button><a class="button" href="https://www.gov.br/anm/pt-br/assuntos/acesso-a-sistemas" target="_blank" rel="noopener">Cadastro Mineiro (ANM) ↗</a></div>'+
+  '<div class="ppgrid"><div id="ppmap" role="img" aria-label="Mapa da poligonal do processo"></div><table class="pptab">'+linhas.map(([k,v])=>'<tr><th>'+k+'</th><td>'+(v||'—')+'</td></tr>').join('')+'</table></div>'+
+  '<section class="ppsec" id="ppRisco"><h2>Nota de risco</h2><p class="mut">Calculando a nota a partir das bases oficiais…</p></section>'+
+  '<section class="ppsec" id="ppSat"></section>'+
+  '<section class="ppsec" id="ppPrev"></section><section class="ppsec" id="ppTit"></section>'+
+  '<section class="ppsec" id="ppCfem"><h2>Arrecadação de CFEM do processo</h2><p class="mut">Carregando…</p></section>'+
+  '<section class="ppsec" id="ppAmb"><h2>Checagem ambiental</h2><p class="mut">Carregando…</p></section>'+
+  '<section class="ppsec" id="ppFontes"></section>'+
+  '<p class="mut small">Dados públicos da ANM (SIGMINE e CFEM) e camadas oficiais, organizados pelo IntegraGeo Brasil. Geometria simplificada para consulta. Processo minerário não é necessariamente mina em operação; confirme a situação no Cadastro Mineiro.</p>';
+ $('ppGerado').textContent=new Date().toLocaleString('pt-BR');
+ $('ppPDF').onclick=()=>window.open('dossie.html?n='+encodeURIComponent(n),'_blank');
+ window.IntegraRisco?.avaliar(f,{uf,todos,base:man.base_anm}).then(r=>{$('ppRisco').innerHTML='<h2>Nota de risco</h2>'+IntegraRisco.html(r);
+  const usadas=[...new Set(r.cats.flatMap(c=>c.itens.map(i=>i.fonte)).concat(['sigmine','cfem','funai','icmbio','incra','deter','ibama','sigbm','scm']))];
+  $('ppFontes').innerHTML='<h2>Fontes oficiais para conferência</h2><ul class="pplist">'+usadas.map(k=>IntegraRisco.FONTES[k]).filter(Boolean).map(([t,u])=>'<li>'+E(t)+' · <a href="'+E(u)+'" target="_blank" rel="noopener">'+E(u.replace(/^https?:\/\//,'').slice(0,60))+'</a></li>').join('')+'</ul>'}).catch(e=>{$('ppRisco').innerHTML='<h2>Nota de risco</h2><p class="mut">Não foi possível calcular a nota agora ('+E(e.message)+'). Tente de novo em instantes.</p>'});
+ $('ppCopiar').onclick=()=>navigator.clipboard?.writeText(location.origin+location.pathname+'?n='+encodeURIComponent(n)).then(()=>{$('ppCopiar').textContent='Link copiado ✓'});
+ const map=L.map('ppmap',{scrollWheelZoom:false});
+ L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagem © Esri'}).addTo(map);
+ const g=L.geoJSON({type:'FeatureCollection',features:fs.filter(x=>x.geometry)},{style:{color:'#ffb347',weight:2.5,fillColor:'#e07b2e',fillOpacity:.25}}).addTo(map);
+ try{map.fitBounds(g.getBounds(),{padding:[20,20],maxZoom:15})}catch{if(p.c)map.setView([p.c[1],p.c[0]],12);else map.setView([-14,-52],4)}
+ previsao(todos,p,uf,man.base_anm);
+ titularidade(p,n);
+ // Satélite: antes e depois
+ satelite(fs,uf,n);
+ // CFEM
+ get('indicadores/cfem-proc-'+n[0]+'.json.gz').then(d=>{const l=d.filter(x=>x[0]===n).sort((a,b)=>a[1].localeCompare(b[1]));const box=$('ppCfem');
+  box.innerHTML='<h2>Arrecadação de CFEM do processo</h2>'+(l.length?'<table class="pptab"><tr><th>Ano</th><td><b>Valor recolhido</b></td></tr>'+l.map(x=>'<tr><th>'+x[1]+'</th><td>'+brl(x[2])+'</td></tr>').join('')+'</table><p class="mut small">Valores nominais informados pela ANM (desde 2017).</p>':'<p class="mut">Sem CFEM registrada para este processo desde 2017.</p>')}).catch(()=>{$('ppCfem').innerHTML='<h2>Arrecadação de CFEM do processo</h2><p class="mut">Dados de CFEM indisponíveis agora.</p>'});
+ // Ambiente
+ get('ambiental/sobreposicoes.json.gz').then(d=>{const it=[];(d.proc[n]||[]).forEach(([i,pc])=>{const a=d.areas[i];it.push(({uc:'Unidade de conservação',ti:'Terra indígena',quil:'Território quilombola',assent:'Assentamento'}[a[0]]||a[0])+': '+a[1]+(a[2]?' ('+a[2]+')':'')+' · '+String(pc).replace('.',',')+'% da área')});
+  if(d.urb?.[n])it.push('Sobre área urbana: '+String(d.urb[n]).replace('.',',')+'% da área');const dt=d.deter?.[n];if(dt)it.push('Alerta DETER de mineração: '+dt[0]+' alerta(s), último em '+brdate(dt[2]));const ds=d.dist?.[n];if(ds){if(ds[0]!=null)it.push('Caverna mais próxima a '+String(ds[0]).replace('.',',')+' km');if(ds[2]!=null)it.push('Sítio arqueológico mais próximo a '+String(ds[2]).replace('.',',')+' km')}
+  $('ppAmb').innerHTML='<h2>Checagem ambiental</h2>'+(it.length?'<ul class="pplist">'+it.map(x=>'<li>'+E(x)+'</li>').join('')+'</ul><p class="mut small">Cruzamento automático com camadas oficiais (ICMBio, FUNAI, INCRA, IBGE, INPE, CECAV, IPHAN). Confirme nos órgãos.</p>':'<p class="mut">Nenhuma sobreposição encontrada com unidades de conservação, terras indígenas, quilombolas, assentamentos ou áreas urbanas.</p>')}).catch(()=>{$('ppAmb').innerHTML='<h2>Checagem ambiental</h2><p class="mut">Checagem indisponível agora.</p>'});
+}
+function previsao(todos,p,uf,base){
+ const LAV=/^(CONCESSÃO DE LAVRA|LAVRA GARIMPEIRA|LICENCIAMENTO|REGISTRO DE EXTRAÇÃO|MANIFESTO DE MINA)$/,RQ=/^REQUERIMENTO DE (LAVRA|LICENCIAMENTO|REGISTRO)/,DSP=/DISPONIBILIDADE/;
+ const ano=+base.slice(0,4);let peers=todos.filter(f=>f.properties.subs===p.subs&&f.properties.ano),rot=nice(p.subs);
+ if(peers.length<40){peers=todos.filter(f=>f.properties.ano);rot='todas as substâncias'}
+ const F=[[0,2,'até 2 anos'],[3,5,'3 a 5 anos'],[6,10,'6 a 10 anos'],[11,20,'11 a 20 anos'],[21,999,'mais de 20 anos']];
+ const cls=fp=>LAV.test(fp)?0:RQ.test(fp)?1:DSP.test(fp)?3:2,COR=['#2e8b57','#c9a227','#4a78b5','#9aa3ad'],NOM=['Com título de lavra','Pediu lavra','Em pesquisa ou requerimento','Em disponibilidade'];
+ const faixas=F.map(([a,b,t])=>{const l=peers.filter(f=>{const i=ano-f.properties.ano;return i>=a&&i<=b});const c=[0,0,0,0];l.forEach(f=>c[cls(String(f.properties.fase).toUpperCase())]++);return {t,n:l.length,c,a,b}});
+ const idade=p.ano?ano-p.ano:null,minha=faixas.find(x=>idade!=null&&idade>=x.a&&idade<=x.b);
+ const tl=peers.filter(f=>LAV.test(String(f.properties.fase).toUpperCase())).map(f=>ano-f.properties.ano).sort((a,b)=>a-b),med=tl.length?tl[Math.floor(tl.length/2)]:null;
+ const pc=(v,n)=>n?Math.round(v/n*100):0;
+ const frase=minha&&minha.n?'Entre os '+nf(minha.n)+' processos de '+rot.toLowerCase()+' em '+uf+' protocolados há '+minha.t+' e ainda ativos, '+pc(minha.c[0],minha.n)+'% já têm título de lavra e '+pc(minha.c[1],minha.n)+'% já pediram lavra.':'';
+ $('ppPrev').innerHTML='<h2>Como processos parecidos costumam evoluir</h2>'+(frase?'<p>'+E(frase)+(med!=null?' Os títulos de lavra de '+E(rot.toLowerCase())+' no estado têm, em média (mediana), '+med+' anos desde o protocolo.':'')+'</p>':'')+
+  '<div class="prevtab">'+faixas.filter(x=>x.n).map(x=>'<div class="prevrow'+(x===minha?' eu':'')+'"><span>'+x.t+(x===minha?' <b>· este processo</b>':'')+'<small>'+nf(x.n)+' processos</small></span><div class="prevbar">'+x.c.map((v,i)=>v?'<i style="width:'+(v/x.n*100)+'%;background:'+COR[i]+'" title="'+NOM[i]+': '+nf(v)+'"></i>':'').join('')+'</div></div>').join('')+'</div>'+
+  '<p class="small">'+NOM.map((t,i)=>'<span class="prevleg"><i style="background:'+COR[i]+'"></i>'+t+'</span>').join(' ')+'</p>'+
+  '<p class="mut small">Estimativa descritiva a partir da base SIGMINE atual: compara processos da mesma substância por tempo desde o protocolo. Processos arquivados saem da base, então as taxas tendem a ser otimistas. Com o histórico mensal que o robô começou a guardar, a previsão vai ganhar um modelo de verdade (análise de sobrevivência).</p>'}
+async function titularidade(p,n){
+ const box=$('ppTit');const N=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
+ const h=t=>{let x=0;for(const ch of t)x=(Math.imul(x,31)+ch.codePointAt(0))>>>0;return x%32};
+ const [cn,tr]=await Promise.all([get('empresas/cnpj-'+String(h(p.tit||'')).padStart(2,'0')+'.json.gz').catch(()=>null),get('historico/transferencias.json.gz').catch(()=>null)]);
+ const r=cn?.[p.tit],mud=(tr?.itens||[]).filter(x=>x[1]===n);
+ let html='<h2>Titular</h2><p><b>'+E(p.tit)+'</b> · <a href="./?view=empresas&empresa='+encodeURIComponent(p.tit)+'">perfil completo do titular ↗</a></p>';
+ if(r){const c=r.cnpj.length===14?r.cnpj.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5'):r.cnpj;
+  html+='<table class="pptab"><tr><th>CNPJ</th><td>'+E(c)+'</td></tr><tr><th>Situação na Receita</th><td>'+E(r.situacao||'—')+'</td></tr><tr><th>Abertura</th><td>'+(r.abertura?r.abertura.split('-').reverse().join('/'):'—')+'</td></tr><tr><th>Porte · capital</th><td>'+E(r.porte||'—')+(r.capital?' · '+new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}).format(r.capital):'')+'</td></tr><tr><th>Matriz</th><td>'+E((r.municipio||'')+(r.uf?' · '+r.uf:''))+'</td></tr><tr><th>Atividade (CNAE)</th><td>'+E(r.cnae||'—')+'</td></tr></table><p class="mut small">Receita Federal, dados abertos do CNPJ; ligação automática pelo nome do titular.</p>'}
+ else html+='<p class="mut small">'+(cn?'Sem CNPJ ligado com segurança (pessoa física, empresário individual ou nome diferente na Receita).':'Dados de CNPJ ainda em preparação pelo robô.')+'</p>';
+ if(mud.length)html+='<h3 style="font-size:15px">Mudanças de titular registradas</h3><ul class="pplist">'+mud.map(x=>'<li>'+x[0].split('-').reverse().join('/')+': '+E(x[3])+' → '+E(x[4])+'</li>').join('')+'</ul>';
+ box.innerHTML=html}
+function satelite(fs,uf,n){
+ const S2=window.IntegraS2,geoms=fs.map(x=>x.geometry).filter(Boolean),bb=S2.caixa(geoms,.02);
+ const hoje=new Date(),ult=hoje.getMonth()>=9?hoje.getFullYear():hoje.getFullYear()-1,ANOS=[];for(let a=2017;a<=ult;a++)ANOS.push(String(a));ANOS.push('recente');
+ const opt=d=>ANOS.map(a=>'<option value="'+a+'"'+(a===d?' selected':'')+'>'+(a==='recente'?'Mais recente':'Seca de '+a)+'</option>').join('');
+ $('ppSat').innerHTML='<h2>Imagens de satélite: antes e depois</h2><div class="satctl"><label>Antes <select id="satA">'+opt('2019')+'</select></label><label>Depois <select id="satB">'+opt(String(ult))+'</select></label><span class="mut small">Os dois mapas andam juntos. Contorno laranja = limite do processo.</span></div>'+
+  '<div class="satgrid"><div><span class="satlbl" id="satLA"></span><div class="satmap" id="satMapA"></div></div><div><span class="satlbl" id="satLB"></span><div class="satmap" id="satMapB"></div></div></div>'+
+  '<p class="mut small" id="satNota">Cenas Sentinel-2 L2A em cor natural, a melhor (menos nuvem) da estação seca de cada ano, cerca de 10 m. '+S2.ATRIB+'. Dados Copernicus livres, inclusive para uso comercial.</p><div id="satIdx"></div>';
+ const mk=id=>{const m=L.map(id,{scrollWheelZoom:false,zoomSnap:.5});m.attributionControl.setPrefix(false);const lay=L.tileLayer('',{maxZoom:17,maxNativeZoom:15,attribution:'Copernicus Sentinel-2'}).addTo(m);
+  const g=L.geoJSON({type:'FeatureCollection',features:fs.filter(x=>x.geometry)},{style:{color:'#ffb347',weight:2.5,fill:false}}).addTo(m);m._lay=lay;return [m,g]};
+ const [ma,ga]=mk('satMapA'),[mb]=mk('satMapB');
+ const por=a=>a==='recente'?S2.recente(bb):S2.seca(bb,a);
+ const mostra=(m,sel,lbl)=>{const a=$(sel).value;$(lbl).textContent=(a==='recente'?'Mais recente':a)+' · buscando cena…';
+  por(a).then(r=>{if($(sel).value!==a)return;if(!r){m._lay.setUrl('');$(lbl).textContent=(a==='recente'?'Mais recente':a)+' · sem cena limpa';return}
+   m._lay.setUrl(S2.tiles(r.id));$(lbl).textContent=(a==='recente'?'Mais recente':a)+' · '+brdate(r.data)}).catch(()=>{
+   // catálogo fora do ar: cai no mosaico EOX (uso não comercial), avisando
+   const id=a==='recente'||+a<2018?'s2cloudless-2025_3857':a>='2025'?'s2cloudless-2025_3857':a>='2023'?'s2cloudless-2023_3857':a>='2019'?'s2cloudless-2019_3857':'s2cloudless-2018_3857';
+   m._lay.setUrl('https://tiles.maps.eox.at/wmts/1.0.0/'+id+'/default/g/{z}/{y}/{x}.jpg');$(lbl).textContent=id.slice(12,16)+' · mosaico EOX';
+   $('satNota').textContent='O catálogo do Copernicus não respondeu agora; mostrando o mosaico anual EOX (licença não comercial) no lugar.'})};
+ mostra(ma,'satA','satLA');mostra(mb,'satB','satLB');
+ $('satA').onchange=()=>mostra(ma,'satA','satLA');$('satB').onchange=()=>mostra(mb,'satB','satLB');
+ try{const b=ga.getBounds();ma.fitBounds(b.pad(.15),{maxZoom:15});mb.fitBounds(b.pad(.15),{maxZoom:15})}catch{}
+ let sync=false;const link=(x,y)=>x.on('move',()=>{if(sync)return;sync=true;y.setView(x.getCenter(),x.getZoom(),{animate:false});sync=false});link(ma,mb);link(mb,ma);
+ get('satelite/'+uf+'.json.gz').then(d=>{const v=d.proc[n],M=d.meta;const box=$('satIdx');
+  if(!v){box.innerHTML='<p class="mut small">Índices automáticos: '+(d?'sem cena válida cobrindo esta área.':'')+'</p>';return}
+  const [ha,b0,b1,haA,a0,a1,n0,n1,c0,c1]=v,f=x=>x==null?'—':String(x).replace('.',',');
+  // anel de 500 m no mapa
+  box.innerHTML='<h3 style="font-size:15px;margin:12px 0 4px">Índices automáticos · estação seca de '+M.antes+' × '+M.depois+'</h3><div class="satidx">'+
+   '<div><small>Solo exposto dentro da área</small><b>'+f(b0)+'% → '+f(b1)+'%</b><small>'+(b1!=null&&b0!=null?((b1-b0>=0?'+':'')+f(Math.round((b1-b0)*10)/10)+' pontos · cerca de '+f(Math.round((b1-b0)*ha/100))+' ha'):'')+'</small></div>'+
+   '<div><small>Solo exposto até 500 m fora do limite</small><b>'+f(a0)+'% → '+f(a1)+'%</b><small>'+(a1!=null&&a0!=null&&haA?((a1-a0>=0?'+':'')+f(Math.round((a1-a0)*10)/10)+' pontos · cerca de '+f(Math.round((a1-a0)*haA/100))+' ha'):'')+'</small></div>'+
+   '<div><small>Vegetação (NDVI médio)</small><b>'+f(n0)+' → '+f(n1)+'</b><small>quanto maior, mais vegetação</small></div>'+
+   '<div><small>Pixels sem nuvem</small><b>'+f(c0)+'% · '+f(c1)+'%</b><small>abaixo de 60% o índice não entra na nota</small></div></div>'+
+   '<p class="mut small">Sentinel-2 L2A (Copernicus, via Microsoft Planetary Computer), melhor cena de julho a setembro de cada ano, a 40 m. Solo exposto = pixel classificado como “não vegetado” pela ESA (Sen2Cor) e com NDVI abaixo de 0,15, sem nuvem. Entre um ano e outro há variação natural (seca, queimadas, safra, versão do processamento da ESA); por isso a nota só considera mudanças muito acima do normal no estado (45 pontos ou mais) e maiores que as do entorno. Triagem automática: confira nas imagens acima.</p>';
+ }).catch(()=>{$('satIdx').innerHTML='<p class="mut small">Índices automáticos de satélite ainda não calculados para '+E(uf)+'. O robô está processando os estados; volte mais tarde.</p>'});
+}
+main().catch(e=>{$('ppSub').textContent='Não foi possível carregar o processo agora ('+e.message+'). Tente de novo em instantes.'});
+})();
+</script>
+</body>
+</html>
