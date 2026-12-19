@@ -435,3 +435,11 @@ button.emprow:hover,button.procrow:hover{background:var(--brand-50)}
 .alertgrid>section,.rssbox,.empproc,.hcols>.indicator-chart{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:18px;margin:0}
 .alertgrid{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 .newssum{overflow:hidden;max-width:100%}.newssum svg{max-width:100%;height:auto}#newsSummary{min-width:0;max-width:100%}
+@media(max-width:560px){
+ .hbars li{grid-template-columns:20px minmax(70px,1.4fr) minmax(40px,1fr) auto;gap:6px}
+ .hbars li>:last-child{display:none}
+ #view-empresas,#view-alertas{padding:16px 12px 40px}
+ .commgrid2>.indicator-chart,.alertgrid>section,.rssbox,.empproc{padding:14px}
+ .rssrow{grid-template-columns:22px minmax(0,1fr);}.rssrow .button{grid-column:2;justify-self:start}
+ .alertitem{grid-template-columns:auto minmax(0,1fr)}.alertitem>span:nth-child(3){grid-column:1/-1}
+}
