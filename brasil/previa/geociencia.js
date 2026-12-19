@@ -14,7 +14,7 @@ function jsonp(url,params,timeout){return new Promise((ok,fail)=>{const cb='__ig
  sc.src=u.href;sc.onerror=()=>{end();fail(Error('serviço indisponível'))};t=setTimeout(()=>{end();fail(Error('tempo esgotado'))},timeout);document.head.append(sc)})}
 async function q(url,params,timeout=22000){
  const all={f:'json',where:'1=1',outFields:'*',returnGeometry:'false',...params};let j;
- if(url.startsWith(SGB)){try{j=await jsonp(url+'/query',all,timeout)}catch(e){j=await jsonp(url+'/query',all,timeout)}}
+ if(url.startsWith(SGB))j=await jsonp(url+'/query',all,Math.min(timeout,18000));
  else{const r=await B.fetchRetry(url+'/query',{method:'POST',body:new URLSearchParams(all),signal:AbortSignal.timeout(timeout)},1);j=await r.json()}
  if(j?.error)throw Error(j.error.message||'consulta recusada');return j}
 const pt=(lng,lat,dist)=>({geometry:lng.toFixed(6)+','+lat.toFixed(6),geometryType:'esriGeometryPoint',inSR:'4326',spatialRel:'esriSpatialRelIntersects',...(dist?{distance:String(dist),units:'esriSRUnit_Meter'}:{})});
@@ -141,11 +141,46 @@ function startCortina(){
 }
 function stopCortina(){if(!cort)return;map.removeLayer(cort.tl);cort.bar.remove();cort=null;pane.style.clip='';map.off('move zoom resize viewreset',clip);$('cortinaToggle').setAttribute('aria-pressed','false')}
 
+
+/* ---------- Áreas livres: onde não há processo minerário (amostragem em grade) ---------- */
+let livreLayer=null,livreBox=null;
+function limparLivres(){if(livreLayer){map.removeLayer(livreLayer);livreLayer=null}livreBox?.remove();livreBox=null;$('livreToggle')?.setAttribute('aria-pressed','false')}
+function areasLivres(){
+ if(livreLayer)return limparLivres();
+ if(!current||!all?.length){window.igToast?.('Escolha um estado para analisar áreas livres.');return}
+ let b=areaBounds?L.latLngBounds(areaBounds):map.getBounds();
+ if(!areaBounds&&map.getZoom()<9){window.igToast?.('Aproxime o mapa (ou desenhe uma área) para analisar as áreas livres.');return}
+ const W=b.getWest(),S=b.getSouth(),Ee=b.getEast(),N=b.getNorth(),lat=(S+N)/2;
+ const larg=(Ee-W)*111.32*Math.cos(lat*Math.PI/180),alt=(N-S)*110.57;
+ const n=Math.max(40,Math.min(160,Math.round(Math.sqrt(larg*alt)/0.25))),nx=n,ny=Math.max(10,Math.round(n*alt/larg))||n;
+ const dx=(Ee-W)/nx,dy=(N-S)/ny,cellHa=larg/nx*alt/ny*100;
+ const cand=all.filter(f=>{if(!f.geometry)return false;const bb=f._bb||(f._bb=B.bbox(f.geometry));return !(bb[2]<W||bb[0]>Ee||bb[3]<S||bb[1]>N)});
+ const grid=new Uint8Array(nx*ny);let dentro=0,livres=0;
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const p=[W+(i+.5)*dx,S+(j+.5)*dy];
+  if(areaGeom&&!contains(areaGeom,p))continue;dentro++;
+  let ocup=false;for(const f of cand){const bb=f._bb;if(p[0]<bb[0]||p[0]>bb[2]||p[1]<bb[1]||p[1]>bb[3])continue;if(contains(f.geometry,p)){ocup=true;break}}
+  grid[j*nx+i]=ocup?2:1;if(!ocup)livres++}
+ // desenha numa imagem só (leve) e prepara GeoJSON com faixas contínuas por linha
+ const cv=document.createElement('canvas');cv.width=nx;cv.height=ny;const cx=cv.getContext('2d'),img=cx.createImageData(nx,ny);const feats=[];
+ for(let j=0;j<ny;j++){let ini=-1;for(let i=0;i<=nx;i++){const v=i<nx?grid[j*nx+i]:0,k=((ny-1-j)*nx+i)*4;
+  if(i<nx&&v===1){img.data[k]=46;img.data[k+1]=160;img.data[k+2]=90;img.data[k+3]=150}
+  if(v===1&&ini<0)ini=i;if(v!==1&&ini>=0){const x0=W+ini*dx,x1=W+i*dx,y0=S+j*dy,y1=y0+dy;feats.push({type:'Feature',properties:{livre:true},geometry:{type:'Polygon',coordinates:[[[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]].map(c=>[+c[0].toFixed(6),+c[1].toFixed(6)])]}});ini=-1}}}
+ cx.putImageData(img,0,0);
+ livreLayer=L.imageOverlay(cv.toDataURL(),[[S,W],[N,Ee]],{opacity:.75,interactive:false,className:'livre-img'}).addTo(map);
+ const pct=dentro?livres/dentro*100:0;
+ livreBox=L.DomUtil.create('div','livrebox',map.getContainer());L.DomEvent.disableClickPropagation(livreBox);
+ livreBox.innerHTML='<b>Áreas livres de processos</b><p><span class="big">'+pct.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%</span> da '+(areaBounds?'área':'vista')+' · cerca de '+nf(Math.round(livres*cellHa))+' ha</p><p class="mut small">Verde = sem processo minerário na base SIGMINE carregada (grade de '+nx+'×'+ny+', células de ~'+nf(Math.round(cellHa))+' ha). Áreas em disponibilidade, protegidas ou bloqueadas também precisam ser checadas antes de requerer.</p><div class="row"><button class="button" type="button" data-a="geo">Baixar GeoJSON</button><button class="button" type="button" data-a="x">Fechar</button></div>';
+ livreBox.querySelector('[data-a=x]').onclick=limparLivres;
+ livreBox.querySelector('[data-a=geo]').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({type:'FeatureCollection',features:feats})],{type:'application/geo+json'}));a.download='areas-livres-'+current+'.geojson';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+ $('livreToggle').setAttribute('aria-pressed','true');
+}
+
 /* ---------- Mapa geológico estadual acompanha o estado aberto ---------- */
 function syncUF(){if(current&&UF_GEO[current]!==undefined)window.MineraExtra?.setLayerId?.('litouf',UF_GEO[current])}
 if(typeof openUF==='function'){const o=openUF;openUF=function(){const r=o.apply(this,arguments);Promise.resolve(r).finally(()=>setTimeout(syncUF,0));return r}}
 
 $('pontoToggle').onclick=()=>picking?stopPick():startPick();
 $('cortinaToggle').onclick=startCortina;
-window.IntegraGeoCi={perfil,vizinhanca,startCortina,stopCortina,syncUF};
+$('livreToggle').onclick=areasLivres;
+window.IntegraGeoCi={q,SGB,ANM,perfil,areasLivres,limparLivres,vizinhanca,startCortina,stopCortina,syncUF};
 })();

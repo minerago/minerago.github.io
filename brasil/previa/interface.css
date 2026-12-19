@@ -501,3 +501,8 @@ dialog.detail.wide{width:min(1180px,96vw);max-width:none}
 .cortina-h:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .cortina-bar .cl,.cortina-bar .cr{position:absolute;top:12px;white-space:nowrap;background:rgba(18,57,42,.88);color:#fff;font:600 12px Inter,sans-serif;padding:5px 9px;border-radius:8px}
 .cortina-bar .cl{right:12px}.cortina-bar .cr{left:12px;padding:3px 5px}.cortina-bar select{font:600 12px Inter,sans-serif;border:0;border-radius:6px;padding:2px 4px}
+.envlist li.t-urb{border-left-color:#757575}.envlist li.t-pat{border-left-color:#6d4c41}
+.cortina-bar select{background:#fff;color:#12392a}
+.livrebox{position:absolute;left:12px;bottom:56px;z-index:640;max-width:330px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.18);font-size:13px}
+.livrebox b{color:var(--brand-900)}.livrebox p{margin:6px 0}.livrebox .big{font:800 22px Montserrat,Inter,sans-serif;color:#2e7d4f}.livrebox .row{display:flex;gap:6px;flex-wrap:wrap}
+@media (max-width:640px){.livrebox{left:8px;right:8px;max-width:none;bottom:70px}}
