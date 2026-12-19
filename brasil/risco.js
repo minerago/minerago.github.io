@@ -95,7 +95,7 @@ async function avaliar(f,o={}){
  const venc=ls.filter(x=>x.val&&x.val<base),vig=ls.filter(x=>!x.val||x.val>=base);
  if(venc.length&&!vig.length)add('amb',8,nf(venc.length)+' licença(s) ambiental(is) ligada(s) ao processo, todas vencidas (a mais recente venceu em '+brd(venc.map(x=>x.val).sort().pop())+').','lic');
  else if(vig.length)bons.push(nf(vig.length)+' licença(s) ambiental(is) estadual(is) vigente(s) ligada(s) ao processo.');
- if(lavra&&!ls.length&&lic?.status?.[uf]==='ok')add('amb',5,'Título de lavra sem licença ambiental estadual ligada automaticamente (a ligação é por número ou localização e pode falhar).','lic');
+ if(lavra&&!ls.length&&lic?.status?.[uf]==='ok')add('amb',3,'Nenhuma licença ambiental estadual ligada automaticamente a este título de lavra. A base aberta do estado é parcial e a ligação (por número ou localização) pode falhar: confira no órgão ambiental.','lic');
  if(lic&&!lic.status?.[uf])faltou.push('licenças estaduais de '+uf+' (só MG e GO têm base aberta integrada por enquanto)');
  if(barr&&p.c){const bs=barr.map(b=>({a:b.attributes,d:b.geometry?km(p.c,[b.geometry.x,b.geometry.y]):null})).filter(b=>b.d!=null).sort((a,b)=>a.d-b.d);
   const alto=b=>/alto/i.test(b.a.DSCategoriaRisco||'')||/alto/i.test(b.a.DSDanoPotencialAssociado||'');
@@ -107,7 +107,9 @@ async function avaliar(f,o={}){
  /* ---- Governança ---- */
  const cfl=(cf||[]).filter(x=>x[0]===n);const cfAno=a=>cfl.filter(x=>+x[1]===a).reduce((s,x)=>s+x[2],0);
  if(cf){const u1=cfAno(anoBase-1),u2=cfAno(anoBase-2);
-  if(lavra&&!u1&&!u2&&!/GARIMPEIRA/.test(fase))add('gov',10,'Título de lavra sem CFEM recolhida em '+(anoBase-2)+' nem '+(anoBase-1)+': a mina pode estar parada ou os royalties em atraso.','cfem');
+  const irmaos=o.todos&&p.tit?o.todos.filter(g=>g.properties.tit===p.tit&&g.properties.p!==n&&LAVRA.test(String(g.properties.fase).toUpperCase())).length:0;
+  if(lavra&&!u1&&!u2&&!/GARIMPEIRA/.test(fase)){if(irmaos>=2)add('gov',4,'Nenhuma CFEM recolhida neste número em '+(anoBase-2)+' e '+(anoBase-1)+'. O titular tem outros '+nf(irmaos)+' títulos de lavra no estado; em complexos minerários a CFEM costuma ser paga por um processo só. Confira.','cfem');
+   else add('gov',10,'Título de lavra sem CFEM recolhida em '+(anoBase-2)+' nem '+(anoBase-1)+': a mina pode estar parada ou os royalties em atraso.','cfem')}
   else if(lavra&&u2&&!u1)add('gov',6,'CFEM recolhida em '+(anoBase-2)+' ('+brl(u2)+'), mas nada em '+(anoBase-1)+'.','cfem');
   else if(u1)bons.push('CFEM recolhida em '+(anoBase-1)+': '+brl(u1)+'.')}
  const tit=String(p.tit||'').toUpperCase();
