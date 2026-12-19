@@ -86,7 +86,7 @@ async function perfil(lng,lat){
 }
 async function vizANM(path,lng,lat,pref,dist=10000,env=null){
  try{const j=await q(ANM+path,{...(env?{geometry:env,geometryType:'esriGeometryEnvelope',inSR:'4326',spatialRel:'esriSpatialRelIntersects',distance:String(dist),units:'esriSRUnit_Meter'}:pt(lng,lat,dist)),returnGeometry:'true',outSR:'4326',resultRecordCount:'40'});
-  return (j.features||[]).map(f=>({a:attrs(f.attributes,pref),xy:f.geometry&&f.geometry.x!=null?[f.geometry.x,f.geometry.y]:null}))}catch{return null}}
+  return (j.features||[]).map(f=>({a:attrs(f.attributes,pref),xy:f.geometry?(f.geometry.x!=null?[f.geometry.x,f.geometry.y]:f.geometry.points?.[0]||null):null}))}catch{return null}}
 function listaANM(t,rows,p){
  if(rows===null)return '<section class="pcard"><h4>'+E(t)+'</h4><p class="mut small">Serviço indisponível agora.</p></section>';
  rows.forEach(r=>r.d=r.xy?km(p,r.xy):null);rows.sort((a,b)=>(a.d??1e9)-(b.d??1e9));
@@ -155,9 +155,10 @@ function areasLivres(){
  const n=Math.max(40,Math.min(160,Math.round(Math.sqrt(larg*alt)/0.25))),nx=n,ny=Math.max(10,Math.round(n*alt/larg))||n;
  const dx=(Ee-W)/nx,dy=(N-S)/ny,cellHa=larg/nx*alt/ny*100;
  const cand=all.filter(f=>{if(!f.geometry)return false;const bb=f._bb||(f._bb=B.bbox(f.geometry));return !(bb[2]<W||bb[0]>Ee||bb[3]<S||bb[1]>N)});
+ const ufG=states?.features?.find(f=>f.properties.uf===current)?.geometry;
  const grid=new Uint8Array(nx*ny);let dentro=0,livres=0;
  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const p=[W+(i+.5)*dx,S+(j+.5)*dy];
-  if(areaGeom&&!contains(areaGeom,p))continue;dentro++;
+  if(areaGeom?!contains(areaGeom,p):(ufG&&!contains(ufG,p)))continue;dentro++;
   let ocup=false;for(const f of cand){const bb=f._bb;if(p[0]<bb[0]||p[0]>bb[2]||p[1]<bb[1]||p[1]>bb[3])continue;if(contains(f.geometry,p)){ocup=true;break}}
   grid[j*nx+i]=ocup?2:1;if(!ocup)livres++}
  // desenha numa imagem só (leve) e prepara GeoJSON com faixas contínuas por linha
@@ -169,7 +170,7 @@ function areasLivres(){
  livreLayer=L.imageOverlay(cv.toDataURL(),[[S,W],[N,Ee]],{opacity:.75,interactive:false,className:'livre-img'}).addTo(map);
  const pct=dentro?livres/dentro*100:0;
  livreBox=L.DomUtil.create('div','livrebox',map.getContainer());L.DomEvent.disableClickPropagation(livreBox);
- livreBox.innerHTML='<b>Áreas livres de processos</b><p><span class="big">'+pct.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%</span> da '+(areaBounds?'área':'vista')+' · cerca de '+nf(Math.round(livres*cellHa))+' ha</p><p class="mut small">Verde = sem processo minerário na base SIGMINE carregada (grade de '+nx+'×'+ny+', células de ~'+nf(Math.round(cellHa))+' ha). Áreas em disponibilidade, protegidas ou bloqueadas também precisam ser checadas antes de requerer.</p><div class="row"><button class="button" type="button" data-a="geo">Baixar GeoJSON</button><button class="button" type="button" data-a="x">Fechar</button></div>';
+ livreBox.innerHTML='<b>Áreas livres de processos</b><p><span class="big">'+pct.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%</span> da '+(areaBounds?'área':'vista')+' · cerca de '+nf(Math.round(livres*cellHa))+' ha</p><p class="mut small">Verde = sem processo minerário na base SIGMINE de '+E(manifest?.ufs?.[current]?.nome||current)+(areaGeom?'':' (só dentro do estado)')+' (grade de '+nx+'×'+ny+', células de ~'+nf(Math.round(cellHa))+' ha). Áreas em disponibilidade, protegidas ou bloqueadas também precisam ser checadas antes de requerer.</p><div class="row"><button class="button" type="button" data-a="geo">Baixar GeoJSON</button><button class="button" type="button" data-a="x">Fechar</button></div>';
  livreBox.querySelector('[data-a=x]').onclick=limparLivres;
  livreBox.querySelector('[data-a=geo]').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({type:'FeatureCollection',features:feats})],{type:'application/geo+json'}));a.download='areas-livres-'+current+'.geojson';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
  $('livreToggle').setAttribute('aria-pressed','true');
