@@ -264,7 +264,7 @@ async function themeGeoJSON(c,params){
 }
 function showHighlight(geojson,c){
  highlight.clearLayers();
- const l=L.geoJSON(geojson,{pane:'destaque',interactive:false,style:{color:'#f28c28',weight:3,fillColor:'#f28c28',fillOpacity:.25},pointToLayer:(f,ll)=>L.circleMarker(ll,{pane:'destaque',radius:8,color:'#0a2f5c',weight:2,fillColor:'#f28c28',fillOpacity:1})}).addTo(highlight);
+ const l=L.geoJSON(geojson,{pane:'destaque',interactive:false,style:{color:'#e07b2e',weight:3,fillColor:'#e07b2e',fillOpacity:.25},pointToLayer:(f,ll)=>L.circleMarker(ll,{pane:'destaque',radius:8,color:'#12392a',weight:2,fillColor:'#f28c28',fillOpacity:1})}).addTo(highlight);
  const b=l.getBounds();if(b.isValid())map.fitBounds(b,fitOpts({maxZoom:c[0]==='port'?11:13}));return l;
 }
 function attributesHTML(meta,props,skip=[]){

@@ -25,6 +25,7 @@ NOMES_UF = dict(zip(UFS, ["Acre", "Alagoas", "Amazonas", "Amapá", "Bahia", "Cea
                           "Paraná", "Rio de Janeiro", "Rio Grande do Norte", "Rondônia", "Roraima", "Rio Grande do Sul",
                           "Santa Catarina", "Sergipe", "São Paulo", "Tocantins"]))
 MAX_ITENS = 300
+PREP = {"AC": "no", "AL": "em", "AM": "no", "AP": "no", "BA": "na", "CE": "no", "DF": "no", "ES": "no", "GO": "em", "MA": "no", "MG": "em", "MS": "em", "MT": "em", "PA": "no", "PB": "na", "PE": "em", "PI": "no", "PR": "no", "RJ": "no", "RN": "no", "RO": "em", "RR": "em", "RS": "no", "SC": "em", "SE": "em", "SP": "em", "TO": "no"}
 TIPOS = {"novo": "Novo processo", "fase": "Mudança de fase", "titular": "Mudança de titular", "evento": "Novo evento", "saiu": "Saiu da base"}
 
 
@@ -81,7 +82,7 @@ def main():
     ultima = dias[0]["data"] if dias else None
     lista = [feed("IntegraGeo Brasil · Novidades do SIGMINE", "Processos novos, mudanças de fase e de titular e novos eventos na ANM, em todo o Brasil.", "brasil.xml", todos, ultima)]
     for u in UFS:
-        lista.append(feed(f"IntegraGeo · Novidades em {NOMES_UF[u]}", f"O que mudou nos processos minerários da ANM em {NOMES_UF[u]}.", f"{u}.xml", por_uf.get(u, []), ultima) | {"uf": u})
+        lista.append(feed(f"IntegraGeo · Novidades {PREP[u]} {NOMES_UF[u]}", f"O que mudou nos processos minerários da ANM {PREP[u]} {NOMES_UF[u]}.", f"{u}.xml", por_uf.get(u, []), ultima) | {"uf": u})
     coms = json.loads((DADOS / "commodities.json").read_text())["commodities"] if (DADOS / "commodities.json").exists() else {}
     for nome in sorted(set(coms) | set(por_com)):
         lista.append(feed(f"IntegraGeo · Novidades de {nome}", f"O que mudou nos processos de {nome.lower()} da ANM em todo o Brasil.", f"c-{slug(nome)}.xml", por_com.get(nome, []), ultima) | {"commodity": nome})

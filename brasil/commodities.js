@@ -58,5 +58,5 @@ function perfil(nome){
 }
 function phaseDonut(fases,tot){let a=-Math.PI/2,o='';fases.forEach(([k,v])=>{const da=v/tot*Math.PI*2,a2=a+da,L=da>Math.PI?1:0,P=(r,g)=>(90+r*Math.cos(g)).toFixed(2)+' '+(90+r*Math.sin(g)).toFixed(2);o+=fases.length===1?'<circle cx="90" cy="90" r="57" fill="none" stroke="'+phaseColor(k)+'" stroke-width="26"/>':'<path d="M'+P(70,a)+'A70 70 0 '+L+' 1 '+P(70,a2)+'L'+P(44,a2)+'A44 44 0 '+L+' 0 '+P(44,a)+'Z" fill="'+phaseColor(k)+'" stroke="#fff" stroke-width="1.2"><title>'+safe(nice(k)+': '+nf(v))+'</title></path>';a=a2});
  return '<div class="donut"><svg viewBox="0 0 180 180">'+o+'<text x="90" y="88" text-anchor="middle" class="dc1">'+nf(tot)+'</text><text x="90" y="105" text-anchor="middle" class="dc2">processos</text></svg><ul>'+fases.map(([k,v])=>'<li><i style="background:'+phaseColor(k)+';border:1px solid '+phaseBorder(k)+'"></i><span>'+safe(nice(k))+'</span><b>'+nf(v)+'</b></li>').join('')+'</ul></div>'}
-window.IntegraCommodities={render,open:n=>{atual=n;showView('commodities')}};
+window.IntegraCommodities={phaseDonut,render,open:n=>{atual=n;showView('commodities')}};
 })();

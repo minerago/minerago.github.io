@@ -87,10 +87,10 @@ BR.svgMap=function(camadas,W=640,H=380){
  const path=g=>polysOf(g).map(p=>p.map(r=>'M'+r.map(P).join('L')+'Z').join('')).join('');
  // barra de escala
  const kmPerPx=(1/s)*111.32,targets=[.1,.2,.5,1,2,5,10,20,50,100,200,500];const km=targets.find(t=>t/kmPerPx>=70)||500,px=km/kmPerPx;
- return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" width="100%" style="background:#eef3f9;border:1px solid #c4d2e3;border-radius:8px"><defs><pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#9fb0c3"/></pattern></defs><rect width="'+W+'" height="'+H+'" fill="url(#g)"/>'+
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" width="100%" style="background:#f5f2ec;border:1px solid #d3cbbd;border-radius:8px"><defs><pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#a7a294"/></pattern></defs><rect width="'+W+'" height="'+H+'" fill="url(#g)"/>'+
   camadas.filter(c=>c.geom).map(c=>'<path d="'+path(c.geom)+'" fill="'+(c.fill||'none')+'" fill-opacity="'+(c.fillOpacity??.3)+'" fill-rule="evenodd" stroke="'+c.stroke+'" stroke-width="'+(c.width||1.5)+'"'+(c.dash?' stroke-dasharray="'+c.dash+'"':'')+' stroke-linejoin="round"/>').join('')+
-  '<g transform="translate(16 '+(H-18)+')"><rect x="-6" y="-16" width="'+(px+44)+'" height="26" rx="4" fill="#fff" opacity=".85"/><path d="M0 0h'+px.toFixed(1)+'" stroke="#0a2f5c" stroke-width="3"/><text x="'+(px+6).toFixed(1)+'" y="4" font-size="11" font-family="Inter,Arial" fill="#0a2f5c">'+(km<1?km*1000+' m':km+' km')+'</text></g>'+
-  '<g transform="translate('+(W-26)+' 30)"><path d="M0 -14L6 4L0 0L-6 4Z" fill="#0a2f5c"/><text y="16" text-anchor="middle" font-size="11" font-family="Inter,Arial" font-weight="700" fill="#0a2f5c">N</text></g></svg>';
+  '<g transform="translate(16 '+(H-18)+')"><rect x="-6" y="-16" width="'+(px+44)+'" height="26" rx="4" fill="#fff" opacity=".85"/><path d="M0 0h'+px.toFixed(1)+'" stroke="#12392a" stroke-width="3"/><text x="'+(px+6).toFixed(1)+'" y="4" font-size="11" font-family="Inter,Arial" fill="#12392a">'+(km<1?km*1000+' m':km+' km')+'</text></g>'+
+  '<g transform="translate('+(W-26)+' 30)"><path d="M0 -14L6 4L0 0L-6 4Z" fill="#12392a"/><text y="16" text-anchor="middle" font-size="11" font-family="Inter,Arial" font-weight="700" fill="#12392a">N</text></g></svg>';
 };
 
 /* ---------- documento para imprimir / salvar em PDF ---------- */
@@ -99,21 +99,21 @@ BR.printCSS=null;BR.printDoc=function(titulo,html){
  // Imprime por um quadro oculto: não depende de janela pop-up.
  document.getElementById('printFrame')?.remove();const fr=document.createElement('iframe');fr.id='printFrame';fr.title='Impressão';fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';document.body.append(fr);const w=fr.contentWindow;
  w.document.open();w.document.write('<!doctype html><html lang="'+(document.documentElement.lang||'pt-BR')+'"><head><meta charset="utf-8"><title>'+esc(titulo)+'</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;600;700&display=swap"><style>'+
- '@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font:11.5px/1.45 Inter,Arial,sans-serif;color:#10213a;margin:0}'+
- '.top{display:flex;align-items:center;gap:10px;background:#0a2f5c;color:#fff;padding:10px 14px;border-bottom:3px solid #f28c28;-webkit-print-color-adjust:exact;print-color-adjust:exact}.top img{width:34px;height:34px}.top b{font:900 18px Montserrat,Arial}.top b i{color:#f28c28;font-style:normal}.top span{margin-left:auto;font-size:10px;opacity:.8;text-align:right}'+
- 'h1{font-size:22px;margin:14px 0 2px}h2{font-size:13px;margin:16px 0 6px;color:#1d6fd1;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid #dce5f0;padding-bottom:4px}.sub{color:#55667d;margin:0 0 8px}'+
- 'table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #e4eaf1;padding:4px 6px;text-align:left;vertical-align:top}th{background:#f1f5fa;font-size:10.5px}td.k{color:#55667d;width:150px;font-weight:600}'+
- '.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #dce5f0;border-radius:99px;padding:2px 9px;font-weight:600;-webkit-print-color-adjust:exact;print-color-adjust:exact}.chip i{width:10px;height:10px;border-radius:3px;display:inline-block;border:1px solid #0003}'+
+ '@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font:11.5px/1.45 Inter,Arial,sans-serif;color:#1d2a24;margin:0}'+
+ '.top{display:flex;align-items:center;gap:10px;background:#12392a;color:#fff;padding:10px 14px;border-bottom:3px solid #c8742f;-webkit-print-color-adjust:exact;print-color-adjust:exact}.top img{width:34px;height:34px}.top b{font:900 18px Montserrat,Arial}.top b i{color:#c8742f;font-style:normal}.top span{margin-left:auto;font-size:10px;opacity:.8;text-align:right}'+
+ 'h1{font-size:22px;margin:14px 0 2px}h2{font-size:13px;margin:16px 0 6px;color:#1f6b45;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid #e4dfd5;padding-bottom:4px}.sub{color:#5b6660;margin:0 0 8px}'+
+ 'table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ebe6dc;padding:4px 6px;text-align:left;vertical-align:top}th{background:#f7f4ef;font-size:10.5px}td.k{color:#5b6660;width:150px;font-weight:600}'+
+ '.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #e4dfd5;border-radius:99px;padding:2px 9px;font-weight:600;-webkit-print-color-adjust:exact;print-color-adjust:exact}.chip i{width:10px;height:10px;border-radius:3px;display:inline-block;border:1px solid #0003}'+
  '.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:10.5px;margin:6px 0}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
- '.foot{margin-top:18px;border-top:1px solid #dce5f0;padding-top:8px;color:#55667d;font-size:9.5px}.noprint{margin:12px 0}@media print{.noprint{display:none}}button{font:inherit;padding:7px 12px;border-radius:7px;border:1px solid #1d6fd1;background:#1d6fd1;color:#fff;cursor:pointer}'+
+ '.foot{margin-top:18px;border-top:1px solid #e4dfd5;padding-top:8px;color:#5b6660;font-size:9.5px}.noprint{margin:12px 0}@media print{.noprint{display:none}}button{font:inherit;padding:7px 12px;border-radius:7px;border:1px solid #1f6b45;background:#1f6b45;color:#fff;cursor:pointer}'+
  '</style></head><body>'+html+'</body></html>');
  w.document.close();
  const go=()=>{try{w.focus();w.print()}catch(e){}};const imgs=[...w.document.images];Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>setTimeout(go,350));
 };
 
 /* ---------- gráficos (SVG/HTML, sem biblioteca externa) ---------- */
-const CH={blue:'#1d6fd1',teal:'#3fa9f5',navy:'#0a2f5c',yellow:'#f28c28',grid:'#dce5f0',mut:'#55667d'};
-const PAL=['#1d6fd1','#f28c28','#3fa9f5','#0a2f5c','#2bb3a3','#7b61c9','#e5484d','#9cc8f5','#a6761d','#5f7a99'];
+const CH={blue:'#1f6b45',teal:'#55a6c3',navy:'#12392a',yellow:'#c8742f',grid:'#e4dfd5',mut:'#5b6660'};
+const PAL=['#1f6b45','#c8742f','#55a6c3','#12392a','#9bbf4a','#7b61c9','#c94f3d','#a8cbb3','#a6761d','#7d7566'];
 BR.PAL=PAL;
 function niceMax(v){if(v<=0)return 1;const e=Math.pow(10,Math.floor(Math.log10(v))),f=v/e;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e}
 /* série temporal: dados [[rótulo,valor]] */
@@ -152,15 +152,15 @@ BR.donut=function(entries,{fmt=String,max=7,center=''}={}){
  let rows=pos.slice(0,max);const rest=pos.slice(max).reduce((s,x)=>s+x[1],0);if(rest>0)rows=[...rows,['Outras',rest]];
  const tot=rows.reduce((s,x)=>s+x[1],0),R=70,rI=44,C=90;let a=-Math.PI/2,arcs='';
  rows.forEach(([k,v],i)=>{const da=v/tot*Math.PI*2,a2=a+da,large=da>Math.PI?1:0,p=(r,ang)=>(C+r*Math.cos(ang)).toFixed(2)+' '+(C+r*Math.sin(ang)).toFixed(2);
-  arcs+=rows.length===1?'<circle cx="'+C+'" cy="'+C+'" r="'+(R+rI)/2+'" fill="none" stroke="'+PAL[0]+'" stroke-width="'+(R-rI)+'"><title>'+esc(k+': '+fmt(v))+'</title></circle>':'<path d="M'+p(R,a)+'A'+R+' '+R+' 0 '+large+' 1 '+p(R,a2)+'L'+p(rI,a2)+'A'+rI+' '+rI+' 0 '+large+' 0 '+p(rI,a)+'Z" fill="'+(k==='Outras'?'#c4d2e3':PAL[i%PAL.length])+'" stroke="#fff" stroke-width="1.5"><title>'+esc(k+': '+fmt(v)+' ('+(v/tot*100).toFixed(1)+'%)')+'</title></path>';a=a2});
- return '<div class="donut"><svg viewBox="0 0 180 180" role="img">'+arcs+'<text x="90" y="86" text-anchor="middle" class="dc1">'+esc(center||fmt(tot))+'</text><text x="90" y="104" text-anchor="middle" class="dc2">total</text></svg><ul>'+rows.map(([k,v],i)=>'<li><i style="background:'+(k==='Outras'?'#c4d2e3':PAL[i%PAL.length])+'"></i><span>'+esc(k)+'</span><b>'+(v/tot*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%</b></li>').join('')+'</ul></div>';
+  arcs+=rows.length===1?'<circle cx="'+C+'" cy="'+C+'" r="'+(R+rI)/2+'" fill="none" stroke="'+PAL[0]+'" stroke-width="'+(R-rI)+'"><title>'+esc(k+': '+fmt(v))+'</title></circle>':'<path d="M'+p(R,a)+'A'+R+' '+R+' 0 '+large+' 1 '+p(R,a2)+'L'+p(rI,a2)+'A'+rI+' '+rI+' 0 '+large+' 0 '+p(rI,a)+'Z" fill="'+(k==='Outras'?'#d3cbbd':PAL[i%PAL.length])+'" stroke="#fff" stroke-width="1.5"><title>'+esc(k+': '+fmt(v)+' ('+(v/tot*100).toFixed(1)+'%)')+'</title></path>';a=a2});
+ return '<div class="donut"><svg viewBox="0 0 180 180" role="img">'+arcs+'<text x="90" y="86" text-anchor="middle" class="dc1">'+esc(center||fmt(tot))+'</text><text x="90" y="104" text-anchor="middle" class="dc2">total</text></svg><ul>'+rows.map(([k,v],i)=>'<li><i style="background:'+(k==='Outras'?'#d3cbbd':PAL[i%PAL.length])+'"></i><span>'+esc(k)+'</span><b>'+(v/tot*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%</b></li>').join('')+'</ul></div>';
 };
 /* mapa do Brasil por UF (coroplético), clicável: data-uf */
 BR.ufMap=function(states,values,{fmt=String,selected=''}={}){
  if(!states)return '';const W=420,H=420;const all=states.features.flatMap(f=>polysOf(f.geometry).map(p=>p[0])).flat();const b=bboxRings([all]);const k=Math.cos(((b[1]+b[3])/2)*Math.PI/180);const s=Math.min((W-20)/((b[2]-b[0])*k),(H-20)/(b[3]-b[1]));
  const P=c=>(10+(c[0]-b[0])*k*s).toFixed(1)+' '+(10+(b[3]-c[1])*s).toFixed(1);
  const vals=Object.values(values).filter(v=>v>0).sort((a,b)=>a-b),q=p=>vals.length?vals[Math.min(vals.length-1,Math.floor(p*vals.length))]:0;const br=[q(.2),q(.4),q(.6),q(.8)];
- const ramp=['#e3effc','#9cc8f5','#4f9be8','#1d6fd1','#0a2f5c'],col=v=>!(v>0)?'#eef3f9':ramp[br.filter(x=>v>x).length];
+ const ramp=['#e2eee5','#a8cbb3','#5e9d74','#1f6b45','#12392a'],col=v=>!(v>0)?'#f5f2ec':ramp[br.filter(x=>v>x).length];
  const paths=states.features.map(f=>{const u=f.properties.uf,v=values[u],d=polysOf(f.geometry).map(p=>'M'+p[0].filter((_,i)=>i%2===0||i===p[0].length-1).map(P).join('L')+'Z').join('');return '<path data-uf="'+u+'" d="'+d+'" fill="'+col(v)+'" stroke="'+(u===selected?CH.yellow:'#fff')+'" stroke-width="'+(u===selected?2.5:.8)+'"><title>'+esc((f.properties.nome||u)+': '+(v>0?fmt(v):'sem valor'))+'</title></path>'}).join('');
  return '<div class="ufmap"><svg viewBox="0 0 '+W+' '+H+'" role="img">'+paths+'</svg><div class="ufleg"><span>menor</span>'+ramp.map(c=>'<i style="background:'+c+'"></i>').join('')+'<span>maior</span></div><p class="mut small">Passe o mouse para ver o valor; clique num estado para filtrar.</p></div>';
 };
