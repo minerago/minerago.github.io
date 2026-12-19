@@ -81,7 +81,7 @@ def ler(item):
         ndvi = np.where((b8 + b4) > 0, (b8 - b4) / (b8 + b4), np.nan)
     scl = out["SCL"]
     valido = ~np.isin(scl, list(NUVEM))
-    solo = valido & (scl != AGUA) & ((scl == 5) | (ndvi < 0.2))
+    solo = valido & (scl == 5) & (ndvi < 0.15)
     return {"crs": out["crs"], "tr": out["tr"], "valido": valido, "solo": solo, "ndvi": ndvi,
             "data": item.datetime.date().isoformat() if item.datetime else item.properties.get("datetime", "")[:10],
             "nuvem": item.properties.get("eo:cloud_cover")}
@@ -165,9 +165,13 @@ def main():
             pct = lambda z: round(100 * z["solo"] / z["nv"], 1) if z and z["nv"] else None
             cob = lambda z: round(100 * z["nv"] / z["n"]) if z else None
             nd = lambda z: round(z["ndvi"], 3) if z and z["ndvi"] is not None else None
-            res[p] = [round(zi0["n"] * PIX_HA, 1), pct(zi0), pct(zi1), round(za0["n"] * PIX_HA, 1) if za0 else None, pct(za0), pct(za1),
-                      nd(zi0), nd(zi1), cob(zi0), cob(zi1)]
-            feito.add(p)
+            linha = [round(zi0["n"] * PIX_HA, 1), pct(zi0), pct(zi1), round(za0["n"] * PIX_HA, 1) if za0 else None, pct(za0), pct(za1),
+                     nd(zi0), nd(zi1), cob(zi0), cob(zi1)]
+            cmin = min(linha[8] or 0, linha[9] or 0)
+            if p not in res or cmin > min(res[p][8] or 0, res[p][9] or 0):
+                res[p] = linha
+            if cmin >= 80:
+                feito.add(p)  # cobertura boa nos dois anos: não precisa de outra quadrícula
             n_t += 1
         meta_t[t] = [r0["data"], r0["nuvem"], r1["data"], r1["nuvem"]]
         print(f"  {k + 1}/{len(tiles)} {t}: {n_t} processos ({time.time() - t0:.0f}s)", flush=True)
