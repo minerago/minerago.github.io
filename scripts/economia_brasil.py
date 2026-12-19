@@ -175,10 +175,42 @@ def emprego():
     p=OUT/'emprego.json'
     if p.exists() and years[-1]<max(x[1] for x in json.loads(p.read_text())['data']):raise ValueError('Base regressiva')
     publish(p,{'fonte':'https://sidra.ibge.gov.br/tabela/'+table,'atualizado':today(),'data':data,'divisoes':divisoes,'escopo':'Pessoal ocupado assalariado em indústrias extrativas (inclui petróleo e gás), CEMPRE/IBGE. Não corresponde à RAIS.'});print('CEMPRE OK',years,flush=True)
+
+WB_PAGE='https://www.worldbank.org/en/research/commodity-markets'
+WB_FALLBACK='https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx'
+WB_SERIES={'Ferro':'iron ore','Ouro':'gold','Prata':'silver','Platina':'platinum','Cobre':'copper','Níquel':'nickel','Alumínio':'aluminum','Zinco':'zinc','Chumbo':'lead','Estanho':'tin','Fosfato':'phosphate rock','Potássio':'potassium chloride','Carvão':'coal, australian'}
+def precos():
+    """Preços internacionais mensais (Banco Mundial, Pink Sheet) das principais commodities minerais."""
+    url=WB_FALLBACK
+    try:
+        m=re.search(r'https://thedocs\.worldbank\.org/[^"\'\s<>]+CMO-Historical-Data-Monthly\.xlsx',get(WB_PAGE).text)
+        if m:url=m.group(0)
+    except Exception as e:print('precos: página do Banco Mundial indisponível, usando endereço conhecido',e,flush=True)
+    with tempfile.TemporaryDirectory() as d:
+        p=Path(d)/'cmo.xlsx';download(url,p)
+        wb=load_workbook(p,read_only=True,data_only=True)
+        ws=wb['Monthly Prices'] if 'Monthly Prices' in wb.sheetnames else wb[wb.sheetnames[1]]
+        rows=list(ws.iter_rows(values_only=True))
+    h=next(i for i,r in enumerate(rows[:30]) if any(norm(c)=='gold' or norm(c).startswith('gold') for c in r if c))
+    nomes=[norm(c) for c in rows[h]];unid=rows[h+1] if h+1<len(rows) else []
+    cols={}
+    for pt,en in WB_SERIES.items():
+        for i,n in enumerate(nomes):
+            if n.startswith(en):cols[pt]=i;break
+    if len(cols)<6:raise ValueError('Colunas do Banco Mundial não reconhecidas')
+    series={pt:{'serie':str(rows[h][i]).strip(),'unid':str(unid[i] or '').strip() if i<len(unid) else '','dados':[]} for pt,i in cols.items()}
+    for r in rows[h+2:]:
+        k=str(r[0] or '').strip();mm=re.match(r'^(\d{4})M(\d{2})$',k)
+        if not mm or int(mm.group(1))<2005:continue
+        for pt,i in cols.items():
+            v=r[i]
+            if isinstance(v,(int,float)):series[pt]['dados'].append([mm.group(1)+'-'+mm.group(2),round(float(v),2)])
+    if sum(len(x['dados']) for x in series.values())<500:raise ValueError('Série de preços curta demais')
+    publish(OUT/'precos.json',{'fonte':url,'pagina':WB_PAGE,'origem':'Banco Mundial · Commodity Price Data (Pink Sheet)','atualizado':today(),'series':series})
 def main():
     OUT.mkdir(parents=True,exist_ok=True)
     status={}
-    for fn in (comex,rais,emprego):
+    for fn in (comex,rais,emprego,precos):
         try:fn();status[fn.__name__]='ok'
         except Exception as e:
             status[fn.__name__]='falha';print(fn.__name__,'FALHA',e,flush=True)
