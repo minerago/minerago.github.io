@@ -36,12 +36,15 @@ if(tab==='cfem'){let meta=m.fontes.cfem;if(!meta)throw Error('CFEM ainda não va
  const val=y=>annual.find(x=>x[0]===y)?.[1],total=val(selYear)??0,prev=val(String(+selYear-1)),nat=data.nac.find(x=>x[0]===selYear)?.[1];
  const byUf={};data.est.filter(x=>x[1]===selYear).forEach(x=>byUf[x[0]]=(byUf[x[0]]||0)+x[2]);const rankUf=Object.entries(byUf).map(([u,v])=>[ufname(u),v]).sort((a,b)=>b[1]-a[1]);
  const last5=annual.filter(x=>+x[0]<+selYear).slice(-5),avg5=last5.length?last5.reduce((s,x)=>s+x[1],0)/last5.length:null;
+ // ano ainda sem todos os meses publicados: compara o mesmo período do ano anterior, em vez do ano cheio
+ const MESES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],ult=data.ultimo_mes_completo,parcial=!!(ult&&ult[0]===selYear&&ult[1]<12);
+ let prevYtd=null;if(parcial){const mes=uf?(data.est_mes||[]).filter(x=>x[0]===uf).map(x=>x.slice(1)):(data.nac_mes||[]);const soma=a=>mes.filter(x=>x[0]===a&&x[1]<=ult[1]).reduce((t,x)=>t+x[2],0);prevYtd=soma(String(+selYear-1))||null}
  root.innerHTML='<label class="label" for="cfemYear">Ano</label><select class="input" id="cfemYear">'+options(years,selYear)+'</select>'+
-  B.kpis([{main:true,label:'CFEM arrecadada · '+selYear,value:compactMoney(total),delta:prev?pct(total,prev):null,deltaLabel:'vs '+(+selYear-1)+(+selYear===new Date().getFullYear()?' · ano em andamento':'')},
+  B.kpis([parcial?{main:true,label:'CFEM arrecadada · jan–'+MESES[ult[1]-1]+'/'+selYear,value:compactMoney(total),delta:prevYtd?pct(total,prevYtd):null,deltaLabel:'vs jan–'+MESES[ult[1]-1]+'/'+(+selYear-1)}:{main:true,label:'CFEM arrecadada · '+selYear,value:compactMoney(total),delta:prev?pct(total,prev):null,deltaLabel:'vs '+(+selYear-1)},
    uf?{label:'Participação no Brasil',value:nat?(total/nat*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'—',note:'do total nacional em '+selYear}:{label:'Maior arrecadador',value:rankUf[0]?.[0]||'—',note:rankUf[0]?compactMoney(rankUf[0][1])+' em '+selYear:''},
-   {label:'Média dos 5 anos anteriores',value:avg5?compactMoney(avg5):'—',delta:avg5?pct(total,avg5):null,deltaLabel:'vs média'},
+   parcial?{label:'Dados publicados até',value:MESES[ult[1]-1]+'/'+ult[0],note:'A ANM publica a CFEM com atraso; os meses seguintes ainda estão quase vazios na base aberta.'}:{label:'Média dos 5 anos anteriores',value:avg5?compactMoney(avg5):'—',delta:avg5?pct(total,avg5):null,deltaLabel:'vs média'},
    {label:'Acumulado desde '+(annual[0]?.[0]||''),value:compactMoney(annual.reduce((s,x)=>s+x[1],0)),note:annual.length+' anos com arrecadação'}])+
-  B.card('Arrecadação anual'+(uf?' · '+ufname(uf):' · Brasil'),B.columnChart(annual,{fmt:money,fmtAxis:compactMoney,highlight:selYear}),{wide:true,note:'Valores nominais em reais, sem correção pela inflação. O ano corrente pode estar incompleto. Arrecadação não equivale à distribuição aos municípios.'})+
+  B.card('Arrecadação anual'+(uf?' · '+ufname(uf):' · Brasil'),B.columnChart(annual,{fmt:money,fmtAxis:compactMoney,highlight:selYear}),{wide:true,note:'Valores nominais em reais, sem correção pela inflação.'+(ult&&ult[1]<12?' A base aberta da ANM tem dados completos só até '+['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][ult[1]-1]+'/'+ult[0]+'; a barra de '+ult[0]+' está incompleta.':' O ano corrente pode estar incompleto.')+' Arrecadação não equivale à distribuição aos municípios.'})+
   B.card('Mapa da arrecadação por UF · '+selYear,B.ufMap(states,byUf,{fmt:compactMoney,selected:uf}))+
   '<div id="cfemRank"></div>';
  $('cfemYear').onchange=()=>{selYear=$('cfemYear').value;render()};bindUfMap(root);status('CFEM · ANM · '+brdate(meta.base)+(source!==REMOTE?' · cópia local':''));

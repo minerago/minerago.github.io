@@ -231,3 +231,8 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 
 ## v41 — Comparar com listas
 - Em Perfis > Comparar lado a lado, os campos Primeiro e Segundo viraram listas de seleção (commodities em ordem alfabética com o número de processos, ou municípios).
+
+## IntegraGeo Brasil v42 — auditoria dos números (19/12/2026)
+- CFEM do ano corrente: compara só os meses já publicados pela ANM com os mesmos meses do ano anterior (antes comparava ano parcial com ano cheio).
+- "Processos que tocam área protegida": separa TI/quilombo/UC de proteção integral de APA/uso sustentável/assentamento e ignora sobreposições abaixo de 1% da área.
+- Página de auditoria (brasil/auditoria.html, noindex) confere a base com o SIGMINE da ANM.

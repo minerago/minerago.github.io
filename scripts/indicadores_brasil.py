@@ -155,7 +155,14 @@ def run(out):
                 for u,a,m,c,v in d.get('munmes',[]):munmes[u,a,m,c]+=v
                 for pid,am,v in d.get('procmes',[]):procmes[pid,am]+=v
             if sum(annual.values())!=sum(est.values()):raise BaseInsegura('Total nacional CFEM divergente')
-            summary={'nac':[[a,v] for a,v in sorted(annual.items())],'est':[list(k)+[v] for k,v in sorted(est.items())]}
+            nacmes=defaultdict(int)
+            for (u,a,m),v in months.items():nacmes[a,m]+=v
+            serie=sorted(nacmes.items());ultimo=None
+            # último mês com arrecadação "cheia": a ANM publica com atraso e os meses finais chegam quase vazios
+            for i,((a,m),v) in enumerate(serie):
+                ant=[x[1] for x in serie[max(0,i-12):i]]
+                if len(ant)>=6 and v>=0.5*sorted(ant)[len(ant)//2]:ultimo=[a,m]
+            summary={'nac':[[a,v] for a,v in sorted(annual.items())],'est':[list(k)+[v] for k,v in sorted(est.items())],'nac_mes':[[a,m,v] for (a,m),v in serie],'est_mes':[[u,a,m,v] for (u,a,m),v in sorted(months.items()) if int(a)>=dt.date.today().year-2],'ultimo_mes_completo':ultimo}
             metas={}
             for uf in list(UFS)+['NI']:
                 detail={'sub':[list(k[1:])+[v] for k,v in sorted(sub.items()) if k[0]==uf],'mun':[list(k[1:])+[v] for k,v in sorted(mun.items()) if k[0]==uf],'mes':[list(k[1:])+[v] for k,v in sorted(months.items()) if k[0]==uf],'munmes':[list(k[1:])+[v] for k,v in sorted(munmes.items()) if k[0]==uf]}

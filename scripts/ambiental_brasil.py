@@ -262,7 +262,10 @@ def resumo_protegidas(procs, areas, sob):
     for p, lst in sob.items():
         pr = por_p[p]
         tipos = {}
-        for i, _ in lst:
+        for i, pct in lst:
+            # conta o processo só quando ao menos 1% da área dele está dentro (bordas de desenho não entram)
+            if pct is not None and pct < 1:
+                continue
             tipos.setdefault(areas[i]["t"], set()).add(i)
         for tipo, ids in tipos.items():
             for u in set(pr["uf"]) | {"BR"}:
