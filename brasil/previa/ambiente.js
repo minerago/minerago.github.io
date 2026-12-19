@@ -29,7 +29,7 @@ function render(){
  if(select.options.length===1&&manifest){select.options[0].textContent='Brasil';select.options[0].value='';for(const [u,m] of Object.entries(manifest.ufs).sort((a,b)=>a[1].nome.localeCompare(b[1].nome,'pt-BR')))select.append(label(m.nome,u));if(ufSel===null&&current)select.value=current}
  ufSel=select.value;
  const root=$('envContent');
- root.innerHTML='<div class="segtabs envtabs" role="tablist">'+[['protegidas','Áreas protegidas'],['deter','Desmatamento (DETER)'],['queimadas','Queimadas'],['licenca','Licenciamento']].map(([k,t])=>'<button role="tab" type="button" data-aba="'+k+'" aria-selected="'+(k===aba)+'">'+t+'</button>').join('')+'</div><div id="envBody"><p class="mut">Carregando o panorama ambiental…</p></div>';
+ root.innerHTML='<div class="envtabs" role="tablist">'+[['protegidas','Áreas protegidas'],['deter','Desmatamento (DETER)'],['queimadas','Queimadas'],['licenca','Licenciamento']].map(([k,t])=>'<button role="tab" type="button" data-aba="'+k+'" aria-selected="'+(k===aba)+'">'+t+'</button>').join('')+'</div><div id="envBody"><p class="mut">Carregando o panorama ambiental…</p></div>';
  root.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{aba=b.dataset.aba;render()});
  const body=$('envBody');
  if(aba==='licenca'){body.innerHTML='';window.MineraExtra?.licUI?.(body,ufSel);return}
@@ -51,7 +51,7 @@ function protegidas(el,u){
    {label:'Terras indígenas',value:nf(P.ti.n),note:compact(P.ti.ha)+' ha em '+ufnome(u)},
    {label:'Quilombolas e assentamentos',value:nf(P.quil.n+P.assent.n),note:nf(P.quil.n)+' territórios · '+nf(P.assent.n)+' assentamentos'}])+
   '<div class="commgrid2">'+
-  B.card('Processos minerários que tocam cada tipo de área',B.barList(tot.map(t=>[TIPO[t],P[t].proc]),{fmt:x=>nf(x)+' proc.'})+'<p class="mut small">Títulos de lavra entre eles: '+tot.map(t=>TIPO[t].split(' ')[0]+' '+nf(P[t].titulos)).join(' · ')+'.</p>')+
+  B.card('Processos minerários que tocam cada tipo de área',B.barList(tot.map(t=>[TIPO[t],P[t].proc]),{fmt:x=>nf(x)+' proc.'})+'<p class="mut small">Títulos de lavra entre eles: UC '+nf(P.uc.titulos)+' · TI '+nf(P.ti.titulos)+' · quilombolas '+nf(P.quil.titulos)+' · assentamentos '+nf(P.assent.titulos)+'.</p>')+
   B.card('Unidades de conservação por grupo (área)',B.donut(Object.entries(P.uc.cat_ha),{fmt:x=>compact(x)+' ha',center:compact(P.uc.ha)+' ha'}),{note:'Proteção integral não admite mineração; uso sustentável (APA, FLONA etc.) pode admitir, conforme o plano de manejo.'})+
   (u==='BR'?B.card('Processos em terras indígenas por estado',B.ufMap(states,porUF(x=>resumo.protegidas[x]?.ti.proc||0),{fmt:x=>nf(x)+' processos'}),{note:'Clique num estado para ver o panorama dele.'})+B.card('Processos em unidades de conservação por estado',B.ufMap(states,porUF(x=>resumo.protegidas[x]?.uc.proc||0),{fmt:x=>nf(x)+' processos'})):'')+
   B.card('Unidades de conservação com mais processos',B.barList(P.uc.top.map(t=>[t[0]+' · '+t[1]+(t[2]?' ('+t[2]+')':''),t[3]]),{fmt:nf,max:12}))+
