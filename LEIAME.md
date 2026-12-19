@@ -190,3 +190,13 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 - **Território**: áreas livres de processos (grade na área desenhada ou na vista, com GeoJSON), relatório de área com geologia, infraestrutura em 20 km e CAR, e triagem por processo de área urbana e distância a cavernas e sítios arqueológicos (robô ambiental: chaves `urb` e `dist` em `sobreposicoes.json.gz`).
 - **Mercado** (`brasil/mercado.js`): preços internacionais mensais do Banco Mundial (`economia/precos.json`, robô de economia), minerais críticos, CFEM por município com mapa e estimativa da parcela municipal (60%), e produção × exportação e preço no perfil de cada commodity.
 - **Plataforma**: página "Dados abertos e API" em Sobre os dados (`brasil/abertos.js`), downloads por estado, KML/GeoJSON e CFEM no perfil de empresa, e passo a passo para receber os alertas por e-mail via RSS.
+
+## Melhorias de 19/12/2026 (v31)
+- Perfis: mapa de calor por município (minerais críticos e cada commodity), comparação lado a lado (commodities ou municípios) e histórico mês a mês (CFEM mensal, processos ativos por mês, processos por ano).
+- Empresas: histórico mês a mês (CFEM mensal e processos ativos).
+- Áreas livres: separa livre de fato, com restrição (UC de uso sustentável, quilombola, reserva garimpeira, área militar) e bloqueada (terra indígena, UC integral, bloqueio ANM).
+- Geologia do estado sempre disponível: cópia semanal do mapa do SGB (robô `copia-sgb.yml`, pasta `brasil/geologia/`); usada também no perfil do ponto quando o SGB cai.
+- Alertas por e-mail direto do site: o pedido vira uma issue no GitHub e o robô `alertas-email.yml` comenta as mudanças do dia (o GitHub manda o e-mail).
+- Página própria de cada processo (`brasil/processo.html?n=...`) e mapa do site para o Google (`brasil/sitemap.xml`, `robots.txt`).
+- Robôs novos: CFEM mensal por município e por processo; histórico mensal (`brasil/historico/`).
+- Traduções das telas novas para inglês e espanhol.

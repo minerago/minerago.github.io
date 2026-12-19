@@ -71,7 +71,9 @@ async function perfil(lng,lat){
  $('pProc').innerHTML=procHTML(p);bindProc($('pProc'));
  const aqui=await Promise.all(NO_PONTO.map(async([t,svc,lid,pref])=>{
   if(lid===null){lid=UF_GEO[uf];if(lid===undefined)return null;t+=' · '+(manifest?.ufs?.[uf]?.nome||uf)}
-  try{const j=await q(SGB+svc+'/MapServer/'+lid,{...pt(lng,lat),resultRecordCount:'5'});return [t,(j.features||[]).map(f=>attrs(f.attributes,pref))]}catch{return [t,null]}}));
+  try{const j=await q(SGB+svc+'/MapServer/'+lid,{...pt(lng,lat),resultRecordCount:'5'});return [t,(j.features||[]).map(f=>attrs(f.attributes,pref))]}catch{
+   if(svc==='geologia/litoestratigrafia_estados'&&uf){try{const d=await dadosGeo(uf);const hit=d.features.filter(f=>{const b=f._bb;return p[0]>=b[0]&&p[0]<=b[2]&&p[1]>=b[1]&&p[1]<=b[3]&&contains(f.geometry,p)});return [t+' (cópia IntegraGeo)',hit.map(f=>[['SIGLA',f.properties[1]],['NOME',f.properties[2]],['LITOTIPOS',f.properties[3]],['ERA_MAX',f.properties[4]]].filter(x=>x[1]))]}catch{}}
+   return [t,null]}}));
  if(!document.body.contains(out)||!dlg.open)return;
  $('pAqui').innerHTML=aqui.filter(Boolean).map(([t,rows])=>'<section class="pcard"><h4>'+E(t)+'</h4>'+(rows===null?'<p class="mut small">Serviço indisponível agora.</p>':!rows.length?'<p class="mut small">Sem feição neste ponto.</p>':rows.map(r=>'<dl>'+r.map(([k,v])=>'<dt>'+E(nomeCampo(k))+'</dt><dd>'+E(typeof v==='number'?v.toLocaleString('pt-BR'):v)+'</dd>').join('')+'</dl>').join(''))+'</section>').join('');
  const [perto,geoq,minas,barr]=await Promise.all([
@@ -149,44 +151,101 @@ function limparLivres(){livreAuto=false;if(livreLayer){map.removeLayer(livreLaye
 map.on('moveend',()=>{if(!livreAuto||areaBounds)return;clearTimeout(livreT);livreT=setTimeout(()=>{if(!livreAuto)return;if(map.getZoom()<9){if(livreLayer){map.removeLayer(livreLayer);livreLayer=null}if(livreBox)livreBox.querySelector('p').innerHTML='Aproxime o mapa para recalcular as áreas livres.';return}calcLivres()},350)});
 function areasLivres(){
  if(livreAuto||livreLayer)return limparLivres();livreAuto=true;calcLivres()}
+const RESTR=[['sociedade_cultura',2,'Terra indígena',()=>3],['protecao_conservacao_natureza',0,'Unidade de conservação',a=>+a.CDRestricao===1?3:4],['dados_anm',3,'Área de bloqueio da ANM',()=>3],['sociedade_cultura',3,'Território quilombola',()=>4],['dados_anm',4,'Reserva garimpeira',()=>4],['informacao_militar',0,'Área militar',()=>4]];
+let livreSeq=0;
+async function restricoes(W,S,Ee,N,tol){
+ const env={geometry:[W,S,Ee,N].map(v=>v.toFixed(5)).join(','),geometryType:'esriGeometryEnvelope',inSR:'4326',spatialRel:'esriSpatialRelIntersects',returnGeometry:'true',outSR:'4326',f:'geojson',maxAllowableOffset:String(tol),geometryPrecision:'5',outFields:'*'};
+ const res=await Promise.allSettled(RESTR.map(([svc,id,nome,cls])=>q(ANM+'SIGMINE/'+svc+'/MapServer/'+id,env,20000).then(j=>(j.features||[]).filter(f=>f.geometry).map(f=>({g:f.geometry,bb:B.bbox(f.geometry),c:cls(f.properties||{}),nome})))));
+ return {lista:res.flatMap(r=>r.status==='fulfilled'?r.value:[]),falhas:res.filter(r=>r.status!=='fulfilled').length};
+}
 function calcLivres(){
  if(livreLayer){map.removeLayer(livreLayer);livreLayer=null}livreBox?.remove();livreBox=null;
  if(!current||!all?.length){livreAuto=false;window.igToast?.('Escolha um estado para analisar áreas livres.');return}
  let b=areaBounds?L.latLngBounds(areaBounds):map.getBounds();
  if(!areaBounds&&map.getZoom()<9){livreAuto=false;window.igToast?.('Aproxime o mapa (ou desenhe uma área) para analisar as áreas livres.');return}
+ const seq=++livreSeq;
  const W=b.getWest(),S=b.getSouth(),Ee=b.getEast(),N=b.getNorth(),lat=(S+N)/2;
  const larg=(Ee-W)*111.32*Math.cos(lat*Math.PI/180),alt=(N-S)*110.57;
  const n=Math.max(40,Math.min(160,Math.round(Math.sqrt(larg*alt)/0.25))),nx=n,ny=Math.max(10,Math.round(n*alt/larg))||n;
  const dx=(Ee-W)/nx,dy=(N-S)/ny,cellHa=larg/nx*alt/ny*100;
  const cand=all.filter(f=>{if(!f.geometry)return false;const bb=f._bb||(f._bb=B.bbox(f.geometry));return !(bb[2]<W||bb[0]>Ee||bb[3]<S||bb[1]>N)});
  const ufG=states?.features?.find(f=>f.properties.uf===current)?.geometry;
- const grid=new Uint8Array(nx*ny);let dentro=0,livres=0;
+ const grid=new Uint8Array(nx*ny);let dentro=0;
  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const p=[W+(i+.5)*dx,S+(j+.5)*dy];
   if(areaGeom?!contains(areaGeom,p):(ufG&&!contains(ufG,p)))continue;dentro++;
   let ocup=false;for(const f of cand){const bb=f._bb;if(p[0]<bb[0]||p[0]>bb[2]||p[1]<bb[1]||p[1]>bb[3])continue;if(contains(f.geometry,p)){ocup=true;break}}
-  grid[j*nx+i]=ocup?2:1;if(!ocup)livres++}
- // desenha numa imagem só (leve) e prepara GeoJSON com faixas contínuas por linha
- const cv=document.createElement('canvas');cv.width=nx;cv.height=ny;const cx=cv.getContext('2d'),img=cx.createImageData(nx,ny);const feats=[];
- for(let j=0;j<ny;j++){let ini=-1;for(let i=0;i<=nx;i++){const v=i<nx?grid[j*nx+i]:0,k=((ny-1-j)*nx+i)*4;
-  if(i<nx&&v===1){img.data[k]=46;img.data[k+1]=160;img.data[k+2]=90;img.data[k+3]=150}
-  if(v===1&&ini<0)ini=i;if(v!==1&&ini>=0){const x0=W+ini*dx,x1=W+i*dx,y0=S+j*dy,y1=y0+dy;feats.push({type:'Feature',properties:{livre:true},geometry:{type:'Polygon',coordinates:[[[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]].map(c=>[+c[0].toFixed(6),+c[1].toFixed(6)])]}});ini=-1}}}
- cx.putImageData(img,0,0);
- livreLayer=L.imageOverlay(cv.toDataURL(),[[S,W],[N,Ee]],{opacity:.75,interactive:false,className:'livre-img'}).addTo(map);
- const pct=dentro?livres/dentro*100:0;
- livreBox=L.DomUtil.create('div','livrebox',map.getContainer());L.DomEvent.disableClickPropagation(livreBox);
- livreBox.innerHTML='<b>Áreas livres de processos</b><p><span class="big">'+pct.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%</span> da '+(areaBounds?'área':'vista')+' · cerca de '+nf(Math.round(livres*cellHa))+' ha</p><p class="mut small">Verde = sem processo minerário na base SIGMINE de '+E(manifest?.ufs?.[current]?.nome||current)+(areaGeom?'':' (só dentro do estado)')+' (grade de '+nx+'×'+ny+', células de ~'+nf(Math.round(cellHa))+' ha). '+(areaBounds?'':'O cálculo acompanha o mapa quando você arrasta ou aproxima. ')+'Áreas em disponibilidade, protegidas ou bloqueadas também precisam ser checadas antes de requerer.</p><div class="row"><button class="button" type="button" data-a="geo">Baixar GeoJSON</button><button class="button" type="button" data-a="x">Fechar</button></div>';
- livreBox.querySelector('[data-a=x]').onclick=limparLivres;
- livreBox.querySelector('[data-a=geo]').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({type:'FeatureCollection',features:feats})],{type:'application/geo+json'}));a.download='areas-livres-'+current+'.geojson';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
- $('livreToggle').setAttribute('aria-pressed','true');
+  grid[j*nx+i]=ocup?2:1}
+ const nomes=new Map();
+ const desenhar=(estado)=>{
+  if(seq!==livreSeq)return;
+  if(livreLayer){map.removeLayer(livreLayer);livreLayer=null}livreBox?.remove();livreBox=null;
+  const cnt=[0,0,0,0,0];grid.forEach(v=>cnt[v]++);
+  const cv=document.createElement('canvas');cv.width=nx;cv.height=ny;const cx=cv.getContext('2d'),img=cx.createImageData(nx,ny);const feats=[];
+  const COR={1:[46,160,90,150],3:[200,60,50,120],4:[230,160,40,130]},CL={1:'livre',3:'livre de processo, mas bloqueada',4:'livre de processo, com restrição'};
+  for(let j=0;j<ny;j++){let ini=-1,cur=0;for(let i=0;i<=nx;i++){const v=i<nx?grid[j*nx+i]:0,k=((ny-1-j)*nx+i)*4;
+   if(i<nx&&COR[v]){const c=COR[v];img.data[k]=c[0];img.data[k+1]=c[1];img.data[k+2]=c[2];img.data[k+3]=c[3]}
+   if(v!==cur){if(ini>=0&&COR[cur]){const x0=W+ini*dx,x1=W+i*dx,y0=S+j*dy,y1=y0+dy;feats.push({type:'Feature',properties:{classe:CL[cur]},geometry:{type:'Polygon',coordinates:[[[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]].map(c=>[+c[0].toFixed(6),+c[1].toFixed(6)])]}})}ini=COR[v]?i:-1;cur=v}}}
+  cx.putImageData(img,0,0);
+  livreLayer=L.imageOverlay(cv.toDataURL(),[[S,W],[N,Ee]],{opacity:.75,interactive:false,className:'livre-img'}).addTo(map);
+  const pc=v=>(dentro?v/dentro*100:0).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%',ha=v=>nf(Math.round(v*cellHa))+' ha';
+  livreBox=L.DomUtil.create('div','livrebox',map.getContainer());L.DomEvent.disableClickPropagation(livreBox);L.DomEvent.disableScrollPropagation(livreBox);
+  livreBox.innerHTML='<b>Áreas livres de processos</b><p><span class="big">'+pc(cnt[1])+'</span> da '+(areaBounds?'área':'vista')+' livre de fato · cerca de '+ha(cnt[1])+'</p>'+
+   '<ul class="livreleg"><li><i style="background:#2ea05a"></i>Livre · '+pc(cnt[1])+'</li><li><i style="background:#e6a028"></i>Com restrição (UC de uso sustentável, quilombola, garimpeira, militar) · '+pc(cnt[4])+'</li><li><i style="background:#c83c32"></i>Bloqueada (terra indígena, UC integral, bloqueio ANM) · '+pc(cnt[3])+'</li><li><i style="background:#9aa3ad"></i>Com processo minerário · '+pc(cnt[2])+'</li></ul>'+
+   (nomes.size?'<p class="mut small">Restrições na '+(areaBounds?'área':'vista')+': '+E([...nomes].slice(0,6).map(([k,v])=>k+' ('+v+')').join(', '))+(nomes.size>6?'…':'')+'</p>':'')+
+   '<details class="small"><summary>Como é calculado</summary><p class="mut small">'+(estado==='carregando'?'Conferindo áreas protegidas e bloqueios na ANM…':estado==='falhou'?'Não foi possível conferir todas as áreas protegidas agora; o verde pode incluir áreas restritas.':'Base SIGMINE de '+E(manifest?.ufs?.[current]?.nome||current)+(areaGeom?'':' (só dentro do estado)')+' e camadas de restrição da ANM. Grade de '+nx+'×'+ny+', células de ~'+nf(Math.round(cellHa))+' ha.')+(areaBounds?'':' O cálculo acompanha o mapa.')+' Áreas em disponibilidade e faixa de fronteira também precisam ser checadas antes de requerer.</p></details>'+(estado==='carregando'?'<p class="mut small">Conferindo áreas protegidas e bloqueios…</p>':'')+'<div class="row"><button class="button" type="button" data-a="geo">Baixar GeoJSON</button><button class="button" type="button" data-a="x">Fechar</button></div>';
+  livreBox.querySelector('[data-a=x]').onclick=limparLivres;
+  livreBox.querySelector('[data-a=geo]').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({type:'FeatureCollection',features:feats})],{type:'application/geo+json'}));a.download='areas-livres-'+current+'.geojson';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+  $('livreToggle').setAttribute('aria-pressed','true');
+ };
+ desenhar('carregando');
+ restricoes(W,S,Ee,N,Math.min(dx,dy)/2).then(({lista,falhas})=>{
+  if(seq!==livreSeq)return;
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i;if(grid[k]!==1)continue;const p=[W+(i+.5)*dx,S+(j+.5)*dy];let c=0,nm=null;
+   for(const r of lista){if(p[0]<r.bb[0]||p[0]>r.bb[2]||p[1]<r.bb[1]||p[1]>r.bb[3])continue;if(c===4&&r.c===4)continue;if(contains(r.g,p)){if(r.c===3){c=3;nm=r.nome;break}if(!c){c=4;nm=r.nome}}}
+   if(c){grid[k]=c;nomes.set(nm,(nomes.get(nm)||0)+1)}}
+  for(const [k,v] of nomes)nomes.set(k,Math.round(v*cellHa).toLocaleString('pt-BR')+' ha');
+  desenhar(falhas?'falhou':'ok')}).catch(()=>desenhar('falhou'));
 }
 
+
+/* ---------- Geologia do estado: cópia própria do IntegraGeo (funciona com o SGB fora do ar) ---------- */
+map.createPane('geolocal');map.getPane('geolocal').style.zIndex=345;
+let geoLocal=null,geoLocalUF=null,geoCores=null,geoLeg=null,geoRow=null;const geoDados=new Map();
+const hashCor=t=>{let h=0;for(const ch of String(t||''))h=(Math.imul(h,31)+ch.codePointAt(0))>>>0;return 'hsl('+(h%360)+',45%,'+(62+h%18)+'%)'};
+function dadosGeo(uf){if(!geoDados.has(uf)){const M=window.IntegraMercado;const p=Promise.all([M.getJSON('geologia/'+uf+'.json.gz'),geoCores?Promise.resolve(geoCores):M.getJSON('geologia/cores.json').catch(()=>({}))]).then(([d,c])=>{geoCores=c||{};d.features.forEach(f=>f._bb=B.bbox(f.geometry));return d});geoDados.set(uf,p);p.catch(()=>geoDados.delete(uf))}return geoDados.get(uf)}
+const corGeo=p=>geoCores?.[String(p[0])]||hashCor(p[1]);
+function geoPopup(p){return '<div class="geopop"><b>'+E(p[1]||'')+'</b> · '+E(p[2]||'')+(p[4]?'<br><small>'+E(p[4])+'</small>':'')+(p[3]?'<p>'+E(p[3])+'</p>':'')+'<small class="mut">Mapa geológico estadual do SGB · cópia IntegraGeo</small></div>'}
+function legendaGeo(d){
+ geoLeg?.sec.remove();const S=window.IntegraLegend?.section;if(!S)return;
+ geoLeg=S({key:'geolocal',title:'Geologia do estado',subtitle:(manifest?.ufs?.[geoLocalUF]?.nome||geoLocalUF)+' · SGB (cópia IntegraGeo)',swatch:'background:#a1887f',onClose:()=>{geoRow.querySelector('input').checked=false;ligarGeo(false)}});
+ const lista=geoLeg.body;const upd=()=>{const b=map.getBounds(),W=b.getWest(),S2=b.getSouth(),E2=b.getEast(),N=b.getNorth(),m=new Map();
+  d.features.forEach(f=>{const bb=f._bb;if(bb[2]<W||bb[0]>E2||bb[3]<S2||bb[1]>N)return;const k=f.properties[1]||'?';const o=m.get(k)||{n:0,p:f.properties};o.n++;m.set(k,o)});
+  lista.innerHTML='<p class="legend-help">Unidades na vista ('+nf(m.size)+'). Clique no mapa para ver a descrição.</p><div class="geoleg">'+[...m.values()].sort((a,b)=>b.n-a.n).slice(0,40).map(o=>'<div><i style="background:'+corGeo(o.p)+'"></i><span><b>'+E(o.p[1]||'')+'</b> '+E(o.p[2]||'')+'</span></div>').join('')+'</div>'+(m.size>40?'<p class="mut small">e mais '+nf(m.size-40)+' unidades.</p>':'')};
+ upd();geoLeg.upd=upd;$('themeLegends')?.append(geoLeg.sec);window.IntegraLegend.sync?.()}
+map.on('moveend',()=>{if(geoLocal&&geoLeg?.upd)geoLeg.upd()});
+async function ligarGeo(on){
+ const st=geoRow?.querySelector('.layerstatus');
+ if(!on){if(geoLocal){map.removeLayer(geoLocal);geoLocal=null}geoLeg?.sec.remove();geoLeg=null;window.IntegraLegend?.sync?.();if(st)st.textContent='';return}
+ if(!current){window.igToast?.('Escolha um estado para ver o mapa geológico estadual.');geoRow.querySelector('input').checked=false;return}
+ if(st)st.textContent=' · carregando…';
+ try{const uf=current,d=await dadosGeo(uf);if(!geoRow.querySelector('input').checked)return;
+  if(geoLocal)map.removeLayer(geoLocal);geoLocalUF=uf;
+  geoLocal=L.geoJSON(d,{pane:'geolocal',renderer:L.canvas({pane:'geolocal',padding:.3}),style:f=>({color:'#6d5a4a',weight:.35,fillColor:corGeo(f.properties),fillOpacity:.62}),onEachFeature:(f,l)=>l.bindPopup(()=>geoPopup(f.properties),{maxWidth:320})}).addTo(map);
+  if(st)st.textContent='';legendaGeo(d)}
+ catch{if(st)st.textContent=' · cópia ainda não publicada para este estado';window.igToast?.('A cópia do mapa geológico deste estado ainda não está disponível.')}}
+function criarLinhaGeo(){
+ const alvo=[...document.querySelectorAll('#layerPanel .layerset')].find(g=>/Geologia e solos/.test(g.querySelector('.layergroup')?.textContent||''));const body=alvo?.querySelector('.layerset-body');if(!body||geoRow)return;
+ geoRow=document.createElement('label');geoRow.className='layerrow';geoRow.dataset.search='geologia do estado copia integrageo sgb mapa geologico estadual';
+ geoRow.innerHTML='<input type="checkbox"><i class="swatch" style="background:#a1887f"></i><span>Geologia do estado · sempre disponível<small>Cópia IntegraGeo do mapa do SGB, atualizada toda semana<span class="layerstatus" role="status"></span></small></span>';
+ body.prepend(geoRow);geoRow.querySelector('input').onchange=e=>ligarGeo(e.target.checked)}
+criarLinhaGeo();
 /* ---------- Mapa geológico estadual acompanha o estado aberto ---------- */
-function syncUF(){if(current&&UF_GEO[current]!==undefined)window.MineraExtra?.setLayerId?.('litouf',UF_GEO[current])}
+function syncUF(){if(current&&UF_GEO[current]!==undefined)window.MineraExtra?.setLayerId?.('litouf',UF_GEO[current]);if(geoLocal&&current&&current!==geoLocalUF)ligarGeo(true)}
 if(typeof openUF==='function'){const o=openUF;openUF=function(){const r=o.apply(this,arguments);Promise.resolve(r).finally(()=>setTimeout(syncUF,0));return r}}
 
 let sgbOk=null;
 async function checarSGB(){if(sgbOk!==null)return sgbOk;try{await jsonp(SGB+'geologia/geocronologia/MapServer/0/query',{f:'json',where:'1=1',returnCountOnly:'true'},12000);sgbOk=true}catch{sgbOk=false}return sgbOk}
-$('layerToggle')?.addEventListener('click',()=>{if($('layerPanel').hidden)return;checarSGB().then(ok=>{if(ok)return;document.querySelectorAll('#layerPanel button, #layerPanel .label, #layerPanel h4, #layerPanel summary').forEach(el=>{if(/\(SGB\)|Geologia e solos/.test(el.textContent)&&!el.querySelector('.sgbdown'))el.insertAdjacentHTML('beforeend',' <span class="sgbdown">SGB fora do ar agora</span>')});setText('layerMessage','Os servidores do Serviço Geológico do Brasil (SGB) não estão respondendo agora. As camadas do SGB voltam sozinhas quando o serviço normalizar; as da ANM seguem funcionando.')})});
+$('layerToggle')?.addEventListener('click',()=>{if($('layerPanel').hidden)return;checarSGB().then(ok=>{if(ok)return;document.querySelectorAll('#layerPanel button, #layerPanel .label, #layerPanel h4, #layerPanel summary').forEach(el=>{if(/\(SGB\)|Geologia e solos/.test(el.textContent)&&!el.querySelector('.sgbdown'))el.insertAdjacentHTML('beforeend',' <span class="sgbdown">SGB fora do ar agora</span>')});setText('layerMessage','Os servidores do Serviço Geológico do Brasil (SGB) não estão respondendo agora. Use “Geologia do estado · sempre disponível”, a cópia do IntegraGeo. As outras camadas do SGB voltam sozinhas quando o serviço normalizar; as da ANM seguem funcionando.');geoRow?.classList.add('destaque')})});
 $('pontoToggle').onclick=()=>picking?stopPick():startPick();
 $('cortinaToggle').onclick=startCortina;
 $('livreToggle').onclick=areasLivres;

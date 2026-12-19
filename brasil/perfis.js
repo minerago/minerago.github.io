@@ -12,7 +12,17 @@ const DESTAQUE=['Terras raras','Lítio','Nióbio','Grafita','Níquel','Cobre','C
 let escopo=null,sel=null,busca='',buscaMun='',primeira=true;
 const ufNome=u=>manifest?.ufs?.[u]?.nome||u;
 const cont=()=>$('profileContent');
-async function feats(uf){const d=await G('dados/'+uf+'.json.gz',{raw:false});return d.features||[]}
+const featCache=new Map();
+function feats(uf){if(typeof current!=='undefined'&&current===uf&&Array.isArray(all)&&all.length)return Promise.resolve(all);if(!featCache.has(uf)){const p=G('dados/'+uf+'.json.gz',{raw:false}).then(d=>d.features||[]);featCache.set(uf,p);p.catch(()=>featCache.delete(uf))}return featCache.get(uf)}
+const mesLbl=(a,m)=>String(m).padStart(2,'0')+'/'+String(a).slice(2);
+function h32(t){let h=0;for(const ch of t){h=(Math.imul(h,31)+ch.codePointAt(0))>>>0}return h%32}
+const CALOR=['#fbeee0','#f6d2ad','#eeaa6e','#e07b2e','#b4541a','#6e2f0c'];
+async function mapaCalor(id,uf,contagem,label){
+ const M=window.IntegraMercado;
+ try{const [g,ids]=await Promise.all([M.malha(uf),M.municipiosIBGE(uf)]);const por=new Map();for(const [m,n] of contagem){const k=ids.get(M.normMun(m));if(k)por.set(k,{n:m.replace(/\s*\([A-Z]{2}\)$/,''),v:n})}
+  const box=$(id);if(!box)return;box.innerHTML=M.coropletico(g,por,{fmt:v=>nf(v)+' processos',fmtLeg:v=>nf(Math.round(v)),vazio:'Sem processo',semLeg:'Nenhum',label,cores:CALOR})+'<p class="mut small">Cor mais forte = mais processos. Passe o mouse (ou toque) num município para ver o número.</p>'}
+ catch{const box=$(id);if(box)box.innerHTML='<p class="mut small">Os limites municipais do IBGE não responderam agora. Tente de novo em instantes.</p>'}}
+const contaMun=(fs,uf)=>{const m=new Map();fs.forEach(f=>(f.properties.mun||[]).forEach(x=>{if(x.endsWith('('+uf+')'))m.set(x,(m.get(x)||0)+1)}));return m};
 const anoRef=()=>String(new Date().getFullYear()-1);
 
 function render(){
@@ -30,7 +40,7 @@ function url(){try{const u=new URL(location.href);u.searchParams.set('view','pro
 
 async function inicio(){
  setText('profileSubtitle',(escopo?ufNome(escopo):'Brasil')+' · base SIGMINE de '+brdate(manifest.base_anm));
- cont().innerHTML=seletor()+'<p class="mut">Carregando…</p>';bindSel();
+ cont().innerHTML=seletor()+'<p class="mut">'+(escopo?'Carregando os processos de '+E(ufNome(escopo))+'… (na primeira vez pode levar alguns segundos)':'Carregando…')+'</p>';bindSel();
  const d=await G('dados/commodities.json',{raw:false});let fs=null;
  if(escopo){try{fs=await feats(escopo)}catch{cont().innerHTML=seletor()+'<p class="notice">Não foi possível carregar os processos de '+E(ufNome(escopo))+' agora.</p>';bindSel();return}}
  const C=Object.entries(d.commodities);
@@ -40,10 +50,13 @@ async function inicio(){
  const card=([n,c])=>{const v=contagem.get(n)||0;return '<button class="pfcard'+(v?'':' zero')+'" data-sub="'+E(n)+'"><b>'+E(n)+'</b>'+(c.critico===true||c.classe==='criticos'?'<em class="crit">Crítico</em>':'')+'<small>'+nf(v)+' processos</small></button>'};
  const crit=C.filter(([n,c])=>(c.critico===true||c.classe==='criticos')&&(contagem.get(n)||0)>0).sort((a,b)=>(contagem.get(b[0])||0)-(contagem.get(a[0])||0));
  const top=C.filter(([n])=>!crit.some(x=>x[0]===n)).sort((a,b)=>(contagem.get(b[0])||0)-(contagem.get(a[0])||0)).slice(0,12);
+ const critN=new Set(crit.map(x=>x[0]));const critUF={};C.forEach(([n,c])=>{if(c.critico===true||c.classe==='criticos')Object.entries(c.ufs||{}).forEach(([u,v])=>critUF[u]=(critUF[u]||0)+v)});
  let muns=[];if(fs){const m=new Map();fs.forEach(f=>(f.properties.mun||[]).forEach(x=>{if(x.endsWith('('+escopo+')'))m.set(x,(m.get(x)||0)+1)}));muns=[...m].sort((a,b)=>a[0].localeCompare(b[0],'pt'))}
  cont().innerHTML=seletor()+
   '<p class="mut">Resumos prontos para apresentar e compartilhar, com link próprio e versão para imprimir. Escolha o recorte (Brasil ou um estado) e abra o perfil de um mineral ou de um município.</p>'+
   '<h3 class="pfh">Minerais críticos e estratégicos</h3><div class="pfgrid">'+crit.map(card).join('')+'</div>'+
+  (escopo?'<h3 class="pfh">Onde estão os minerais críticos em '+E(ufNome(escopo))+'</h3><section class="indicator-chart wide"><div id="pfCalorCrit"><p class="mut small">Carregando o mapa de calor…</p></div></section>':'<h3 class="pfh">Onde estão os minerais críticos no Brasil</h3><section class="indicator-chart wide">'+B.ufMap(states,critUF,{fmt:x=>nf(x)+' processos de minerais críticos'})+'<p class="mut small">Escolha um estado no recorte para ver o mapa de calor por município.</p></section>')+
+  '<h3 class="pfh">Comparar lado a lado</h3><section class="indicator-chart wide pfcmp"><div class="pfcmprow"><label class="label" for="cmpT">Comparar</label><select class="input" id="cmpT"><option value="sub">Duas commodities</option>'+(escopo?'<option value="mun">Dois municípios</option>':'')+'</select></div><div class="pfcmprow"><label class="label" for="cmpA">Primeiro</label><input class="input" id="cmpA" list="cmpList" placeholder="Ex.: Lítio" autocomplete="off"></div><div class="pfcmprow"><label class="label" for="cmpB">Segundo</label><input class="input" id="cmpB" list="cmpList" placeholder="Ex.: Níquel" autocomplete="off"></div><datalist id="cmpList"></datalist><button class="button primary" id="cmpGo">Comparar</button><p class="mut small" id="cmpMsg" role="status">'+(escopo?'':'Para comparar municípios, escolha um estado no recorte.')+'</p></section>'+
   '<h3 class="pfh">Principais commodities '+(escopo?'em '+E(ufNome(escopo)):'do Brasil')+'</h3><div class="pfgrid">'+top.map(card).join('')+'</div>'+
   '<h3 class="pfh">Todas as commodities</h3><input class="input" id="pfQ" type="search" placeholder="Buscar commodity (ex.: lítio, granito, água mineral)" value="'+E(busca)+'"><div class="pfgrid" id="pfTodas"></div>'+
   '<h3 class="pfh">Municípios</h3>'+(escopo?'<input class="input" id="pfMQ" type="search" placeholder="Buscar município de '+E(ufNome(escopo))+'" value="'+E(buscaMun)+'"><div class="pfmuns" id="pfMuns"></div>':'<p class="mut">Escolha um estado no recorte acima para ver o perfil de cada município.</p>');
@@ -54,11 +67,18 @@ async function inicio(){
  let t;$('pfQ').oninput=()=>{clearTimeout(t);t=setTimeout(()=>{busca=$('pfQ').value;todas()},200)};
  if($('pfMQ'))$('pfMQ').oninput=()=>{clearTimeout(t);t=setTimeout(()=>{buscaMun=$('pfMQ').value;lm()},200)};
  todas();lm();bindCards();
+ if(fs){const idx=new Map();C.forEach(([n,c])=>{if(critN.has(n))c.subs.forEach(([s])=>idx.set(s,n))});mapaCalor('pfCalorCrit',escopo,contaMun(fs.filter(f=>idx.has(f.properties.subs)),escopo),'Mapa de calor dos processos de minerais críticos por município')}
+ else cont().querySelectorAll('.ufmap path[data-uf]').forEach(p=>p.onclick=()=>{escopo=p.dataset.uf;url();inicio()});
+ const opts=()=>{const t=$('cmpT').value;$('cmpList').innerHTML=(t==='mun'?muns.map(([m])=>m):C.filter(([n])=>(contagem.get(n)||0)>0).map(([n])=>n)).map(v=>'<option value="'+E(v)+'">').join('');$('cmpA').placeholder=t==='mun'?'Ex.: '+(muns[0]?.[0]||'município'):'Ex.: Lítio';$('cmpB').placeholder=t==='mun'?'Ex.: '+(muns[1]?.[0]||'município'):'Ex.: Níquel'};
+ $('cmpT').onchange=opts;opts();
+ $('cmpGo').onclick=()=>{const t=$('cmpT').value,a=$('cmpA').value.trim(),b=$('cmpB').value.trim();const ok=v=>t==='mun'?muns.some(([m])=>m===v):!!d.commodities[v];
+  if(!ok(a)||!ok(b)){setText('cmpMsg','Escolha os dois itens na lista que aparece ao digitar.');return}if(a===b){setText('cmpMsg','Escolha dois itens diferentes.');return}
+  sel={t:'cmp',k:t+':'+a+'|'+t+':'+b};url();abrir('cmp',sel.k);window.scrollTo?.(0,0)};
 }
 
 async function abrir(tipo,chave){
  cont().innerHTML=seletor()+'<p class="mut">Montando o perfil…</p>';bindSel();
- try{tipo==='mun'?await perfilMun(chave):await perfilSub(chave)}catch(e){cont().innerHTML=seletor()+'<p class="notice">Não foi possível montar o perfil agora ('+E(e.message)+').</p><button class="button" id="pfVolta">← Perfis</button>';bindSel();$('pfVolta').onclick=voltar}
+ try{tipo==='cmp'?await comparar(chave):tipo==='mun'?await perfilMun(chave):await perfilSub(chave)}catch(e){cont().innerHTML=seletor()+'<p class="notice">Não foi possível montar o perfil agora ('+E(e.message)+').</p><button class="button" id="pfVolta">← Perfis</button>';bindSel();$('pfVolta').onclick=voltar}
 }
 function voltar(){sel=null;url();inicio()}
 const resumo=(fs)=>{const t=new Set();let area=0,tit=0;fs.forEach(f=>{const p=f.properties;t.add(p.tit);area+=p.area||0;if(TITULO.test(p.fase))tit++});return {n:fs.length,area,tit,titulares:t.size}};
@@ -79,14 +99,17 @@ function bindComuns(nome,fs,mapa){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+body],{type:'text/csv;charset=utf-8'}));a.download='perfil-'+norm(nome).toLowerCase().replace(/[^a-z0-9]+/g,'-')+(escopo?'-'+escopo:'')+'.csv';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
 }
 
+async function cfemSub(c,nome){
+ if(!escopo)return c.cfem;let serie=Object.keys(c.cfem_uf||{}).sort().map(a=>[a,c.cfem_uf[a]?.[escopo]||0]);
+ try{const cf=await G('indicadores/cfem-'+escopo+'.json.gz');const alvo=new Set(c.subs.map(s=>norm(s[0])).concat([norm(nome)]));const m=new Map();(cf.sub||[]).forEach(x=>{const s=norm(x[1]);if(alvo.has(s)||[...alvo].some(a=>a.length>3&&(s.startsWith(a+' ')||s.endsWith(' '+a))))m.set(x[0],(m.get(x[0])||0)+x[2])});if(m.size)serie=[...m].sort((a,b)=>a[0].localeCompare(b[0]))}catch{}
+ return serie}
+const graficoCfem=(serie,ano)=>serie.some(x=>x[1]>0)?B.columnChart(serie,{fmt:brlFull,fmtAxis:brl,highlight:ano}):'<p class="mut">Sem arrecadação de CFEM registrada.</p>';
 async function perfilSub(nome){
  const d=await G('dados/commodities.json',{raw:false}),c=d.commodities[nome];if(!c)throw Error('commodity não encontrada');
  const subs=new Set(c.subs.map(s=>s[0]));const ano=anoRef();
  const [fs,sob,P]=await Promise.all([escopo?feats(escopo).then(l=>l.filter(f=>subs.has(f.properties.subs))):Promise.resolve(null),window.IntegraAmbiente?.sob?.().catch(()=>null),G('economia/precos.json').catch(()=>null)]);
  const r=fs?resumo(fs):{n:c.total,area:c.area,tit:c.titulos,titulares:null};
- let serie=c.cfem;
- if(escopo){serie=Object.keys(c.cfem_uf||{}).sort().map(a=>[a,c.cfem_uf[a]?.[escopo]||0]);
-  try{const cf=await G('indicadores/cfem-'+escopo+'.json.gz');const alvo=new Set(c.subs.map(s=>norm(s[0])).concat([norm(nome)]));const m=new Map();(cf.sub||[]).forEach(x=>{const s=norm(x[1]);if(alvo.has(s)||[...alvo].some(a=>a.length>3&&(s.startsWith(a+' ')||s.endsWith(' '+a))))m.set(x[0],(m.get(x[0])||0)+x[2])});if(m.size)serie=[...m].sort((a,b)=>a[0].localeCompare(b[0]))}catch{}}
+ const serie=await cfemSub(c,nome);
  const cfAno=(serie.find(x=>x[0]===ano)||[ano,0])[1],cfPrev=(serie.find(x=>+x[0]===+ano-1)||[0,0])[1];
  const fases=fs?conta(fs,p=>p.fase,20):Object.entries(c.fases).sort((a,b)=>b[1]-a[1]);
  const muns=fs?conta(fs,p=>(p.mun||[]).filter(m=>m.endsWith('('+escopo+')')),12):c.municipios.slice(0,12);
@@ -101,6 +124,7 @@ async function perfilSub(nome){
   B.card('Arrecadação de CFEM por ano'+(escopo?' · '+ufNome(escopo):''),B.columnChart(serie.filter(x=>+x[0]>=2005),{fmt:brlFull,fmtAxis:brl,highlight:ano}),{wide:true,note:'Valores nominais (ANM). O ano corrente pode estar incompleto.'})+
   (preco?B.card('Preço internacional · '+preco.serie,B.lineChart(preco.dados.slice(-60).map(x=>[x[0].slice(5,7)+'/'+x[0].slice(2,4),x[1]]),{fmt:v=>'US$ '+v.toLocaleString('pt-BR',{maximumFractionDigits:2}),fmtAxis:compact}),{wide:true,note:'Banco Mundial, '+preco.unid+', últimos 5 anos.'}):'')+
   '<section class="indicator-chart"><h3 class="sectiontitle">Fases dos processos</h3>'+(window.IntegraCommodities?.phaseDonut?IntegraCommodities.phaseDonut(fases,fases.reduce((a,x)=>a+x[1],0)):B.barList(fases.map(([k,v])=>[nice(k),v]),{fmt:nf}))+'</section>'+
+  (escopo?'<section class="indicator-chart"><h3 class="sectiontitle">Mapa de calor por município</h3><div id="pfCalorSub"><p class="mut small">Carregando…</p></div></section>':'')+
   (escopo?'':B.card('Processos por estado',B.ufMap(states,c.ufs,{fmt:x=>nf(x)+' processos'}),{note:'Clique num estado para ver o perfil só dele.'}))+
   B.card('Municípios com mais processos',B.barList(muns,{fmt:nf,max:12}))+
   B.card('Principais titulares',B.barList(tits,{fmt:nf,max:10}))+
@@ -108,6 +132,7 @@ async function perfilSub(nome){
   '</div><p class="mut small">Fontes: ANM (SIGMINE de '+brdate(manifest.base_anm)+', CFEM), Banco Mundial e camadas oficiais. Processo minerário não é necessariamente mina em operação.</p></div>';
  bindSel();
  cont().querySelectorAll('.ufmap path[data-uf]').forEach(p=>p.onclick=()=>{if(c.ufs[p.dataset.uf]){escopo=p.dataset.uf;url();abrir('sub',nome)}});
+ if(fs)mapaCalor('pfCalorSub',escopo,contaMun(fs,escopo),'Mapa de calor de '+nome+' por município');
  const ufMapa=escopo||Object.entries(c.ufs).sort((a,b)=>b[1]-a[1])[0]?.[0];
  bindComuns(nome,fs,()=>{showView('explore');window.setCommodityFilter?.(nome,subs,ufMapa)});
 }
@@ -131,9 +156,60 @@ async function perfilMun(mun){
   B.card('Commodities',B.barList(comms,{fmt:nf,max:12}))+
   B.card('Principais titulares',B.barList(conta(fs,p=>p.tit,10),{fmt:nf,max:10}))+
   ambiente(fs,sob)+
+  '<section class="indicator-chart wide" id="pfHist"><h3 class="sectiontitle">Histórico mês a mês</h3><p class="mut small">Carregando…</p></section>'+
   '</div><p class="mut small">Fontes: ANM (SIGMINE de '+brdate(manifest.base_anm)+', CFEM) e camadas oficiais. Processos que tocam mais de um município aparecem em todos eles.</p></div>';
  bindSel();
  bindComuns(nome,fs,()=>{pendingParams=new URLSearchParams({municipio:mun});showView('explore');openUF(escopo)});
+ historicoMun(mun,fs,cf,alvo);
+}
+async function historicoMun(mun,fs,cf,alvo){
+ const uf=escopo,box=()=>$('pfHist');
+ const anos=conta(fs,p=>p.ano>=1990?String(p.ano):null,60).sort((a,b)=>a[0].localeCompare(b[0]));
+ const cod=new Set((cf?.mun||[]).filter(x=>norm(x[2])===alvo).map(x=>x[1]));
+ const mm=new Map();(cf?.munmes||[]).forEach(x=>{if(cod.has(x[2])){const k=x[0]+'-'+String(x[1]).padStart(2,'0');mm.set(k,(mm.get(k)||0)+x[3])}});
+ const cfm=[...mm].sort((a,b)=>a[0].localeCompare(b[0])).slice(-36).map(([k,v])=>[mesLbl(k.slice(0,4),k.slice(5)),v]);
+ let h=null;try{h=await G('historico/'+uf+'.json.gz')}catch{}
+ const ativos=h?Object.entries(h.meses).map(([k,o])=>[mesLbl(k.slice(0,4),k.slice(5)),o.mun?.[mun]||0]):[];
+ if(!box())return;
+ box().innerHTML='<h3 class="sectiontitle">Histórico mês a mês</h3><div class="commgrid2">'+
+  B.card('CFEM arrecadada por mês',cfm.length?B.columnChart(cfm,{fmt:brlFull,fmtAxis:brl}):'<p class="mut">'+(cf?.munmes?'Sem arrecadação mensal registrada nos últimos 3 anos.':'O detalhamento mensal da CFEM entra na próxima atualização do robô de indicadores.')+'</p>',{note:'Últimos 36 meses, valores nominais (ANM).'})+
+  B.card('Processos ativos no município, mês a mês',ativos.length?B.columnChart(ativos,{fmt:v=>nf(v)+' processos',fmtAxis:nf}):'<p class="mut">Histórico ainda não disponível.</p>',{note:'Foto da base SIGMINE no fim de cada mês. O histórico começou em dezembro de 2026 e cresce a cada mês.'})+
+  (anos.length>1?B.card('Novos processos por ano de protocolo',B.columnChart(anos,{fmt:v=>nf(v)+' processos',fmtAxis:nf}),{wide:true,note:'Ano do número do processo na ANM, só dos processos que continuam ativos hoje.'}):'')+'</div>';
+}
+
+/* ---------- Comparar lado a lado ---------- */
+async function metricas(t,k){
+ const ano=anoRef();
+ if(t==='sub'){
+  const d=await G('dados/commodities.json',{raw:false}),c=d.commodities[k];if(!c)throw Error(k+' não encontrada');const subs=new Set(c.subs.map(s=>s[0]));
+  const fs=escopo?(await feats(escopo)).filter(f=>subs.has(f.properties.subs)):null;const r=fs?resumo(fs):{n:c.total,area:c.area,tit:c.titulos,titulares:Object.keys(c.titulares||{}).length||null};
+  const serie=await cfemSub(c,k);
+  const fases=fs?conta(fs,p=>p.fase,20):Object.entries(c.fases).sort((a,b)=>b[1]-a[1]);
+  const top=fs?conta(fs,p=>(p.mun||[]).filter(m=>m.endsWith('('+escopo+')')),3):c.municipios.slice(0,3);
+  return {nome:k,tipo:'Commodity',fs,r,serie,fases,top,topLbl:'Municípios com mais processos',ano}}
+ const uf=(k.match(/\(([A-Z]{2})\)$/)||[])[1]||escopo;const all=await feats(uf),fs=all.filter(f=>(f.properties.mun||[]).includes(k));const nome=k.replace(/\s*\([A-Z]{2}\)$/,''),alvo=norm(nome);
+ const [cf,d]=await Promise.all([G('indicadores/cfem-'+uf+'.json.gz').catch(()=>null),G('dados/commodities.json',{raw:false})]);
+ const m=new Map();(cf?.mun||[]).forEach(x=>{if(norm(x[2])===alvo)m.set(x[0],(m.get(x[0])||0)+x[3])});
+ const idx=new Map();Object.entries(d.commodities).forEach(([n,c])=>c.subs.forEach(([s])=>idx.set(s,n)));
+ return {nome:nome+' ('+uf+')',tipo:'Município',fs,r:resumo(fs),serie:[...m].sort((a,b)=>a[0].localeCompare(b[0])),fases:conta(fs,p=>p.fase,20),top:conta(fs,p=>idx.get(p.subs)||nice(p.subs),3),topLbl:'Principais commodities',ano}
+}
+async function comparar(chave){
+ const [a,b]=chave.split('|').map(x=>{const [t,...r]=x.split(':');return [t,r.join(':')]});
+ const sob=await (window.IntegraAmbiente?.sob?.().catch(()=>null));
+ const [A,Bm]=await Promise.all([metricas(...a),metricas(...b)]),X=[A,Bm],ano=A.ano;
+ const cf=(m,y)=>(m.serie.find(x=>x[0]===String(y))||[0,0])[1];
+ const prot=m=>{if(!sob||!m.fs)return null;let n=0;m.fs.forEach(f=>{if(sob.proc?.[f.properties.p])n++});return m.fs.length?n/m.fs.length*100:0};
+ const pct=v=>v==null?'—':v.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+ const linhas=[['Processos minerários',m=>nf(m.r.n)],['Títulos de lavra',m=>nf(m.r.tit)],['Área requerida',m=>compact(m.r.area)+' ha'],['Titulares',m=>m.r.titulares!=null?nf(m.r.titulares):'—'],['CFEM '+ano,m=>brl(cf(m,ano))],['CFEM '+(+ano-1),m=>brl(cf(m,+ano-1))],['Variação da CFEM',m=>{const x=cf(m,ano),y=cf(m,+ano-1);return y?((x/y-1)*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'—'}],['Processos que tocam área protegida',m=>pct(prot(m))],[A.topLbl,m=>E(m.top.map(x=>(x[0]||'').replace(/\s*\([A-Z]{2}\)$/,'')).join(', ')||'—')]];
+ cont().innerHTML=seletor()+'<div id="pfDoc"><button class="button" id="pfVolta">← Perfis</button><span class="eyebrow">Comparação lado a lado</span><h2 class="pftit">'+E(A.nome)+' × '+E(Bm.nome)+(A.tipo==='Commodity'?(escopo?' em '+E(ufNome(escopo)):' no Brasil'):'')+'</h2>'+
+  '<div class="tablewrap"><table class="reltab pfcmptab"><tr><th></th><th>'+E(A.nome)+'</th><th>'+E(Bm.nome)+'</th></tr>'+linhas.map(([t,f])=>'<tr><th>'+E(t)+'</th><td>'+X.map(f).join('</td><td>')+'</td></tr>').join('')+'</table></div>'+
+  '<div class="row pfacts"><button class="button" id="pfLink">Copiar link da comparação</button><button class="button" id="pfPrint">Imprimir / salvar PDF</button></div>'+
+  '<div class="commgrid2">'+X.map(m=>B.card('CFEM por ano · '+m.nome,graficoCfem(m.serie.filter(x=>+x[0]>=2010),ano),{note:'Valores nominais (ANM).'})).join('')+
+  X.map(m=>'<section class="indicator-chart"><h3 class="sectiontitle">Fases · '+E(m.nome)+'</h3>'+(window.IntegraCommodities?.phaseDonut?IntegraCommodities.phaseDonut(m.fases,m.fases.reduce((a,x)=>a+x[1],0)):'')+'</section>').join('')+
+  '</div><p class="mut small">Fontes: ANM (SIGMINE de '+brdate(manifest.base_anm)+', CFEM) e camadas oficiais.</p></div>';
+ bindSel();$('pfVolta').onclick=voltar;
+ $('pfLink').onclick=()=>navigator.clipboard?.writeText(location.href).then(()=>window.igToast?.('Link da comparação copiado.'));
+ $('pfPrint').onclick=()=>B.printDoc('Comparação · '+A.nome+' × '+Bm.nome+' · IntegraGeo',$('pfDoc').innerHTML.replace(/<button[^>]*>.*?<\/button>/g,''));
 }
 renderProfile=render;
 window.IntegraPerfis={render};

@@ -60,7 +60,7 @@ async function perfil(nome){
   (anos.length>1?B.card('Processos por ano de protocolo',B.columnChart(anos,{fmt:x=>nf(x)+' processos',fmtAxis:nf}),{wide:true,note:'Ano do número do processo na ANM, só dos processos que continuam ativos.'}):'')+
   '</div>'+
   '<section class="indicator-chart wide empproc"><h3 class="sectiontitle">Processos ('+nf(e.t)+')</h3><input class="input" id="empProcQ" type="search" placeholder="Filtrar por número, fase, substância ou estado" value="'+safe(filtroProc)+'"><div id="empProcList"></div></section>';
- procList(e);cfemEmpresa(e);
+ procList(e);cfemEmpresa(e).then(()=>historicoEmpresa(e));
  $('empVoltar').onclick=voltar;
  $('empKML').onclick=()=>geoEmpresa(e,'kml');$('empGeo').onclick=()=>geoEmpresa(e,'geojson');
  const mapa=uf=>{try{const u=new URL(location.href);u.searchParams.delete('empresa');u.searchParams.delete('view');history.replaceState(null,'',u)}catch{}pendingParams=new URLSearchParams({q:e.n});showView('explore');openUF(uf)};
@@ -86,6 +86,21 @@ async function cfemEmpresa(e){
    B.columnChart(serie,{fmt:brl,fmtAxis:brl})+B.barList([...por].sort((a,b)=>b[1]-a[1]).map(([p,v])=>[p,v]),{fmt:brl,max:8})+
    '<p class="mut small">Soma da CFEM recolhida nos processos que o titular detém hoje (ANM, dados abertos de arrecadação). Valores nominais; processos transferidos levam junto o histórico.</p>';
  }catch{sec.innerHTML='<h3 class="sectiontitle">CFEM paga pelos processos deste titular</h3><p class="mut small">Arrecadação indisponível agora.</p>'}
+}
+async function historicoEmpresa(e){
+ const G=window.IntegraMercado;if(!G)return;const sec=document.createElement('section');sec.className='indicator-chart wide';sec.innerHTML='<h3 class="sectiontitle">Histórico mês a mês</h3><p class="mut small">Carregando…</p>';
+ $('empContent')?.querySelector('.empproc')?.before(sec);
+ const lbl=k=>k.slice(5,7)+'/'+k.slice(2,4);let h=0;for(const ch of e.n)h=(Math.imul(h,31)+ch.codePointAt(0))>>>0;
+ const brl=c=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',notation:'compact',maximumFractionDigits:1}).format(c/100);
+ const procs=new Set(e.p.map(r=>r[0])),dig=[...new Set(e.p.map(r=>r[0][0]))];
+ const [hist,tabs]=await Promise.all([G.getJSON('historico/tit-'+String(h%32).padStart(2,'0')+'.json.gz').catch(()=>null),Promise.all(dig.map(d=>G.getJSON('indicadores/cfem-procmes-'+d+'.json.gz').catch(()=>null)))]);
+ if(!sec.isConnected)return;
+ const mm=new Map();let temMes=false;tabs.forEach(t=>{if(t)temMes=true;(t||[]).forEach(r=>{if(procs.has(r[0]))mm.set(r[1],(mm.get(r[1])||0)+r[2])})});
+ const cfm=[...mm].sort((a,b)=>a[0].localeCompare(b[0])).slice(-36).map(([k,v])=>[lbl(k),v]);
+ const ativos=hist?Object.entries(hist.meses).map(([k,o])=>[lbl(k),o[e.n]||0]):[];
+ sec.innerHTML='<h3 class="sectiontitle">Histórico mês a mês</h3><div class="commgrid2">'+
+  B.card('CFEM paga por mês',cfm.length?B.columnChart(cfm,{fmt:brl,fmtAxis:brl}):'<p class="mut">'+(temMes?'Sem CFEM mensal nos últimos 3 anos.':'O detalhamento mensal da CFEM entra na próxima atualização do robô de indicadores.')+'</p>',{note:'Últimos 36 meses, nos processos que o titular detém hoje.'})+
+  B.card('Processos ativos, mês a mês',ativos.length?B.columnChart(ativos,{fmt:v=>nf(v)+' processos',fmtAxis:nf}):'<p class="mut">Histórico disponível para titulares com 3 ou mais processos.</p>',{note:'Foto da base SIGMINE no fim de cada mês. O histórico começou em dezembro de 2026.'})+'</div>';
 }
 async function geoEmpresa(e,tipo){
  const G=window.IntegraMercado,btn=$(tipo==='kml'?'empKML':'empGeo'),txt=btn.textContent;btn.disabled=true;btn.textContent='Preparando…';

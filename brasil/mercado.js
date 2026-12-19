@@ -90,16 +90,17 @@ async function telaMunicipios(root){
  $('munUF').onchange=()=>{munUF=$('munUF').value;munAno=null;render()};$('munAno').onchange=()=>{munAno=$('munAno').value;render()};
  malha(munUF).then(g=>{const box=$('munMapa');if(!box)return;box.innerHTML=coropletico(g,por)}).catch(()=>{const box=$('munMapa');if(box)box.innerHTML='<p class="mut small">Limites municipais do IBGE indisponíveis agora; veja o ranking ao lado.</p>'});
 }
-function coropletico(g,por){
+function coropletico(g,por,o={}){
+ const fmtV=o.fmt||brlFull,fmtL=o.fmtLeg||brl,vazioT=o.vazio||'Sem arrecadação',semT=o.semLeg||'Sem CFEM';
  const fs=g.features||[];if(!fs.length)return '';const pol=f=>B.polysOf(f.geometry);
  const all=fs.flatMap(f=>pol(f).flat()),b=[Infinity,Infinity,-Infinity,-Infinity];all.forEach(r=>r.forEach(c=>{b[0]=Math.min(b[0],c[0]);b[1]=Math.min(b[1],c[1]);b[2]=Math.max(b[2],c[0]);b[3]=Math.max(b[3],c[1])}));
  const W=640,H=440,k=Math.cos((b[1]+b[3])/2*Math.PI/180),s=Math.min((W-20)/((b[2]-b[0])*k),(H-20)/(b[3]-b[1])),ox=(W-(b[2]-b[0])*k*s)/2,oy=(H-(b[3]-b[1])*s)/2;
  const P=c=>(ox+(c[0]-b[0])*k*s).toFixed(1)+' '+(oy+(b[3]-c[1])*s).toFixed(1);
  const vals=[...por.values()].map(o=>o.v).filter(v=>v>0).sort((a,b)=>a-b),q=[.2,.4,.6,.8].map(p=>vals[Math.floor(p*(vals.length-1))]||0);
- const CORES=['#e8f1e9','#b9d9bf','#7fb98b','#3f8f58','#1f6b45','#12392a'];
+ const CORES=o.cores||['#e8f1e9','#b9d9bf','#7fb98b','#3f8f58','#1f6b45','#12392a'];
  const cor=v=>!v?'#f4f1ea':v<=q[0]?CORES[1]:v<=q[1]?CORES[2]:v<=q[2]?CORES[3]:v<=q[3]?CORES[4]:CORES[5];
- return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Mapa coroplético da CFEM por município">'+fs.map(f=>{const id=String(f.properties.codarea),o=por.get(id)||por.get(id.slice(0,6));return '<path d="'+pol(f).map(p=>p.map(r=>'M'+r.map(P).join('L')+'Z').join('')).join('')+'" fill="'+cor(o?.v)+'" stroke="#fff" stroke-width=".4"><title>'+E(o?nice(o.n)+': '+brlFull(o.v):'Sem arrecadação')+'</title></path>'}).join('')+'</svg>'+
-  '<div class="legendrow">'+['Sem CFEM','até '+brl(q[0]),'até '+brl(q[1]),'até '+brl(q[2]),'até '+brl(q[3]),'acima'].map((t,i)=>'<span><i style="background:'+(i?CORES[i]:'#f4f1ea')+'"></i>'+E(t)+'</span>').join('')+'</div>'}
+ return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="'+E(o.label||'Mapa coroplético da CFEM por município')+'">'+fs.map(f=>{const id=String(f.properties.codarea),ob=por.get(id)||por.get(id.slice(0,6));return '<path d="'+pol(f).map(p=>p.map(r=>'M'+r.map(P).join('L')+'Z').join('')).join('')+'" fill="'+cor(ob?.v)+'" stroke="#fff" stroke-width=".4"><title>'+E(ob?nice(ob.n)+': '+fmtV(ob.v):vazioT)+'</title></path>'}).join('')+'</svg>'+
+  '<div class="legendrow">'+[semT,'até '+fmtL(q[0]),'até '+fmtL(q[1]),'até '+fmtL(q[2]),'até '+fmtL(q[3]),'acima'].map((t,i)=>'<span><i style="background:'+(i?CORES[i]:'#f4f1ea')+'"></i>'+E(t)+'</span>').join('')+'</div>'}
 
 /* ---------- No perfil de cada commodity: preço e produção × exportação ---------- */
 document.addEventListener('igcommodity',async ev=>{
@@ -123,5 +124,8 @@ function duplo(prod,exp,un){
   (un==='t'||!prod.length?linha(prod.map(x=>[x[0],x[1]]),'#1f6b45','Produção'):'')+linha(exp.map(x=>[x[0],x[1]]),'#b5652b','Exportação')+'</svg>'+
   '<div class="legendrow"><span><i style="background:#1f6b45"></i>Produção bruta ('+E(un)+')'+(un!=='t'&&prod.length?' — em '+E(un)+', fora da escala':'')+'</span><span><i style="background:#b5652b"></i>Exportação (t)</span></div>'}
 
-window.IntegraMercado={render,getJSON};
+const nomesIBGE=new Map();
+function municipiosIBGE(uf){if(nomesIBGE.has(uf))return nomesIBGE.get(uf);const p=fetch('https://servicodados.ibge.gov.br/api/v1/localidades/estados/'+uf+'/municipios',{signal:AbortSignal.timeout(30000)}).then(r=>{if(!r.ok)throw Error('IBGE');return r.json()}).then(l=>{const m=new Map();l.forEach(x=>m.set(normMun(x.nome),String(x.id)));return m});nomesIBGE.set(uf,p);p.catch(()=>nomesIBGE.delete(uf));return p}
+const normMun=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\s*\([A-Z]{2}\)\s*$/,'').replace(/[^A-Z0-9]+/g,' ').trim();
+window.IntegraMercado={render,getJSON,malha,coropletico,municipiosIBGE,normMun};
 })();
