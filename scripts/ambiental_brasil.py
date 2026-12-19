@@ -188,6 +188,64 @@ def sobreposicoes(procs, areas):
     return sob
 
 
+
+# ---------------------------------------------------------------- área urbana e patrimônio (ANM)
+KM_GRAU = 111.32
+
+
+def urbanas(procs):
+    feats = arcgis_todos("sociedade_cultura", 0, ["NMAreaUrbana"])
+    geoms = [g for g in (valid(shape(f["geometry"])) for f in feats if f.get("geometry")) if g is not None]
+    log("áreas urbanas:", len(geoms))
+    tree, out = STRtree(geoms), {}
+    for pr in procs:
+        idx = tree.query(pr["g"], predicate="intersects")
+        if len(idx) == 0:
+            continue
+        aproc = ha(pr["g"]) or 1e-9
+        tot = 0.0
+        for i in idx:
+            try:
+                tot += ha(pr["g"].intersection(geoms[i]))
+            except Exception:
+                pass
+        pct = min(100.0, tot / aproc * 100)
+        if pct >= 0.01:
+            out[pr["p"]] = round(pct, 1)
+    log("processos sobre área urbana:", len(out))
+    return out
+
+
+def distancias(procs, raio_km=10):
+    """Distância aproximada (km) do processo até a caverna e o sítio arqueológico mais próximos, até 10 km, e quantos há nesse raio."""
+    camadas = [("geociencias", 0, "NMCaverna"), ("sociedade_cultura", 1, "NMSitioArqueologico")]
+    pontos = []
+    for svc, lid, campo in camadas:
+        feats = arcgis_todos(svc, lid, [campo])
+        gs = [g for g in (valid(shape(f["geometry"])) for f in feats if f.get("geometry")) if g is not None]
+        log(f"{svc}/{lid}:", len(gs))
+        pontos.append((gs, STRtree(gs) if gs else None))
+    raio = raio_km / KM_GRAU
+    out = {}
+    for pr in procs:
+        linha, achou = [], False
+        for gs, tree in pontos:
+            if tree is None:
+                linha += [None, 0]
+                continue
+            idx = tree.query(pr["g"], predicate="dwithin", distance=raio)
+            if len(idx) == 0:
+                linha += [None, 0]
+                continue
+            d = min(pr["g"].distance(gs[i]) for i in idx) * KM_GRAU
+            linha += [round(d, 2), int(len(idx))]
+            achou = True
+        if achou:
+            out[pr["p"]] = linha
+    log("processos com caverna ou sítio arqueológico a até 10 km:", len(out))
+    return out
+
+
 def resumo_protegidas(procs, areas, sob):
     res = {u: {} for u in UFS + ["BR"]}
     for tipo in ("uc", "ti", "quil", "assent"):
@@ -401,7 +459,7 @@ def main():
                   "protegidas": "ANM/SIGMINE: UC (ICMBio/MMA/CNUC), TI (FUNAI), territórios quilombolas e assentamentos (INCRA)",
                   "deter": "INPE/TerraBrasilis · DETER Amazônia Legal e Cerrado (alertas, não taxa oficial)",
                   "queimadas": "INPE/Programa Queimadas · focos do satélite de referência"}}
-    sob_out = {"schema": 1, "areas": [], "proc": {}, "deter": {}}
+    sob_out = {"schema": 1, "areas": [], "proc": {}, "deter": {}, "urb": {}, "dist": {}}
     ufs_geo = carregar_ufs()
     procs = carregar_processos()
     areas = []
@@ -426,6 +484,19 @@ def main():
         for k in ("deter", "deter_biomas"):
             if k in antigo:
                 resumo[k] = antigo[k]
+    antigo_sob = {}
+    try:
+        antigo_sob = json.loads(gzip.decompress((OUT / "sobreposicoes.json.gz").read_bytes()))
+    except Exception:
+        pass
+    for chave, fn in (("urb", urbanas), ("dist", distancias)):
+        try:
+            sob_out[chave] = fn(procs)
+            resumo["status"][chave] = "ok"
+        except Exception as e:
+            log(f"FALHA {chave}:", repr(e))
+            resumo["status"][chave] = "falha"
+            sob_out[chave] = antigo_sob.get(chave, {})
     try:
         resumo["queimadas"] = queimadas()
         resumo["status"]["queimadas"] = "ok"
