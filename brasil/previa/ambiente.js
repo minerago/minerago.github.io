@@ -108,6 +108,7 @@ function queimadas(el,u){
 }
 const COBERTURA={MG:'Semad-MG (SLA, licenças de atividades minerárias)',GO:'Semad-GO (licenças de mineração)'};
 const vig=x=>x.val&&x.val>=new Date().toISOString().slice(0,10);
+const semDoc=t=>String(t||'').replace(/\s*[-–,(]?\s*\b(CPF|CNPJ)\b\s*(N[ºo°.]*)?\s*:?\s*[\d.\-\/*xX]+\)?|\b\d{3}\.\d{3}\.\d{3}-\d{2}\b|\b\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}\b/gi,'').replace(/\x92/g,'’').trim();
 function licencas(el,u){
  const R=lic.lic_resumo[u],E=lic.emb_resumo?.[u]||{},y=String(new Date().getFullYear());
  const temLic=!!R,lista=lic.lic.filter(x=>u==='BR'||x.uf===u);
@@ -141,7 +142,7 @@ function licList(lista){
  const q=clean(licQ),rows=lista.filter(x=>(!q||clean([x.emp,x.mun,x.at,x.n,x.tipo].join(' ')).includes(q))&&(!licSit||(licSit==='v'?vig(x):licSit==='x'?!vig(x):x.anm.length)));
  const el=$('licList');
  el.innerHTML='<p class="mut small" role="status">'+nf(rows.length)+' licenças</p><div class="lictable"><div class="licrow head"><span>Empresa e atividade</span><span>Licença</span><span>Validade</span><span>Processo ANM</span></div>'+
-  rows.slice(0,licPag).map(x=>'<div class="licrow"><span><b>'+safe(x.emp||'—')+'</b><small>'+safe(x.at)+'</small><small>'+safe(x.mun)+' ('+x.uf+')</small></span><span>'+safe(x.tipo)+(x.fase&&x.fase!=='NÃO SE APLICA'?' · '+safe(x.fase):'')+'<small>Nº '+safe(x.n)+(x.em?' · '+brdate(x.em):'')+'</small>'+(x.link?'<a href="'+safe(x.link)+'" target="_blank" rel="noopener" class="small">Ver no órgão ↗</a>':'')+'</span><span><i class="tag '+(vig(x)?'ok':'old')+'">'+(x.val?(vig(x)?'Vigente até ':'Venceu em ')+brdate(x.val):'Sem data')+'</i></span><span>'+procLinks(x.anm,x.uf)+'</span></div>').join('')+'</div>'+
+  rows.slice(0,licPag).map(x=>'<div class="licrow"><span><b>'+safe(semDoc(x.emp)||'—')+'</b><small>'+safe(semDoc(x.at))+'</small><small>'+safe(x.mun)+' ('+x.uf+')</small></span><span>'+safe(x.tipo)+(x.fase&&x.fase!=='NÃO SE APLICA'?' · '+safe(x.fase):'')+'<small>Nº '+safe(x.n)+(x.em?' · '+brdate(x.em):'')+'</small>'+(x.link?'<a href="'+safe(x.link)+'" target="_blank" rel="noopener" class="small">Ver no órgão ↗</a>':'')+'</span><span><i class="tag '+(vig(x)?'ok':'old')+'">'+(x.val?(vig(x)?'Vigente até ':'Venceu em ')+brdate(x.val):'Sem data')+'</i></span><span>'+procLinks(x.anm,x.uf)+'</span></div>').join('')+'</div>'+
   (rows.length>licPag?'<button class="button wide" id="licMais">Mostrar mais ('+nf(rows.length-licPag)+')</button>':'');
  bindProc(el);if($('licMais'))$('licMais').onclick=()=>{licPag+=100;licList(lista)};
 }
@@ -149,7 +150,7 @@ function embList(lista){
  const el=$('embList');lista=lista.slice().sort((a,b)=>(b.d||'').localeCompare(a.d||''));
  if(!lista.length){el.innerHTML='<p class="mut">Nenhum embargo do IBAMA ligado à mineração neste recorte.</p>';return}
  el.innerHTML='<p class="mut small">'+nf(lista.length)+' embargos com área desenhada · '+nf(lista.filter(x=>x.anm.length).length)+' sobre processos da ANM</p><div class="lictable"><div class="licrow head"><span>Local e descrição</span><span>Termo</span><span>Área</span><span>Processo ANM</span></div>'+
-  lista.slice(0,embPag).map(x=>'<div class="licrow"><span><b>'+safe(x.mun)+' ('+x.uf+')</b><small>'+safe(x.desc||x.inf)+'</small></span><span>'+safe(x.tipo||'Embargo')+'<small>TAD '+safe(x.tad)+(x.d?' · '+brdate(x.d):'')+'</small></span><span>'+(x.ha?nf(x.ha)+' ha':'—')+'</span><span>'+procLinks(x.anm,x.uf)+'</span></div>').join('')+'</div>'+
+  lista.slice(0,embPag).map(x=>'<div class="licrow"><span><b>'+safe(x.mun)+' ('+x.uf+')</b><small>'+safe(semDoc(x.desc||x.inf))+'</small></span>'<span>'+safe(x.tipo||'Embargo')+'<small>TAD '+safe(x.tad)+(x.d?' · '+brdate(x.d):'')+'</small></span><span>'+(x.ha?nf(x.ha)+' ha':'—')+'</span><span>'+procLinks(x.anm,x.uf)+'</span></div>').join('')+'</div>'+
   (lista.length>embPag?'<button class="button wide" id="embMais">Mostrar mais ('+nf(lista.length-embPag)+')</button>':'')+
   '<div class="row envacts"><button class="button" data-ink="emb_ibama">Ver embargos do IBAMA no mapa</button>'+(lista.some(x=>x.uf==='MG')||ufSel==='MG'?'<button class="button" data-ink="lic_mg">Ver licenças de MG no mapa</button>':'')+'</div>';
  bindProc(el);if($('embMais'))$('embMais').onclick=()=>{embPag+=100;embList(lista)};
