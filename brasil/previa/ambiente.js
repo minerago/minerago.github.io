@@ -167,7 +167,7 @@ const INPE=[
  ['prodes_amz','PRODES · desmatamento anual (Amazônia Legal)','prodes-legal-amz:yearly_deforestation','#a50026',null,'Taxa oficial, por ano'],
  ['prodes_cer','PRODES · desmatamento anual (Cerrado)','prodes-cerrado-nb:yearly_deforestation','#f46d43',null,'Taxa oficial, por ano'],
  ['focos','Focos de calor · últimas 48 h','queimadas:focos_48h_br_todosats','#ff3d00',null,'Todos os satélites (INPE)'],
- ['emb_ibama','Embargos do IBAMA','ibama:vw_ibama_embargos_publico','#8b1a1a',null,'Áreas embargadas, lista pública (espelho Sedam-RO)',null,'https://geoportal.sedam.ro.gov.br/geoserver/ows','IBAMA'],
+ ['emb_ibama','Embargos do IBAMA','ibama:vw_ibama_embargos_publico','#8b1a1a',null,'Áreas embargadas, lista pública (espelho Sedam-RO)','#d9534f','https://geoportal.sedam.ro.gov.br/geoserver/ows','IBAMA'],
  ['lic_mg','Licenças de mineração · MG','ide_2101_mg_empreendimentos_licenciados_pto','#1f6b45',"listagem LIKE 'A%'",'Semad-MG · SLA (pontos)',null,'https://geoserver.meioambiente.mg.gov.br/ows','Semad-MG']];
 const inpeOn=new Map(),inpeChecks=new Map();
 (function painel(){
@@ -189,7 +189,7 @@ function toggleInpe(k,on){
  l.on('load',()=>{if(st)st.textContent=''});
  l.addTo(map);inpeOn.set(k,l);
  const s=IntegraLegend.section({key:'inpe_'+k,title:c[1],subtitle:c[8]||'INPE · TerraBrasilis',swatch:'background:'+c[3],onClose:()=>toggleInpe(k,false)});
- s.body.innerHTML=(c[6]?'<div class="legend-item static"><i class="legend-symbol" style="background:'+c[6]+';border-color:#6b2f00"></i><span>Alerta de mineração (DETER)</span></div>':'<img class="wmslegend" alt="Legenda de '+safe(c[1])+'" src="'+(c[7]||TB)+'?service=WMS&request=GetLegendGraphic&format=image/png&width=16&height=16&layer='+encodeURIComponent(c[2])+'">')+'<p class="legend-help">'+safe(c[5])+'. '+(k.startsWith('deter')?'Alerta para fiscalização; não é a taxa oficial.':k==='focos'?'Foco de calor não é sinônimo de incêndio confirmado.':k==='emb_ibama'?'Área embargada não indica culpa definitiva; confira a situação no IBAMA.':k==='lic_mg'?'Cada ponto é uma licença de atividade minerária emitida pelo SLA.':'Mapa anual do PRODES.')+(c[8]?'':' <a href="https://terrabrasilis.dpi.inpe.br/" target="_blank" rel="noopener">TerraBrasilis ↗</a>')+'</p>';
+ s.body.innerHTML=(c[6]?'<div class="legend-item static"><i class="legend-symbol" style="background:'+c[6]+';border-color:#6b2f00"></i><span>'+safe(c[1])+'</span></div>':'<img class="wmslegend" alt="Legenda de '+safe(c[1])+'" src="'+(c[7]||TB)+'?service=WMS&request=GetLegendGraphic&format=image/png&width=16&height=16&layer='+encodeURIComponent(c[2])+'">')+'<p class="legend-help">'+safe(c[5])+'. '+(k.startsWith('deter')?'Alerta para fiscalização; não é a taxa oficial.':k==='focos'?'Foco de calor não é sinônimo de incêndio confirmado.':k==='emb_ibama'?'Área embargada não indica culpa definitiva; confira a situação no IBAMA.':k==='lic_mg'?'Cada ponto é uma licença de atividade minerária emitida pelo SLA.':'Mapa anual do PRODES.')+(c[8]?'':' <a href="https://terrabrasilis.dpi.inpe.br/" target="_blank" rel="noopener">TerraBrasilis ↗</a>')+'</p>';
  const im=s.body.querySelector('img');if(im)im.onerror=function(){this.remove()};
  $('themeLegends').append(s.sec);syncLegendDock();badge();
 }
