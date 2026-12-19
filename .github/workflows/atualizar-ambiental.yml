@@ -27,7 +27,7 @@ jobs:
       - name: Gerar panorama ambiental
         run: python scripts/ambiental_brasil.py
       - name: Licenças e embargos
-        run: python scripts/licencas_brasil.py || echo 'licenças: falha total, dados anteriores mantidos'
+        run: python scripts/licencas_brasil.py || echo 'Licenças com falha total; dados anteriores mantidos'
       - name: Salvar
         run: |
           git config user.name "minera-go-bot"
