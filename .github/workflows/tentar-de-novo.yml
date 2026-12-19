@@ -9,6 +9,7 @@ on:
       - Atualizar indicadores Brasil (CFEM e AMB)
       - Atualizar comércio exterior e emprego Brasil
       - Atualizar panorama ambiental Brasil
+      - Copiar mapas geológicos do SGB
     types: [completed]
 permissions:
   actions: write
