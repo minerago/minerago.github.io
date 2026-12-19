@@ -1,7 +1,10 @@
 import sys, unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
-from economia_brasil import group,UFS,parse_rais,read_comex,emprego_series
+try:
+    from economia_brasil import group,UFS,parse_rais,read_comex,emprego_series
+except ModuleNotFoundError as e:  # openpyxl só é instalado nos robôs de economia
+    raise unittest.SkipTest(f'dependência ausente: {e.name}')
 from tempfile import TemporaryDirectory
 from unittest.mock import patch,Mock
 class Economy(unittest.TestCase):

@@ -1,0 +1,32 @@
+name: Tentar de novo os robôs que falharam
+# Quando um robô diário falha, espera um pouco e roda de novo só o que falhou.
+# Até 3 tentativas no total (a original + 2 novas), com 20 e 60 minutos de espera.
+on:
+  workflow_run:
+    workflows:
+      - Atualizar base SIGMINE
+      - Atualizar SIGMINE Brasil (beta)
+      - Atualizar indicadores Brasil (CFEM e AMB)
+      - Atualizar comércio exterior e emprego Brasil
+      - Atualizar panorama ambiental Brasil
+    types: [completed]
+permissions:
+  actions: write
+  contents: read
+jobs:
+  tentar:
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 3 && github.event.workflow_run.event != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - name: Esperar e rodar de novo
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          TENTATIVA: ${{ github.event.workflow_run.run_attempt }}
+          NOME: ${{ github.event.workflow_run.name }}
+        run: |
+          ESPERA=$([ "$TENTATIVA" = "1" ] && echo 1200 || echo 3600)
+          echo "\"$NOME\" falhou na tentativa $TENTATIVA. Nova tentativa em $((ESPERA/60)) minutos."
+          sleep "$ESPERA"
+          gh run rerun "$RUN_ID" --failed --repo "$GITHUB_REPOSITORY"
