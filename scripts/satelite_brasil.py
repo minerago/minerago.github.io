@@ -48,7 +48,7 @@ CAMPOS = ["ha_area", "solo_exposto_antes_%", "solo_exposto_depois_%", "ha_anel_5
 
 def melhores_cenas(cat, bbox, ano):
     busca = cat.search(collections=["sentinel-2-l2a"], bbox=bbox, datetime=f"{ano}-07-01/{ano}-09-30",
-                       query={"eo:cloud_cover": {"lt": 25}})
+                       query={"eo:cloud_cover": {"lt": 25}, "s2:nodata_pixel_percentage": {"lt": 15}})
     por_tile = {}
     for it in busca.items():
         t = it.properties.get("s2:mgrs_tile")
