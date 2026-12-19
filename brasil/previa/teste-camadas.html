@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Saúde das camadas · IntegraGeo</title>
+<style>body{font:13px/1.4 Inter,Arial,sans-serif;margin:16px}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:4px 6px;text-align:left;vertical-align:top}.ok{color:#1b7a3d}.er{color:#b3261e;font-weight:700}.av{color:#b8860b;font-weight:700}code{font-size:11px}</style></head>
+<body><h1>Saúde das camadas</h1><p>Recorte: <b id="uf"></b> · <span id="st">testando…</span></p><table><thead><tr><th>#</th><th>Camada</th><th>Serviço</th><th>Metadados</th><th>Feições na UF</th><th>Imagem da UF</th></tr></thead><tbody id="t"></tbody></table>
+<script>
+(async function(){
+const uf=(new URLSearchParams(location.search).get('uf')||'GO').toUpperCase();document.getElementById('uf').textContent=uf;
+const src=await (await fetch('dados-extra.js',{cache:'no-store'})).text();
+const txt=src.slice(src.indexOf('const configs=[')+14,src.indexOf('];\nconst ANM_ROOT')+1);
+const configs=Function('return '+txt)();
+const SERVER='https://geo.anm.gov.br/arcgis/rest/services/SIGMINE/',ANM_ROOT='https://geo.anm.gov.br/arcgis/rest/services/';
+const urlFor=c=>c[2].startsWith('https://')?c[2]:(c[2].includes('/')||/^PEM_/.test(c[2])?ANM_ROOT:SERVER)+c[2]+'/MapServer';
+const st=await (await fetch('/brasil/dados/ufs.json').catch(()=>null))?.json?.().catch(()=>null);
+let bb=null;try{const g=st.features.find(f=>f.properties.uf===uf).geometry;const ps=g.type==='Polygon'?[g.coordinates]:g.coordinates;bb=[180,90,-180,-90];ps.forEach(p=>p[0].forEach(([x,y])=>{bb=[Math.min(bb[0],x),Math.min(bb[1],y),Math.max(bb[2],x),Math.max(bb[3],y)]}))}catch{}
+if(!bb)bb={GO:[-53.25,-19.5,-45.9,-12.39],MG:[-51.05,-22.93,-39.85,-14.23],PA:[-58.9,-9.85,-46.06,2.6],BA:[-46.62,-18.35,-37.34,-8.53]}[uf]||[-53.25,-19.5,-45.9,-12.39];
+const tb=document.getElementById('t');const T=ms=>AbortSignal.timeout(ms);
+const tarefas=configs.map((c,i)=>async()=>{
+ const tr=document.createElement('tr');tr.innerHTML='<td>'+(i+1)+'</td><td><b>'+c[1]+'</b><br><code>'+c[0]+'</code></td><td><code>'+urlFor(c).replace(/^https:\/\//,'').slice(0,70)+' / '+c[3]+'</code></td><td>…</td><td>…</td><td>…</td>';tb.append(tr);const td=tr.children;
+ const u=urlFor(c);
+ if(/sgb\.gov\.br/.test(u)){td[3].textContent='SGB (só imagem)';td[4].textContent='—';const w=40075016.68557849/2,mx=x=>x*w/180,my=y=>Math.log(Math.tan((90+y)*Math.PI/360))*w/Math.PI;
+  const r=await new Promise(ok=>{const i=new Image(),t0=performance.now(),t=setTimeout(()=>ok('<span class="er">sem resposta em 20 s</span>'),20000);i.onload=()=>{clearTimeout(t);ok('<span class="ok">ok</span> · '+Math.round(performance.now()-t0)+' ms')};i.onerror=()=>{clearTimeout(t);ok('<span class="er">erro</span>')};
+   i.src=u+'/export?'+new URLSearchParams({bbox:[mx(bb[0]),my(bb[1]),mx(bb[2]),my(bb[3])].join(','),bboxSR:'3857',imageSR:'3857',size:'400,400',format:'png32',transparent:'true',layers:'show:'+c[3],f:'image'})});td[5].innerHTML=r;return}
+ try{const m=await (await fetch(u+'/'+c[3]+'?f=json',{signal:T(25000)})).json();if(m.error)throw Error(m.error.message);td[3].innerHTML='<span class="ok">ok</span> '+(m.name||'')+'<br><small>'+(m.type||'')+' · '+(m.geometryType||'').replace('esriGeometry','')+(m.minScale?' · aparece abaixo de 1:'+Math.round(m.minScale).toLocaleString('pt-BR'):'')+'</small>'}catch(e){td[3].innerHTML='<span class="er">falhou</span> '+e.message}
+ try{const q=new URLSearchParams({f:'json',where:'1=1',geometry:bb.join(','),geometryType:'esriGeometryEnvelope',inSR:'4326',spatialRel:'esriSpatialRelIntersects',returnCountOnly:'true'});
+  const d=await (await fetch(u+'/'+c[3]+'/query?'+q,{signal:T(30000)})).json();if(d.error)throw Error(d.error.message);td[4].innerHTML=d.count?'<span class="ok">'+d.count.toLocaleString('pt-BR')+'</span>':'<span class="av">0</span>'}catch(e){td[4].innerHTML=(c[8]?.noQuery?'<span class="av">sem consulta</span> ':'<span class="er">falhou</span> ')+e.message}
+ if(c[8]?.vector){td[5].textContent='pontos no navegador';return}
+ try{const w=40075016.68557849/2,mx=x=>x*w/180,my=y=>Math.log(Math.tan((90+y)*Math.PI/360))*w/Math.PI;
+  const q=new URLSearchParams({bbox:[mx(bb[0]),my(bb[1]),mx(bb[2]),my(bb[3])].join(','),bboxSR:'3857',imageSR:'3857',size:'600,600',format:'png32',transparent:'true',layers:'show:'+c[3],f:'image'});
+  const t0=performance.now(),r=await fetch(u+'/export?'+q,{signal:T(40000)}),b=await r.blob(),ms=Math.round(performance.now()-t0);
+  if(!/image/.test(b.type))throw Error('resposta não é imagem ('+b.type+')');
+  td[5].innerHTML=(b.size<2500?'<span class="av">vazia ('+b.size+' B)</span>':'<span class="ok">'+Math.round(b.size/1024)+' KB</span>')+' · '+ms+' ms'}catch(e){td[5].innerHTML='<span class="er">falhou</span> '+e.message}
+});
+let k=0;await Promise.all(Array.from({length:6},async()=>{while(k<tarefas.length)await tarefas[k++]()}));
+document.getElementById('st').textContent='concluído';
+})();
+</script></body></html>
