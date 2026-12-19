@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<script src="i18n.js?v=1797688795"></script>
-<link rel="stylesheet" href="interface.css?v=1797688795">
+<script src="i18n.js?v=1797689017"></script>
+<link rel="stylesheet" href="interface.css?v=1797689017">
 </head>
 <body>
 <a class="skip" href="#num">Ir para a busca</a><a class="skip" href="#map">Ir para o mapa</a>
@@ -103,9 +103,9 @@
     <button class="maptool" id="layerToggle" aria-pressed="false" aria-controls="layerPanel" title="Camadas e mapa de fundo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg><span>Camadas</span><em id="layerCount" class="countbadge" hidden></em></button>
     <button class="maptool" id="identifyToggle" aria-pressed="false" disabled title="Clique no mapa para identificar as camadas ligadas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Identificar</span></button>
     <button class="maptool" id="areaToggle" aria-pressed="false" title="Desenhar um retângulo e listar os processos dentro dele"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1" stroke-dasharray="3 2.5"/><path d="M15 15l5 5"/></svg><span>Buscar por área</span></button>
-    <button class="maptool" id="pontoToggle" aria-pressed="false" title="Perfil geológico do ponto: clique no mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.4-6-10a6 6 0 0 1 12 0c0 4.6-6 10-6 10z"/><path d="M8.5 10h7M9.5 13h5"/></svg></button>
-    <button class="maptool" id="cortinaToggle" aria-pressed="false" title="Comparar mapas com cortina (camadas × satélite)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 2v20"/><path d="m8 10-2 2 2 2M16 10l2 2-2 2"/></svg></button>
-    <button class="maptool" id="livreToggle" aria-pressed="false" title="Áreas livres de processos (na área desenhada ou na vista)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/><path d="M10.5 12.5l1.5 1.5 3-3"/></svg></button>
+    <button class="maptool" id="pontoToggle" aria-pressed="false" title="Perfil geológico do ponto: clique no mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.4-6-10a6 6 0 0 1 12 0c0 4.6-6 10-6 10z"/><path d="M8.5 10h7M9.5 13h5"/></svg><span>Perfil do ponto</span></button>
+    <button class="maptool" id="cortinaToggle" aria-pressed="false" title="Comparar mapas com cortina (camadas × satélite)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 2v20"/><path d="m8 10-2 2 2 2M16 10l2 2-2 2"/></svg><span>Comparar</span></button>
+    <button class="maptool" id="livreToggle" aria-pressed="false" title="Áreas livres de processos (na área desenhada ou na vista)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/><path d="M10.5 12.5l1.5 1.5 3-3"/></svg><span>Áreas livres</span></button>
     <button class="maptool" id="measureToggle" aria-pressed="false" title="Medir distância e área"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12 4 4L8 20z"/><path d="m8 12 2 2M11 9l2 2M14 6l2 2"/></svg><span>Medir</span></button>
    </div>
    <section class="floatpanel" id="layerPanel" hidden role="dialog" aria-label="Camadas">
@@ -147,17 +147,18 @@
 <dialog class="detail" id="gis"><form method="dialog"><button class="iconbtn close" aria-label="Fechar">×</button></form><h2>Exportação GIS</h2><p id="gisInfo" class="mut"></p><p class="notice">Geometria simplificada para consulta. Não substitui a poligonal oficial. A área de disponibilidade associada fica em atributo separado.</p><div class="row"><button class="button primary" id="shp">Shapefile (.zip)</button><button class="button" id="kmlList">KML (Google Earth)</button><button class="button" id="geo">GeoJSON</button></div><p id="gisMsg" role="status"></p></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="/js/ferramentas.js"></script>
-<script src="ferramentas-br.js?v=1797688795"></script>
-<script src="app.js?v=1797688795"></script>
-<script src="inicio.js?v=1797688795"></script>
-<script src="empresas.js?v=1797688795"></script>
-<script src="alertas.js?v=1797688795"></script>
-<script src="commodities.js?v=1797688795"></script>
-<script src="dados-extra.js?v=1797688795"></script>
-<script src="ambiente.js?v=1797688795"></script>
-<script src="relatorio.js?v=1797688795"></script>
-<script src="geociencia.js?v=1797688795"></script>
-<script src="mercado.js?v=1797688795"></script>
-<script src="abertos.js?v=1797688795"></script>
+<script src="ferramentas-br.js?v=1797689017"></script>
+<script src="app.js?v=1797689017"></script>
+<script src="inicio.js?v=1797689017"></script>
+<script src="empresas.js?v=1797689017"></script>
+<script src="alertas.js?v=1797689017"></script>
+<script src="commodities.js?v=1797689017"></script>
+<script src="dados-extra.js?v=1797689017"></script>
+<script src="ambiente.js?v=1797689017"></script>
+<script src="relatorio.js?v=1797689017"></script>
+<script src="geociencia.js?v=1797689017"></script>
+<script src="mercado.js?v=1797689017"></script>
+<script src="abertos.js?v=1797689017"></script>
+<script src="perfis.js?v=1797689017"></script>
 </body>
 </html>
