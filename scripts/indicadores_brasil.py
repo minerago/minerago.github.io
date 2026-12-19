@@ -64,7 +64,7 @@ def read_cfem(path,lo,hi):
     proc_key=next((k for k in ('processo','numeroprocesso','numero processo','n processo') if k in keys),None)
     year_key=next((k for k in ('anoprocesso','ano processo','anodoprocesso','ano do processo') if k in keys),None)
     if hi>=2017 and (not proc_key or not year_key):f.close();raise BaseInsegura('Campos de número/ano do processo ausentes')
-    state=defaultdict(int);national=defaultdict(int);mun=defaultdict(int);sub=defaultdict(int);proc=defaultdict(int);months=defaultdict(int);count=0;unknown=0;without_pid=0
+    state=defaultdict(int);national=defaultdict(int);mun=defaultdict(int);sub=defaultdict(int);proc=defaultdict(int);months=defaultdict(int);munmes=defaultdict(int);procmes=defaultdict(int);recente=dt.date.today().year-3;count=0;unknown=0;without_pid=0
     with f:
         for row in r:
             if None in row or any(v is None for v in row.values()):raise BaseInsegura('Linha CFEM truncada')
@@ -78,17 +78,19 @@ def read_cfem(path,lo,hi):
             substance=cell(row,keys,'substancia').upper() or 'NÃO INFORMADA'
             state[uf,a]+=cents;national[a]+=cents;months[uf,a,mes]+=cents
             if m:mun[uf,a,m,name]+=cents
+            if m and ano>=recente:munmes[uf,a,mes,m]+=cents
             sub[uf,a,substance]+=cents
             if ano>=2017:
                 n=cell(row,keys,proc_key);y=cell(row,keys,year_key)
                 try:pid=numero_canonico(n+'/'+y)
                 except BaseInsegura:without_pid+=1;continue
                 proc[pid,a]+=cents
+                if ano>=recente:procmes[pid,f'{ano}-{mes:02d}']+=cents
     if count<1000 or len({u for u,a in state if u in UFS})<20:raise BaseInsegura('CFEM nacional insuficiente')
     if unknown>count*.05:raise BaseInsegura('Muitos registros de UF não identificada')
     def rows(d):return [list(k)+[v] for k,v in sorted(d.items())]
     print('CFEM',lo,hi,count,'linhas, sem UF',unknown,'sem processo',without_pid,flush=True)
-    return {'linhas':count,'sem_uf':unknown,'sem_processo':without_pid,'est':rows(state),'nac':[[k,v] for k,v in sorted(national.items())],'mun':rows(mun),'sub':rows(sub),'proc':rows(proc),'mes':rows(months)}
+    return {'linhas':count,'sem_uf':unknown,'sem_processo':without_pid,'est':rows(state),'nac':[[k,v] for k,v in sorted(national.items())],'mun':rows(mun),'sub':rows(sub),'proc':rows(proc),'mes':rows(months),'munmes':rows(munmes),'procmes':rows(procmes)}
 
 def read_amb(path,kind):
     qty={'bruta':'quantidade producao minerio rom t','beneficiada':'quantidade producao','agua':None}[kind]
@@ -141,7 +143,7 @@ def run(out):
                         verificar_quantidade('linhas CFEM',d['linhas'],meta['linhas'])
                         if date and meta.get('base') and date<meta['base']:raise BaseInsegura('CFEM anterior à publicação')
                 periods.append((name,d,date))
-            annual=defaultdict(int);est=defaultdict(int);sub=defaultdict(int);mun=defaultdict(int);proc=defaultdict(int);months=defaultdict(int);periodmeta={}
+            annual=defaultdict(int);est=defaultdict(int);sub=defaultdict(int);mun=defaultdict(int);proc=defaultdict(int);months=defaultdict(int);munmes=defaultdict(int);procmes=defaultdict(int);periodmeta={}
             for name,d,date in periods:
                 periodmeta[name]={'arquivo':name,'base':date,'linhas':d['linhas'],**dump(staged/name,d,True)}
                 for a,v in d['nac']:annual[a]+=v
@@ -150,16 +152,20 @@ def run(out):
                 for u,a,m,n,v in d['mun']:mun[u,a,m,n]+=v
                 for p,a,v in d['proc']:proc[p,a]+=v
                 for u,a,m,v in d['mes']:months[u,a,m]+=v
+                for u,a,m,c,v in d.get('munmes',[]):munmes[u,a,m,c]+=v
+                for pid,am,v in d.get('procmes',[]):procmes[pid,am]+=v
             if sum(annual.values())!=sum(est.values()):raise BaseInsegura('Total nacional CFEM divergente')
             summary={'nac':[[a,v] for a,v in sorted(annual.items())],'est':[list(k)+[v] for k,v in sorted(est.items())]}
             metas={}
             for uf in list(UFS)+['NI']:
-                detail={'sub':[list(k[1:])+[v] for k,v in sorted(sub.items()) if k[0]==uf],'mun':[list(k[1:])+[v] for k,v in sorted(mun.items()) if k[0]==uf],'mes':[list(k[1:])+[v] for k,v in sorted(months.items()) if k[0]==uf]}
+                detail={'sub':[list(k[1:])+[v] for k,v in sorted(sub.items()) if k[0]==uf],'mun':[list(k[1:])+[v] for k,v in sorted(mun.items()) if k[0]==uf],'mes':[list(k[1:])+[v] for k,v in sorted(months.items()) if k[0]==uf],'munmes':[list(k[1:])+[v] for k,v in sorted(munmes.items()) if k[0]==uf]}
                 name='cfem-'+uf+'.json.gz';metas[uf]={'arquivo':name,**dump(staged/name,detail,True)}
             # Prefixo por número, sem vincular o recolhimento à UF cartográfica atual.
             pfiles={}
             for k in range(10):
                 name=f'cfem-proc-{k}.json.gz';pfiles[str(k)]={'arquivo':name,**dump(staged/name,[list(key)+[v] for key,v in sorted(proc.items()) if key[0][0]==str(k)],True)}
+            for k in range(10):
+                name=f'cfem-procmes-{k}.json.gz';pfiles['m'+str(k)]={'arquivo':name,**dump(staged/name,[list(key)+[v] for key,v in sorted(procmes.items()) if key[0][0]==str(k)],True)}
             results['cfem']={'base':max((x[2] or '' for x in periods),default=''),'linhas':sum(x[1]['linhas'] for x in periods),'sem_uf':sum(x[1]['sem_uf'] for x in periods),'sem_processo':sum(x[1]['sem_processo'] for x in periods),'periodos':periodmeta,'estados':metas,'processos':pfiles,'resumo':{'arquivo':'cfem-resumo.json.gz',**dump(staged/'cfem-resumo.json.gz',summary,True)}}
             print('CFEM OK',sum(annual.values())/100,flush=True)
         except Exception as e:errors.append(('cfem',str(e)));print('CFEM rejeitada:',e,flush=True)

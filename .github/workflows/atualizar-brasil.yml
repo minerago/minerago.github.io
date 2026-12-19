@@ -41,12 +41,14 @@ jobs:
           python scripts/commodities_brasil.py
           python scripts/empresas_brasil.py
           python scripts/rss_brasil.py
+          python scripts/historico_brasil.py || echo "Histórico mensal não atualizado"
+          python scripts/sitemap_brasil.py || echo "Sitemap não atualizado"
       - name: Conferir orçamento da publicação e salvar
         run: |
           python -c "from pathlib import Path; n=sum(p.stat().st_size for p in Path('brasil/dados').glob('*') if p.is_file()); assert n<750*1024**2; print('Dados nacionais:',n)"
           git config user.name "minera-go-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add brasil/dados/ brasil/rss/
+          git add brasil/dados/ brasil/rss/ brasil/historico/ brasil/sitemaps/ brasil/sitemap.xml
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Base SIGMINE Brasil $(date +%F)"
           for i in 1 2 3 4 5; do { git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" || { git rebase --abort; false; }; } && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep $((i*15)); done; exit 1
