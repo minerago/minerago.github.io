@@ -106,12 +106,12 @@ function queimadas(el,u){
   fonte(resumo.fontes.queimadas,resumo.status.queimadas);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('#envBody [data-ink],#envBody [data-layers]');if(!b)return;
- showView('explore');if(ufSel&&ufSel!==current)openUF(ufSel);
+ window.igSkipTour=true;showView('explore');if(ufSel&&ufSel!==current)openUF(ufSel);
  setTimeout(()=>{if(b.dataset.ink)toggleInpe(b.dataset.ink,true);else b.dataset.layers.split(',').forEach(k=>window.MineraExtra?.setLayer?.(k,true))},ufSel&&ufSel!==current?1200:200)});
 
 /* ------------------------------------------------------------------ camadas do INPE no mapa */
 const INPE=[
- ['deter_min','DETER · alertas de mineração','deter-amz:deter_amz','#b8860b',"classname LIKE '%MINERA%'",'Garimpo e lavra detectados (Amazônia Legal)'],
+ ['deter_min','DETER · alertas de mineração','deter-amz:deter_amz','#ffa000',"classname LIKE '%MINERA%'",'Garimpo e lavra detectados (Amazônia Legal)','#ffa000'],
  ['deter_amz','DETER · Amazônia Legal','deter-amz:deter_amz','#d7191c',null,'Alertas de desmatamento e degradação'],
  ['deter_cer','DETER · Cerrado','deter-cerrado-nb:deter_cerrado','#e66101',null,'Alertas de supressão da vegetação'],
  ['prodes_amz','PRODES · desmatamento anual (Amazônia Legal)','prodes-legal-amz:yearly_deforestation','#a50026',null,'Taxa oficial, por ano'],
@@ -131,14 +131,14 @@ function toggleInpe(k,on){
  const c=INPE.find(x=>x[0]===k),ch=inpeChecks.get(k);if(!c)return;if(ch)ch.checked=on;
  if(!on){if(inpeOn.has(k)){map.removeLayer(inpeOn.get(k));inpeOn.delete(k)}$('themeLegends').querySelector('[data-theme="inpe_'+k+'"]')?.remove();syncLegendDock();badge();return}
  if(inpeOn.has(k))return;
- const opts={layers:c[2],format:'image/png',transparent:true,version:'1.1.1',opacity:.85,attribution:'INPE/TerraBrasilis',zIndex:420};if(c[4])opts.CQL_FILTER=c[4];
+ const opts={layers:c[2],format:'image/png',transparent:true,version:'1.1.1',opacity:.85,attribution:'INPE/TerraBrasilis',zIndex:420};if(c[4])opts.CQL_FILTER=c[4];if(c[6])opts.SLD_BODY='<StyledLayerDescriptor version="1.0.0" xmlns="http://www.opengis.net/sld" xmlns:ogc="http://www.opengis.net/ogc"><NamedLayer><Name>'+c[2]+'</Name><UserStyle><FeatureTypeStyle><Rule><PolygonSymbolizer><Fill><CssParameter name="fill">'+c[6]+'</CssParameter><CssParameter name="fill-opacity">0.9</CssParameter></Fill><Stroke><CssParameter name="stroke">#6b2f00</CssParameter><CssParameter name="stroke-width">2</CssParameter></Stroke></PolygonSymbolizer></Rule></FeatureTypeStyle></UserStyle></NamedLayer></StyledLayerDescriptor>';
  const l=L.tileLayer.wms(TB,opts);const st=ch?.closest('label').querySelector('.layerstatus');
  l.on('tileerror',()=>{if(st)st.textContent=' · serviço do INPE instável';window.igToast?.('O serviço do INPE ('+c[1]+') não respondeu. Tentando de novo…');if(!l._r){l._r=setTimeout(()=>{if(inpeOn.get(k)===l)l.redraw()},15000)}});
  l.on('load',()=>{if(st)st.textContent=''});
  l.addTo(map);inpeOn.set(k,l);
  const s=IntegraLegend.section({key:'inpe_'+k,title:c[1],subtitle:'INPE · TerraBrasilis',swatch:'background:'+c[3],onClose:()=>toggleInpe(k,false)});
- s.body.innerHTML='<img class="wmslegend" alt="Legenda de '+safe(c[1])+'" src="'+TB+'?service=WMS&request=GetLegendGraphic&format=image/png&width=16&height=16&layer='+encodeURIComponent(c[2])+'"><p class="legend-help">'+safe(c[5])+'. '+(k.startsWith('deter')?'Alerta para fiscalização; não é a taxa oficial.':k==='focos'?'Foco de calor não é sinônimo de incêndio confirmado.':'Mapa anual do PRODES.')+' <a href="https://terrabrasilis.dpi.inpe.br/" target="_blank" rel="noopener">TerraBrasilis ↗</a></p>';
- s.body.querySelector('img').onerror=function(){this.remove()};
+ s.body.innerHTML=(c[6]?'<div class="legend-item static"><i class="legend-symbol" style="background:'+c[6]+';border-color:#6b2f00"></i><span>Alerta de mineração (DETER)</span></div>':'<img class="wmslegend" alt="Legenda de '+safe(c[1])+'" src="'+TB+'?service=WMS&request=GetLegendGraphic&format=image/png&width=16&height=16&layer='+encodeURIComponent(c[2])+'">')+'<p class="legend-help">'+safe(c[5])+'. '+(k.startsWith('deter')?'Alerta para fiscalização; não é a taxa oficial.':k==='focos'?'Foco de calor não é sinônimo de incêndio confirmado.':'Mapa anual do PRODES.')+' <a href="https://terrabrasilis.dpi.inpe.br/" target="_blank" rel="noopener">TerraBrasilis ↗</a></p>';
+ const im=s.body.querySelector('img');if(im)im.onerror=function(){this.remove()};
  $('themeLegends').append(s.sec);syncLegendDock();badge();
 }
 

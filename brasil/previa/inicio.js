@@ -79,5 +79,5 @@ function step(i){
 }
 function endTour(){ov?.remove();ov=null;ti=-1;last?.focus?.()}
 if(!$('view-home').hidden&&manifest)setTimeout(render,0);
-window.IntegraHome={render,startTour,autoTour(){try{if(!localStorage.getItem('integrageo:tour')&&!matchMedia('(max-width:760px)').matches)setTimeout(startTour,1200)}catch{}}};
+window.IntegraHome={render,startTour,autoTour(){try{if(window.igSkipTour){window.igSkipTour=false;return}if(!localStorage.getItem('integrageo:tour')&&!matchMedia('(max-width:760px)').matches)setTimeout(startTour,1200)}catch{}}};
 })();
