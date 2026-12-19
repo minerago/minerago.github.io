@@ -160,3 +160,10 @@ As mensagens dos botões "Fale conosco" e "Reportar erro" vão para o e-mail em 
 - `scripts/empresas_brasil.py` gera `brasil/dados/empresas.json.gz` (índice dos titulares) e `brasil/dados/empresas/NN.json.gz` (64 fatias com o perfil de cada titular). Tela: `brasil/empresas.js`.
 - `scripts/rss_brasil.py` gera os feeds em `brasil/rss/` (Brasil, um por UF e um por commodity) a partir das novidades. Tela de alertas: `brasil/alertas.js` (o que a pessoa acompanha fica só no navegador).
 - Os dois rodam todo dia no robô `atualizar-brasil.yml`, depois de `commodities_brasil.py`.
+
+### IntegraGeo Brasil · Ambiente (Etapa 3)
+- `scripts/ambiental_brasil.py` (robô `atualizar-ambiental.yml`, segundas 07:17) gera `brasil/ambiental/resumo.json` e `sobreposicoes.json.gz`:
+  - processos minerários × UC, TI, quilombolas e assentamentos (camadas oficiais via ANM/SIGMINE), por UF e Brasil;
+  - alertas DETER (INPE) por UF e ano, com a classe MINERAÇÃO cruzada com processos e áreas protegidas;
+  - focos de queimadas do satélite de referência (INPE) por UF, ano, bioma e município.
+- Tela: `brasil/ambiente.js` (aba Ambiente, camadas do INPE no mapa e "Checagem ambiental" na ficha). Se uma fonte falhar, o robô mantém o bloco anterior e registra o status.

@@ -443,3 +443,22 @@ button.emprow:hover,button.procrow:hover{background:var(--brand-50)}
  .rssrow{grid-template-columns:22px minmax(0,1fr);}.rssrow .button{grid-column:2;justify-self:start}
  .alertitem{grid-template-columns:auto minmax(0,1fr)}.alertitem>span:nth-child(3){grid-column:1/-1}
 }
+/* Ambiente */
+#view-environment{max-width:1380px;margin:auto;padding:24px clamp(16px,4vw,48px) 48px}
+.envbar{max-width:320px}
+.envtabs{display:flex;flex-wrap:wrap;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;margin:6px 0 16px;width:max-content;max-width:100%}
+.envtabs button{border:0;background:none;padding:9px 14px;border-radius:9px;font-weight:700;font-size:13.5px;color:var(--mut)}
+.envtabs button[aria-selected=true]{background:var(--brand-600);color:#fff}
+.envtabs button:not([aria-selected=true]):hover{background:var(--brand-50);color:var(--brand-900)}
+#envBody .kpis{margin-bottom:14px}
+.envacts{margin:14px 0 6px;gap:8px;flex-wrap:wrap}
+.envsrc{margin-top:8px}
+.notice.small{font-size:12.5px}
+.envlist{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}
+.envlist li{display:grid;gap:1px;border:1px solid var(--line);border-left:4px solid var(--brand-500);border-radius:8px;padding:8px 10px;background:var(--surface)}
+.envlist li.t-ti{border-left-color:#7951a0}.envlist li.t-uc{border-left-color:#33864a}.envlist li.t-quil{border-left-color:#a65d93}.envlist li.t-assent{border-left-color:#c0a060}.envlist li.t-deter{border-left-color:#b8860b;background:var(--accent-50)}
+.envlist b{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}.envlist span{font-weight:700}.envlist small{color:var(--mut)}
+.okmsg{margin:6px 0;padding:9px 11px;border-radius:8px;background:var(--brand-50);color:var(--brand-800);font-weight:600;font-size:13px}
+.wmslegend{max-width:100%;display:block;margin:4px 0}
+@media(max-width:560px){#view-environment{padding:16px 12px 40px}.envtabs{width:100%}.envtabs button{flex:1 1 45%;padding:8px}}
+.envtabs button{white-space:nowrap}#envBody .hbars li{grid-template-columns:22px minmax(110px,1.8fr) minmax(50px,1fr) 96px 46px}
