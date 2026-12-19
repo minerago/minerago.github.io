@@ -222,3 +222,6 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 - Atributos das camadas não mostram mais CPF/CNPJ no texto.
 - `teste-camadas.html?uf=GO`: diagnóstico de todas as camadas (metadados, feições na UF, imagem).
 - Enquadramento do estado desconta a barra de ferramentas da direita.
+
+## v39 — RAL: minas com produção
+- Camada Minas declaradas (RAL) abre mostrando só as minas com produção declarada no ano-base 2025 (Goiás: 371 de 895); caixa na legenda mostra todas.

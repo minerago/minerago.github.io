@@ -76,7 +76,7 @@ const SERVER='https://geo.anm.gov.br/arcgis/rest/services/SIGMINE/';
 const configs=[
  ['barr','Barragens de mineração','Producao/Barragens_Dashboard_Publico',0,'#d7191c',false,'NMBarragem','ANM · SIGBM',{g:'Mineração (ANM)',vector:true,cls:'DSCategoriaRisco',clsLabel:'Categoria de risco',r:6,un:['barragem','barragens']}],
  ['mancha','Manchas de inundação (barragens)','Producao/Manchas_Inundação_das_Barragens',1,'#4f7fd1',false,'Barragem','ANM · SIGBM',{}],
- ['mina','Minas declaradas (RAL)','Producao/Empreendimentos',0,'#8c4a1e',false,'Nmempreend','ANM · RAL 2025',{vector:true,ufWhere:'NMUFMina',cls:'Substancia',clsLabel:'Substância',split:true,r:5,grp:'Idempreend',un:['mina','minas'],sub:'áreas de lavra declaradas'}],
+ ['mina','Minas declaradas (RAL)','Producao/Empreendimentos',0,'#8c4a1e',false,'Nmempreend','ANM · RAL 2025',{vector:true,ufWhere:'NMUFMina',cls:'Substancia',clsLabel:'Substância',split:true,r:5,grp:'Idempreend',un:['mina','minas'],sub:'áreas de lavra declaradas',prod:'ProducaoMi'}],
  ['usina','Usinas de beneficiamento','Producao/Empreendimentos',1,'#6a5acd',false,'Nmempreend','ANM · RAL 2025',{vector:true,ufWhere:'NMUFUsina',cls:null,r:5,grp:'Idempreend',un:['usina','usinas'],sub:'polígonos'}],
  ['pilha','Pilhas de estéril e rejeito','Producao/Empreendimentos',2,'#9b8f7a',false,'NMNomePilh','ANM · RAL 2025',{vector:true,ufWhere:'NMUFPilha',cls:'NMSituacao',clsLabel:'Situação',r:5,un:['pilha','pilhas']}],
  ['arrend','Arrendamentos','dados_anm',2,'#c2185b',false,'DSProcesso','ANM',{}],
@@ -309,7 +309,9 @@ function vecData(c){
  vecCache.set(ck,p);return p;
 }
 function vecClasses(c,f){if(!c[8].cls)return [c[1]];const v=f.properties[c[8].cls];if(v==null||String(v).trim()==='')return ['Não informado'];const parts=c[8].split?String(v).split(','):[String(v)];return [...new Set(parts.map(x=>nice(x.trim())).filter(Boolean))]}
-const vecInScope=()=>true; // o recorte por estado já é feito na consulta (limite estadual)
+// o recorte por estado já é feito na consulta; aqui só o filtro "com produção declarada"
+const temProd=(c,f)=>{const v=String(f.properties[c[8].prod]??'').trim().replace(/\./g,'').replace(',','.');return v!==''&&Number(v)>0};
+const vecInScope=(c,f)=>!(c[8].prod&&vecState[c[0]]?.soProd)||temProd(c,f);
 function vecLatLng(f){const g=f.geometry;if(g.type==='Point')return [g.coordinates[1],g.coordinates[0]];if(g.type==='MultiPoint')return [g.coordinates[0][1],g.coordinates[0][0]];if(!f._c){const b=IntegraBR.bbox(g);f._c=[(b[1]+b[3])/2,(b[0]+b[2])/2]}return f._c}
 function vecName(c,f){const p=f.properties;return nice(String(p[c[6]]||'').trim())||nice(vecClasses(c,f)[0])}
 function vecPopup(c,f,ll){if(measuring||identifying||areaMode)return;const meta=metaByKey.get(c[0]);L.popup({minWidth:260,maxWidth:340,maxHeight:340}).setLatLng(ll).setContent('<div class="identify-result"><p class="mut">'+safe(c[1])+'</p><h3>'+safe(vecName(c,f))+'</h3>'+attributesHTML(meta,f.properties,[])+'<p class="mut">Fonte: '+safe(c[7])+'</p></div>').openOn(map)}
@@ -333,15 +335,19 @@ function makeVectorLegend(c){
  vecData(c).then(features=>{
   if(!s.sec.isConnected)return;
   if(features.needUF){msg.textContent='Escolha um estado para ver esta camada (os dados são carregados por UF).';s.setSubtitle('Brasil · escolha um estado');return}
-  const st=vecState[key]={features,pick:vecState[key]?.pick||null,colors:new Map()};
+  const st=vecState[key]={features,pick:vecState[key]?.pick||null,colors:new Map(),soProd:vecState[key]?.soProd??!!c[8].prod};
   const total=new Map();features.forEach(f=>vecClasses(c,f).forEach(k=>total.set(k,(total.get(k)||0)+1)));
   [...total].sort((a,b)=>b[1]-a[1]).forEach(([k],i)=>st.colors.set(k,RISK[clean(k)]||RISK[k.toLowerCase()]||CAT[i%CAT.length]));
   const inScope=features.filter(f=>vecInScope(c,f)),counts=new Map(),G=c[8].grp,gid=f=>G&&f.properties[G]?f.properties[G]:f;
   const porClasse=new Map();inScope.forEach(f=>vecClasses(c,f).forEach(k=>{if(!porClasse.has(k))porClasse.set(k,new Set());porClasse.get(k).add(gid(f))}));porClasse.forEach((v,k)=>counts.set(k,v.size));
   const nUn=new Set(inScope.map(gid)).size,[un1,unN]=c[8].un||['ponto','pontos'],rotN=n=>nf(n)+' '+(n===1?un1:unN);
   if(st.pick&&!counts.has(st.pick))st.pick=null;
-  drawVector(c);s.setSubtitle(scope+' · '+rotN(nUn));
-  msg.textContent=inScope.length?rotN(nUn)+' em '+scope+(G&&inScope.length!==nUn?' ('+nf(inScope.length)+' '+(c[8].sub||'polígonos')+')':'')+(c[8].cls?' · cor = '+(c[8].clsLabel||'classe').toLowerCase()+'. Clique numa classe para filtrar.':'.')+(c[8].split?' Uma '+un1+' com várias substâncias conta em cada uma.':''):'Nenhum registro desta camada em '+scope+'.';
+  drawVector(c);s.setSubtitle(scope+' · '+rotN(nUn)+(c[8].prod&&st.soProd?' com produção':''));
+  if(c[8].prod){const nTodas=new Set(features.map(gid)).size,nProd=new Set(features.filter(f=>temProd(c,f)).map(gid)).size;
+   const tg=document.createElement('label');tg.className='legend-controls';tg.innerHTML='<input type="checkbox"'+(st.soProd?' checked':'')+'> Só minas com produção em 2025 ('+nf(nProd)+' de '+nf(nTodas)+')';
+   tg.querySelector('input').onchange=e=>{st.soProd=e.target.checked;s.sec.remove();makeVectorLegend(c)};body.insertBefore(tg,msg);
+   if(st.soProd){msg.textContent=rotN(nUn)+' com produção declarada no RAL ano-base 2025 em '+scope+'. Outras '+nf(nTodas-nProd)+' foram declaradas com produção zero (paradas ou só com cava cadastrada). Cor = substância; uma mina com várias substâncias conta em cada uma.'}}
+  if(!(c[8].prod&&st.soProd))msg.textContent=inScope.length?rotN(nUn)+' em '+scope+(G&&inScope.length!==nUn?' ('+nf(inScope.length)+' '+(c[8].sub||'polígonos')+')':'')+(c[8].cls?' · cor = '+(c[8].clsLabel||'classe').toLowerCase()+'. Clique numa classe para filtrar.':'.')+(c[8].split?' Uma '+un1+' com várias substâncias conta em cada uma.':''):'Nenhum registro desta camada em '+scope+'.';
   const list=document.createElement('div');list.className='theme-list';
   const order=c[8].cls==='DSCategoriaRisco'?['Alta','Média','Baixa','Não informado']:null;
   const rows=[...counts].sort((a,b)=>order?order.indexOf(a[0])-order.indexOf(b[0]):b[1]-a[1]);
