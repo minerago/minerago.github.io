@@ -80,7 +80,7 @@ let legendCollapsed=readLocal('legendCollapsed',null);if(legendCollapsed===null)
 function applyLegendState(){legendPanel.classList.toggle('collapsed',!!legendCollapsed);$('legendToggle').setAttribute('aria-expanded',String(!legendCollapsed))}
 $('legendToggle').onclick=()=>{legendCollapsed=!legendCollapsed;writeLocal('legendCollapsed',legendCollapsed);applyLegendState()};applyLegendState();
 // Margens para enquadrar o mapa sem esconder nada atrás da legenda e das ferramentas.
-function fitOpts(extra={}){const open=!legendPanel.hidden&&!legendCollapsed&&!isMobile(),w=map.getSize().x,right=isMobile()?50:76;let left=open?legendPanel.offsetWidth+36:36;if(w-left-right<300)left=36;return {paddingTopLeft:[left,36],paddingBottomRight:[right,36],...extra}}
+function fitOpts(extra={}){const open=!legendPanel.hidden&&!legendCollapsed&&!isMobile(),w=map.getSize().x,tb=document.querySelector('.maptools, [aria-label="Ferramentas do mapa"]'),right=isMobile()?50:Math.max(76,(tb?.offsetWidth||0)+28);let left=open?legendPanel.offsetWidth+36:36;if(w-left-right<300)left=36;return {paddingTopLeft:[left,36],paddingBottomRight:[right,36],...extra}}
 function syncLegendDock(){const n=$('legendBody').querySelectorAll('.lsec').length;legendPanel.hidden=!n;$('legendCount').textContent=n;$('legendCount').hidden=n<2}
 function legendSection({key,title,subtitle='',swatch='',onClose=null,closed=false}){
  const sec=document.createElement('section');sec.className='lsec'+(closed?' closed':'');if(key)sec.dataset.theme=key;
@@ -102,8 +102,11 @@ function setMask(uf){
  const g=uf&&states?.features.find(f=>f.properties.uf===uf)?.geometry;if(!g)return;
  const polys=g.type==='Polygon'?[g.coordinates]:g.coordinates;
  const holes=polys.map(p=>p[0].map(c=>[c[1],c[0]]));
- maskLayer=L.polygon([[[-89,-179],[-89,179],[89,179],[89,-179]],...holes],maskStyle()).addTo(map);
+ maskLayer=L.polygon([[[-89,-179],[-89,179],[89,179],[89,-179]],...holes],maskStyle()).addTo(map);if(maskStrong)maskLayer.setStyle({fillOpacity:BASEMAPS[basemapKey].dark?.75:.86});
 }
+let maskStrong=false;
+/* Com camada temática ligada, a máscara fica mais forte: o que está fora da UF quase some. */
+window.IntegraMask={strong(on){maskStrong=!!on;if(maskLayer)maskLayer.setStyle(on?{fillOpacity:BASEMAPS[basemapKey].dark?.75:.86}:maskStyle())}};
 
 function statesMap(uf=''){
  if(stateLayer)map.removeLayer(stateLayer);

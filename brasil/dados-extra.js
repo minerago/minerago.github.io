@@ -74,11 +74,11 @@ const SERVER='https://geo.anm.gov.br/arcgis/rest/services/SIGMINE/';
    serviço: nome dentro de SIGMINE/, caminho "Pasta/Serviço" na raiz da ANM, ou URL completa.
    opções.g = grupo no painel; opções.vector = pontos desenhados no navegador, coloridos pelo campo opções.cls. */
 const configs=[
- ['barr','Barragens de mineração','Producao/Barragens_Dashboard_Publico',0,'#d7191c',false,'NMBarragem','ANM · SIGBM',{g:'Mineração (ANM)',vector:true,cls:'DSCategoriaRisco',clsLabel:'Categoria de risco',uf:'SGEstado',r:6}],
+ ['barr','Barragens de mineração','Producao/Barragens_Dashboard_Publico',0,'#d7191c',false,'NMBarragem','ANM · SIGBM',{g:'Mineração (ANM)',vector:true,cls:'DSCategoriaRisco',clsLabel:'Categoria de risco',r:6,un:['barragem','barragens']}],
  ['mancha','Manchas de inundação (barragens)','Producao/Manchas_Inundação_das_Barragens',1,'#4f7fd1',false,'Barragem','ANM · SIGBM',{}],
- ['mina','Minas declaradas (RAL)','Producao/Empreendimentos',0,'#8c4a1e',false,'Nmempreend','ANM · RAL 2025',{vector:true,ufWhere:'NMUFMina',uf:'NMUFMina',cls:'Substancia',clsLabel:'Substância',split:true,r:5}],
- ['usina','Usinas de beneficiamento','Producao/Empreendimentos',1,'#6a5acd',false,'Nmempreend','ANM · RAL 2025',{vector:true,ufWhere:'NMUFUsina',uf:'NMUFUsina',cls:null,r:5}],
- ['pilha','Pilhas de estéril e rejeito','Producao/Empreendimentos',2,'#9b8f7a',false,'NMNomePilh','ANM · RAL 2025',{vector:true,ufWhere:'NMUFPilha',uf:'NMUFPilha',cls:'NMSituacao',clsLabel:'Situação',r:5}],
+ ['mina','Minas declaradas (RAL)','Producao/Empreendimentos',0,'#8c4a1e',false,'Nmempreend','ANM · RAL 2025',{vector:true,ufWhere:'NMUFMina',cls:'Substancia',clsLabel:'Substância',split:true,r:5,grp:'Idempreend',un:['mina','minas'],sub:'áreas de lavra declaradas'}],
+ ['usina','Usinas de beneficiamento','Producao/Empreendimentos',1,'#6a5acd',false,'Nmempreend','ANM · RAL 2025',{vector:true,ufWhere:'NMUFUsina',cls:null,r:5,grp:'Idempreend',un:['usina','usinas'],sub:'polígonos'}],
+ ['pilha','Pilhas de estéril e rejeito','Producao/Empreendimentos',2,'#9b8f7a',false,'NMNomePilh','ANM · RAL 2025',{vector:true,ufWhere:'NMUFPilha',cls:'NMSituacao',clsLabel:'Situação',r:5,un:['pilha','pilhas']}],
  ['arrend','Arrendamentos','dados_anm',2,'#c2185b',false,'DSProcesso','ANM',{}],
  ['critmina','Minerais críticos · minas','PEM_Minas_MinCriticos2025_v1',0,'#7b1fa2',false,'Nome_Mina','ANM · Plano de Mineração 2025',{vector:true,cls:'Substancia',clsLabel:'Substância',uf:'UF',r:6}],
  ['critocorr','Minerais críticos · ocorrências','PEM_Ocorremincriticos1',0,'#ab47bc',false,'MUNICIPIO','SGB/ANM',{vector:true,cls:'SUBSTANCIA',clsLabel:'Substância',uf:'UF',split:true,r:4}],
@@ -184,17 +184,25 @@ function classWhere(item,metadata){
  if(terms.some(t=>!t))return null;clauses.push('('+terms.join(' AND ')+')')}
  return clauses.join(' OR ');
 }
+/* Estado selecionado: limites, caixa e teste de ponto, para pedir e desenhar só o que cai na UF */
+const ufGeo=new Map();
+function ufShape(uf){if(!uf)return null;if(ufGeo.has(uf))return ufGeo.get(uf);const g=states?.features.find(f=>f.properties.uf===uf)?.geometry;if(!g)return null;
+ const polys=g.type==='Polygon'?[g.coordinates]:g.coordinates;let b=[180,90,-180,-90];polys.forEach(p=>p[0].forEach(([x,y])=>{b=[Math.min(b[0],x),Math.min(b[1],y),Math.max(b[2],x),Math.max(b[3],y)]}));
+ const inRing=(pt,r)=>{let k=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [xi,yi]=r[i],[xj,yj]=r[j];if((yi>pt[1])!==(yj>pt[1])&&pt[0]<(xj-xi)*(pt[1]-yi)/(yj-yi)+xi)k=!k}return k};
+ const o={bbox:b,bounds:L.latLngBounds([b[1],b[0]],[b[3],b[2]]).pad(.02),contains:pt=>pt[0]>=b[0]&&pt[0]<=b[2]&&pt[1]>=b[1]&&pt[1]<=b[3]&&polys.some(p=>inRing(pt,p[0])&&!p.slice(1).some(h=>inRing(pt,h)))};ufGeo.set(uf,o);return o}
+function syncMaskStrength(){window.IntegraMask?.strong?.(!!current&&configs.some(c=>active[c[0]]))}
 function layerTile(c,where='',opacity=null){
  const opts={layerId:c[3],where,pane:'tematicas',opacity:opacity??(['geo','solos'].includes(c[0])?.68:.78),noWrap:true,maxZoom:19,attribution:c[7]};
+ const sh=ufShape(current);if(sh)opts.bounds=sh.bounds; // fora da UF nem pede ladrilho: carrega bem mais rápido
  return c[0]==='solos'&&!where?L.tileLayer(urlFor(c)+'/tile/{z}/{y}/{x}',opts):new EsriOverlay(urlFor(c),opts);
 }
 function setTheme(c,where='',opacity=null){
  const old=active[c[0]];if(old)map.removeLayer(old);
- if(isVector(c)){const g=L.featureGroup();g.options.opacity=opacity??.9;active[c[0]]=g;g.addTo(map);themeUI.get(c[0]).status.textContent='';drawVector(c);updateLayerCount();return g}
+ if(isVector(c)){const g=L.featureGroup();g.options.opacity=opacity??.9;active[c[0]]=g;g.addTo(map);themeUI.get(c[0]).status.textContent='';drawVector(c);updateLayerCount();syncMaskStrength();return g}
  const l=layerTile(c,where,opacity);active[c[0]]=l;const ui=themeUI.get(c[0]);ui.status.textContent=' · carregando…';
  l.on('tileerror',()=>{if(active[c[0]]!==l)return;ui.status.textContent=' · serviço instável';setText('layerMessage','O serviço de '+c[1]+' não respondeu. Tentando de novo em instantes; a ausência visual não confirma ausência de feições.');if(!l._retry){l._retry=setTimeout(()=>{if(active[c[0]]===l){ui.status.textContent=' · nova tentativa…';l.redraw()}},15000);window.igToast?.('O serviço de '+c[1]+' está instável. Vamos tentar de novo automaticamente.')}});
  l.once('load',()=>{if(active[c[0]]===l&&!/falha/.test(ui.status.textContent))ui.status.textContent=''});
- l.addTo(map);$('identifyToggle').disabled=false;updateLayerCount();return l;
+ l.addTo(map);$('identifyToggle').disabled=false;updateLayerCount();syncMaskStrength();return l;
 }
 /* Escala: os serviços da ANM só desenham abaixo de uma escala mínima (ex.: 1:10 milhões). */
 function mapScale(){return 591657527.6*Math.cos(map.getCenter().lat*Math.PI/180)/Math.pow(2,map.getZoom())}
@@ -228,7 +236,7 @@ function geologyFields(meta,codeFields){
 function nameField(fields){return fields.find(f=>/nome.*unid|unid.*nome|unidade geologica|unidade litoestratig|^nmunidade/.test(fieldText(f)))||fields.find(f=>/\bunidade\b|\bnome\b|\bformacao\b|\blegenda\b/.test(fieldText(f)))}
 function lithField(fields){return fields.find(f=>/litolog|litotip|\blito|rocha/.test(fieldText(f)))}
 function valueOf(record,field){const v=field&&record?.[field.name];return v==null||String(v).trim()===''?'':String(v).trim()}
-function fmtValue(v,field){if(v==null||String(v).trim()===''||v==='Null')return '';if(field?.type==='esriFieldTypeDate'&&Number.isFinite(Number(v)))return new Date(Number(v)).toLocaleDateString('pt-BR');if(typeof v==='number')return v.toLocaleString('pt-BR',{maximumFractionDigits:2});v=String(v).trim();return v.length<=4?v:nice(v)}
+function fmtValue(v,field){if(v==null||String(v).trim()===''||v==='Null')return '';if(typeof v==='string')v=v.replace(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b(\s*-\s*)?/g,'').replace(/\b\d{14}\b\s*-\s*/g,'');if(field?.type==='esriFieldTypeDate'&&Number.isFinite(Number(v)))return new Date(Number(v)).toLocaleDateString('pt-BR');if(typeof v==='number')return v.toLocaleString('pt-BR',{maximumFractionDigits:2});v=String(v).trim();return v.length<=4?v:nice(v)}
 async function distinctRows(c,params,fields,meta){
  const result=[], seen=new Set(), pageSize=Math.min(1000,meta?.maxRecordCount||1000);
  let offset=0;for(let page=0;page<100;page++){
@@ -290,24 +298,28 @@ const CAT=['#e6194b','#3cb44b','#4363d8','#f58231','#911eb4','#2bb0c9','#f032e6'
 const RISK={'alta':'#c62828','média':'#f9a825','media':'#f9a825','baixa':'#2e7d32'};
 const vecCache=new Map(),vecState={};
 function vecData(c){
- const ck=c[0]+(c[8].ufWhere?':'+current:'');if(c[8].ufWhere&&!current)return Promise.resolve(Object.assign([],{needUF:true}));
+ const ck=c[0]+':'+(current||'BR');if(c[8].ufWhere&&!current)return Promise.resolve(Object.assign([],{needUF:true}));
  if(vecCache.has(ck))return vecCache.get(ck);
- const where=c[8].ufWhere?c[8].ufWhere+"='"+current+"'":'1=1',extra=c[8].ufWhere?{maxAllowableOffset:'0.0002',geometryPrecision:'6'}:{};
- const p=(async()=>{const out=[];for(let off=0;off<40000;off+=2000){const d=await themeGeoJSON(c,{where,...extra,resultOffset:String(off),resultRecordCount:'2000'});out.push(...d.features.filter(f=>f.geometry));if(d.features.length<2000)break}
+ // Com estado escolhido: pede só a caixa da UF ao serviço e guarda o que cai dentro do limite estadual
+ const sh=ufShape(current),geo=sh?{geometry:sh.bbox.map(x=>x.toFixed(4)).join(','),geometryType:'esriGeometryEnvelope',inSR:'4326',spatialRel:'esriSpatialRelIntersects'}:{};
+ const extra={maxAllowableOffset:'0.0002',geometryPrecision:'6'};
+ const p=(async()=>{const out=[];for(let off=0;off<40000;off+=2000){const d=await themeGeoJSON(c,{where:'1=1',...geo,...extra,resultOffset:String(off),resultRecordCount:'2000'});out.push(...d.features.filter(f=>f.geometry));if(d.features.length<2000)break}
+  if(sh)for(let i=out.length-1;i>=0;i--){const ll=vecLatLng(out[i]);if(!sh.contains([ll[1],ll[0]]))out.splice(i,1)}
   const meta=await arcJSON(urlFor(c)+'/'+c[3]).catch(()=>null);if(meta)metaByKey.set(c[0],meta);return out})().catch(e=>{vecCache.delete(ck);throw e});
  vecCache.set(ck,p);return p;
 }
 function vecClasses(c,f){if(!c[8].cls)return [c[1]];const v=f.properties[c[8].cls];if(v==null||String(v).trim()==='')return ['Não informado'];const parts=c[8].split?String(v).split(','):[String(v)];return [...new Set(parts.map(x=>nice(x.trim())).filter(Boolean))]}
-const vecInScope=(c,f)=>!current||!!c[8].ufWhere||String(f.properties[c[8].uf]||'').trim().toUpperCase()===current;
+const vecInScope=()=>true; // o recorte por estado já é feito na consulta (limite estadual)
 function vecLatLng(f){const g=f.geometry;if(g.type==='Point')return [g.coordinates[1],g.coordinates[0]];if(g.type==='MultiPoint')return [g.coordinates[0][1],g.coordinates[0][0]];if(!f._c){const b=IntegraBR.bbox(g);f._c=[(b[1]+b[3])/2,(b[0]+b[2])/2]}return f._c}
 function vecName(c,f){const p=f.properties;return nice(String(p[c[6]]||'').trim())||nice(vecClasses(c,f)[0])}
 function vecPopup(c,f,ll){if(measuring||identifying||areaMode)return;const meta=metaByKey.get(c[0]);L.popup({minWidth:260,maxWidth:340,maxHeight:340}).setLatLng(ll).setContent('<div class="identify-result"><p class="mut">'+safe(c[1])+'</p><h3>'+safe(vecName(c,f))+'</h3>'+attributesHTML(meta,f.properties,[])+'<p class="mut">Fonte: '+safe(c[7])+'</p></div>').openOn(map)}
 function drawVector(c){
  const st=vecState[c[0]],g=active[c[0]];if(!st||!g)return;g.clearLayers();st.markers=new Map();
- const op=g.options.opacity??.9;
+ const op=g.options.opacity??.9,vistos=new Set();
  for(const f of st.features){if(!vecInScope(c,f))continue;const cls=vecClasses(c,f);if(st.pick&&!cls.includes(st.pick))continue;
   const ll=vecLatLng(f),col=st.colors.get(st.pick||cls[0])||c[4];
   if(/Polygon/.test(f.geometry.type)){const pg=L.geoJSON(f,{renderer:vecRenderer,style:{color:col,weight:1.5,opacity:op,fillColor:col,fillOpacity:op*.45}});pg.on('click',e=>vecPopup(c,f,e.latlng));pg.addTo(g)}
+  const gk=c[8].grp&&f.properties[c[8].grp];if(gk){if(vistos.has(gk))continue;vistos.add(gk)}
   const m=L.circleMarker(ll,{renderer:vecRenderer,radius:c[8].r||5,color:'#fff',weight:1.2,opacity:op,fillColor:col,fillOpacity:op});
   m.bindTooltip(safe(vecName(c,f)),{direction:'top'});m.on('click',()=>vecPopup(c,f,ll));m.addTo(g);st.markers.set(f,m)}
 }
@@ -324,10 +336,12 @@ function makeVectorLegend(c){
   const st=vecState[key]={features,pick:vecState[key]?.pick||null,colors:new Map()};
   const total=new Map();features.forEach(f=>vecClasses(c,f).forEach(k=>total.set(k,(total.get(k)||0)+1)));
   [...total].sort((a,b)=>b[1]-a[1]).forEach(([k],i)=>st.colors.set(k,RISK[clean(k)]||RISK[k.toLowerCase()]||CAT[i%CAT.length]));
-  const inScope=features.filter(f=>vecInScope(c,f)),counts=new Map();inScope.forEach(f=>vecClasses(c,f).forEach(k=>counts.set(k,(counts.get(k)||0)+1)));
+  const inScope=features.filter(f=>vecInScope(c,f)),counts=new Map(),G=c[8].grp,gid=f=>G&&f.properties[G]?f.properties[G]:f;
+  const porClasse=new Map();inScope.forEach(f=>vecClasses(c,f).forEach(k=>{if(!porClasse.has(k))porClasse.set(k,new Set());porClasse.get(k).add(gid(f))}));porClasse.forEach((v,k)=>counts.set(k,v.size));
+  const nUn=new Set(inScope.map(gid)).size,[un1,unN]=c[8].un||['ponto','pontos'],rotN=n=>nf(n)+' '+(n===1?un1:unN);
   if(st.pick&&!counts.has(st.pick))st.pick=null;
-  drawVector(c);s.setSubtitle(scope+' · '+nf(inScope.length)+' pontos');
-  msg.textContent=inScope.length?nf(inScope.length)+' pontos em '+scope+' · cor = '+(c[8].clsLabel||'classe').toLowerCase()+'. Clique numa classe para filtrar.':'Nenhum ponto desta camada em '+scope+'.';
+  drawVector(c);s.setSubtitle(scope+' · '+rotN(nUn));
+  msg.textContent=inScope.length?rotN(nUn)+' em '+scope+(G&&inScope.length!==nUn?' ('+nf(inScope.length)+' '+(c[8].sub||'polígonos')+')':'')+(c[8].cls?' · cor = '+(c[8].clsLabel||'classe').toLowerCase()+'. Clique numa classe para filtrar.':'.')+(c[8].split?' Uma '+un1+' com várias substâncias conta em cada uma.':''):'Nenhum registro desta camada em '+scope+'.';
   const list=document.createElement('div');list.className='theme-list';
   const order=c[8].cls==='DSCategoriaRisco'?['Alta','Média','Baixa','Não informado']:null;
   const rows=[...counts].sort((a,b)=>order?order.indexOf(a[0])-order.indexOf(b[0]):b[1]-a[1]);
@@ -446,10 +460,11 @@ function makeThemeLegend(c){
 function refreshThemes(){
  stopIdentify();highlight.clearLayers();
  for(const c of configs){const key=c[0],layer=active[key];if(!layer)continue;
-  if(!isVector(c)&&layer.options.where)setTheme(c,'',layer.options.opacity);
+  if(!isVector(c))setTheme(c,'',layer.options.opacity);
+  else{active[key].clearLayers();delete vecState[key]}
   $('themeLegends').querySelector('[data-theme="'+key+'"]')?.remove();makeThemeLegend(c);
  }
- syncCar();
+ syncCar();syncMaskStrength();
 }
 // Painel de camadas: grupos recolhíveis e busca.
 const layerSearch=document.createElement('input');layerSearch.type='search';layerSearch.className='input legend-search';layerSearch.placeholder='Buscar camada';layerSearch.setAttribute('aria-label','Buscar camada');$('layerOptions').before(layerSearch);
@@ -459,7 +474,7 @@ configs.forEach((c,i)=>{
  const el=document.createElement('label');el.className='layerrow';el.dataset.search=clean(c[1]+' '+c[7]+' '+(c[8]?.g||''));el.innerHTML='<input type="checkbox"><i class="swatch" style="background:'+c[4]+(isVector(c)?';border-radius:50%':'')+'"></i><span>'+safe(c[1])+'<small>'+safe(c[7])+'<span class="layerstatus" role="status"></span></small></span>';groupEl.append(el);
  const check=el.querySelector('input'),st=el.querySelector('.layerstatus');themeUI.set(c[0],{check,status:st});
  check.onchange=()=>{if(check.checked){setTheme(c);makeThemeLegend(c);setText('layerMessage','Legenda clicável e identificação disponíveis no mapa.')}else{
-  if(active[c[0]])map.removeLayer(active[c[0]]);delete active[c[0]];st.textContent='';highlight.clearLayers();$('themeLegends').querySelector('[data-theme="'+c[0]+'"]')?.remove();syncLegendDock();updateLayerCount();
+  if(active[c[0]])map.removeLayer(active[c[0]]);delete active[c[0]];syncMaskStrength();st.textContent='';highlight.clearLayers();$('themeLegends').querySelector('[data-theme="'+c[0]+'"]')?.remove();syncLegendDock();updateLayerCount();
   if(!configs.some(x=>active[x[0]]&&!isVector(x))){stopIdentify();$('identifyToggle').disabled=true}
   if(!Object.keys(active).length)setText('layerMessage','')
  }syncGroupCounts()};

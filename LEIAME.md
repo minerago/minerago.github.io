@@ -214,3 +214,11 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 - Botões: "Relatório em PDF" na página do processo, "Relatório completo em PDF" na carteira e "Relatório completo de cada processo" no relatório da seleção.
 - `copernicus.js`: busca a melhor cena Sentinel-2 L2A da estação seca no catálogo do Planetary Computer e gera recortes e ladrilhos próprios (dados Copernicus, uso comercial permitido com atribuição). Substitui o mosaico EOX (não comercial) na página do processo; EOX fica só como reserva e na cortina do mapa, marcado como não comercial.
 - Robô de satélite roda para os 27 estados (matriz, 6 em paralelo) e pula quadrículas sem processos.
+
+## v38 — Camadas só no estado escolhido
+- Com um estado aberto, as camadas de imagem só pedem ladrilhos dentro da UF (bem mais rápido) e a máscara fora do estado fica mais forte.
+- Camadas de pontos (barragens, RAL, minerais críticos, pesquisa) são consultadas pela caixa da UF e filtradas pelo limite estadual, em vez de baixar o Brasil inteiro.
+- Minas declaradas (RAL): conta minas (empreendimentos), não polígonos de cava; um marcador por mina; texto explica que uma mina com várias substâncias conta em cada uma. Usinas e pilhas idem.
+- Atributos das camadas não mostram mais CPF/CNPJ no texto.
+- `teste-camadas.html?uf=GO`: diagnóstico de todas as camadas (metadados, feições na UF, imagem).
+- Enquadramento do estado desconta a barra de ferramentas da direita.
