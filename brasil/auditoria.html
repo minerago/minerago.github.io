@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Auditoria dos dados · IntegraGeo</title>
+<style>body{font:13px/1.45 Inter,Arial,sans-serif;margin:16px;max-width:1100px}pre{white-space:pre-wrap;background:#f6f4ef;padding:10px;border-radius:6px}h2{margin:18px 0 6px}.er{color:#b3261e;font-weight:700}.ok{color:#1b7a3d;font-weight:700}</style></head>
+<body><h1>Auditoria dos dados × fontes oficiais</h1><p id="st">rodando…</p><div id="out"></div>
+<script>
+(async function(){
+const ANM='https://geo.anm.gov.br/arcgis/rest/services/',LAY=ANM+'SIGMINE/dados_anm/MapServer/0/query';
+const out=document.getElementById('out'),log=(t,h)=>{const d=document.createElement('div');d.innerHTML='<h2>'+t+'</h2><pre>'+h+'</pre>';out.append(d)};
+async function get(p){const r=await fetch('/brasil/'+p,{cache:'no-store'});let b=await r.arrayBuffer();const u=new Uint8Array(b);if(u[0]===31&&u[1]===139)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();return JSON.parse(new TextDecoder().decode(b))}
+async function q(url,params){for(let i=0;i<3;i++){try{const r=await fetch(url,{method:'POST',body:new URLSearchParams({f:'json',...params})});const j=await r.json();if(j.error)throw Error(JSON.stringify(j.error));return j}catch(e){if(i===2)throw e;await new Promise(s=>setTimeout(s,2000))}}}
+const dig=s=>String(s||'').replace(/\D/g,'');const canon=s=>{const d=dig(s);const n=d.slice(0,-4).padStart(6,'0');return n.slice(0,3)+'.'+n.slice(3)+'/'+d.slice(-4)};
+const man=await get('dados/manifest.json'),ufs=Object.keys(man.ufs).sort();
+const props=new Map(),geo=new Map(),cont={},area={};
+for(const uf of ufs){const d=await get('dados/'+uf+'.json.gz');for(const f of d.features){const p=f.properties;if(!props.has(p.p)){props.set(p.p,p);geo.set(p.p,f.geometry);const u=(p.uf||[uf])[0];cont[u]=(cont[u]||0)+1;area[u]=(area[u]||0)+(p.area||0)}}document.getElementById('st').textContent='lendo '+uf}
+// A. contagem e área por UF
+try{const st=await q(LAY,{where:'1=1',groupByFieldsForStatistics:'UF',outStatistics:JSON.stringify([{statisticType:'count',onStatisticField:'OBJECTID',outStatisticFieldName:'n'},{statisticType:'sum',onStatisticField:'AREA_HA',outStatisticFieldName:'a'}])});
+ const srv={};st.features.forEach(f=>srv[f.attributes.UF]=[f.attributes.n,f.attributes.a||0]);
+ const dist=await q(LAY,{where:'1=1',outFields:'PROCESSO',returnDistinctValues:'true',returnCountOnly:'true'});
+ let t='UF | ANM polígonos | IntegraGeo processos | dif | ANM ha | IntegraGeo ha | dif %\n';let sa=0,sb=0;
+ for(const u of [...new Set([...Object.keys(srv),...Object.keys(cont)])].sort()){const [n,a]=srv[u]||[0,0],n2=cont[u]||0,a2=area[u]||0;sa+=a;sb+=a2;t+=[u,n,n2,n2-n,Math.round(a),Math.round(a2),a?((a2-a)/a*100).toFixed(2):'-'].join(' | ')+'\n'}
+ t+='\nProcessos distintos na ANM: '+dist.count+' · IntegraGeo: '+props.size+' · manifest: '+man.total+'\nÁrea total ANM '+Math.round(sa)+' ha · IntegraGeo '+Math.round(sb)+' ha';log('A. Processos e área por UF',t)}catch(e){log('A. falhou',e.message)}
+// B. amostra
+try{const all=[...props.keys()];const am=[];for(let i=0;i<600;i++)am.push(all[Math.floor(Math.random()*all.length)]);
+ const dif={},ex={};const marca=(k,v)=>{dif[k]=(dif[k]||0)+1;(ex[k]=ex[k]||[]).length<6&&ex[k].push(v)};
+ for(let i=0;i<am.length;i+=50){const bl=am.slice(i,i+50);const j=await q(LAY,{where:"PROCESSO IN ("+bl.map(p=>{const d=dig(p);return "'"+d.slice(0,-4).padStart(6,'0')+'/'+d.slice(-4)+"'"}).join(',')+")",outFields:'PROCESSO,FASE,NOME,SUBS,AREA_HA,UF,ULT_EVENTO',returnGeometry:'false'});
+  const vis={};j.features.forEach(f=>{const k=canon(f.attributes.PROCESSO);(vis[k]=vis[k]||[]).push(f.attributes)});
+  for(const p of bl){const o=props.get(p),r=vis[p];if(!r){marca('não achado na ANM',p);continue}const a=r[0],ar=r.reduce((s,x)=>s+(x.AREA_HA||0),0);
+   if(String(a.FASE).trim().toUpperCase()!==String(o.fase).trim().toUpperCase())marca('fase',[p,a.FASE,o.fase]);
+   if(String(a.NOME).replace(/\s+/g,' ').trim().toUpperCase()!==String(o.tit).replace(/\s+/g,' ').trim().toUpperCase())marca('titular',[p,a.NOME,o.tit]);
+   if(String(a.SUBS).trim().toUpperCase()!==String(o.subs).trim().toUpperCase())marca('substância',[p,a.SUBS,o.subs]);
+   if(ar&&Math.abs((o.area||0)-ar)/ar>.01)marca('área >1%',[p,ar,o.area]);
+   if(String(a.ULT_EVENTO||'').slice(0,40)!==String(o.ev||'').slice(0,40))marca('último evento',[p,a.ULT_EVENTO,o.ev])}}
+ log('B. Amostra de 600 processos (fase, titular, substância, área, evento)','diferenças: '+JSON.stringify(dif)+'\n\n'+Object.entries(ex).map(([k,v])=>k+':\n  '+v.map(x=>JSON.stringify(x)).join('\n  ')).join('\n'))}catch(e){log('B. falhou',e.message)}
+// C. terra indígena por geometria
+try{const sob=await get('ambiental/sobreposicoes.json.gz');const ti=new Set(sob.areas.map((a,i)=>a[0]==='ti'?i:-1).filter(i=>i>=0));
+ const com=Object.keys(sob.proc).filter(p=>sob.proc[p].some(([i,pc])=>ti.has(i)&&pc>=1)),sem=[...props.keys()].filter(p=>!sob.proc[p]);
+ const TI=ANM+'SIGMINE/sociedade_cultura/MapServer/2/query';const toca=async p=>{const g=geo.get(p);if(!g)return null;const rings=g.type==='Polygon'?g.coordinates:g.coordinates.flat();
+  const j=await q(TI,{geometry:JSON.stringify({rings,spatialReference:{wkid:4326}}),geometryType:'esriGeometryPolygon',inSR:'4326',spatialRel:'esriSpatialRelIntersects',returnCountOnly:'true'});return j.count>0};
+ const r={};const ex=[];const pick=(a,n)=>{const c=[];for(let i=0;i<n&&a.length;i++)c.push(a[Math.floor(Math.random()*a.length)]);return c};
+ for(const p of pick(com,40)){const t=await toca(p);const k=t?'marcado TI (≥1%) e ANM confirma':'marcado TI mas ANM não acha';r[k]=(r[k]||0)+1;if(!t)ex.push(p)}
+ for(const p of pick(sem,60)){const t=await toca(p);const k=t?'sem marca mas ANM acha TI':'sem marca e ANM confirma';r[k]=(r[k]||0)+1;if(t)ex.push(p)}
+ log('C. Terra indígena (100 processos, conferência por geometria na ANM)',JSON.stringify(r,null,1)+'\n'+ex.join(', '))}catch(e){log('C. falhou',e.message)}
+// D. empresas: processos por titular × base
+try{const emp=await get('dados/empresas.json.gz');const cnt=new Map();for(const p of props.values())cnt.set(p.tit,(cnt.get(p.tit)||0)+1);
+ const rows=emp.empresas.slice(0,3000);let bad=[];rows.forEach(r=>{const n=r.find?.((x,i)=>i>1&&typeof x==='number');});
+ log('D. Empresas','registros em empresas.json: '+emp.empresas.length+' · titulares distintos na base: '+cnt.size+'\nexemplo de linha: '+JSON.stringify(emp.empresas[0]))}catch(e){log('D. falhou',e.message)}
+document.getElementById('st').textContent='concluído';
+})();
+</script></body></html>
