@@ -70,6 +70,40 @@ def main():
     arq = OUT / "brasil.json.gz"
     gravar(arq, ler(arq), ym, {"data": data, "total": len(vistos), "uf": uf_n})
     print("Histórico mensal:", ym, len(vistos), "processos,", len(tit), "titulares", flush=True)
+    transferencias()
+
+
+def _n(s):
+    import unicodedata, re
+    s = unicodedata.normalize("NFD", str(s or "")).encode("ascii", "ignore").decode().upper()
+    return re.sub(r"[^A-Z0-9]+", " ", s).strip()
+
+
+def transferencias():
+    """Acumula as mudanças de titular que o robô diário detecta (quem passou direitos para quem)."""
+    nov = DADOS / "novidades.json.gz"
+    if not nov.exists():
+        return
+    d = json.loads(gzip.decompress(nov.read_bytes()))
+    arq = OUT / "transferencias.json.gz"
+    hist = json.loads(gzip.decompress(arq.read_bytes())) if arq.exists() else {"schema": 1, "campos": ["data", "processo", "ufs", "de", "para", "substancia", "fase"], "itens": []}
+    vistos = {(x[0], x[1]) for x in hist["itens"]}
+    novos = 0
+    for dia in d.get("dias", []):
+        for i in dia.get("itens", []):
+            if i.get("t") != "titular" or not i.get("ta") or not i.get("ti"):
+                continue
+            if _n(i["ta"]) == _n(i["ti"]):
+                continue  # só mudou a grafia do nome
+            k = (dia["data"], i["p"])
+            if k in vistos:
+                continue
+            hist["itens"].append([dia["data"], i["p"], i.get("uf") or [], i["ta"], i["ti"], i.get("s"), i.get("f")])
+            vistos.add(k)
+            novos += 1
+    hist["itens"].sort(key=lambda x: (x[0], x[1]))
+    arq.write_bytes(gzip.compress(json.dumps(hist, ensure_ascii=False, separators=(",", ":")).encode(), 6, mtime=0))
+    print("Transferências de titular:", novos, "novas,", len(hist["itens"]), "no total", flush=True)
 
 
 if __name__ == "__main__":
