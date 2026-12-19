@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /brasil/previa/
-
-Sitemap: https://minerago.github.io/brasil/sitemap.xml
+# IntegraGeo Brasil ainda não foi lançado: fora dos buscadores até o lançamento.
+Disallow: /brasil/

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Processo minerário · IntegraGeo Brasil</title>
 <meta name="description" content="Ficha pública de processo minerário da ANM (SIGMINE): titular, fase, substância, área, municípios, CFEM e checagem ambiental, com mapa.">
+<meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0a2f5c">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -26,6 +27,23 @@ body{overflow:auto;height:auto;min-height:100%}
 .ppsec h2{font-size:17px;margin:0 0 8px;color:var(--brand-900)}
 .ppbtns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
 .pplist{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px}
+.rkhead{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.rknota{width:110px;height:110px;border-radius:50%;border:10px solid var(--c);display:grid;place-content:center;text-align:center}
+.rknota b{font:900 38px/1 Montserrat,system-ui;color:var(--c)}.rknota small{color:var(--mut);font-size:12px}
+.rkclasse{display:inline-block;color:#fff;font-weight:700;border-radius:999px;padding:3px 12px;font-size:13px}
+.rkresumo{margin:8px 0;font-size:15px;line-height:1.5}
+.rkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:12px}
+.rkcat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.rkcath{display:flex;justify-content:space-between;font-size:15px}.rkcath span{font-weight:700}
+.rkbar{height:8px;border-radius:5px;background:var(--bg);margin:8px 0;overflow:hidden}.rkbar i{display:block;height:100%}
+.rkitens{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px;font-size:13.5px}.rkitens li{display:flex;gap:8px}
+.rkpts{flex:0 0 auto;font-weight:800;color:#b3261e;min-width:32px}.rkfonte{font-size:12px;white-space:nowrap}
+.rkok{color:#2e8b57;font-size:13.5px;margin:6px 0 0}
+.rkbons,.rkfalta{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px}.rkbons h3,.rkfalta h3{font-size:15px;margin:0 0 6px}
+.rkbons ul,.rkfalta ul{margin:0;padding-left:18px;font-size:13.5px;display:grid;gap:3px}
+.ppdoc{display:none}
+@media print{.appbar,.ppbtns,noscript{display:none!important}.ppdoc{display:block;border-bottom:2px solid #0a2f5c;margin-bottom:10px;padding-bottom:6px;font-size:12px}
+ body{background:#fff}.pp{padding:0;max-width:none}#ppmap{height:320px;break-inside:avoid}.rkcat,.rkhead,.pptab,.ppsec{break-inside:avoid}a{color:inherit}.ppgrid{grid-template-columns:1fr 1fr}}
 @media(max-width:820px){.ppgrid{grid-template-columns:1fr}#ppmap{height:300px}}
 </style>
 </head>
@@ -38,6 +56,7 @@ body{overflow:auto;height:auto;min-height:100%}
  <nav class="links" aria-label="Menu principal"><a class="navbtn" href="./">Mapa</a><a class="navbtn" href="./?view=profile">Perfis</a><a class="navbtn" href="./?view=alertas">Alertas</a></nav>
 </header>
 <main class="pp" id="pp">
+ <div class="ppdoc"><b>Dossiê de risco · IntegraGeo Brasil</b> · gerado em <span id="ppGerado"></span> · dados públicos oficiais</div>
  <span class="eyebrow">Processo minerário · ANM/SIGMINE</span>
  <h1 id="ppTitulo">Carregando…</h1>
  <p class="sub" id="ppSub">Buscando o processo na base nacional.</p>
@@ -45,6 +64,7 @@ body{overflow:auto;height:auto;min-height:100%}
  <div id="ppCorpo"></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="risco.js?v=32"></script>
 <script>
 (function(){
 'use strict';
@@ -69,7 +89,7 @@ async function main(){
  const row=idx.find(r=>r[0]===n);
  if(!row){$('ppSub').innerHTML='Este número não está na base SIGMINE de '+brdate(man.base_anm)+'. Ele pode ter sido arquivado ou ainda não ter poligonal publicada. Confira no <a href="https://www.gov.br/anm/pt-br/assuntos/acesso-a-sistemas" target="_blank" rel="noopener">Cadastro Mineiro da ANM ↗</a>.';document.title='Processo '+n+' · IntegraGeo Brasil';return}
  const uf=row[1][0];$('ppSub').textContent='Carregando dados de '+(man.ufs[uf]?.nome||uf)+'…';
- const fs=(await get('dados/'+uf+'.json.gz')).features.filter(f=>f.properties.p===n);
+ const todos=(await get('dados/'+uf+'.json.gz')).features,fs=todos.filter(f=>f.properties.p===n);
  const f=fs[0],p=f.properties;
  const titulo='Processo '+n+' · '+nice(p.subs)+' · '+p.tit;
  document.title=titulo+' · IntegraGeo Brasil';
@@ -80,11 +100,18 @@ async function main(){
  $('ppSub').textContent=nice(p.fase)+' · '+nice(p.subs)+' · '+(p.mun||[]).join(', ');
  const appLink='./?uf='+encodeURIComponent(uf)+'&processo='+encodeURIComponent(n);
  const linhas=[['Titular',E(p.tit)],['Fase',E(nice(p.fase))],['Substância',E(nice(p.subs))],['Uso',E(p.uso)],['Ano do processo',E(p.ano)],['Área',nf(p.area)+' ha'],['Estado(s)',E((p.uf||[]).map(u=>man.ufs[u]?.nome||u).join(', '))],['Municípios',E((p.mun||[]).join(', '))],['Último evento',E(p.ev)],['Base ANM',brdate(man.base_anm)]];
- $('ppCorpo').innerHTML='<div class="ppbtns"><a class="button primary" href="'+appLink+'">Abrir no mapa completo</a><button class="button" id="ppCopiar">Copiar link desta página</button><a class="button" href="https://www.gov.br/anm/pt-br/assuntos/acesso-a-sistemas" target="_blank" rel="noopener">Cadastro Mineiro (ANM) ↗</a></div>'+
+ $('ppCorpo').innerHTML='<div class="ppbtns"><button class="button primary" id="ppPDF">Baixar dossiê em PDF</button><a class="button" href="'+appLink+'">Abrir no mapa completo</a><button class="button" id="ppCopiar">Copiar link desta página</button><a class="button" href="https://www.gov.br/anm/pt-br/assuntos/acesso-a-sistemas" target="_blank" rel="noopener">Cadastro Mineiro (ANM) ↗</a></div>'+
   '<div class="ppgrid"><div id="ppmap" role="img" aria-label="Mapa da poligonal do processo"></div><table class="pptab">'+linhas.map(([k,v])=>'<tr><th>'+k+'</th><td>'+(v||'—')+'</td></tr>').join('')+'</table></div>'+
+  '<section class="ppsec" id="ppRisco"><h2>Nota de risco</h2><p class="mut">Calculando a nota a partir das bases oficiais…</p></section>'+
   '<section class="ppsec" id="ppCfem"><h2>Arrecadação de CFEM do processo</h2><p class="mut">Carregando…</p></section>'+
   '<section class="ppsec" id="ppAmb"><h2>Checagem ambiental</h2><p class="mut">Carregando…</p></section>'+
+  '<section class="ppsec" id="ppFontes"></section>'+
   '<p class="mut small">Dados públicos da ANM (SIGMINE e CFEM) e camadas oficiais, organizados pelo IntegraGeo Brasil. Geometria simplificada para consulta. Processo minerário não é necessariamente mina em operação; confirme a situação no Cadastro Mineiro.</p>';
+ $('ppGerado').textContent=new Date().toLocaleString('pt-BR');
+ $('ppPDF').onclick=()=>{const t=document.title;document.title='Dossie-'+n.replace(/[^0-9]/g,'')+'-IntegraGeo';window.print();setTimeout(()=>document.title=t,1000)};
+ window.IntegraRisco?.avaliar(f,{uf,todos,base:man.base_anm}).then(r=>{$('ppRisco').innerHTML='<h2>Nota de risco</h2>'+IntegraRisco.html(r);
+  const usadas=[...new Set(r.cats.flatMap(c=>c.itens.map(i=>i.fonte)).concat(['sigmine','cfem','funai','icmbio','incra','deter','ibama','sigbm','scm']))];
+  $('ppFontes').innerHTML='<h2>Fontes oficiais para conferência</h2><ul class="pplist">'+usadas.map(k=>IntegraRisco.FONTES[k]).filter(Boolean).map(([t,u])=>'<li>'+E(t)+' · <a href="'+E(u)+'" target="_blank" rel="noopener">'+E(u.replace(/^https?:\/\//,'').slice(0,60))+'</a></li>').join('')+'</ul>'}).catch(e=>{$('ppRisco').innerHTML='<h2>Nota de risco</h2><p class="mut">Não foi possível calcular a nota agora ('+E(e.message)+'). Tente de novo em instantes.</p>'});
  $('ppCopiar').onclick=()=>navigator.clipboard?.writeText(location.origin+location.pathname+'?n='+encodeURIComponent(n)).then(()=>{$('ppCopiar').textContent='Link copiado ✓'});
  const map=L.map('ppmap',{scrollWheelZoom:false});
  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagem © Esri'}).addTo(map);
