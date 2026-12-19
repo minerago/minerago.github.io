@@ -1,0 +1,144 @@
+/* IntegraGeo Brasil · Geociência: perfil geológico do ponto, vizinhança do processo e cortina para comparar mapas. */
+(function(){
+'use strict';
+const B=IntegraBR,E=B.esc;
+const SGB='https://geoportal.sgb.gov.br/server/rest/services/',ANM='https://geo.anm.gov.br/arcgis/rest/services/';
+const UF_GEO={AC:29,AL:30,AP:0,AM:1,CE:2,ES:3,GO:4,MA:5,MT:6,MS:7,MG:8,PA:9,PR:10,PE:28,PI:11,RJ:12,RN:13,RS:14,RO:26,RR:27,SC:16,SP:17,SE:18,TO:19};
+const SKIP=/^(objectid|fid|shape|shape_|shape\.|globalid|record_hash|id_|st_|gid$|ogc_fid|grupo$|created|last_edited)/i;
+const km=(a,b)=>{const R=6371,r=Math.PI/180,dl=(b[1]-a[1])*r,dg=(b[0]-a[0])*r,x=Math.sin(dl/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const fkm=d=>d<1?Math.round(d*1000)+' m':d.toLocaleString('pt-BR',{maximumFractionDigits:1})+' km';
+async function q(url,params,timeout=22000){
+ const body=new URLSearchParams({f:'json',where:'1=1',outFields:'*',returnGeometry:'false',...params});
+ const r=await B.fetchRetry(url+'/query',{method:'POST',body,signal:AbortSignal.timeout(timeout)},1);const j=await r.json();if(j.error)throw Error(j.error.message||'consulta recusada');return j}
+const pt=(lng,lat,dist)=>({geometry:lng.toFixed(6)+','+lat.toFixed(6),geometryType:'esriGeometryPoint',inSR:'4326',spatialRel:'esriSpatialRelIntersects',...(dist?{distance:String(dist),units:'esriSRUnit_Meter'}:{})});
+function attrs(a,prefer){
+ const keys=Object.keys(a||{}),pick=prefer?prefer.filter(k=>keys.includes(k)):[];
+ const rest=keys.filter(k=>!SKIP.test(k)&&!pick.includes(k)&&a[k]!==null&&a[k]!==''&&String(a[k]).length<240);
+ return (pick.length?pick:rest.slice(0,5)).filter(k=>a[k]!==null&&a[k]!=='').map(k=>[k,a[k]])}
+const nomeCampo=k=>k.replace(/_/g,' ').toLowerCase().replace(/^./,c=>c.toUpperCase());
+function inPoly(pnt,ring){let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const [xi,yi]=ring[i],[xj,yj]=ring[j];if((yi>pnt[1])!==(yj>pnt[1])&&pnt[0]<(xj-xi)*(pnt[1]-yi)/(yj-yi)+xi)c=!c}return c}
+const contains=(g,p)=>B.polysOf(g).some(poly=>inPoly(p,poly[0])&&!poly.slice(1).some(h=>inPoly(p,h)));
+const ufDoPonto=p=>states?.features?.find(f=>contains(f.geometry,p))?.properties?.uf||current;
+
+/* ---------- Perfil geológico do ponto ---------- */
+let picking=false;
+function startPick(){
+ if(typeof measuring!=='undefined'&&measuring)$('measureToggle').click();
+ if(typeof areaMode!=='undefined'&&areaMode&&typeof stopAreaMode==='function')stopAreaMode();
+ window.MineraExtra?.stopIdentify?.();window.MineraExtra?.closeLayers?.();
+ picking=true;$('pontoToggle').setAttribute('aria-pressed','true');map.getContainer().classList.add('pickmode');
+ window.igToast?.('Clique no mapa para ver o perfil geológico do ponto.');
+}
+function stopPick(){picking=false;$('pontoToggle').setAttribute('aria-pressed','false');map.getContainer().classList.remove('pickmode')}
+map.on('click',e=>{if(!picking)return;stopPick();perfil(e.latlng.lng,e.latlng.lat)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&picking)stopPick()});
+const marca=L.layerGroup().addTo(map);
+
+const NO_PONTO=[
+ ['Geologia 1:1.000.000 (Carta do Brasil)','geologia/litoestratigrafia_1000000',0,['SIGLA','NOME','NOME_PAI','LITOTIPOS','ERA_MAX','ERA_MIN','IDADE_MAX','IDADE_MIN']],
+ ['Geologia 1:250.000','geologia/litoestratigrafia_250000',0,['SIGLA','NOME','NOME_PAI','LITOTIPOS','ERA_MAX','IDADE_MAX','IDADE_MIN']],
+ ['Mapa geológico estadual','geologia/litoestratigrafia_estados',null,['SIGLA','NOME','NOME_PAI','LITOTIPOS','ERA_MAX','IDADE_MAX','IDADE_MIN']],
+ ['Província estrutural','Mapa_de_Províncias_Estruturais',0,['PROVINCIA']],
+ ['Bacia sedimentar','geologia/bacias_sedimentares',0,['nome_bacia']],
+ ['Província aurífera','Províncias_e_Distritos_Auríferos_do_Brasil',0,['PROV_AURIF']],
+ ['Distrito aurífero','Províncias_e_Distritos_Auríferos_do_Brasil',1,null],
+ ['Geodiversidade','gestaoterritorial/geodiversidade_1000000',0,null],
+ ['Solos (PronaSolos)','pronasolos/IBGE_solos_250k',0,null],
+ ['Domínio hidrogeológico','hidrologia/Dominios_hidrogeologicos_Brasil',0,null],
+ ['Aerolevantamentos geofísicos que cobrem o ponto','geofisica/aerogeofisica',0,['TITULO']],
+ ['Cartas de anomalia aerogeofísica','geofisica/cartas_anomalia',0,null]];
+const PERTO=[
+ ['Ocorrências e recursos minerais','geologia/ocorrencias',0,['TOPONIMIA','SUBSTANCIAS','SUBSTANCIA','STATUS_ECONOMICO','GRAU_DE_IMPORTANCIA'],true],
+ ['Furos de sondagem','geologia/furos_sondagem',0,['PROJETO','PROFUNDIDADE','ANO'],false],
+ ['Datações geocronológicas','geologia/geocronologia',0,['TOPONIMIA','METODO','IDADE'],false],
+ ['Geossítios','gestaoterritorial/geossit',0,['nome'],true]];
+const GEOQ=[[2,'sedimento de corrente'],[1,'concentrado de bateia'],[5,'solo'],[4,'rocha'],[0,'água'],[7,'mineral/minério']];
+
+async function perfil(lng,lat){
+ marca.clearLayers();L.circle([lat,lng],{radius:10000,color:'#b5652b',weight:1.5,dash:'6 5',fill:false,interactive:false}).addTo(marca);L.circleMarker([lat,lng],{radius:7,color:'#fff',weight:2,fillColor:'#b5652b',fillOpacity:1,interactive:false}).addTo(marca);
+ const dlg=$('ponto'),out=$('pontoC'),p=[lng,lat],uf=ufDoPonto(p);dlg.showModal();
+ out.innerHTML='<span class="eyebrow">Perfil do ponto</span><h2>'+lat.toFixed(5)+'°, '+lng.toFixed(5)+'°'+(uf?' · '+E(manifest?.ufs?.[uf]?.nome||uf):'')+'</h2><p class="mut small">Consulta ao vivo nos serviços do Serviço Geológico do Brasil (SGB) e da ANM. Raio de vizinhança: 10 km.</p>'+
+  '<div id="pAqui" class="pgrid"><p class="mut">Consultando geologia…</p></div><h3 class="psec">Num raio de 10 km</h3><div id="pPerto" class="pgrid"><p class="mut">Consultando ocorrências, sondagens, geoquímica, minas e barragens…</p></div><h3 class="psec">Processos minerários</h3><div id="pProc"></div>'+
+  '<p class="notice small">Dados públicos em escalas regionais: servem para orientar e não substituem mapeamento de detalhe nem visita de campo.</p>';
+ // processos (locais)
+ $('pProc').innerHTML=procHTML(p);bindProc($('pProc'));
+ const aqui=await Promise.all(NO_PONTO.map(async([t,svc,lid,pref])=>{
+  if(lid===null){lid=UF_GEO[uf];if(lid===undefined)return null;t+=' · '+(manifest?.ufs?.[uf]?.nome||uf)}
+  try{const j=await q(SGB+svc+'/MapServer/'+lid,{...pt(lng,lat),resultRecordCount:'5'});return [t,(j.features||[]).map(f=>attrs(f.attributes,pref))]}catch{return [t,null]}}));
+ if(!document.body.contains(out)||!dlg.open)return;
+ $('pAqui').innerHTML=aqui.filter(Boolean).map(([t,rows])=>'<section class="pcard"><h4>'+E(t)+'</h4>'+(rows===null?'<p class="mut small">Serviço indisponível agora.</p>':!rows.length?'<p class="mut small">Sem feição neste ponto.</p>':rows.map(r=>'<dl>'+r.map(([k,v])=>'<dt>'+E(nomeCampo(k))+'</dt><dd>'+E(typeof v==='number'?v.toLocaleString('pt-BR'):v)+'</dd>').join('')+'</dl>').join(''))+'</section>').join('');
+ const [perto,geoq,minas,barr]=await Promise.all([
+  Promise.all(PERTO.map(async([t,svc,lid,pref,lista])=>{try{const [c,j]=await Promise.all([q(SGB+svc+'/MapServer/'+lid,{...pt(lng,lat,10000),returnCountOnly:'true'}),lista?q(SGB+svc+'/MapServer/'+lid,{...pt(lng,lat,10000),resultRecordCount:'12'}):Promise.resolve({features:[]})]);return [t,c.count,(j.features||[]).map(f=>attrs(f.attributes,pref))]}catch{return [t,null,[]]}})),
+  Promise.all(GEOQ.map(async([lid,t])=>{try{const c=await q(SGB+'geoquimica/geoquimica_integrada/MapServer/'+lid,{...pt(lng,lat,10000),returnCountOnly:'true'});return [t,c.count]}catch{return [t,null]}})),
+  vizANM('Producao/Empreendimentos/MapServer/0',lng,lat,['Nmempreend','Substancia','NMMunicipio']),
+  vizANM('Producao/Barragens_Dashboard_Publico/MapServer/0',lng,lat,['NMBarragem','DSCategoriaRisco','DSDanoPotencialAssociado'])]);
+ if(!dlg.open)return;
+ const gq=geoq.filter(x=>x[1]),gqTxt=geoq.every(x=>x[1]===null)?'<p class="mut small">Serviço indisponível agora.</p>':gq.length?'<ul class="plist">'+gq.map(([t,n])=>'<li><b>'+nf(n)+'</b> amostras de '+E(t)+'</li>').join('')+'</ul>':'<p class="mut small">Nenhuma amostra.</p>';
+ $('pPerto').innerHTML=perto.map(([t,n,rows])=>'<section class="pcard"><h4>'+E(t)+(n?' <span class="tag">'+nf(n)+'</span>':'')+'</h4>'+(n===null?'<p class="mut small">Serviço indisponível agora.</p>':!n?'<p class="mut small">Nenhum.</p>':rows.length?'<ul class="plist">'+rows.map(r=>'<li>'+r.map(([,v])=>E(v)).join(' · ')+'</li>').join('')+(n>rows.length?'<li class="mut">e mais '+nf(n-rows.length)+'</li>':'')+'</ul>':'')+'</section>').join('')+
+  '<section class="pcard"><h4>Geoquímica (SGB)</h4>'+gqTxt+'</section>'+listaANM('Minas declaradas (RAL)',minas,p)+listaANM('Barragens de mineração',barr,p);
+}
+async function vizANM(path,lng,lat,pref,dist=10000,env=null){
+ try{const j=await q(ANM+path,{...(env?{geometry:env,geometryType:'esriGeometryEnvelope',inSR:'4326',spatialRel:'esriSpatialRelIntersects',distance:String(dist),units:'esriSRUnit_Meter'}:pt(lng,lat,dist)),returnGeometry:'true',outSR:'4326',resultRecordCount:'40'});
+  return (j.features||[]).map(f=>({a:attrs(f.attributes,pref),xy:f.geometry&&f.geometry.x!=null?[f.geometry.x,f.geometry.y]:null}))}catch{return null}}
+function listaANM(t,rows,p){
+ if(rows===null)return '<section class="pcard"><h4>'+E(t)+'</h4><p class="mut small">Serviço indisponível agora.</p></section>';
+ rows.forEach(r=>r.d=r.xy?km(p,r.xy):null);rows.sort((a,b)=>(a.d??1e9)-(b.d??1e9));
+ return '<section class="pcard"><h4>'+E(t)+(rows.length?' <span class="tag">'+nf(rows.length)+(rows.length>=40?'+':'')+'</span>':'')+'</h4>'+(rows.length?'<ul class="plist">'+rows.slice(0,12).map(r=>'<li>'+r.a.map(([,v])=>E(v)).join(' · ')+(r.d!=null?' <span class="mut">· '+fkm(r.d)+'</span>':'')+'</li>').join('')+'</ul>':'<p class="mut small">Nenhuma.</p>')+'</section>'}
+function procHTML(p){
+ if(!all?.length)return '<p class="mut small">Escolha um estado no mapa para cruzar o ponto com os processos.</p>';
+ const sobre=all.filter(f=>{const b=f.properties.c;return b&&km(p,b)<60&&contains(f.geometry,p)});
+ const viz=all.map(f=>({f,d:f.properties.c?km(p,f.properties.c):1e9})).filter(x=>x.d<=10).sort((a,b)=>a.d-b.d);
+ const fases=new Map();viz.forEach(({f})=>fases.set(f.properties.fase,(fases.get(f.properties.fase)||0)+1));
+ return '<p>'+(sobre.length?'<b>O ponto está dentro de '+nf(sobre.length)+' processo'+(sobre.length>1?'s':'')+':</b> '+sobre.map(f=>'<button class="linkbtn" data-proc="'+E(f.properties.p)+'">'+E(f.properties.p)+'</button> ('+E(nice(f.properties.fase))+', '+E(f.properties.tit)+')').join('; '):'<b>O ponto está fora de processos minerários</b> na base SIGMINE carregada.')+'</p>'+
+  '<p class="mut small">'+nf(viz.length)+' processos com centro a até 10 km'+(viz.length?': '+[...fases].sort((a,b)=>b[1]-a[1]).map(([k,n])=>nf(n)+' '+nice(k).toLowerCase()).join(', '):'')+'.</p>'+
+  (viz.length?'<ul class="plist">'+viz.slice(0,10).map(({f,d})=>'<li><i class="swatch" style="background:'+phaseColor(f.properties.fase)+'"></i><button class="linkbtn" data-proc="'+E(f.properties.p)+'">'+E(f.properties.p)+'</button> · '+E(nice(f.properties.subs))+' · '+E(f.properties.tit)+' <span class="mut">· '+fkm(d)+'</span></li>').join('')+'</ul>':'')}
+function bindProc(root){root.querySelectorAll('[data-proc]').forEach(b=>b.onclick=()=>{root.closest('dialog')?.close();openUF(current,b.dataset.proc)})}
+
+/* ---------- Vizinhança na ficha do processo ---------- */
+function vizinhanca(f){
+ const sec=document.createElement('section');sec.className='extra-block';const p=f.properties,c=p.c;
+ if(!c){sec.innerHTML='';return sec}
+ const viz=(all||[]).filter(g=>g!==f&&g.properties.c).map(g=>({g,d:km(c,g.properties.c)})).filter(x=>x.d<=10).sort((a,b)=>a.d-b.d);
+ const tit=viz.filter(x=>/LAVRA|LICENCIAMENTO|REGISTRO DE EXTRA/.test(x.g.properties.fase)&&!/REQUERIMENTO/.test(x.g.properties.fase)).length;
+ const mesmo=viz.filter(x=>x.g.properties.tit===p.tit).length;
+ sec.innerHTML='<h3>Vizinhança · raio de 10 km</h3><p>'+nf(viz.length)+' processos vizinhos (centro a até 10 km), '+nf(tit)+' com título de lavra'+(mesmo?', '+nf(mesmo)+' do mesmo titular':'')+'.</p>'+
+  (viz.length?'<ul class="plist">'+viz.slice(0,8).map(({g,d})=>'<li><i class="swatch" style="background:'+phaseColor(g.properties.fase)+'"></i><button class="linkbtn" data-proc="'+E(g.properties.p)+'">'+E(g.properties.p)+'</button> · '+E(nice(g.properties.subs))+' · '+E(g.properties.tit)+' <span class="mut">· '+fkm(d)+'</span></li>').join('')+'</ul>':'')+
+  '<div id="vizANM" class="pgrid"><p class="mut small">Consultando minas e barragens da ANM…</p></div>';
+ sec.querySelectorAll('[data-proc]').forEach(b=>b.onclick=()=>openUF(current,b.dataset.proc));
+ const bb=B.bbox?B.bbox(f.geometry):null,env=Array.isArray(bb)&&bb.length===4?bb.map(x=>(+x).toFixed(6)).join(','):null;
+ Promise.all([vizANM('Producao/Empreendimentos/MapServer/0',c[0],c[1],['Nmempreend','Substancia','NMMunicipio'],10000,env),vizANM('Producao/Barragens_Dashboard_Publico/MapServer/0',c[0],c[1],['NMBarragem','DSCategoriaRisco','DSDanoPotencialAssociado'],10000,env)]).then(([m,b])=>{
+  const box=sec.querySelector('#vizANM');if(box)box.innerHTML=listaANM('Minas declaradas (RAL)',m,c)+listaANM('Barragens de mineração',b,c)});
+ return sec}
+
+/* ---------- Cortina: comparar mapas lado a lado ---------- */
+map.createPane('cortina');const pane=map.getPane('cortina');pane.style.zIndex=360;pane.style.pointerEvents='none';
+const DIREITA={sat:['Satélite (Esri World Imagery)','https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+ topo:['Relevo (Esri World Topo)','https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}'],
+ osm:['Ruas (OpenStreetMap)','https://tile.openstreetmap.org/{z}/{x}/{y}.png']};
+let cort=null,frac=.5,qual='sat';
+function clip(){if(!cort)return;const s=map.getSize(),nw=map.containerPointToLayerPoint([0,0]),se=map.containerPointToLayerPoint(s),x=map.containerPointToLayerPoint([s.x*frac,0]).x;pane.style.clip='rect('+[nw.y,se.x,se.y,x].map(v=>Math.round(v)+'px').join(',')+')';cort.bar.style.left=(frac*100)+'%'}
+function startCortina(){
+ if(cort)return stopCortina();
+ const ativa=['lito','litouf','lito250','geo'].some(k=>window.MineraExtra?.isActive?.(k));
+ if(!ativa)window.MineraExtra?.setLayer?.('lito',true);
+ const tl=L.tileLayer(DIREITA[qual][1],{pane:'cortina',maxZoom:19,attribution:'Esri, Maxar, OpenStreetMap'}).addTo(map);
+ const bar=L.DomUtil.create('div','cortina-bar',map.getContainer());
+ bar.innerHTML='<span class="cl">Mapa e camadas ligadas</span><button class="cortina-h" aria-label="Arrastar a cortina. Use as setas." type="button">⟷</button><span class="cr"><select aria-label="Mapa da direita">'+Object.entries(DIREITA).map(([k,v])=>'<option value="'+k+'"'+(k===qual?' selected':'')+'>'+v[0]+'</option>').join('')+'</select></span>';
+ L.DomEvent.disableClickPropagation(bar);L.DomEvent.disableScrollPropagation(bar);
+ const h=bar.querySelector('.cortina-h');
+ const mover=ev=>{const r=map.getContainer().getBoundingClientRect();frac=Math.min(.97,Math.max(.03,(ev.clientX-r.left)/r.width));clip()};
+ h.onpointerdown=ev=>{ev.preventDefault();h.setPointerCapture(ev.pointerId);map.dragging.disable();h.onpointermove=mover;h.onpointerup=()=>{h.onpointermove=null;map.dragging.enable()}};
+ h.onkeydown=ev=>{if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ev.preventDefault();frac=Math.min(.97,Math.max(.03,frac+(ev.key==='ArrowLeft'?-.05:.05)));clip()}};
+ bar.querySelector('select').onchange=ev=>{qual=ev.target.value;tl.setUrl(DIREITA[qual][1])};
+ cort={tl,bar};map.on('move zoom resize viewreset',clip);clip();$('cortinaToggle').setAttribute('aria-pressed','true');
+}
+function stopCortina(){if(!cort)return;map.removeLayer(cort.tl);cort.bar.remove();cort=null;pane.style.clip='';map.off('move zoom resize viewreset',clip);$('cortinaToggle').setAttribute('aria-pressed','false')}
+
+/* ---------- Mapa geológico estadual acompanha o estado aberto ---------- */
+function syncUF(){if(current&&UF_GEO[current]!==undefined)window.MineraExtra?.setLayerId?.('litouf',UF_GEO[current])}
+if(typeof openUF==='function'){const o=openUF;openUF=function(){const r=o.apply(this,arguments);Promise.resolve(r).finally(()=>setTimeout(syncUF,0));return r}}
+
+$('pontoToggle').onclick=()=>picking?stopPick():startPick();
+$('cortinaToggle').onclick=startCortina;
+window.IntegraGeoCi={perfil,vizinhanca,startCortina,stopCortina,syncUF};
+})();
