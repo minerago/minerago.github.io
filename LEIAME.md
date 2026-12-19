@@ -225,3 +225,6 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 
 ## v39 — RAL: minas com produção
 - Camada Minas declaradas (RAL) abre mostrando só as minas com produção declarada no ano-base 2025 (Goiás: 371 de 895); caixa na legenda mostra todas.
+
+## v40 — Mapas por UF
+- Mapas do Brasil por UF (indicadores, perfis, ambiente etc.) mostram a sigla dentro de cada estado e têm uma lista "Estado" ordenada do maior para o menor valor, que filtra igual ao clique no mapa.

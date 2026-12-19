@@ -162,7 +162,18 @@ BR.ufMap=function(states,values,{fmt=String,selected=''}={}){
  const vals=Object.values(values).filter(v=>v>0).sort((a,b)=>a-b),q=p=>vals.length?vals[Math.min(vals.length-1,Math.floor(p*vals.length))]:0;const br=[q(.2),q(.4),q(.6),q(.8)];
  const ramp=['#e2eee5','#a8cbb3','#5e9d74','#1f6b45','#12392a'],col=v=>!(v>0)?'#f5f2ec':ramp[br.filter(x=>v>x).length];
  const paths=states.features.map(f=>{const u=f.properties.uf,v=values[u],d=polysOf(f.geometry).map(p=>'M'+p[0].filter((_,i)=>i%2===0||i===p[0].length-1).map(P).join('L')+'Z').join('');return '<path data-uf="'+u+'" d="'+d+'" fill="'+col(v)+'" stroke="'+(u===selected?CH.yellow:'#fff')+'" stroke-width="'+(u===selected?2.5:.8)+'"><title>'+esc((f.properties.nome||u)+': '+(v>0?fmt(v):'sem valor'))+'</title></path>'}).join('');
- return '<div class="ufmap"><svg viewBox="0 0 '+W+' '+H+'" role="img">'+paths+'</svg><div class="ufleg"><span>menor</span>'+ramp.map(c=>'<i style="background:'+c+'"></i>').join('')+'<span>maior</span></div><p class="mut small">Passe o mouse para ver o valor; clique num estado para filtrar.</p></div>';
+ // sigla de cada UF no centro do maior polígono (centroide em coordenadas da tela)
+ const XY=c=>[10+(c[0]-b[0])*k*s,10+(b[3]-c[1])*s];
+ const PEQ={DF:1,SE:1,AL:1,RN:1,PB:1,PE:0,ES:1,RJ:1,SC:0};
+ const labels=states.features.map(f=>{const u=f.properties.uf,v=values[u];let best=null,ba=0;
+  for(const p of polysOf(f.geometry)){const r=p[0].map(XY);let A=0,cx=0,cy=0;for(let i=0,j=r.length-1;i<r.length;j=i++){const t=r[j][0]*r[i][1]-r[i][0]*r[j][1];A+=t;cx+=(r[j][0]+r[i][0])*t;cy+=(r[j][1]+r[i][1])*t}
+   if(Math.abs(A)>ba){ba=Math.abs(A);best=[cx/(3*A),cy/(3*A)]}}
+  if(!best)return '';if(u==='GO')best[0]-=9;const esc2=ramp.indexOf(col(v))>=2,fs=PEQ[u]?7.5:10;
+  return '<text x="'+best[0].toFixed(1)+'" y="'+(best[1]+fs/3).toFixed(1)+'" text-anchor="middle" font-size="'+fs+'" font-weight="700" fill="'+(esc2?'#fff':'#12392a')+'" style="pointer-events:none;font-family:Inter,Arial">'+u+'</text>'}).join('');
+ const nomes=Object.fromEntries(states.features.map(f=>[f.properties.uf,f.properties.nome||f.properties.uf]));
+ const opts=Object.keys(nomes).sort((x,y)=>(values[y]||0)-(values[x]||0)||nomes[x].localeCompare(nomes[y],'pt-BR')).map(u=>'<option value="'+u+'"'+(u===selected?' selected':'')+'>'+esc(nomes[u]+' ('+u+') · '+(values[u]>0?fmt(values[u]):'sem valor'))+'</option>').join('');
+ const selP=paths.match(new RegExp('<path data-uf="'+selected+'"[^]*?</path>'));const paths2=selected&&selP?paths.replace(selP[0],'')+selP[0]:paths;
+ return '<div class="ufmap"><label class="ufmapsel">Estado <select><option value="">'+(selected?'Brasil – todos os estados':'Escolha um estado (do maior para o menor)')+'</option>'+opts+'</select></label><svg viewBox="0 0 '+W+' '+H+'" role="img">'+paths2+labels+'</svg><div class="ufleg"><span>menor</span>'+ramp.map(c=>'<i style="background:'+c+'"></i>').join('')+'<span>maior</span></div><p class="mut small">Passe o mouse para ver o valor; clique num estado ou escolha na lista acima.</p></div>';
 };
 /* cartões de destaque */
 BR.kpis=function(items){return '<div class="kpis">'+items.map(it=>'<div class="kpi'+(it.main?' main':'')+'"><span>'+esc(it.label)+'</span><b>'+esc(it.value)+'</b>'+(it.delta!=null&&isFinite(it.delta)?'<em class="'+(it.delta>=0?'up':'down')+'">'+(it.delta>=0?'▲ ':'▼ ')+Math.abs(it.delta).toLocaleString('pt-BR',{maximumFractionDigits:1})+'% '+esc(it.deltaLabel||'')+'</em>':it.note?'<em>'+esc(it.note)+'</em>':'')+'</div>').join('')+'</div>'};
@@ -171,5 +182,8 @@ BR.card=(title,body,{wide=false,note=''}={})=>'<section class="indicator-chart'+
 /* fetch com uma nova tentativa automática em falha de rede ou erro 5xx */
 BR.fetchRetry=async function(url,opts={},tries=2){let last;for(let i=0;i<tries;i++){try{const r=await fetch(url,opts);if(r.status>=500&&i<tries-1){last=Error('HTTP '+r.status);await new Promise(s=>setTimeout(s,1500));continue}return r}catch(e){last=e;if(opts.signal?.aborted&&!/timeout/i.test(String(e)))throw e;if(i<tries-1)await new Promise(s=>setTimeout(s,1500))}}throw last};
 BR.esc=esc;
+document.addEventListener('change',e=>{const sel=e.target.closest?.('.ufmapsel select');if(!sel)return;const box=sel.closest('.ufmap');
+ const alvo=sel.value?box.querySelector('path[data-uf="'+sel.value+'"]'):box.querySelector('path[stroke-width="2.5"]');
+ if(alvo)alvo.dispatchEvent(new MouseEvent('click',{bubbles:true}))});
 window.IntegraBR=BR;
 })();
