@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Carteira de processos · painel de risco · IntegraGeo Brasil</title>
+<meta name="theme-color" content="#0a2f5c">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
+<script src="i18n.js?v=40"></script>
+<link rel="stylesheet" href="interface.css?v=40">
+<style>
+body{overflow:auto;height:auto;min-height:100%}
+.pp{max-width:1180px;margin:0 auto;padding:22px 20px 60px}
+.pp h1{font:900 clamp(26px,4vw,36px)/1.1 Montserrat,system-ui,sans-serif;color:var(--brand-900);margin:6px 0 4px}
+.cwin{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.cwin textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:10px;padding:10px;font:14px/1.5 Inter,system-ui;resize:vertical}
+.cwin .acts{display:grid;gap:8px}
+.ckpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
+.ckpi div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.ckpi small{color:var(--mut);display:block}.ckpi b{font-size:24px;color:var(--brand-900)}
+.ctab{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ctab th,.ctab td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.ctab th{background:var(--bg);font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mut);cursor:pointer;white-space:nowrap}
+.cnota{display:inline-block;min-width:42px;text-align:center;color:#fff;font-weight:800;border-radius:8px;padding:2px 6px}
+.ccat{display:flex;gap:2px}.ccat i{display:block;width:16px;height:16px;border-radius:3px}
+.cbar{height:6px;background:var(--bg);border-radius:4px;overflow:hidden;margin-top:8px}.cbar i{display:block;height:100%;background:var(--brand-600)}
+@media(max-width:760px){.cwin{grid-template-columns:1fr}.ctab .opt{display:none}}
+@media print{.appbar,.cwin,.noprint{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="appbar">
+ <a class="brand" href="./" aria-label="IntegraGeo Brasil, página inicial"><img class="logo" src="logo.svg" alt="" width="42" height="42"><span class="wordmark">Integra<b>Geo</b></span><span class="ufLabel">Brasil</span></a>
+ <nav class="links" aria-label="Menu principal"><a class="navbtn" href="./">Mapa</a><a class="navbtn" href="./?view=profile">Perfis</a><a class="navbtn" href="demo.html">Dossiê demonstrativo</a></nav>
+</header>
+<main class="pp">
+ <span class="eyebrow">Modo consultoria</span>
+ <h1>Carteira de processos · painel de risco</h1>
+ <p class="mut">Cole os números dos processos dos seus clientes (um por linha ou separados por vírgula), ou carregue os processos salvos no mapa ou todos os processos de um titular. O painel calcula a nota de risco de cada um, com as mesmas regras do dossiê.</p>
+ <div class="cwin">
+  <div><label class="label" for="cNums">Processos</label><textarea id="cNums" placeholder="Ex.: 808.923/1974, 860.262/2011, 002.286/1935"></textarea>
+   <div class="row" style="margin-top:8px"><input class="input" id="cTit" placeholder="ou nome do titular (ex.: Serra Verde)" style="max-width:340px"><button class="button" id="cTitBtn" type="button">Carregar processos do titular</button></div></div>
+  <div class="acts"><button class="button primary" id="cGo" type="button">Avaliar carteira</button><button class="button" id="cSalvos" type="button">Usar meus processos salvos</button><button class="button" id="cCSV" type="button" disabled>Baixar planilha</button><button class="button" id="cLink" type="button" disabled>Copiar link da carteira</button><button class="button" id="cPrint" type="button" disabled>Imprimir tabela</button><button class="button" id="cDos" type="button" disabled>Relatório completo em PDF</button></div>
+ </div>
+ <p class="mut small" id="cMsg" role="status"></p>
+ <div id="cOut"></div>
+ <p class="mut small">Nota de risco: triagem automática com dados públicos (ANM, FUNAI, ICMBio, INCRA, INPE, IBAMA, SIGBM, Semad, Sentinel-2). Não substitui parecer jurídico, laudo nem consulta aos órgãos. Até 300 processos por vez. A lista fica só neste navegador e no link que você copiar.</p>
+</main>
+<script src="risco.js?v=40"></script>
+<script>
+(function(){
+'use strict';
+const RAW='https://raw.githubusercontent.com/minerago/minerago.github.io/main/brasil/',LOCAL='/brasil/';
+const $=id=>document.getElementById(id),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=n=>Number(n||0).toLocaleString('pt-BR'),nice=s=>{s=String(s||'');return s?s.charAt(0)+s.slice(1).toLowerCase():''};
+const cache=new Map();
+function get(path){if(!cache.has(path))cache.set(path,(async()=>{for(const base of [RAW,LOCAL]){try{const r=await fetch(base+path,{cache:'no-cache'});if(!r.ok)continue;let b=await r.arrayBuffer();const u=new Uint8Array(b);if(u[0]===31&&u[1]===139)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();return JSON.parse(new TextDecoder().decode(b))}catch{}}throw Error('indisponível: '+path)})());return cache.get(path)}
+const canon=s=>{const d=String(s).replace(/\D/g,'');if(d.length<5||d.length>10)return null;return d.slice(0,-4).padStart(6,'0').replace(/^(\d{3})(\d{3})$/,'$1.$2')+'/'+d.slice(-4)};
+const CORES={Alto:'#b3261e',Elevado:'#d9731a',Moderado:'#c9a227',Baixo:'#2e8b57'};
+let res=[],ordem={k:'nota',d:-1};
+async function avaliar(nums){
+ nums=[...new Set(nums.map(canon).filter(Boolean))].slice(0,300);if(!nums.length){$('cMsg').textContent='Nenhum número de processo reconhecido.';return}
+ $('cGo').disabled=true;res=[];$('cOut').innerHTML='<div class="cbar"><i id="cProg" style="width:0"></i></div>';
+ try{
+  const [man,idx]=await Promise.all([get('dados/manifest.json'),get('dados/indice.json.gz')]);const mapa=new Map(idx.map(r=>[r[0],r[1]]));
+  const porUF=new Map(),falta=[];nums.forEach(n=>{const u=(mapa.get(n)||[])[0];if(!u)falta.push(n);else{if(!porUF.has(u))porUF.set(u,[]);porUF.get(u).push(n)}});
+  let feitos=0;const total=nums.length-falta.length;
+  for(const [uf,lista] of porUF){
+   $('cMsg').textContent='Carregando processos de '+(man.ufs[uf]?.nome||uf)+'…';
+   const todos=(await get('dados/'+uf+'.json.gz')).features;
+   const fila=lista.map(n=>todos.find(f=>f.properties.p===n)).filter(Boolean);
+   const worker=async()=>{while(fila.length){const f=fila.shift();try{const r=await IntegraRisco.avaliar(f,{uf,todos,base:man.base_anm});res.push({f,uf,r})}catch(e){res.push({f,uf,r:null})}feitos++;$('cProg').style.width=(feitos/total*100)+'%';$('cMsg').textContent='Avaliados '+nf(feitos)+' de '+nf(total)+'…'}};
+   await Promise.all([worker(),worker(),worker(),worker()]);
+  }
+  $('cMsg').textContent=nf(res.length)+' processos avaliados'+(falta.length?' · não encontrados na base: '+falta.join(', '):'')+'. Base SIGMINE de '+man.base_anm.split('-').reverse().join('/')+'.';
+  try{const u=new URL(location.href);u.searchParams.set('n',res.map(x=>x.f.properties.p).join(','));u.searchParams.delete('titular');history.replaceState(null,'',u)}catch{}
+  ['cCSV','cLink','cPrint','cDos'].forEach(id=>$(id).disabled=!res.length);desenhar();
+ }catch(e){$('cMsg').textContent='Não foi possível avaliar agora ('+e.message+').'}finally{$('cGo').disabled=false}
+}
+function desenhar(){
+ const ok=res.filter(x=>x.r),cont={Alto:0,Elevado:0,Moderado:0,Baixo:0};ok.forEach(x=>cont[x.r.classe]++);
+ const media=ok.length?Math.round(ok.reduce((s,x)=>s+x.r.nota,0)/ok.length):0,imp=ok.filter(x=>x.r.impeditivos?.length).length;
+ const val=(x,k)=>k==='nota'?(x.r?.nota??-1):k==='p'?x.f.properties.p:k==='tit'?x.f.properties.tit:k==='fase'?x.f.properties.fase:k==='uf'?x.uf:0;
+ const lista=[...res].sort((a,b)=>{const A=val(a,ordem.k),B=val(b,ordem.k);return (A>B?1:A<B?-1:0)*ordem.d});
+ const top=r=>{const it=r.cats.flatMap(c=>c.itens).sort((a,b)=>b.pts-a.pts)[0];return it?it.txt.split(/\.\s/)[0].replace(/\.$/,''):'Nenhum alerta'};
+ const catq=r=>'<span class="ccat" title="'+r.cats.map(c=>c.nome+': '+c.pts+' de '+c.max).join(' · ')+'">'+r.cats.map(c=>'<i style="background:'+(c.pts/c.max>=.6?'#b3261e':c.pts/c.max>=.3?'#d9731a':c.pts?'#c9a227':'#cfe8d8')+'"></i>').join('')+'</span>';
+ const th=(k,t,cls='')=>'<th data-k="'+k+'" class="'+cls+'">'+t+(ordem.k===k?(ordem.d>0?' ▲':' ▼'):'')+'</th>';
+ $('cOut').innerHTML='<div class="ckpi"><div><small>Processos na carteira</small><b>'+nf(res.length)+'</b></div><div><small>Nota média</small><b>'+media+'</b></div><div><small>Risco alto</small><b style="color:#b3261e">'+nf(cont.Alto)+'</b></div><div><small>Risco elevado</small><b style="color:#d9731a">'+nf(cont.Elevado)+'</b></div><div><small>Moderado · baixo</small><b>'+nf(cont.Moderado)+' · '+nf(cont.Baixo)+'</b></div><div><small>Com fator impeditivo</small><b>'+nf(imp)+'</b></div></div>'+
+  '<div class="tablewrap"><table class="ctab"><thead><tr>'+th('nota','Nota')+th('p','Processo')+th('tit','Titular','opt')+th('fase','Fase','opt')+th('uf','UF','opt')+'<th>Categorias</th><th>Principal ponto de atenção</th></tr></thead><tbody>'+
+  lista.map(({f,uf,r})=>{const p=f.properties;return '<tr><td>'+(r?'<span class="cnota" style="background:'+CORES[r.classe]+'">'+r.nota+'</span>':'—')+'</td><td><a href="processo.html?n='+encodeURIComponent(p.p)+'" target="_blank" rel="noopener">'+E(p.p)+'</a><br><small class="mut">'+E(nice(p.subs))+'</small></td><td class="opt">'+E(p.tit)+'</td><td class="opt">'+E(nice(p.fase))+'</td><td class="opt">'+E(uf)+'</td><td>'+(r?catq(r):'')+'</td><td>'+E(r?top(r):'Não foi possível calcular')+'</td></tr>'}).join('')+'</tbody></table></div>';
+ $('cOut').querySelectorAll('th[data-k]').forEach(t=>t.onclick=()=>{const k=t.dataset.k;ordem=ordem.k===k?{k,d:-ordem.d}:{k,d:k==='nota'?-1:1};desenhar()});
+}
+$('cGo').onclick=()=>avaliar($('cNums').value.split(/[\s,;]+/));
+$('cSalvos').onclick=()=>{let s={};try{s=JSON.parse(localStorage.getItem('minerago:brasil:v2:saved')||'{}')}catch{}const l=Object.keys(s);if(!l.length){$('cMsg').textContent='Nenhum processo salvo neste navegador. No mapa, abra a ficha de um processo e toque em ☆ Salvar.';return}$('cNums').value=l.join('\n');avaliar(l)};
+$('cTitBtn').onclick=async()=>{const q=$('cTit').value.trim().toUpperCase();if(q.length<3)return;$('cMsg').textContent='Procurando o titular…';
+ try{const d=await get('dados/empresas.json.gz');const N=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();const qq=N(q);const L=d.empresas.filter(r=>N(r[0]).includes(qq)).slice(0,1);if(!L.length){$('cMsg').textContent='Titular não encontrado.';return}
+  const nome=L[0][0];const det=await get('dados/empresas/'+String(L[0][1]).padStart(2,'0')+'.json.gz').catch(()=>null);const e=det?.[nome];
+  if(!e){$('cMsg').textContent='Não consegui carregar os processos de '+nome+'.';return}
+  const l=e.p.map(r=>r[0]).slice(0,300);$('cNums').value=l.join('\n');$('cMsg').textContent=nome+': '+nf(e.p.length)+' processos'+(e.p.length>300?' (avaliando os 300 primeiros)':'')+'.';avaliar(l)}catch(e){$('cMsg').textContent='Busca de titular indisponível agora.'}};
+$('cCSV').onclick=()=>{const esc=v=>{const s=String(v??'');return /[";\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+ const rows=[['Processo','Titular','Fase','Substância','UF','Nota','Classe',...IntegraRisco.CATS.map(c=>c[1]),'Fator impeditivo','Pontos de atenção','Dossiê'],...res.map(({f,uf,r})=>{const p=f.properties;return [p.p,p.tit,nice(p.fase),nice(p.subs),uf,r?.nota??'',r?.classe??'',...(r?r.cats.map(c=>c.pts):IntegraRisco.CATS.map(()=>'')),r?.impeditivos?.length?'sim':'',r?r.cats.flatMap(c=>c.itens).map(i=>i.txt.split(/\.\s/)[0]).join(' | '):'',location.origin+'/brasil/processo.html?n='+encodeURIComponent(p.p)]})];
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(esc).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='carteira-risco-integrageo.csv';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+$('cLink').onclick=()=>navigator.clipboard?.writeText(location.href).then(()=>{$('cLink').textContent='Link copiado ✓'});
+$('cPrint').onclick=()=>window.print();
+$('cDos').onclick=()=>{const l=[...document.querySelectorAll('.ctab a[href^="processo.html"]')].map(a=>decodeURIComponent(a.getAttribute('href').split('n=')[1])).slice(0,25);if(l.length)window.open('dossie.html?n='+encodeURIComponent(l.join(',')),'_blank')};
+const q=new URLSearchParams(location.search);if(q.get('n')){$('cNums').value=q.get('n').split(',').join('\n');avaliar(q.get('n').split(','))}
+})();
+</script>
+</body>
+</html>
