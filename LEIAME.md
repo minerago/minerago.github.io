@@ -183,3 +183,10 @@ um relatório de diligência territorial: resumo (processos, titulares, títulos
 áreas protegidas tocadas por cada processo (UC, TI, quilombola, assentamento), alertas DETER de mineração, embargos do IBAMA,
 licenças estaduais (MG/GO) e, quando há área, a consulta ao vivo das áreas protegidas oficiais que tocam a própria área.
 Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Código: `brasil/relatorio.js`.
+
+## Lista completa de melhorias (dezembro/2026)
+
+- **Geociência** (`brasil/geociencia.js`): perfil geológico do ponto (geologia 1:1M, 1:250 mil e mapa estadual do SGB, províncias, bacias, solos, geodiversidade, aerolevantamentos, ocorrências, sondagens, geocronologia, geoquímica, minas e barragens num raio de 10 km), vizinhança na ficha do processo, cortina para comparar o mapa com satélite/relevo/ruas, e novas camadas do SGB (geologia 1:250 mil, mapas estaduais, estruturas, geoquímica, cartas de anomalia, gamaespectrometria, magnetometria e gravimetria). Consultas ao SGB usam JSONP.
+- **Território**: áreas livres de processos (grade na área desenhada ou na vista, com GeoJSON), relatório de área com geologia, infraestrutura em 20 km e CAR, e triagem por processo de área urbana e distância a cavernas e sítios arqueológicos (robô ambiental: chaves `urb` e `dist` em `sobreposicoes.json.gz`).
+- **Mercado** (`brasil/mercado.js`): preços internacionais mensais do Banco Mundial (`economia/precos.json`, robô de economia), minerais críticos, CFEM por município com mapa e estimativa da parcela municipal (60%), e produção × exportação e preço no perfil de cada commodity.
+- **Plataforma**: página "Dados abertos e API" em Sobre os dados (`brasil/abertos.js`), downloads por estado, KML/GeoJSON e CFEM no perfil de empresa, e passo a passo para receber os alertas por e-mail via RSS.

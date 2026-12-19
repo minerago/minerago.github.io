@@ -50,7 +50,7 @@ async function perfil(nome){
  const rank=indice.empresas.findIndex(r=>r[0]===nome)+1;
  root.innerHTML='<div class="commback"><button class="button" id="empVoltar">← Todos os titulares</button><span class="eyebrow">Titular de direitos minerários</span><span class="eyebrow alt">'+nf(rank)+'º no Brasil em processos</span></div>'+
   '<h3 class="commtitle">'+safe(e.n)+'</h3>'+(e.outros.length?'<p class="mut small">Também aparece como: '+e.outros.map(safe).join(' · ')+'</p>':'')+
-  '<div class="row emptools"><button class="button primary" id="empMapa">Ver no mapa · '+safe(manifest.ufs[ufs[0][0]]?.nome||ufs[0][0])+'</button><button class="button" id="empSeguir" aria-pressed="'+!!seg+'">'+(seg?'✓ Acompanhando':'🔔 Acompanhar esta empresa')+'</button><button class="button" id="empCSV">Baixar planilha</button><button class="button" id="empLink">Copiar link</button></div>'+
+  '<div class="row emptools"><button class="button primary" id="empMapa">Ver no mapa · '+safe(manifest.ufs[ufs[0][0]]?.nome||ufs[0][0])+'</button><button class="button" id="empSeguir" aria-pressed="'+!!seg+'">'+(seg?'✓ Acompanhando':'🔔 Acompanhar esta empresa')+'</button><button class="button" id="empCSV">Baixar planilha</button><button class="button" id="empKML">Baixar KML</button><button class="button" id="empGeo">Baixar GeoJSON</button><button class="button" id="empLink">Copiar link</button></div>'+
   B.kpis([{main:true,label:'Processos ativos',value:nf(e.t),note:'em '+ufs.length+' '+(ufs.length>1?'estados':'estado')},{label:'Títulos de lavra',value:nf(e.tt),note:'concessões, licenciamentos, PLG e registros'},{label:'Área total',value:compact(e.a)+' ha',note:'soma das áreas determinadas'},{label:'Commodity principal',value:Object.keys(e.c)[0]||'—',note:nf(Object.values(e.c)[0]||0)+' processos'}])+
   '<div class="commgrid2">'+
   B.card('Processos por estado',B.ufMap(states,e.uf,{fmt:x=>nf(x)+' processos'}),{note:'Clique num estado para ver os processos deste titular no mapa.'})+
@@ -60,8 +60,9 @@ async function perfil(nome){
   (anos.length>1?B.card('Processos por ano de protocolo',B.columnChart(anos,{fmt:x=>nf(x)+' processos',fmtAxis:nf}),{wide:true,note:'Ano do número do processo na ANM, só dos processos que continuam ativos.'}):'')+
   '</div>'+
   '<section class="indicator-chart wide empproc"><h3 class="sectiontitle">Processos ('+nf(e.t)+')</h3><input class="input" id="empProcQ" type="search" placeholder="Filtrar por número, fase, substância ou estado" value="'+safe(filtroProc)+'"><div id="empProcList"></div></section>';
- procList(e);
+ procList(e);cfemEmpresa(e);
  $('empVoltar').onclick=voltar;
+ $('empKML').onclick=()=>geoEmpresa(e,'kml');$('empGeo').onclick=()=>geoEmpresa(e,'geojson');
  const mapa=uf=>{try{const u=new URL(location.href);u.searchParams.delete('empresa');u.searchParams.delete('view');history.replaceState(null,'',u)}catch{}pendingParams=new URLSearchParams({q:e.n});showView('explore');openUF(uf)};
  $('empMapa').onclick=()=>mapa(ufs[0][0]);
  root.querySelectorAll('.ufmap path[data-uf]').forEach(p=>p.onclick=()=>{if(e.uf[p.dataset.uf])mapa(p.dataset.uf)});
@@ -69,6 +70,33 @@ async function perfil(nome){
  $('empCSV').onclick=()=>csv(e);
  $('empLink').onclick=()=>{navigator.clipboard?.writeText(location.href).then(()=>window.igToast?.('Link do perfil copiado.'))};
  let t;$('empProcQ').oninput=()=>{clearTimeout(t);t=setTimeout(()=>{filtroProc=$('empProcQ').value;pagProc=50;procList(e)},200)};
+}
+
+async function cfemEmpresa(e){
+ const G=window.IntegraMercado;if(!G)return;const sec=document.createElement('section');sec.className='indicator-chart wide';sec.innerHTML='<h3 class="sectiontitle">CFEM paga pelos processos deste titular</h3><p class="mut small">Consultando a arrecadação por processo…</p>';
+ $('empContent')?.querySelector('.empproc')?.before(sec);
+ try{const procs=new Set(e.p.map(r=>r[0])),dig1=[...new Set(e.p.map(r=>r[0][0]))];
+  const tabs=await Promise.all(dig1.map(d=>G.getJSON('indicadores/cfem-proc-'+d+'.json.gz').catch(()=>[])));
+  const ano=new Map(),por=new Map();tabs.flat().forEach(r=>{if(!procs.has(r[0]))return;ano.set(r[1],(ano.get(r[1])||0)+r[2]);por.set(r[0],(por.get(r[0])||0)+r[2])});
+  if(!sec.isConnected)return;
+  if(!ano.size){sec.innerHTML='<h3 class="sectiontitle">CFEM paga pelos processos deste titular</h3><p class="mut">Nenhuma arrecadação de CFEM ligada aos processos ativos deste titular na base aberta da ANM.</p>';return}
+  const serie=[...ano].sort((a,b)=>a[0].localeCompare(b[0])),tot=serie.reduce((a,x)=>a+x[1],0);
+  const brl=c=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',notation:'compact',maximumFractionDigits:1}).format(c/100);
+  sec.innerHTML='<h3 class="sectiontitle">CFEM paga pelos processos deste titular</h3>'+B.kpis([{main:true,label:'CFEM acumulada desde '+serie[0][0],value:brl(tot)},{label:'Último ano · '+serie.at(-1)[0],value:brl(serie.at(-1)[1])},{label:'Processos com CFEM',value:nf(por.size)}])+
+   B.columnChart(serie,{fmt:brl,fmtAxis:brl})+B.barList([...por].sort((a,b)=>b[1]-a[1]).map(([p,v])=>[p,v]),{fmt:brl,max:8})+
+   '<p class="mut small">Soma da CFEM recolhida nos processos que o titular detém hoje (ANM, dados abertos de arrecadação). Valores nominais; processos transferidos levam junto o histórico.</p>';
+ }catch{sec.innerHTML='<h3 class="sectiontitle">CFEM paga pelos processos deste titular</h3><p class="mut small">Arrecadação indisponível agora.</p>'}
+}
+async function geoEmpresa(e,tipo){
+ const G=window.IntegraMercado,btn=$(tipo==='kml'?'empKML':'empGeo'),txt=btn.textContent;btn.disabled=true;btn.textContent='Preparando…';
+ try{const nomes=new Set([e.n,...(e.outros||[])]),fs=[];
+  for(const uf of Object.keys(e.uf)){const d=await G.getJSON('dados/'+uf+'.json.gz',{raw:false});(d.features||[]).forEach(f=>{if(nomes.has(f.properties.tit)&&f.geometry&&!fs.some(x=>x.properties.p===f.properties.p))fs.push(f)})}
+  let data,mime,ext;
+  if(tipo==='kml'){data=B.kml(e.n+' · IntegraGeo',[{nome:e.n,itens:fs.map(f=>({nome:f.properties.p,geom:f.geometry,cor:phaseColor(f.properties.fase),borda:phaseBorder(f.properties.fase),dados:{Titular:f.properties.tit,Fase:nice(f.properties.fase),'Substância':nice(f.properties.subs),'Área (ha)':f.properties.area,'Municípios':(f.properties.mun||[]).join(', ')}}))}]);mime='application/vnd.google-earth.kml+xml';ext='kml'}
+  else{data=JSON.stringify({type:'FeatureCollection',features:fs.map(f=>({type:'Feature',properties:{processo:f.properties.p,titular:f.properties.tit,fase:f.properties.fase,substancia:f.properties.subs,uso:f.properties.uso,area_ha:f.properties.area,municipios:(f.properties.mun||[]).join('; '),ufs:(f.properties.uf||[]).join('; ')},geometry:f.geometry}))});mime='application/geo+json';ext='geojson'}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=e.n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)+'.'+ext;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);
+  window.igToast?.(nf(fs.length)+' poligonais exportadas.');
+ }catch(err){window.igToast?.('Não foi possível gerar o arquivo agora.')}finally{btn.disabled=false;btn.textContent=txt}
 }
 function procList(e){
  const q=clean(filtroProc),rows=e.p.filter(r=>!q||clean(r.join(' ')).includes(q)||(dig(q).length>3&&dig(r[0]).includes(dig(q)))),el=$('empProcList');

@@ -38,11 +38,21 @@ async function protegidasNaArea(){
    const r=await B.fetchRetry(ANM+svc+'/MapServer/'+lid+'/query',{method:'POST',body,signal:AbortSignal.timeout(30000)});const j=await r.json();if(j.error)throw Error(j.error.message);
    return {k,t,itens:(j.features||[]).map(f=>[f.attributes[fn],fc?f.attributes[fc]:''].filter(Boolean).join(' · '))}}catch{return {k,t,erro:true,itens:[]}}}))}
 
+async function extrasArea(){
+ if(!areaBounds||!window.IntegraGeoCi)return null;const G=IntegraGeoCi,b=L.latLngBounds(areaBounds);
+ const env=[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()].map(x=>x.toFixed(5)).join(',');
+ const E2=(d)=>({geometry:env,geometryType:'esriGeometryEnvelope',inSR:'4326',spatialRel:'esriSpatialRelIntersects',...(d?{distance:String(d),units:'esriSRUnit_Meter'}:{})});
+ const geo=G.q(G.SGB+'geologia/litoestratigrafia_1000000/MapServer/0',{...E2(),outFields:'SIGLA,NOME,LITOTIPOS',resultRecordCount:'80'}).then(j=>{const m=new Map();(j.features||[]).forEach(f=>{const a=f.attributes;if(!m.has(a.SIGLA))m.set(a.SIGLA,a)});return [...m.values()]}).catch(()=>null);
+ const INFRA=[['Rodovias federais','transportes',1,'NMRodovia'],['Ferrovias','transportes',2,'NMFerrovia'],['Portos','transportes',0,'NMPorto'],['Linhas de transmissão','concessoes_comunicacao',2,'NMLinhaTransmissao'],['Hidrelétricas','concessoes_comunicacao',1,'NMEmpreendimento'],['Gasodutos','concessoes_comunicacao',0,'NMGasoduto']];
+ const infra=Promise.all(INFRA.map(async([t,svc,lid,fn])=>{try{const j=await G.q(G.ANM+'SIGMINE/'+svc+'/MapServer/'+lid,{...E2(20000),outFields:fn,resultRecordCount:'60'});return [t,[...new Set((j.features||[]).map(f=>f.attributes[fn]).filter(Boolean))]]}catch{return [t,null]}}));
+ const ha=areaHa()||0;
+ const car=ha>60000?Promise.resolve({grande:true}):B.carQuery(areaGeom||{type:'Polygon',coordinates:[[[b.getWest(),b.getSouth()],[b.getEast(),b.getSouth()],[b.getEast(),b.getNorth()],[b.getWest(),b.getNorth()],[b.getWest(),b.getSouth()]]]},[...new Set(filtered.flatMap(f=>f.properties.uf||[]).concat(current))].filter(u=>u&&u.length===2).slice(0,3)).then(l=>({l})).catch(()=>null);
+ const [g,i,c]=await Promise.all([geo,infra,car]);return {geo:g,infra:i,car:c}}
 async function gerar(){
  if(!current||!filtered.length){window.igToast?.('Escolha um estado e deixe pelo menos um processo na seleção.');return}
  const dlg=$('relatorio'),out=$('relC');dlg.showModal();out.innerHTML='<p class="mut">Montando o relatório: juntando processos, áreas protegidas, alertas, embargos e licenças…</p>';
  const fs=filtered.slice(),ps=fs.map(f=>f.properties),set=new Set(ps.map(p=>p.p));
- const [amb,lic,naArea]=await Promise.all([window.IntegraAmbiente?.sob?.().catch(()=>null),window.IntegraAmbiente?.lic?.().catch(()=>null),protegidasNaArea()]);
+ const [amb,lic,naArea,ext]=await Promise.all([window.IntegraAmbiente?.sob?.().catch(()=>null),window.IntegraAmbiente?.lic?.().catch(()=>null),protegidasNaArea(),extrasArea().catch(()=>null)]);
  // áreas protegidas tocadas pelos processos
  const porArea=new Map();let procProt=0;const procTipos={uc:0,ti:0,quil:0,assent:0};
  if(amb)ps.forEach(p=>{const l=amb.proc[p.p];if(!l)return;procProt++;const tipos=new Set();l.forEach(([i,pc])=>{const a=amb.areas[i];tipos.add(a[0]);const k=i;const o=porArea.get(k)||{a,n:0,pcMax:0};o.n++;o.pcMax=Math.max(o.pcMax,pc||0);porArea.set(k,o)});tipos.forEach(t=>procTipos[t]++)});
@@ -52,7 +62,7 @@ async function gerar(){
  if(lic&&areaBounds){const b=L.latLngBounds(areaBounds),extra=lic.emb.filter(x=>x.lat!=null&&b.contains([x.lat,x.lon]));embL=[...new Set([...embL,...extra])]}
  const titulos=ps.filter(p=>TITULO.test(p.fase)).length,areaTot=ps.reduce((s,p)=>s+(p.area||0),0);
  const R={fs,ps,recorte:recorte(),data:new Date(),areaHa:areaHa(),titulos,areaTot,fases:cnt(ps,p=>p.fase),subs:cnt(ps,p=>nice(p.subs)),tits:cnt(ps,p=>p.tit),muns:cnt(ps.flatMap(p=>p.mun||[]),m=>m),
-  procProt,procTipos,porArea:[...porArea.values()].sort((a,b)=>b.n-a.n),deter,licL,embL,naArea,ambOk:!!amb,licOk:!!lic};
+  procProt,procTipos,ext,urb:amb?ps.filter(p=>amb.urb?.[p.p]).length:0,cav:amb?ps.filter(p=>{const v=amb.dist?.[p.p];return v&&v[0]!=null&&v[0]<=1}).length:0,arq:amb?ps.filter(p=>{const v=amb.dist?.[p.p];return v&&v[2]!=null&&v[2]<=1}).length:0,porArea:[...porArea.values()].sort((a,b)=>b.n-a.n),deter,licL,embL,naArea,ambOk:!!amb,licOk:!!lic};
  ultimo=R;out.innerHTML=tela(R);
  $('relPDF').onclick=()=>B.printDoc('Relatório · '+R.recorte+' · IntegraGeo',documento(R));
  $('relCSV').onclick=()=>csv(R);
@@ -64,6 +74,10 @@ function blocoAmbiental(R,doc){
  let s='<'+h+'>Áreas protegidas tocadas pelos processos</'+h+'>';
  s+=R.ambOk?('<p>'+nf(R.procProt)+' de '+nf(R.ps.length)+' processos tocam alguma área: '+['uc','ti','quil','assent'].map(t=>nf(R.procTipos[t])+' em '+TIPO1[t].toLowerCase()).join(' · ')+'.</p>'+
   (R.porArea.length?tabela(['Área','Tipo e categoria','Processos','Maior sobreposição'],R.porArea.slice(0,40).map(o=>'<tr><td>'+E(o.a[1])+'</td><td>'+E([TIPO1[o.a[0]],o.a[2],o.a[4]].filter(Boolean).join(' · '))+'</td><td>'+nf(o.n)+'</td><td>'+(o.pcMax?o.pcMax.toLocaleString('pt-BR')+'%':'—')+'</td></tr>')):'')):'<p class="mut">Cruzamento indisponível agora.</p>';
+ if(R.ambOk)s+='<p>'+nf(R.urb)+' processos sobre área urbana (IBGE) · '+nf(R.cav)+' com caverna a até 1 km · '+nf(R.arq)+' com sítio arqueológico a até 1 km (distâncias aproximadas).</p>';
+ if(R.ext){const x=R.ext;s+='<'+h+'>Geologia da área (SGB, 1:1.000.000)</'+h+'>'+(x.geo===null?'<p class="mut">Serviço do SGB indisponível agora.</p>':x.geo.length?tabela(['Sigla','Unidade','Litotipos'],x.geo.slice(0,25).map(a=>'<tr><td>'+E(a.SIGLA)+'</td><td>'+E(a.NOME)+'</td><td>'+E(a.LITOTIPOS||'')+'</td></tr>')):'<p class="mut">Sem unidade mapeada.</p>');
+  s+='<'+h+'>Infraestrutura num raio de 20 km</'+h+'>'+x.infra.map(([t,l])=>'<p><b>'+E(t)+':</b> '+(l===null?'consulta indisponível':l.length?E(l.slice(0,12).join('; '))+(l.length>12?' e mais '+nf(l.length-12):''):'nenhuma')+'</p>').join('');
+  s+='<'+h+'>Imóveis rurais do CAR (SICAR) na área</'+h+'>'+(!x.car?'<p class="mut">SICAR indisponível agora.</p>':x.car.grande?'<p class="mut">Área grande demais para consultar o CAR de uma vez; desenhe uma área menor que 60.000 ha.</p>':'<p>'+nf(x.car.l.length)+(x.car.l.length>=400?'+':'')+' imóveis do CAR tocam a área'+(x.car.l.length?': '+E(x.car.l.slice(0,15).map(f=>f.properties.cod_imovel).join(', '))+(x.car.l.length>15?'…':''):'')+'. Limites declaratórios do SICAR; não comprovam domínio.</p>')}
  if(R.naArea){s+='<'+h+'>Áreas protegidas oficiais que tocam a área analisada</'+h+'>'+R.naArea.map(x=>'<p><b>'+E(x.t)+':</b> '+(x.erro?'consulta indisponível agora':x.itens.length?E(x.itens.slice(0,25).join('; '))+(x.itens.length>=60?' (e outras)':''):'nenhuma')+'</p>').join('')}
  s+='<'+h+'>Alertas de mineração do DETER (INPE) nos processos</'+h+'>'+(R.deter.length?'<p>'+nf(R.deter.length)+' processos com alertas, somando '+R.deter.reduce((a,[,d])=>a+d[1],0).toLocaleString('pt-BR',{maximumFractionDigits:2})+' km².</p>'+tabela(['Processo','Titular','Alertas','Área (km²)','Último'],R.deter.sort((a,b)=>b[1][1]-a[1][1]).slice(0,30).map(([p,d])=>'<tr><td>'+(doc?E(p.p):'<button class="linkbtn" data-proc="'+E(p.p)+'">'+E(p.p)+'</button>')+'</td><td>'+E(p.tit)+'</td><td>'+nf(d[0])+'</td><td>'+d[1].toLocaleString('pt-BR',{maximumFractionDigits:3})+'</td><td>'+E(brdate(d[2]))+'</td></tr>')):sem);
  s+='<'+h+'>Embargos do IBAMA ligados à mineração</'+h+'>'+(R.embL.length?tabela(['Termo','Local','Data','Descrição','Processos ANM'],R.embL.slice(0,40).map(x=>'<tr><td>'+E(x.tad)+'</td><td>'+E(x.mun+' ('+x.uf+')')+'</td><td>'+E(brdate(x.d))+'</td><td>'+E(txt(x.desc||x.inf))+'</td><td>'+E((x.anm||[]).filter(p=>!R.ps.length||true).slice(0,4).join(', '))+'</td></tr>')):sem);
@@ -93,10 +107,10 @@ function documento(R){
   '<div class="foot">Fontes: ANM/SIGMINE; camadas oficiais de UC (ICMBio/MMA), TI (FUNAI), quilombolas e assentamentos (INCRA) via ANM; INPE/DETER; IBAMA (embargos); Semad-MG e Semad-GO (licenças). Cruzamentos automáticos para orientar a análise; não substituem certidões, consulta aos órgãos nem análise jurídica. · '+E(location.href)+'</div>'}
 function csv(R){
  const amb=R.ambOk?window.IntegraAmbiente.sobSync():null,lic=R.licOk?window.IntegraAmbiente.licSync():null;
- const head=['Processo','Titular','Fase','Substância','Uso','Ano','Área (ha)','Municípios','Áreas protegidas tocadas','Alertas DETER de mineração','Embargos IBAMA (mineração)','Licenças estaduais'];
+ const head=['Processo','Titular','Fase','Substância','Uso','Ano','Área (ha)','Municípios','Áreas protegidas tocadas','Alertas DETER de mineração','Embargos IBAMA (mineração)','Licenças estaduais','Área urbana (%)','Caverna mais próxima (km)','Sítio arqueológico mais próximo (km)'];
  const esc=v=>{const s=String(v??'');return /[";\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
  const rows=R.ps.map(p=>{const a=amb?.proc[p.p]||[],d=amb?.deter?.[p.p],l=lic?.proc?.[p.p]||{l:[],e:[]};
-  return [p.p,p.tit,nice(p.fase),nice(p.subs),p.uso,p.ano,p.area,(p.mun||[]).join(', '),a.map(([i])=>amb.areas[i][1]).join('; '),d?d[0]+' ('+d[1]+' km²)':'',(l.e||[]).map(i=>'TAD '+lic.emb[i].tad).join('; '),(l.l||[]).map(i=>lic.lic[i].tipo+' '+lic.lic[i].n).join('; ')]});
+  return [p.p,p.tit,nice(p.fase),nice(p.subs),p.uso,p.ano,p.area,(p.mun||[]).join(', '),a.map(([i])=>amb.areas[i][1]).join('; '),d?d[0]+' ('+d[1]+' km²)':'',(l.e||[]).map(i=>'TAD '+lic.emb[i].tad).join('; '),(l.l||[]).map(i=>lic.lic[i].tipo+' '+lic.lic[i].n).join('; '),amb?.urb?.[p.p]??'',amb?.dist?.[p.p]?.[0]??'',amb?.dist?.[p.p]?.[2]??'']});
  const body=[head,...rows].map(r=>r.map(esc).join(';')).join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+body],{type:'text/csv;charset=utf-8'}));a.download='relatorio-integrageo-'+current+'-'+new Date().toISOString().slice(0,10)+'.csv';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 window.IntegraRelatorio={gerar};
