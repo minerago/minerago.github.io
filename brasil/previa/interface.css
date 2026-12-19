@@ -461,3 +461,4 @@ button.emprow:hover,button.procrow:hover{background:var(--brand-50)}
 .okmsg{margin:6px 0;padding:9px 11px;border-radius:8px;background:var(--brand-50);color:var(--brand-800);font-weight:600;font-size:13px}
 .wmslegend{max-width:100%;display:block;margin:4px 0}
 @media(max-width:560px){#view-environment{padding:16px 12px 40px}.envtabs{width:100%}.envtabs button{flex:1 1 45%;padding:8px}}
+.envtabs button{white-space:nowrap}#envBody .hbars li{grid-template-columns:22px minmax(110px,1.8fr) minmax(50px,1fr) 96px 46px}
