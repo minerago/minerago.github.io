@@ -398,7 +398,7 @@ function newsSummary(day,semUF,base,uf){
  const porSub=new Map();base.forEach(i=>{const s=nice(i.s)||'Não informada';porSub.set(s,(porSub.get(s)||0)+1)});
  const serie=newsData.dias.slice(0,30).reverse().map(d=>[brdate(d.data).slice(0,5),d.total]);
  const feed=uf?uf+'.xml':'brasil.xml';
- el.innerHTML='<details class="newssum" open><summary>Resumo de '+brdate(day.data)+' · '+nf(base.length)+' mudanças'+(uf?' em '+safe(manifest.ufs[uf]?.nome||uf):'')+'</summary>'+
+ el.innerHTML='<details class="newssum" open><summary>Resumo de '+brdate(day.data)+' · '+nf(base.length)+(base.length===1?' mudança':' mudanças')+(uf?' em '+safe(manifest.ufs[uf]?.nome||uf):'')+'</summary>'+
   (serie.length>1?B.card('Mudanças por atualização',B.lineChart(serie,{fmt:nf,height:170,highlight:brdate(day.data).slice(0,5)})):'')+
   (uf?'':B.card('Estados com mais mudanças',B.barList([...porUF].map(([u,n])=>[manifest.ufs[u]?.nome||u,n]).sort((a,b)=>b[1]-a[1]),{fmt:nf,max:8}),{note:'Toque num estado da lista de filtros para ver só ele.'}))+
   B.card('Substâncias com mais mudanças',B.barList([...porSub].sort((a,b)=>b[1]-a[1]),{fmt:nf,max:8}))+

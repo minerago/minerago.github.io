@@ -62,7 +62,7 @@ async function perfil(nome){
   '<section class="indicator-chart wide empproc"><h3 class="sectiontitle">Processos ('+nf(e.t)+')</h3><input class="input" id="empProcQ" type="search" placeholder="Filtrar por número, fase, substância ou estado" value="'+safe(filtroProc)+'"><div id="empProcList"></div></section>';
  procList(e);
  $('empVoltar').onclick=voltar;
- const mapa=uf=>{pendingParams=new URLSearchParams({q:e.n});showView('explore');openUF(uf)};
+ const mapa=uf=>{try{const u=new URL(location.href);u.searchParams.delete('empresa');u.searchParams.delete('view');history.replaceState(null,'',u)}catch{}pendingParams=new URLSearchParams({q:e.n});showView('explore');openUF(uf)};
  $('empMapa').onclick=()=>mapa(ufs[0][0]);
  root.querySelectorAll('.ufmap path[data-uf]').forEach(p=>p.onclick=()=>{if(e.uf[p.dataset.uf])mapa(p.dataset.uf)});
  $('empSeguir').onclick=()=>{const on=window.IntegraAlertas?.toggle('empresas',e.n);$('empSeguir').setAttribute('aria-pressed',String(!!on));$('empSeguir').textContent=on?'✓ Acompanhando':'🔔 Acompanhar esta empresa';window.igToast?.(on?'Você vai ver as mudanças desta empresa em Alertas.':'Empresa removida dos alertas.')};
