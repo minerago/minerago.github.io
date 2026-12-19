@@ -9,8 +9,8 @@
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<script src="i18n.js?v=36"></script>
-<link rel="stylesheet" href="interface.css?v=36">
+<script src="i18n.js?v=37"></script>
+<link rel="stylesheet" href="interface.css?v=37">
 <style>
 body{overflow:auto;height:auto;min-height:100%}
 .pp{max-width:1180px;margin:0 auto;padding:22px 20px 60px}
@@ -42,13 +42,13 @@ body{overflow:auto;height:auto;min-height:100%}
  <div class="cwin">
   <div><label class="label" for="cNums">Processos</label><textarea id="cNums" placeholder="Ex.: 808.923/1974, 860.262/2011, 002.286/1935"></textarea>
    <div class="row" style="margin-top:8px"><input class="input" id="cTit" placeholder="ou nome do titular (ex.: Serra Verde)" style="max-width:340px"><button class="button" id="cTitBtn" type="button">Carregar processos do titular</button></div></div>
-  <div class="acts"><button class="button primary" id="cGo" type="button">Avaliar carteira</button><button class="button" id="cSalvos" type="button">Usar meus processos salvos</button><button class="button" id="cCSV" type="button" disabled>Baixar planilha</button><button class="button" id="cLink" type="button" disabled>Copiar link da carteira</button><button class="button" id="cPrint" type="button" disabled>Imprimir / PDF</button></div>
+  <div class="acts"><button class="button primary" id="cGo" type="button">Avaliar carteira</button><button class="button" id="cSalvos" type="button">Usar meus processos salvos</button><button class="button" id="cCSV" type="button" disabled>Baixar planilha</button><button class="button" id="cLink" type="button" disabled>Copiar link da carteira</button><button class="button" id="cPrint" type="button" disabled>Imprimir tabela</button><button class="button" id="cDos" type="button" disabled>Relatório completo em PDF</button></div>
  </div>
  <p class="mut small" id="cMsg" role="status"></p>
  <div id="cOut"></div>
  <p class="mut small">Nota de risco: triagem automática com dados públicos (ANM, FUNAI, ICMBio, INCRA, INPE, IBAMA, SIGBM, Semad, Sentinel-2). Não substitui parecer jurídico, laudo nem consulta aos órgãos. Até 300 processos por vez. A lista fica só neste navegador e no link que você copiar.</p>
 </main>
-<script src="risco.js?v=36"></script>
+<script src="risco.js?v=37"></script>
 <script>
 (function(){
 'use strict';
@@ -76,7 +76,7 @@ async function avaliar(nums){
   }
   $('cMsg').textContent=nf(res.length)+' processos avaliados'+(falta.length?' · não encontrados na base: '+falta.join(', '):'')+'. Base SIGMINE de '+man.base_anm.split('-').reverse().join('/')+'.';
   try{const u=new URL(location.href);u.searchParams.set('n',res.map(x=>x.f.properties.p).join(','));u.searchParams.delete('titular');history.replaceState(null,'',u)}catch{}
-  ['cCSV','cLink','cPrint'].forEach(id=>$(id).disabled=!res.length);desenhar();
+  ['cCSV','cLink','cPrint','cDos'].forEach(id=>$(id).disabled=!res.length);desenhar();
  }catch(e){$('cMsg').textContent='Não foi possível avaliar agora ('+e.message+').'}finally{$('cGo').disabled=false}
 }
 function desenhar(){
@@ -104,6 +104,7 @@ $('cCSV').onclick=()=>{const esc=v=>{const s=String(v??'');return /[";\n]/.test(
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(esc).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='carteira-risco-integrageo.csv';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
 $('cLink').onclick=()=>navigator.clipboard?.writeText(location.href).then(()=>{$('cLink').textContent='Link copiado ✓'});
 $('cPrint').onclick=()=>window.print();
+$('cDos').onclick=()=>{const l=[...document.querySelectorAll('.ctab a[href^="processo.html"]')].map(a=>decodeURIComponent(a.getAttribute('href').split('n=')[1])).slice(0,25);if(l.length)window.open('dossie.html?n='+encodeURIComponent(l.join(',')),'_blank')};
 const q=new URLSearchParams(location.search);if(q.get('n')){$('cNums').value=q.get('n').split(',').join('\n');avaliar(q.get('n').split(','))}
 })();
 </script>

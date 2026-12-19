@@ -48,12 +48,13 @@ CAMPOS = ["ha_area", "solo_exposto_antes_%", "solo_exposto_depois_%", "ha_anel_5
 
 def melhores_cenas(cat, bbox, ano):
     busca = cat.search(collections=["sentinel-2-l2a"], bbox=bbox, datetime=f"{ano}-07-01/{ano}-09-30",
-                       query={"eo:cloud_cover": {"lt": 25}, "s2:nodata_pixel_percentage": {"lt": 15}})
+                       query={"eo:cloud_cover": {"lt": 25}})
+    # por quadrícula: prefere cena sem faixa vazia (borda de órbita) e, entre elas, a de menos nuvem
+    rank = lambda it: (it.properties.get("s2:nodata_pixel_percentage", 100) >= 15, it.properties.get("eo:cloud_cover", 100))
     por_tile = {}
     for it in busca.items():
         t = it.properties.get("s2:mgrs_tile")
-        cc = it.properties.get("eo:cloud_cover", 100)
-        if t and (t not in por_tile or cc < por_tile[t].properties.get("eo:cloud_cover", 100)):
+        if t and (t not in por_tile or rank(it) < rank(por_tile[t])):
             por_tile[t] = it
     return por_tile
 
@@ -132,6 +133,11 @@ def main():
     tiles = sorted(set(c0) & set(c1))
     print(len(tiles), "quadrículas com cena nos dois anos", flush=True)
     feito, res, meta_t = set(), {}, {}
+    def tem_processo(it):
+        tb = it.bbox
+        return tb is not None and bool(((allb[:, 0] >= tb[0]) & (allb[:, 2] <= tb[2]) & (allb[:, 1] >= tb[1]) & (allb[:, 3] <= tb[3])).any())
+    tiles = [t for t in tiles if tem_processo(c0[t])]
+    print(len(tiles), "quadrículas com processos dentro", flush=True)
     for k, t in enumerate(tiles):
         t0 = time.time()
         try:
@@ -173,7 +179,7 @@ def main():
             if cmin >= 80:
                 feito.add(p)  # cobertura boa nos dois anos: não precisa de outra quadrícula
             n_t += 1
-        meta_t[t] = [r0["data"], r0["nuvem"], r1["data"], r1["nuvem"]]
+        meta_t[t] = [r0["data"], r0["nuvem"], r1["data"], r1["nuvem"], c0[t].id, c1[t].id]
         print(f"  {k + 1}/{len(tiles)} {t}: {n_t} processos ({time.time() - t0:.0f}s)", flush=True)
     OUT.mkdir(parents=True, exist_ok=True)
     dados = {"meta": {"uf": uf, "antes": a0, "depois": a1, "estacao": "julho a setembro (seca)", "fonte": "Copernicus Sentinel-2 L2A via Microsoft Planetary Computer",

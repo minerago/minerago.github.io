@@ -208,3 +208,9 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 - Empresas: busca por CNPJ, cartão da Receita (robô cnpj_brasil.py) e grafo de transferências.
 - Perfis de GO: seção AMIC/GO. Ficha: barragem mais próxima.
 - Novas páginas: carteira.html (modo consultoria) e demo.html (dossiê demonstrativo).
+
+## v37 — Relatório em PDF e imagens próprias do Copernicus
+- `dossie.html?n=...` (um ou até 25 processos): relatório de diligência para salvar em PDF, com análise automática por regras, identificação, situação na ANM, localização, restrições, imagens antes e depois, nota por dimensão, pendências e fontes com links. Código de conferência por relatório.
+- Botões: "Relatório em PDF" na página do processo, "Relatório completo em PDF" na carteira e "Relatório completo de cada processo" no relatório da seleção.
+- `copernicus.js`: busca a melhor cena Sentinel-2 L2A da estação seca no catálogo do Planetary Computer e gera recortes e ladrilhos próprios (dados Copernicus, uso comercial permitido com atribuição). Substitui o mosaico EOX (não comercial) na página do processo; EOX fica só como reserva e na cortina do mapa, marcado como não comercial.
+- Robô de satélite roda para os 27 estados (matriz, 6 em paralelo) e pula quadrículas sem processos.

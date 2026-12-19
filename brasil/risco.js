@@ -104,7 +104,7 @@ async function avaliar(f,o={}){
    if(dA>=45&&exA>=15&&dhaA>=10)add('op',8,'No entorno de 500 m fora do limite, o solo exposto passou de '+dec(a0)+'% para '+dec(a1)+'% (cerca de '+dec(dhaA,0)+' ha a mais), mais do que dentro da área: possível atividade fora da poligonal (ou de vizinhos).','s2');
    if(n0!=null&&n1!=null&&n0-n1>=0.15)add('op',4,'A vegetação dentro da área caiu (NDVI médio de '+dec(n0,2)+' para '+dec(n1,2)+' entre '+A+' e '+Bn+').','s2');
    if(d<20&&dA<20)bons.push('Sem aumento relevante de solo exposto dentro nem em volta da área entre '+A+' e '+Bn+' (Sentinel-2).')}}
- else faltou.push(sat?'satélite: processo sem cena válida que cubra a área':'satélite: índices ainda não calculados para '+uf+' (o protótipo começa por Goiás)');
+ else faltou.push(sat?'satélite: processo sem cena válida que cubra a área':'satélite: índices ainda não calculados para '+uf+' (o robô está processando os estados)');
  /* ---- Meio ambiente e barragens ---- */
  const L=lic?.proc?.[n];
  if(L?.e?.length){const es=L.e.map(i=>lic.emb[i]).filter(Boolean);add('amb',15,nf(es.length)+' embargo(s) do IBAMA ligado(s) ao processo'+(es[0]?.d?' (o mais recente em '+brd(es.map(x=>x.d).sort().pop())+')':'')+'.','ibama')}

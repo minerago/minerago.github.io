@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<script src="i18n.js?v=36"></script>
-<link rel="stylesheet" href="interface.css?v=36">
+<script src="i18n.js?v=37"></script>
+<link rel="stylesheet" href="interface.css?v=37">
 <style>
 body{overflow:auto;height:auto;min-height:100%}
 .pp{max-width:1080px;margin:0 auto;padding:22px 20px 60px}
@@ -71,7 +71,8 @@ body{overflow:auto;height:auto;min-height:100%}
  <div id="ppCorpo"></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="risco.js?v=36"></script>
+<script src="risco.js?v=37"></script>
+<script src="copernicus.js?v=37"></script>
 <script>
 (function(){
 'use strict';
@@ -107,7 +108,7 @@ async function main(){
  $('ppSub').textContent=nice(p.fase)+' · '+nice(p.subs)+' · '+(p.mun||[]).join(', ');
  const appLink='./?uf='+encodeURIComponent(uf)+'&processo='+encodeURIComponent(n);
  const linhas=[['Titular',E(p.tit)],['Fase',E(nice(p.fase))],['Substância',E(nice(p.subs))],['Uso',E(p.uso)],['Ano do processo',E(p.ano)],['Área',nf(p.area)+' ha'],['Estado(s)',E((p.uf||[]).map(u=>man.ufs[u]?.nome||u).join(', '))],['Municípios',E((p.mun||[]).join(', '))],['Último evento',E(p.ev)],['Base ANM',brdate(man.base_anm)]];
- $('ppCorpo').innerHTML='<div class="ppbtns"><button class="button primary" id="ppPDF">Baixar dossiê em PDF</button><a class="button" href="'+appLink+'">Abrir no mapa completo</a><button class="button" id="ppCopiar">Copiar link desta página</button><a class="button" href="https://www.gov.br/anm/pt-br/assuntos/acesso-a-sistemas" target="_blank" rel="noopener">Cadastro Mineiro (ANM) ↗</a></div>'+
+ $('ppCorpo').innerHTML='<div class="ppbtns"><button class="button primary" id="ppPDF">Relatório em PDF</button><a class="button" href="'+appLink+'">Abrir no mapa completo</a><button class="button" id="ppCopiar">Copiar link desta página</button><a class="button" href="https://www.gov.br/anm/pt-br/assuntos/acesso-a-sistemas" target="_blank" rel="noopener">Cadastro Mineiro (ANM) ↗</a></div>'+
   '<div class="ppgrid"><div id="ppmap" role="img" aria-label="Mapa da poligonal do processo"></div><table class="pptab">'+linhas.map(([k,v])=>'<tr><th>'+k+'</th><td>'+(v||'—')+'</td></tr>').join('')+'</table></div>'+
   '<section class="ppsec" id="ppRisco"><h2>Nota de risco</h2><p class="mut">Calculando a nota a partir das bases oficiais…</p></section>'+
   '<section class="ppsec" id="ppSat"></section>'+
@@ -117,7 +118,7 @@ async function main(){
   '<section class="ppsec" id="ppFontes"></section>'+
   '<p class="mut small">Dados públicos da ANM (SIGMINE e CFEM) e camadas oficiais, organizados pelo IntegraGeo Brasil. Geometria simplificada para consulta. Processo minerário não é necessariamente mina em operação; confirme a situação no Cadastro Mineiro.</p>';
  $('ppGerado').textContent=new Date().toLocaleString('pt-BR');
- $('ppPDF').onclick=()=>{const t=document.title;document.title='Dossie-'+n.replace(/[^0-9]/g,'')+'-IntegraGeo';window.print();setTimeout(()=>document.title=t,1000)};
+ $('ppPDF').onclick=()=>window.open('dossie.html?n='+encodeURIComponent(n),'_blank');
  window.IntegraRisco?.avaliar(f,{uf,todos,base:man.base_anm}).then(r=>{$('ppRisco').innerHTML='<h2>Nota de risco</h2>'+IntegraRisco.html(r);
   const usadas=[...new Set(r.cats.flatMap(c=>c.itens.map(i=>i.fonte)).concat(['sigmine','cfem','funai','icmbio','incra','deter','ibama','sigbm','scm']))];
   $('ppFontes').innerHTML='<h2>Fontes oficiais para conferência</h2><ul class="pplist">'+usadas.map(k=>IntegraRisco.FONTES[k]).filter(Boolean).map(([t,u])=>'<li>'+E(t)+' · <a href="'+E(u)+'" target="_blank" rel="noopener">'+E(u.replace(/^https?:\/\//,'').slice(0,60))+'</a></li>').join('')+'</ul>'}).catch(e=>{$('ppRisco').innerHTML='<h2>Nota de risco</h2><p class="mut">Não foi possível calcular a nota agora ('+E(e.message)+'). Tente de novo em instantes.</p>'});
@@ -165,18 +166,25 @@ async function titularidade(p,n){
  if(mud.length)html+='<h3 style="font-size:15px">Mudanças de titular registradas</h3><ul class="pplist">'+mud.map(x=>'<li>'+x[0].split('-').reverse().join('/')+': '+E(x[3])+' → '+E(x[4])+'</li>').join('')+'</ul>';
  box.innerHTML=html}
 function satelite(fs,uf,n){
- const ANOS=[['2018','s2cloudless-2018_3857'],['2019','s2cloudless-2019_3857'],['2023','s2cloudless-2023_3857'],['2025','s2cloudless-2025_3857'],['Hoje','esri']];
- const url=id=>id==='esri'?'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}':'https://tiles.maps.eox.at/wmts/1.0.0/'+id+'/default/g/{z}/{y}/{x}.jpg';
- const opt=d=>ANOS.map(([a,id])=>'<option value="'+id+'"'+(a===d?' selected':'')+'>'+a+'</option>').join('');
- $('ppSat').innerHTML='<h2>Imagens de satélite: antes e depois</h2><div class="satctl"><label>Antes <select id="satA">'+opt('2018')+'</select></label><label>Depois <select id="satB">'+opt('2025')+'</select></label><span class="mut small">Os dois mapas andam juntos. Contorno laranja = limite do processo.</span></div>'+
+ const S2=window.IntegraS2,geoms=fs.map(x=>x.geometry).filter(Boolean),bb=S2.caixa(geoms,.02);
+ const hoje=new Date(),ult=hoje.getMonth()>=9?hoje.getFullYear():hoje.getFullYear()-1,ANOS=[];for(let a=2017;a<=ult;a++)ANOS.push(String(a));ANOS.push('recente');
+ const opt=d=>ANOS.map(a=>'<option value="'+a+'"'+(a===d?' selected':'')+'>'+(a==='recente'?'Mais recente':'Seca de '+a)+'</option>').join('');
+ $('ppSat').innerHTML='<h2>Imagens de satélite: antes e depois</h2><div class="satctl"><label>Antes <select id="satA">'+opt('2019')+'</select></label><label>Depois <select id="satB">'+opt(String(ult))+'</select></label><span class="mut small">Os dois mapas andam juntos. Contorno laranja = limite do processo.</span></div>'+
   '<div class="satgrid"><div><span class="satlbl" id="satLA"></span><div class="satmap" id="satMapA"></div></div><div><span class="satlbl" id="satLB"></span><div class="satmap" id="satMapB"></div></div></div>'+
-  '<p class="mut small">Mosaicos anuais sem nuvem do Sentinel-2 (EOxCloudless, Copernicus/EOX, licença CC BY-NC-SA 4.0, uso não comercial) e, em “Hoje”, imagem Esri World Imagery. Resolução de cerca de 10 m.</p><div id="satIdx"></div>';
- const mk=(id,lid,lbl)=>{const m=L.map(id,{scrollWheelZoom:false,attributionControl:true,zoomSnap:.5});const lay=L.tileLayer(url(lid),{maxZoom:17,maxNativeZoom:15,attribution:lid==='esri'?'Imagem © Esri':'Sentinel-2 cloudless © EOX (Copernicus)'}).addTo(m);
+  '<p class="mut small" id="satNota">Cenas Sentinel-2 L2A em cor natural, a melhor (menos nuvem) da estação seca de cada ano, cerca de 10 m. '+S2.ATRIB+'. Dados Copernicus livres, inclusive para uso comercial.</p><div id="satIdx"></div>';
+ const mk=id=>{const m=L.map(id,{scrollWheelZoom:false,zoomSnap:.5});m.attributionControl.setPrefix(false);const lay=L.tileLayer('',{maxZoom:17,maxNativeZoom:15,attribution:'Copernicus Sentinel-2'}).addTo(m);
   const g=L.geoJSON({type:'FeatureCollection',features:fs.filter(x=>x.geometry)},{style:{color:'#ffb347',weight:2.5,fill:false}}).addTo(m);m._lay=lay;return [m,g]};
- const [ma,ga]=mk('satMapA',$('satA').value),[mb]=mk('satMapB',$('satB').value);
- const setL=()=>{$('satLA').textContent=$('satA').selectedOptions[0].text;$('satLB').textContent=$('satB').selectedOptions[0].text};setL();
- $('satA').onchange=()=>{ma._lay.setUrl(url($('satA').value));ma._lay.options.attribution=$('satA').value==='esri'?'Imagem © Esri':'Sentinel-2 cloudless © EOX (Copernicus)';setL()};
- $('satB').onchange=()=>{mb._lay.setUrl(url($('satB').value));setL()};
+ const [ma,ga]=mk('satMapA'),[mb]=mk('satMapB');
+ const por=a=>a==='recente'?S2.recente(bb):S2.seca(bb,a);
+ const mostra=(m,sel,lbl)=>{const a=$(sel).value;$(lbl).textContent=(a==='recente'?'Mais recente':a)+' · buscando cena…';
+  por(a).then(r=>{if($(sel).value!==a)return;if(!r){m._lay.setUrl('');$(lbl).textContent=(a==='recente'?'Mais recente':a)+' · sem cena limpa';return}
+   m._lay.setUrl(S2.tiles(r.id));$(lbl).textContent=(a==='recente'?'Mais recente':a)+' · '+brdate(r.data)}).catch(()=>{
+   // catálogo fora do ar: cai no mosaico EOX (uso não comercial), avisando
+   const id=a==='recente'||+a<2018?'s2cloudless-2025_3857':a>='2025'?'s2cloudless-2025_3857':a>='2023'?'s2cloudless-2023_3857':a>='2019'?'s2cloudless-2019_3857':'s2cloudless-2018_3857';
+   m._lay.setUrl('https://tiles.maps.eox.at/wmts/1.0.0/'+id+'/default/g/{z}/{y}/{x}.jpg');$(lbl).textContent=id.slice(12,16)+' · mosaico EOX';
+   $('satNota').textContent='O catálogo do Copernicus não respondeu agora; mostrando o mosaico anual EOX (licença não comercial) no lugar.'})};
+ mostra(ma,'satA','satLA');mostra(mb,'satB','satLB');
+ $('satA').onchange=()=>mostra(ma,'satA','satLA');$('satB').onchange=()=>mostra(mb,'satB','satLB');
  try{const b=ga.getBounds();ma.fitBounds(b.pad(.15),{maxZoom:15});mb.fitBounds(b.pad(.15),{maxZoom:15})}catch{}
  let sync=false;const link=(x,y)=>x.on('move',()=>{if(sync)return;sync=true;y.setView(x.getCenter(),x.getZoom(),{animate:false});sync=false});link(ma,mb);link(mb,ma);
  get('satelite/'+uf+'.json.gz').then(d=>{const v=d.proc[n],M=d.meta;const box=$('satIdx');
@@ -189,7 +197,7 @@ function satelite(fs,uf,n){
    '<div><small>Vegetação (NDVI médio)</small><b>'+f(n0)+' → '+f(n1)+'</b><small>quanto maior, mais vegetação</small></div>'+
    '<div><small>Pixels sem nuvem</small><b>'+f(c0)+'% · '+f(c1)+'%</b><small>abaixo de 60% o índice não entra na nota</small></div></div>'+
    '<p class="mut small">Sentinel-2 L2A (Copernicus, via Microsoft Planetary Computer), melhor cena de julho a setembro de cada ano, a 40 m. Solo exposto = pixel classificado como “não vegetado” pela ESA (Sen2Cor) e com NDVI abaixo de 0,15, sem nuvem. Entre um ano e outro há variação natural (seca, queimadas, safra, versão do processamento da ESA); por isso a nota só considera mudanças muito acima do normal no estado (45 pontos ou mais) e maiores que as do entorno. Triagem automática: confira nas imagens acima.</p>';
- }).catch(()=>{$('satIdx').innerHTML='<p class="mut small">Índices automáticos de satélite ainda não calculados para '+E(uf)+'. O protótipo começa por Goiás.</p>'});
+ }).catch(()=>{$('satIdx').innerHTML='<p class="mut small">Índices automáticos de satélite ainda não calculados para '+E(uf)+'. O robô está processando os estados; volte mais tarde.</p>'});
 }
 main().catch(e=>{$('ppSub').textContent='Não foi possível carregar o processo agora ('+e.message+'). Tente de novo em instantes.'});
 })();

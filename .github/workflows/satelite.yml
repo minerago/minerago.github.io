@@ -3,8 +3,8 @@ on:
   workflow_dispatch:
     inputs:
       uf:
-        description: Estado (sigla)
-        default: GO
+        description: Estado (sigla) ou "todos"
+        default: todos
   schedule:
     - cron: '17 6 3 * *' # dia 3 de cada mês
   push:
@@ -20,21 +20,33 @@ permissions:
 jobs:
   indices:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        uf: [GO, MG, BA, PA, MT, TO, MS, SP, PR, RS, SC, RJ, ES, DF, MA, PI, CE, RN, PB, PE, AL, SE, AM, RO, AC, RR, AP]
+    env:
+      PEDIDO: ${{ github.event.inputs.uf || 'todos' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - id: vez
+        run: if [ "$PEDIDO" = todos ] || [ "$PEDIDO" = "${{ matrix.uf }}" ]; then echo roda=1 >> "$GITHUB_OUTPUT"; fi
+      - if: steps.vez.outputs.roda
+        uses: actions/checkout@v4
+      - if: steps.vez.outputs.roda
+        uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install numpy rasterio pystac-client planetary-computer shapely pyproj
-      - env:
-          UF: ${{ github.event.inputs.uf || 'GO' }}
-        run: python scripts/satelite_brasil.py "$UF"
+      - if: steps.vez.outputs.roda
+        run: pip install numpy rasterio pystac-client planetary-computer shapely pyproj
+      - if: steps.vez.outputs.roda
+        run: python scripts/satelite_brasil.py "${{ matrix.uf }}"
       - name: Publicar índices
+        if: steps.vez.outputs.roda
         run: |
           git config user.name "minera-go-bot"
           git config user.email "bot@users.noreply.github.com"
           git add brasil/satelite/
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Índices de satélite $(date +%F)"
-          for i in 1 2 3 4 5; do { git pull --rebase -X theirs origin main || { git rebase --abort; false; }; } && git push origin HEAD:main && exit 0; sleep $((i*15)); done; exit 1
+          git commit -m "Índices de satélite ${{ matrix.uf }} $(date +%F)"
+          for i in 1 2 3 4 5 6 7 8; do { git pull --rebase -X theirs origin main || { git rebase --abort; false; }; } && git push origin HEAD:main && exit 0; sleep $((i*20)); done; exit 1
