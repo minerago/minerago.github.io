@@ -35,7 +35,7 @@ function desenhar(){
  const porTipo={};(aba==='prazos'?D.prazos:D.sinais).filter(r=>!fUF||r[1]===fUF).forEach(r=>porTipo[r[2]]=(porTipo[r[2]]||0)+1);
  const h=hojeN(),prox30=D.prazos.filter(r=>(!fUF||r[1]===fUF)&&r[3]>=h&&dias(r[3])<=30).length,venc=D.prazos.filter(r=>(!fUF||r[1]===fUF)&&r[3]<h).length;
  const ufs=Object.keys(manifest?.ufs||{}).sort((a,b)=>nomeUF(a).localeCompare(nomeUF(b),'pt-BR'));
- const ord=aba==='prazos'?L.slice().sort((a,b)=>a[3]-b[3]):L.slice().sort((a,b)=>(b[3]||0)-(a[3]||0));
+ const ord=aba==='prazos'?L.slice().sort((a,b)=>{const fa=a[3]>=h,fb=b[3]>=h;return fa!==fb?(fa?-1:1):fa?a[3]-b[3]:b[3]-a[3]}):L.slice().sort((a,b)=>(b[3]||0)-(a[3]||0));
  root.innerHTML='<div class="seg" role="tablist" style="margin:6px 0 12px"><button class="button'+(aba==='prazos'?' primary':'')+'" data-aba="prazos">Prazos dos próximos '+D.janela+' dias</button> <button class="button'+(aba==='sinais'?' primary':'')+'" data-aba="sinais">Áreas que podem ir para leilão</button></div>'+
   '<div class="envbar"><label class="label">Estado <select class="input" id="przUF"><option value="">Brasil</option>'+ufs.map(u=>'<option value="'+u+'"'+(u===fUF?' selected':'')+'>'+safe(nomeUF(u))+'</option>').join('')+'</select></label>'+
   '<label class="label">Tipo <select class="input" id="przTipo"><option value="">Todos</option>'+Object.entries(TT).map(([k,[t]])=>'<option value="'+k+'"'+(k===fTipo?' selected':'')+'>'+safe(t)+' ('+nf(porTipo[k]||0)+')</option>').join('')+'</select></label>'+
@@ -47,7 +47,7 @@ function desenhar(){
   '<h3 class="pfh">'+nf(ord.length)+' processos'+(fUF?' em '+safe(nomeUF(fUF)):'')+'</h3>'+
   (ord.length?'<div class="tablewrap"><table class="reltab"><thead><tr><th>'+(aba==='prazos'?'Data':'Desde')+'</th><th>Processo</th><th>Tipo</th><th>Substância</th><th>Titular</th><th>Município</th><th>Área (ha)</th></tr></thead><tbody>'+
    ord.slice(0,pag).map(r=>{const dd=r[3]?dias(r[3]):null;const quando=r[3]?brd(r[3])+(aba==='prazos'?' <span class="mut small">('+(dd<0?'vencido há '+(-dd)+' d':dd===0?'hoje':'em '+dd+' d')+')</span>':''):'—';
-    return '<tr><td>'+quando+'</td><td><a href="processo.html?n='+encodeURIComponent(r[0])+'">'+safe(r[0])+'</a> <a class="mut small" href="./?uf='+r[1]+'&processo='+encodeURIComponent(r[0])+'" title="Ver no mapa">mapa</a></td><td>'+safe(TT[r[2]]?.[0]||r[2])+'</td><td>'+safe(ND(r[4]))+'</td><td>'+safe(ND(r[5]))+'</td><td>'+safe(r[7])+(fUF?'':' · '+r[1])+'</td><td>'+nf(r[6])+'</td></tr>'}).join('')+'</tbody></table></div>'+
+    return '<tr><td>'+quando+'</td><td><a href="processo.html?n='+encodeURIComponent(r[0])+'">'+safe(r[0])+'</a> <a class="mut small" href="./?uf='+r[1]+'&processo='+encodeURIComponent(r[0])+'" title="Ver no mapa">mapa</a></td><td>'+safe(TT[r[2]]?.[0]||r[2])+'</td><td>'+safe(ND(r[4]))+'</td><td>'+safe(ND(r[5]))+'</td><td>'+safe(r[7])+'</td><td>'+nf(r[6])+'</td></tr>'}).join('')+'</tbody></table></div>'+
    (ord.length>pag?'<p><button class="button" id="przMais">Mostrar mais '+nf(Math.min(100,ord.length-pag))+'</button> <button class="button" id="przCsv">Baixar planilha (CSV)</button></p>':'<p><button class="button" id="przCsv">Baixar planilha (CSV)</button></p>'):'<p class="mut">Nada encontrado com esses filtros.</p>')+
   '<p class="mut small">Fonte: microdados do Cadastro Mineiro (SCM), dados abertos da ANM, atualizados todo dia. Gerado em '+brd(D.gerado.replace(/-/g,''))+'.</p>';
  root.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{aba=b.dataset.aba;fTipo='';pag=100;desenhar()});
