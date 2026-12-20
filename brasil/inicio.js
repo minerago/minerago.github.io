@@ -33,7 +33,7 @@ async function draw(){
   atalho('layers','cam','Camadas oficiais','Mais de 50 camadas: geologia, áreas protegidas, barragens, energia, logística e SGB.')+
  '</div>'+
  '<div class="hcols">'+
-  (topC.length?B.card('Commodities que mais arrecadaram CFEM · '+cf[0],'<div class="htop">'+topC.map(([n,v,x],i)=>'<button class="htopi" data-comm="'+safe(n)+'"><i>'+(i+1)+'</i><b>'+safe(n)+'</b><span>'+money(v)+'</span>'+(x.critico?'<em class="crit">Crítico</em>':'')+'</button>').join('')+'</div>'):'')+
+  (topC.length?B.card('Commodities que mais arrecadaram CFEM'+(cf?' · '+cf[0]:''),'<div class="htop">'+topC.map(([n,v,x],i)=>'<button class="htopi" data-comm="'+safe(n)+'"><i>'+(i+1)+'</i><b>'+safe(n)+'</b><span>'+money(v)+'</span>'+(x.critico?'<em class="crit">Crítico</em>':'')+'</button>').join('')+'</div>'):'')+
   B.card('Processos minerários por estado',B.ufMap(states,vals,{fmt:x=>nf(x)+' processos'}))+
  '</div>'+
  (nov?'<section class="hnews"><h3 class="hsec">Última atualização · '+brdate(nov.data)+'</h3><div class="hstats small">'+[['novo','Processos novos'],['fase','Mudanças de fase'],['titular','Mudanças de titular'],['evento','Novos eventos'],['saiu','Saíram da base']].map(([k,t])=>'<div><span>'+t+'</span><b>'+nf(nov.resumo?.[k]||0)+'</b></div>').join('')+'</div><button class="button" data-go="news">Ver todas as novidades</button></section>':'')+

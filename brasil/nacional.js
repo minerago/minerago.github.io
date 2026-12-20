@@ -9,7 +9,7 @@ async function prepara(){
  if(carregando)return carregando;
  carregando=(async()=>{
   const r=await fetch('/brasil/dados/nacional.json',{cache:'no-cache'});if(!r.ok)throw Error('mapa nacional ainda não gerado');meta=await r.json();
-  if(!window.protomapsL)await IntegraBR.loadJS(LIB);
+  if(!window.protomapsL)await IntegraBR.loadJS(LIB,'protomapsL');
   const P=window.protomapsL,cor=(z,f)=>phaseColor(meta.fases[f.props.f]||''),borda=(z,f)=>phaseBorder(meta.fases[f.props.f]||'');
   if(!map.getPane('nacional')){map.createPane('nacional');map.getPane('nacional').style.zIndex=380}
   layer=P.leafletLayer({url:'/brasil/dados/'+meta.arquivo,maxDataZoom:meta.zoom_max,pane:'nacional',
