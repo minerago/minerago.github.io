@@ -58,6 +58,8 @@ def main():
                     g = g.buffer(0)
             except Exception:
                 continue
+            if g.is_empty:
+                continue
             pr = f["properties"]
             uid = str(pr[1] or pr[0])
             polis.append(g)

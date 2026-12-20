@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mapa de favorabilidade geológica · IntegraGeo Brasil</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{--verde:#16402f;--borda:#e3ded3;--bg:#f6f4ef;--lar:#e0a15a}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 Inter,system-ui,Arial,sans-serif;color:#1d2520}
+header{background:var(--verde);color:#fff;padding:14px 20px;border-bottom:3px solid var(--lar)}header a{color:#fff;font-weight:700;text-decoration:none}
+main{max-width:1250px;margin:0 auto;padding:20px}h1{font-size:26px;margin:0 0 4px}.mut{color:#5b665f}.small{font-size:12px}
+.ctl{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}label{font-weight:600;font-size:12.5px;display:block}select{font:inherit;padding:6px 8px;border:1px solid #c9c2b4;border-radius:6px;min-width:200px}
+.lay{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}#map{height:620px;border-radius:10px;border:1px solid var(--borda)}
+.side{max-height:620px;overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--borda);vertical-align:top}th{background:var(--bg);position:sticky;top:0}
+.leg{display:flex;gap:4px;align-items:center;font-size:12px;margin-top:6px}.leg span{display:inline-block;width:26px;height:12px;border-radius:2px}
+.aviso{background:#fff7ea;border-left:4px solid var(--lar);padding:10px 14px;border-radius:6px;margin:12px 0}
+@media(max-width:900px){.lay{grid-template-columns:1fr}}
+</style></head><body>
+<header><a href="./">← IntegraGeo Brasil</a></header>
+<main>
+<h1>Mapa de favorabilidade geológica</h1>
+<p class="mut">Mostra em quais unidades geológicas estão as minas que já existem para uma substância e pinta as unidades parecidas. Quanto mais forte a cor, mais títulos de lavra daquela substância a unidade tem por área, comparado à média do estado.</p>
+<div class="aviso">É um indicativo estatístico simples: depende de onde já se lavrou, não mede teor nem reserva, e a escala da geologia é regional (1:1.000.000 a 1:250.000 conforme o estado). Não prova que há minério.</div>
+<div class="ctl"><div><label for="uf">Estado</label><select id="uf"></select></div><div><label for="sub">Substância</label><select id="sub"></select></div><p class="mut small" id="st"></p></div>
+<div class="lay"><div><div id="map"></div><div class="leg" id="leg"></div></div><div class="side"><table><thead><tr><th>Unidade geológica</th><th>Lavras</th><th>× média</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+<p class="mut small" style="margin-top:10px" id="fonte"></p>
+</main>
+<script>
+(function(){
+const $=id=>document.getElementById(id),nf=n=>Number(n||0).toLocaleString('pt-BR',{maximumFractionDigits:1}),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function get(p){for(const base of ['https://raw.githubusercontent.com/minerago/minerago.github.io/main/brasil/','/brasil/']){try{const r=await fetch(base+p);if(!r.ok)continue;let b=await r.arrayBuffer();const u=new Uint8Array(b);if(u[0]===31&&u[1]===139)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();return JSON.parse(new TextDecoder().decode(b))}catch{}}throw Error('sem dados: '+p)}
+const NOMES={AC:'Acre',AL:'Alagoas',AP:'Amapá',AM:'Amazonas',BA:'Bahia',CE:'Ceará',DF:'Distrito Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MT:'Mato Grosso',MS:'Mato Grosso do Sul',MG:'Minas Gerais',PA:'Pará',PB:'Paraíba',PR:'Paraná',PE:'Pernambuco',PI:'Piauí',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',RS:'Rio Grande do Sul',RO:'Rondônia',RR:'Roraima',SC:'Santa Catarina',SP:'São Paulo',SE:'Sergipe',TO:'Tocantins'};
+const COR=['#f2efe8','#fde3a7','#f9b968','#ef8a3c','#d4561c','#9e2a0b'],cls=r=>!r?0:r<1?1:r<3?2:r<10?3:r<30?4:5,LAB=['sem lavra','abaixo da média','1 a 3×','3 a 10×','10 a 30×','30× ou mais'];
+$('leg').innerHTML=COR.map((c,i)=>'<span style="background:'+c+'"></span>'+LAB[i]).join(' ');
+const map=L.map('map',{preferCanvas:true}).setView([-14,-52],4);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:16,attribution:'© OpenStreetMap'}).addTo(map);
+let lay=null,GEO=null,FAV=null,ufAtual=null;
+get('favorabilidade/manifest.json').then(m=>{const ufs=Object.keys(m.ufs).sort((a,b)=>NOMES[a].localeCompare(NOMES[b],'pt-BR'));$('uf').innerHTML=ufs.map(u=>'<option value="'+u+'">'+NOMES[u]+'</option>').join('');
+ $('fonte').textContent='Geologia: Serviço Geológico do Brasil (cópia local do mapa geológico estadual). Lavras: ANM/SIGMINE. Método: '+m.metodo+'. Atualizado em '+new Date(m.gerado).toLocaleDateString('pt-BR')+'.';
+ const q=new URLSearchParams(location.search);if(q.get('uf')&&ufs.includes(q.get('uf')))$('uf').value=q.get('uf');else $('uf').value=ufs.includes('MG')?'MG':ufs[0];carregaUF(q.get('sub'))}).catch(()=>{$('st').textContent='O mapa aparece depois da primeira execução do robô de favorabilidade.'});
+$('uf').onchange=()=>carregaUF();$('sub').onchange=pinta;
+async function carregaUF(sub0){const uf=$('uf').value;$('st').textContent='Carregando a geologia de '+NOMES[uf]+'…';
+ [GEO,FAV]=await Promise.all([get('geologia/'+uf+'.json.gz'),get('favorabilidade/'+uf+'.json.gz')]);ufAtual=uf;
+ const subs=Object.entries(FAV.subs).sort((a,b)=>b[1].total-a[1].total);$('sub').innerHTML=subs.map(([s,v])=>'<option value="'+esc(s)+'">'+esc(s.toLowerCase().replace(/^./,c=>c.toUpperCase()))+' ('+v.total+' lavras)</option>').join('');
+ if(sub0){const k=subs.find(([s])=>s===sub0.toUpperCase()||s.includes(sub0.toUpperCase()));if(k)$('sub').value=k[0]}
+ if(lay)map.removeLayer(lay);lay=L.geoJSON(GEO,{style:()=>({weight:.3,color:'#8a8170',fillOpacity:.75,fillColor:COR[0]})}).addTo(map);map.fitBounds(lay.getBounds());pinta()}
+function pinta(){if(!FAV)return;const s=$('sub').value,S=FAV.subs[s];if(!S)return;
+ history.replaceState(null,'','?uf='+ufAtual+'&sub='+encodeURIComponent(s));
+ lay.eachLayer(l=>{const pr=l.feature.properties,id=String(pr[1]||pr[0]),v=S.u[id];l.setStyle({fillColor:COR[cls(v&&v[1])]});
+  l.bindTooltip('<b>'+esc(pr[1])+'</b> · '+esc(pr[2])+'<br>'+esc(pr[3]||'')+'<br>'+(v?v[0]+' lavras · '+nf(v[1])+'× a média do estado':'nenhuma lavra de '+esc(s.toLowerCase())),{sticky:true})});
+ const top=Object.entries(S.u).sort((a,b)=>b[1][1]-a[1][1]).slice(0,40);
+ $('tb').innerHTML=top.map(([id,[n,r]])=>{const u=FAV.unidades[id]||[id,''];return '<tr><td><b>'+esc(u[0])+'</b> '+esc(u[1])+'<br><span class="mut small">'+nf(u[2])+' km²</span></td><td>'+n+'</td><td>'+nf(r)+'×</td></tr>'}).join('');
+ $('st').textContent=S.total+' títulos de lavra de '+s.toLowerCase()+' em '+NOMES[ufAtual]+', em '+Object.keys(S.u).length+' unidades geológicas.'}
+})();
+</script>
+</body></html>

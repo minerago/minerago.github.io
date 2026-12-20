@@ -256,3 +256,4 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 - v57: busca confere distância de infraestrutura no serviço da ANM (a ANM não publica o traçado); ficha › Logística com faixa de distância até ferrovia, porto, rodovia federal e linha de transmissão.
 - v58: ficha › Água: outorgas de uso de recursos hídricos (ANA e estados, SNIRH) num raio de 5 km.
 - v59: ficha › Geologia de detalhe (ocorrências, furos, geoquímica, geocronologia e aerolevantamentos do SGB dentro da área, com download GeoJSON recortado) e Água (outorgas ANA/estados, robô mensal `agua_brasil.py`).
+- v60: mapa de favorabilidade geológica (`favorabilidade.html`, robô semanal `favorabilidade_brasil.py`) e seção na ficha.
