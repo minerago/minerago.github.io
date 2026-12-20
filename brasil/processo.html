@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<script src="i18n.js?v=57"></script>
-<link rel="stylesheet" href="interface.css?v=57">
+<script src="i18n.js?v=58"></script>
+<link rel="stylesheet" href="interface.css?v=58">
 <style>
 body{overflow:auto;height:auto;min-height:100%}
 .pp{max-width:1080px;margin:0 auto;padding:22px 20px 60px}
@@ -71,8 +71,8 @@ body{overflow:auto;height:auto;min-height:100%}
  <div id="ppCorpo"></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="risco.js?v=57"></script>
-<script src="copernicus.js?v=57"></script>
+<script src="risco.js?v=58"></script>
+<script src="copernicus.js?v=58"></script>
 <script>
 (function(){
 'use strict';
@@ -114,6 +114,7 @@ async function main(){
   '<section class="ppsec" id="ppPrazo"><h2>Prazos e linha do tempo na ANM</h2><p class="mut">Carregando o Cadastro Mineiro…</p></section>'+
   '<section class="ppsec" id="ppViz"><h2>Comparar com os vizinhos</h2><p class="mut">Carregando…</p></section>'+
   '<section class="ppsec" id="ppLog"><h2>Logística</h2><p class="mut">Medindo distâncias…</p></section>'+
+  '<section class="ppsec" id="ppAgua"><h2>Água: outorgas por perto</h2><p class="mut">Consultando a ANA…</p></section>'+
   '<section class="ppsec" id="ppSat"></section>'+
   '<section class="ppsec" id="ppPrev"></section><section class="ppsec" id="ppTit"></section>'+
   '<section class="ppsec" id="ppCfem"><h2>Arrecadação de CFEM do processo</h2><p class="mut">Carregando…</p></section>'+
@@ -149,6 +150,25 @@ async function main(){
   const txt=i=>i===undefined?'não foi possível consultar':i===null?'mais de '+FX[FX.length-1]+' km':i===0?'até '+FX[0]+' km':'entre '+FX[i-1]+' e '+FX[i]+' km';
   $('ppLog').innerHTML='<h2>Logística</h2><table class="pptab">'+res.map(([n,i])=>'<tr><th>'+n+'</th><td>'+txt(i)+'</td></tr>').join('')+'</table><p class="mut small">Distância em linha reta a partir do centro da área, em faixas, pelas camadas de infraestrutura publicadas pela ANM (ANTT, ANTAQ, DNIT e ANEEL). A ANM não publica o traçado, só responde se há algo dentro de cada raio. Para estimar o frete, use a <a href="viabilidade.html?sub='+encodeURIComponent(p.subs||'')+'">calculadora de viabilidade</a>.</p>'}
  catch{$('ppLog').remove()}})();
+ // água: outorgas de uso de recursos hídricos (ANA e estados, via SNIRH) num raio de 5 km
+ (async()=>{try{const meu=fs.find(f=>f.geometry);if(!meu){$('ppAgua').remove();return}
+  const c=L.geoJSON(meu).getBounds().getCenter(),R=5,B='https://portal1.snirh.gov.br/';
+  const SV=[['ANA (rios federais)',B+'arcgis/rest/services/DADOSABERTOS/outorgas_federais_superficial/MapServer/4'],['Estado · água superficial',B+'arcgis/rest/services/DADOSABERTOS/outorgas_estaduais_superficial/MapServer/0'],['Estado · água subterrânea',B+'server/rest/services/Hosted/outorgas_estaduais_subterraneas/FeatureServer/0']];
+  const CAMPOS='tfn_ds,tin_ds,tsu_ds,int_nm_corpohidrico,int_qt_vazaomaxima,out_dt_outorgafinal,outorga_valida,emp_nm_responsavel,emp_nu_cpfcnpj,org_nm';
+  const um=async([org,u])=>{const r=await fetch(u+'/query?'+new URLSearchParams({f:'json',where:'1=1',geometry:c.lng+','+c.lat,geometryType:'esriGeometryPoint',inSR:'4326',spatialRel:'esriSpatialRelIntersects',distance:String(R*1000),units:'esriSRUnit_Meter',outFields:'*',returnGeometry:'false',resultRecordCount:'200'}));const j=await r.json();if(j.error)throw Error(j.error.message);return (j.features||[]).map(f=>({...f.attributes,_org:org}))};
+  const res=await Promise.allSettled(SV.map(um)),L3=res.flatMap(x=>x.status==='fulfilled'?x.value:[]),falhou=res.filter(x=>x.status!=='fulfilled').length;
+  const PJ=/(LTDA|LIMITADA|\bS\.?\s?\/?A\b|EIRELI|MINERA|COOPER|COMPANHIA|\bCIA\b|IND[UÚ]STRIA|COM[EÉ]RCIO|EMPREEND|PARTICIPA|\bEPP\b|\bME\b|GRUPO|PREFEITURA|MUNIC[IÍ]PIO|SANEAMENTO|COMPANHIA|SERVI[CÇ]O|AUTARQUIA|USINA|AGRO|ENERGIA)/i;
+  const resp=a=>{const d=String(a.emp_nu_cpfcnpj||'').replace(/\D/g,''),n=a.emp_nm_responsavel||'';return d.length===14&&PJ.test(n)?n:(d.length===14?'Empresário individual':'Pessoa física')};
+  const g=(a,...k)=>{for(const x of k)if(a[x]!=null&&a[x]!=='')return a[x];return ''};
+  const vig=L3.filter(a=>a.outorga_valida==null||a.outorga_valida===1),min=vig.filter(a=>/minera/i.test(g(a,'tfn_ds','finalidade')));
+  let h='<h2>Água: outorgas por perto</h2>';
+  if(!L3.length)h+='<p>'+(falhou===SV.length?'Não foi possível consultar a ANA agora.':'Nenhuma outorga de uso de água cadastrada num raio de '+R+' km.')+'</p>';
+  else{const porFin={};vig.forEach(a=>{const k=g(a,'tfn_ds','finalidade')||'Não informada';porFin[k]=(porFin[k]||0)+1});
+   h+='<p><b>'+nf(vig.length)+'</b> outorgas vigentes num raio de '+R+' km'+(min.length?', <b>'+min.length+'</b> delas para mineração':'')+'.</p><p class="mut small">'+Object.entries(porFin).sort((a,b)=>b[1]-a[1]).map(([k,v])=>E(k)+': '+v).join(' · ')+'</p>'+
+    '<table class="pptab"><tr><th>Corpo d\'água</th><th>Finalidade</th><th>Uso</th><th>Vazão máx. (m³/h)</th><th>Validade</th><th>Responsável</th></tr>'+
+    vig.sort((a,b)=>(/minera/i.test(g(b,'tfn_ds'))-/minera/i.test(g(a,'tfn_ds')))||((b.int_qt_vazaomaxima||0)-(a.int_qt_vazaomaxima||0))).slice(0,10).map(a=>'<tr><td>'+E(g(a,'int_nm_corpohidrico')||'—')+'<br><span class="mut small">'+E(a._org)+'</span></td><td>'+E(g(a,'tfn_ds')||'—')+'</td><td>'+E([g(a,'tin_ds'),g(a,'tsu_ds')].filter(Boolean).join(' · ')||'—')+'</td><td>'+(a.int_qt_vazaomaxima!=null?nf(a.int_qt_vazaomaxima):'—')+'</td><td>'+(a.out_dt_outorgafinal?new Date(a.out_dt_outorgafinal).toLocaleDateString('pt-BR'):'—')+'</td><td>'+E(resp(a))+'</td></tr>').join('')+'</table>'}
+  h+='<p class="mut small">ANA, Sistema Nacional de Informações sobre Recursos Hídricos (SNIRH): outorgas federais e estaduais reunidas pela ANA. A cobertura dos estados varia. Pessoas físicas aparecem sem nome.'+(falhou&&L3.length?' Uma das bases não respondeu agora.':'')+'</p>';
+  $('ppAgua').innerHTML=h}catch(e){$('ppAgua').remove()}})();
  // vizinhos: mesma substância num raio de 20 km e tempo de tramitação na ANM
  (async()=>{try{
   const cen=f=>{const b=L.geoJSON(f).getBounds().getCenter();return [b.lat,b.lng]},km=(a,b)=>{const R=6371,dl=(b[0]-a[0])*Math.PI/180,dn=(b[1]-a[1])*Math.PI/180,x=Math.sin(dl/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
