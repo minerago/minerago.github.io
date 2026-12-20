@@ -238,7 +238,7 @@ a{color:var(--brand-600)}
 @media(max-width:760px){
  html,body{height:auto;min-height:100%;overflow:auto}
  .appbar{padding:8px 12px 0}.wordmark{font-size:21px}.logo{width:36px;height:36px}
- .topline{padding:4px 12px;flex-wrap:nowrap}.topline .status{min-width:0;overflow:hidden}.topline #baseStatus{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}.a11y{flex:none}.a11y button{padding:3px 5px}
+ .topline{padding:4px 12px;flex-wrap:nowrap}.topline .status{min-width:0;overflow:hidden}.topline #baseStatus{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}.a11y{flex:0 1 auto;min-width:0;flex-wrap:wrap;justify-content:flex-end;row-gap:0}.a11y button{padding:3px 5px}
  .layout{display:flex;flex-direction:column}
  .mapwrap{order:-1;height:58dvh;min-height:340px}
  .maphead{padding:7px 12px;gap:2px}.maphead .mut{font-size:11px}
