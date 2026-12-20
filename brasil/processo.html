@@ -152,13 +152,12 @@ async function main(){
  catch{$('ppLog').remove()}})();
  // água: outorgas de uso de recursos hídricos (ANA e estados, via SNIRH) num raio de 5 km
  (async()=>{try{const meu=fs.find(f=>f.geometry);if(!meu){$('ppAgua').remove();return}
-  const c=L.geoJSON(meu).getBounds().getCenter(),R=5,B='https://portal1.snirh.gov.br/';
-  const SV=[['ANA (rios federais)',B+'arcgis/rest/services/DADOSABERTOS/outorgas_federais_superficial/MapServer/4'],['Estado · água superficial',B+'arcgis/rest/services/DADOSABERTOS/outorgas_estaduais_superficial/MapServer/0'],['Estado · água subterrânea',B+'server/rest/services/Hosted/outorgas_estaduais_subterraneas/FeatureServer/0']];
-  const CAMPOS='tfn_ds,tin_ds,tsu_ds,int_nm_corpohidrico,int_qt_vazaomaxima,out_dt_outorgafinal,outorga_valida,emp_nm_responsavel,emp_nu_cpfcnpj,org_nm';
-  const um=async([org,u])=>{const r=await fetch(u+'/query?'+new URLSearchParams({f:'json',where:'1=1',geometry:c.lng+','+c.lat,geometryType:'esriGeometryPoint',inSR:'4326',spatialRel:'esriSpatialRelIntersects',distance:String(R*1000),units:'esriSRUnit_Meter',outFields:'*',returnGeometry:'false',resultRecordCount:'200'}));const j=await r.json();if(j.error)throw Error(j.error.message);return (j.features||[]).map(f=>({...f.attributes,_org:org}))};
-  const res=await Promise.allSettled(SV.map(um)),L3=res.flatMap(x=>x.status==='fulfilled'?x.value:[]),falhou=res.filter(x=>x.status!=='fulfilled').length;
+  const c=L.geoJSON(meu).getBounds().getCenter(),R=5,ufs=[...new Set([uf,...(p.uf||[])])];
+  const km=(a,b)=>{const dl=(b[0]-a[0])*Math.PI/180,dn=(b[1]-a[1])*Math.PI/180,x=Math.sin(dl/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+  const res=await Promise.allSettled(ufs.map(u=>get('agua/'+u+'.json.gz'))),falhou=res.every(x=>x.status!=='fulfilled')?3:0;
+  const L3=res.flatMap(x=>x.status==='fulfilled'?x.value.pontos:[]).filter(q=>km([c.lat,c.lng],[q[0],q[1]])<=R).map(q=>({_org:q[2],tfn_ds:q[3],tin_ds:q[4],tsu_ds:q[5],int_nm_corpohidrico:q[6],int_qt_vazaomaxima:q[7],out_dt_outorgafinal:q[8]?Date.parse(q[8]):null,_resp:q[9],outorga_valida:1}));const SV=[0,0,0];
   const PJ=/(LTDA|LIMITADA|\bS\.?\s?\/?A\b|EIRELI|MINERA|COOPER|COMPANHIA|\bCIA\b|IND[UÚ]STRIA|COM[EÉ]RCIO|EMPREEND|PARTICIPA|\bEPP\b|\bME\b|GRUPO|PREFEITURA|MUNIC[IÍ]PIO|SANEAMENTO|COMPANHIA|SERVI[CÇ]O|AUTARQUIA|USINA|AGRO|ENERGIA)/i;
-  const resp=a=>{const d=String(a.emp_nu_cpfcnpj||'').replace(/\D/g,''),n=a.emp_nm_responsavel||'';return d.length===14&&PJ.test(n)?n:(d.length===14?'Empresário individual':'Pessoa física')};
+  const resp=a=>a._resp||'Pessoa física';
   const g=(a,...k)=>{for(const x of k)if(a[x]!=null&&a[x]!=='')return a[x];return ''};
   const vig=L3.filter(a=>a.outorga_valida==null||a.outorga_valida===1),min=vig.filter(a=>/minera/i.test(g(a,'tfn_ds','finalidade')));
   let h='<h2>Água: outorgas por perto</h2>';

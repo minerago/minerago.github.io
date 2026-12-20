@@ -1,0 +1,30 @@
+name: Outorgas de água (ANA/SNIRH)
+on:
+  schedule:
+    - cron: '29 10 14 * *' # mensal, dia 14
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: agua-brasil
+  cancel-in-progress: false
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests
+      - name: Baixar outorgas
+        run: python scripts/agua_brasil.py
+      - name: Publicar
+        run: |
+          git config user.name minera-go-bot
+          git config user.email bot@minerago.github.io
+          git add brasil/agua/ || true
+          git diff --cached --quiet && exit 0
+          git commit -m "Outorgas de água $(date +%F)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 10; done
