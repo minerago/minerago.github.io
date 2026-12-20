@@ -12,7 +12,7 @@ const SINAIS={alv_vencido:['Alvará vencido sem relatório final','O alvará ven
  lavra_vencido:['Prazo de requerer lavra vencido','Passou um ano da aprovação do relatório sem requerimento de lavra.'],
  tah:['Taxa anual (TAH) em cobrança','Há notificação ou cobrança da TAH sem pagamento registrado depois; a falta de pagamento pode levar à nulidade do alvará.'],
  disp:['Já em disponibilidade','A área já está na fase de disponibilidade da ANM e pode entrar num edital de leilão.']};
-let dados=null,aba='prazos',fUF='',fTipo='',fBusca='',pag=100;
+let dados=null,leil=null,aba='prazos',fUF='',fTipo='',fBusca='',fRod='',pag=100;
 const brd=n=>{n=String(n);return n.slice(6,8)+'/'+n.slice(4,6)+'/'+n.slice(0,4)};
 const hojeN=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 const dias=n=>{n=String(n);return Math.round((new Date(+n.slice(0,4),+n.slice(4,6)-1,+n.slice(6,8))-new Date(new Date().toDateString()))/864e5)};
@@ -29,14 +29,54 @@ function linhasAtuais(){
  const base=aba==='prazos'?dados.prazos:dados.sinais,t=clean(fBusca),d=dig(fBusca);
  return base.filter(r=>(!fUF||r[1]===fUF)&&(!fTipo||r[2]===fTipo)&&(!t||clean(r[0]+' '+r[4]+' '+r[5]+' '+r[7]).includes(t)||(d.length>3&&dig(r[0]).includes(d))));
 }
+const ABAS=()=>'<div class="seg" role="tablist" style="margin:6px 0 12px"><button class="button'+(aba==='prazos'?' primary':'')+'" data-aba="prazos">Prazos dos próximos '+(dados?.janela||90)+' dias</button> <button class="button'+(aba==='sinais'?' primary':'')+'" data-aba="sinais">Áreas que podem ir para leilão</button> <button class="button'+(aba==='leiloes'?' primary':'')+'" data-aba="leiloes">Leilões da ANM</button></div>';
+function ligarAbas(root,fn){root.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{aba=b.dataset.aba;fTipo='';fRod='';pag=100;fn()})}
+const brl=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}).format(v);
+function leiloes(){
+ const root=$('przContent');
+ if(!leil){root.innerHTML=ABAS()+'<p class="mut">Carregando os leilões da ANM…</p>';ligarAbas(root,desenhar);
+  window.IntegraMercado.getJSON('leiloes/leiloes.json.gz').then(d=>{leil=d;if(aba==='leiloes')leiloes()}).catch(e=>{root.innerHTML=ABAS()+'<div class="notice">Leilões indisponíveis agora ('+safe(e.message)+').</div>';ligarAbas(root,desenhar)});return}
+ const D=leil,t=clean(fBusca),d=dig(fBusca),GANHA=/arrematada|conquistada|requerido/i;
+ const A=D.areas.filter(a=>(!fUF||a[7]===fUF)&&(!fTipo||a[3]===fTipo)&&(!fRod||String(a[0])===fRod)&&(!t||clean(a[2]+' '+a[6]+' '+a[10]).includes(t)||(d.length>3&&dig(a[2]).includes(d))));
+ const sits={};D.areas.filter(a=>(!fUF||a[7]===fUF)&&(!fRod||String(a[0])===fRod)).forEach(a=>sits[a[3]]=(sits[a[3]]||0)+1);
+ const ganhas=A.filter(a=>GANHA.test(a[3])),soma=A.reduce((s,a)=>s+(a[9]||0),0),aguard=A.filter(a=>/aguardando/i.test(a[3])).length;
+ const porUF={};Object.entries(D.estoque).forEach(([u,c])=>porUF[u]=(c['Apta para Disponibilidade']||0));
+ const ufs=Object.keys(manifest?.ufs||{}).sort((a,b)=>nomeUF(a).localeCompare(nomeUF(b),'pt-BR'));
+ const ord=A.slice().sort((x,y)=>y[0]-x[0]||(y[9]||0)-(x[9]||0)||x[1]-y[1]);
+ const tab=D.rodadas.slice().reverse().map(r=>{const s=r.situacao,g=Object.entries(s).filter(([k])=>GANHA.test(k)).reduce((a,[,v])=>a+v,0);
+  return '<tr><td><a href="#" data-rod="'+r.rodada+'">'+r.rodada+'ª</a></td><td>'+nf(r.areas)+'</td><td>'+nf(g)+'</td><td>'+nf(s['Livre']||0)+'</td><td>'+nf(s['Aguardando Leilão']||0)+'</td><td>'+(r.lances?brl(r.lances):'—')+'</td><td>'+(r.maior?brl(r.maior):'—')+'</td></tr>'}).join('');
+ root.innerHTML=ABAS()+
+  '<div class="envbar"><label class="label">Estado <select class="input" id="przUF"><option value="">Brasil</option>'+ufs.map(u=>'<option value="'+u+'"'+(u===fUF?' selected':'')+'>'+safe(nomeUF(u))+'</option>').join('')+'</select></label>'+
+  '<label class="label">Rodada <select class="input" id="przRod"><option value="">Todas</option>'+D.rodadas.map(r=>'<option value="'+r.rodada+'"'+(String(r.rodada)===fRod?' selected':'')+'>'+r.rodada+'ª rodada</option>').join('')+'</select></label>'+
+  '<label class="label">Situação <select class="input" id="przTipo"><option value="">Todas</option>'+Object.entries(sits).sort((a,b)=>b[1]-a[1]).map(([k,v])=>'<option value="'+safe(k)+'"'+(k===fTipo?' selected':'')+'>'+safe(k)+' ('+nf(v)+')</option>').join('')+'</select></label>'+
+  '<label class="label">Buscar <input class="input" id="przBusca" placeholder="Processo, município ou vencedor" value="'+safe(fBusca)+'"></label></div>'+
+  B.kpis([{label:'Áreas ofertadas'+(fUF?' · '+nomeUF(fUF):''),value:nf(A.length),main:true},{label:'Arrematadas ou requeridas',value:nf(ganhas.length)},{label:'Com situação "Aguardando leilão"',value:nf(aguard)},{label:'Soma dos lances vencedores',value:brl(soma)}])+
+  '<div class="commgrid2">'+B.card('Rodadas de disponibilidade','<div class="tablewrap"><table class="reltab"><thead><tr><th>Rodada</th><th>Áreas</th><th>Arrematadas</th><th>Sem interessado</th><th>Aguardando</th><th>Lances</th><th>Maior lance</th></tr></thead><tbody>'+tab+'</tbody></table></div>',{note:'Contagem por linha de resultado: uma área pode aparecer em mais de uma modalidade na mesma rodada.'})+
+  B.card('Áreas aptas para disponibilidade (estoque da ANM)',B.ufMap(states,porUF,{fmt:x=>nf(x)+' áreas',selected:fUF}),{note:'Áreas que a ANM já considera aptas para entrar num próximo edital.'})+'</div>'+
+  '<h3 class="pfh">'+nf(ord.length)+' áreas</h3>'+
+  (ord.length?'<div class="tablewrap"><table class="reltab"><thead><tr><th>Rodada</th><th>Processo</th><th>Situação</th><th>Modalidade</th><th>Regime</th><th>Município</th><th>Área (ha)</th><th>Lance vencedor</th><th>Vencedor</th></tr></thead><tbody>'+
+   ord.slice(0,pag).map(a=>'<tr><td>'+a[0]+'ª · nº '+a[1]+'</td><td><a href="processo.html?n='+encodeURIComponent(a[2])+'">'+safe(a[2])+'</a></td><td>'+safe(a[3])+'</td><td>'+safe(a[4])+'</td><td>'+safe(a[5])+'</td><td>'+safe(a[6])+' ('+a[7]+')</td><td>'+nf(a[8])+'</td><td>'+(a[9]?brl(a[9]):'—')+'</td><td>'+safe(a[10]||'—')+'</td></tr>').join('')+'</tbody></table></div>'+
+   '<p>'+(ord.length>pag?'<button class="button" id="przMais">Mostrar mais '+nf(Math.min(100,ord.length-pag))+'</button> ':'')+'<button class="button" id="przCsv">Baixar planilha (CSV)</button></p>':'<p class="mut">Nada encontrado com esses filtros.</p>')+
+  '<p class="mut small">Desde 2020 a ANM oferece em rodadas de disponibilidade as áreas que voltam a ficar livres: primeiro em oferta pública e, havendo mais de um interessado, em leilão por proposta fechada. "Livre" quer dizer que a área não teve interessado naquela rodada. Vencedor pessoa física aparece sem nome. Fonte: SOPLE, dados abertos da ANM, '+brd(D.gerado.replace(/-/g,''))+'.</p>';
+ ligarAbas(root,desenhar);
+ $('przUF').onchange=e=>{fUF=e.target.value;pag=100;leiloes()};$('przRod').onchange=e=>{fRod=e.target.value;pag=100;leiloes()};$('przTipo').onchange=e=>{fTipo=e.target.value;pag=100;leiloes()};
+ let tm;$('przBusca').oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>{fBusca=e.target.value;pag=100;leiloes();const i=$('przBusca');i.focus();i.setSelectionRange(i.value.length,i.value.length)},350)};
+ root.querySelectorAll('[data-rod]').forEach(x=>x.onclick=ev=>{ev.preventDefault();fRod=x.dataset.rod;pag=100;leiloes()});
+ root.querySelector('.ufmap select')?.addEventListener('change',e=>{fUF=e.target.value;pag=100;leiloes()});
+ root.querySelectorAll('.ufmap path[data-uf]').forEach(p=>p.addEventListener('click',()=>{fUF=fUF===p.dataset.uf?'':p.dataset.uf;pag=100;leiloes()}));
+ if($('przMais'))$('przMais').onclick=()=>{pag+=100;leiloes()};
+ if($('przCsv'))$('przCsv').onclick=()=>{const csv=[D.campos.join(';')].concat(ord.map(a=>a.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';'))).join('\n');
+  const l=document.createElement('a');l.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));l.download='integrageo-leiloes'+(fUF?'-'+fUF:'')+'.csv';l.click()};
+}
 function desenhar(){
+ if(aba==='leiloes')return leiloes();
  const root=$('przContent'),D=dados,TT=aba==='prazos'?TIPOS:SINAIS,L=linhasAtuais();
  const porUF={};(aba==='prazos'?D.prazos:D.sinais).filter(r=>!fTipo||r[2]===fTipo).forEach(r=>porUF[r[1]]=(porUF[r[1]]||0)+1);
  const porTipo={};(aba==='prazos'?D.prazos:D.sinais).filter(r=>!fUF||r[1]===fUF).forEach(r=>porTipo[r[2]]=(porTipo[r[2]]||0)+1);
  const h=hojeN(),prox30=D.prazos.filter(r=>(!fUF||r[1]===fUF)&&r[3]>=h&&dias(r[3])<=30).length,venc=D.prazos.filter(r=>(!fUF||r[1]===fUF)&&r[3]<h).length;
  const ufs=Object.keys(manifest?.ufs||{}).sort((a,b)=>nomeUF(a).localeCompare(nomeUF(b),'pt-BR'));
  const ord=aba==='prazos'?L.slice().sort((a,b)=>{const fa=a[3]>=h,fb=b[3]>=h;return fa!==fb?(fa?-1:1):fa?a[3]-b[3]:b[3]-a[3]}):L.slice().sort((a,b)=>(b[3]||0)-(a[3]||0));
- root.innerHTML='<div class="seg" role="tablist" style="margin:6px 0 12px"><button class="button'+(aba==='prazos'?' primary':'')+'" data-aba="prazos">Prazos dos próximos '+D.janela+' dias</button> <button class="button'+(aba==='sinais'?' primary':'')+'" data-aba="sinais">Áreas que podem ir para leilão</button></div>'+
+ root.innerHTML=ABAS()+
   '<div class="envbar"><label class="label">Estado <select class="input" id="przUF"><option value="">Brasil</option>'+ufs.map(u=>'<option value="'+u+'"'+(u===fUF?' selected':'')+'>'+safe(nomeUF(u))+'</option>').join('')+'</select></label>'+
   '<label class="label">Tipo <select class="input" id="przTipo"><option value="">Todos</option>'+Object.entries(TT).map(([k,[t]])=>'<option value="'+k+'"'+(k===fTipo?' selected':'')+'>'+safe(t)+' ('+nf(porTipo[k]||0)+')</option>').join('')+'</select></label>'+
   '<label class="label">Buscar <input class="input" id="przBusca" placeholder="Processo, substância, titular ou município" value="'+safe(fBusca)+'"></label></div>'+
@@ -50,7 +90,7 @@ function desenhar(){
     return '<tr><td>'+quando+'</td><td><a href="processo.html?n='+encodeURIComponent(r[0])+'">'+safe(r[0])+'</a> <a class="mut small" href="./?uf='+r[1]+'&processo='+encodeURIComponent(r[0])+'" title="Ver no mapa">mapa</a></td><td>'+safe(TT[r[2]]?.[0]||r[2])+'</td><td>'+safe(ND(r[4]))+'</td><td>'+safe(ND(r[5]))+'</td><td>'+safe(r[7])+'</td><td>'+nf(r[6])+'</td></tr>'}).join('')+'</tbody></table></div>'+
    (ord.length>pag?'<p><button class="button" id="przMais">Mostrar mais '+nf(Math.min(100,ord.length-pag))+'</button> <button class="button" id="przCsv">Baixar planilha (CSV)</button></p>':'<p><button class="button" id="przCsv">Baixar planilha (CSV)</button></p>'):'<p class="mut">Nada encontrado com esses filtros.</p>')+
   '<p class="mut small">Fonte: microdados do Cadastro Mineiro (SCM), dados abertos da ANM, atualizados todo dia. Gerado em '+brd(D.gerado.replace(/-/g,''))+'.</p>';
- root.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{aba=b.dataset.aba;fTipo='';pag=100;desenhar()});
+ ligarAbas(root,desenhar);
  $('przUF').onchange=e=>{fUF=e.target.value;pag=100;desenhar()};
  $('przTipo').onchange=e=>{fTipo=e.target.value;pag=100;desenhar()};
  let tm;$('przBusca').oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>{fBusca=e.target.value;pag=100;desenhar();const i=$('przBusca');i.focus();i.setSelectionRange(i.value.length,i.value.length)},350)};

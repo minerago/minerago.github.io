@@ -241,3 +241,4 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 - Robô diário `scripts/prazos_brasil.py` lê os microdados do Cadastro Mineiro (SCM/ANM) e gera `brasil/prazos/`.
 - Nova aba **Prazos**: alvarás de pesquisa que vencem, exigências com prazo correndo e prazo para requerer lavra (próximos 90 dias), e sinais de que a área pode ir para disponibilidade/leilão.
 - Ficha do processo: prazos, histórico de titulares (pessoa física sem nome) e últimos eventos com marca de publicação no DOU.
+- v45: robô `scripts/leiloes_brasil.py` (SOPLE/ANM) e aba **Leilões da ANM** dentro de Prazos: rodadas, áreas, lances vencedores (pessoa física sem nome) e estoque de áreas aptas para disponibilidade; leilões também na ficha do processo.
