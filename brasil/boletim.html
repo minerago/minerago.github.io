@@ -30,7 +30,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const nome=m=>{const [a,b]=m.split('-');return MES[+b-1]+' de '+a};
 async function get(p){for(const base of ['https://raw.githubusercontent.com/minerago/minerago.github.io/main/brasil/','/brasil/']){try{const r=await fetch(base+p);if(!r.ok)continue;let b=await r.arrayBuffer();const u=new Uint8Array(b);if(u[0]===31&&u[1]===139)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();return JSON.parse(new TextDecoder().decode(b))}catch{}}throw Error('sem dados')}
-const titulo=s=>String(s).toLowerCase().replace(/(^|[\s(/-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Ltda|S\.?a|Me|Epp|Eireli)\b/gi,x=>x.toUpperCase());
+const titulo=s=>String(s).toLowerCase().replace(/(^|[\s(/-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Ltda|S\.?a|Me|Epp|Eireli)\b/gi,x=>x.toUpperCase()).replace(/ (De|Da|Do|Das|Dos|E) /g,x=>x.toLowerCase());
 function barras(lst,lim=10,fmt=x=>x){const mx=Math.max(1,...lst.slice(0,lim).map(x=>x[1]));return lst.slice(0,lim).map(([k,v])=>'<div class="bar"><span style="--w:'+(v/mx*100).toFixed(1)+'%">'+esc(fmt(k))+'</span><em>'+nf(v)+'</em></div>').join('')||'<p class="mut">Nada no mês.</p>'}
 function delta(a,b){if(b==null||!b)return '';const p=(a-b)/b*100;return ' <small class="'+(p>=0?'up':'dn')+'">'+(p>=0?'▲':'▼')+' '+Math.abs(p).toFixed(0)+'% sobre o mês anterior</small>'}
 let D;
