@@ -553,3 +553,4 @@ pre.code code{color:inherit}
 .pftools{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}.amic{border-left:4px solid #6e2f0c}
 
 .ufmapsel{display:flex;align-items:center;gap:8px;max-width:420px;margin:0 auto 8px;font-size:13px;font-weight:600}.ufmapsel select{flex:1;min-width:0;padding:7px 9px;border:1px solid var(--line,#ddd);border-radius:8px;background:#fff;font:inherit;font-weight:500}
+@media(max-width:560px){.topline{flex-wrap:wrap;row-gap:2px}.topline .status{width:100%}.a11y{width:100%;flex-wrap:nowrap;justify-content:space-between;overflow-x:auto;scrollbar-width:none}.a11y::-webkit-scrollbar{display:none}.a11y button,.a11y a{padding:3px 4px;font-size:11.5px;white-space:nowrap}}
