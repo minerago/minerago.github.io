@@ -24,6 +24,21 @@ const GRUPOS=[
   ['economia/comex-{ano}.json','Exportações minerais por estado e posição SH4 (US$ FOB e kg).','JSON'],
   ['economia/precos.json','Preços internacionais mensais (Banco Mundial) de ferro, ouro, cobre, níquel, alumínio e outros.','JSON'],
   ['economia/emprego.json','Pessoal ocupado na indústria extrativa (IBGE).','JSON']]],
+ ['Cadastro Mineiro, prazos e leilões (ANM/SCM e SOPLE)','Diariamente',[
+  ['prazos/resumo.json.gz','Prazos que vencem (alvará, exigência, requerer lavra) e sinais de área que pode ir a leilão.','JSON.gz'],
+  ['prazos/{UF}.json.gz','Por processo: alvará, prazos, sinais, últimos eventos, histórico de titulares (pessoa física sem nome) e tempo de tramitação.','JSON.gz'],
+  ['prazos/boletim.json.gz','Boletim mensal: novos processos, alvarás, portarias, relatórios aprovados, substâncias, estados e requerentes.','JSON.gz'],
+  ['prazos/tempos.json.gz','Tempo de tramitação na ANM (mediana e quartis) por estado e substância.','JSON.gz'],
+  ['leiloes/leiloes.json.gz','Rodadas de disponibilidade de áreas, áreas, lances vencedores e estoque por estado.','JSON.gz'],
+  ['indicadores/pesquisa.json.gz','Investimento em pesquisa mineral (DIPEM) e relatórios finais aprovados.','JSON.gz'],
+  ['empresas/divida-ativa-anm.json.gz','Dívida ativa na ANM por CNPJ (só empresas).','JSON.gz'],
+  ['empresas/sancoes.json.gz','Sanções públicas (CEIS, CNEP, lista suja) dos titulares com CNPJ.','JSON.gz']]],
+ ['Mapas, geologia e água','Semanalmente ou mensalmente',[
+  ['dados/brasil.pmtiles','Todas as poligonais do Brasil em blocos vetoriais (PMTiles, camada "p" com processo e fase). Abre no QGIS 3.32 ou mais novo: Camada › Adicionar camada › Vector Tile, com a URL deste arquivo.','PMTiles'],
+  ['favorabilidade/{UF}.json.gz','Favorabilidade geológica: lavras por unidade geológica do SGB e razão sobre a média do estado.','JSON.gz'],
+  ['agua/{UF}.json.gz','Outorgas de uso de água vigentes (ANA e estados, via SNIRH), em pontos. Pessoa física sem nome.','JSON.gz'],
+  ['ambiental/garimpo-sem-titulo.json.gz','Alertas DETER de mineração que não tocam nenhum processo ativo.','JSON.gz'],
+  ['indicadores/dependencia-cfem.json.gz','Peso da CFEM na receita corrente de cada município (SICONFI).','JSON.gz']]],
  ['Alertas','Diariamente',[
   ['rss/feeds.json','Lista de feeds RSS (Brasil, por estado e por commodity).','JSON'],
   ['rss/brasil.xml','Feed RSS com as novidades do Brasil.','RSS']]]];
