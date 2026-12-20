@@ -1,0 +1,41 @@
+name: Mapa nacional em blocos vetoriais (PMTiles)
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Atualizar SIGMINE Brasil (beta)']
+    types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/pmtiles_brasil.py'
+      - '.github/workflows/pmtiles-brasil.yml'
+concurrency:
+  group: pmtiles-brasil
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  gerar:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Instalar tippecanoe
+        run: |
+          if ! sudo apt-get install -y -qq tippecanoe >/dev/null 2>&1 || ! tippecanoe --version 2>&1 | grep -Eq 'v?2\.'; then
+            sudo apt-get install -y -qq build-essential libsqlite3-dev zlib1g-dev >/dev/null
+            git clone -q --depth 1 https://github.com/felt/tippecanoe.git /tmp/tc && make -C /tmp/tc -j4 >/dev/null && sudo make -C /tmp/tc install >/dev/null
+          fi
+          tippecanoe --version
+      - run: python3 scripts/pmtiles_brasil.py
+      - name: Publicar
+        run: |
+          git config user.name "minera-go-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add brasil/dados/brasil.pmtiles brasil/dados/nacional.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Mapa nacional PMTiles $(date +%F)"
+          for i in 1 2 3 4 5; do { git pull --rebase -X theirs origin main || { git rebase --abort; false; }; } && git push origin HEAD:main && exit 0; sleep $((i*15)); done; exit 1
