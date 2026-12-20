@@ -96,7 +96,7 @@ async function garimpoSemTitulo(box,u){
  const l=G.alertas.filter(a=>u==='BR'||a[4]===u);if(!l.length){box.innerHTML='';return}
  const ap={ti:'Terra indígena',uc:'Unid. de conservação'},kmf=x=>x<1?nf(Math.round(x*100))+' ha':km(x);
  box.innerHTML=B.card('Mineração sem processo da ANM · alertas desde '+G.desde.slice(0,4)+' ('+nf(l.length)+')',
-  '<div class="tablewrap"><table class="ftable"><thead><tr><th>Data</th><th>Município</th><th>Área</th><th>Área protegida</th><th></th></tr></thead><tbody>'+
+  '<div class="tablewrap"><table class="reltab"><thead><tr><th>Data</th><th>Município</th><th>Área</th><th>Área protegida</th><th></th></tr></thead><tbody>'+
   l.slice(0,30).map((a,i)=>'<tr><td>'+a[2].split('-').reverse().join('/')+'</td><td>'+safe(a[5])+' ('+a[4]+')</td><td>'+kmf(a[3])+'</td><td>'+(ap[a[7]]||'—')+'</td><td><button class="button small" data-gi="'+i+'">Ver no mapa</button></td></tr>').join('')+'</tbody></table></div>'+
   '<div class="row envacts"><button class="button primary" data-gall>Mostrar os '+nf(l.length)+' pontos no mapa</button></div>',
   {wide:true,note:G.nota+' A posição é um ponto dentro do alerta.'});
