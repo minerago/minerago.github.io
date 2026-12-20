@@ -1,8 +1,0 @@
-name: Explorar (temporário)
-on: workflow_dispatch
-jobs:
-  x:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: python3 scripts/explorar_tmp.py
