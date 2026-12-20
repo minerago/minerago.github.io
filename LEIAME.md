@@ -259,3 +259,4 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 - v60: mapa de favorabilidade geológica (`favorabilidade.html`, robô semanal `favorabilidade_brasil.py`) e seção na ficha.
 - v60: app de campo (`campo.html`, PWA): GPS mostra em qual processo você está, funciona sem internet com os estados baixados, marca pontos com anotação e foto e exporta GeoJSON/CSV.
 - v61: Dados abertos documenta os novos arquivos (prazos, boletim, leilões, sanções, PMTiles para QGIS, favorabilidade, água, garimpo sem título).
+- v62: revisão para celular (páginas não estouram a largura, tabelas largas roláveis); geologia de BA, DF e PB pelo mapa nacional 1:1.000.000 do SGB recortado no limite do IBGE, favorabilidade agora nos 27 estados; câmbio PTAX guardado pelo robô (`economia/cambio.json`) para a calculadora de viabilidade.
