@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<script src="i18n.js?v=58"></script>
-<link rel="stylesheet" href="interface.css?v=58">
+<script src="i18n.js?v=59"></script>
+<link rel="stylesheet" href="interface.css?v=59">
 <style>
 body{overflow:auto;height:auto;min-height:100%}
 .pp{max-width:1080px;margin:0 auto;padding:22px 20px 60px}
@@ -71,8 +71,8 @@ body{overflow:auto;height:auto;min-height:100%}
  <div id="ppCorpo"></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="risco.js?v=58"></script>
-<script src="copernicus.js?v=58"></script>
+<script src="risco.js?v=59"></script>
+<script src="copernicus.js?v=59"></script>
 <script>
 (function(){
 'use strict';
@@ -114,6 +114,7 @@ async function main(){
   '<section class="ppsec" id="ppPrazo"><h2>Prazos e linha do tempo na ANM</h2><p class="mut">Carregando o Cadastro Mineiro…</p></section>'+
   '<section class="ppsec" id="ppViz"><h2>Comparar com os vizinhos</h2><p class="mut">Carregando…</p></section>'+
   '<section class="ppsec" id="ppLog"><h2>Logística</h2><p class="mut">Medindo distâncias…</p></section>'+
+  '<section class="ppsec" id="ppGeo"><h2>Geologia de detalhe</h2><p class="mut">Consultando o Serviço Geológico do Brasil…</p></section>'+
   '<section class="ppsec" id="ppAgua"><h2>Água: outorgas por perto</h2><p class="mut">Consultando a ANA…</p></section>'+
   '<section class="ppsec" id="ppSat"></section>'+
   '<section class="ppsec" id="ppPrev"></section><section class="ppsec" id="ppTit"></section>'+
@@ -150,6 +151,16 @@ async function main(){
   const txt=i=>i===undefined?'não foi possível consultar':i===null?'mais de '+FX[FX.length-1]+' km':i===0?'até '+FX[0]+' km':'entre '+FX[i-1]+' e '+FX[i]+' km';
   $('ppLog').innerHTML='<h2>Logística</h2><table class="pptab">'+res.map(([n,i])=>'<tr><th>'+n+'</th><td>'+txt(i)+'</td></tr>').join('')+'</table><p class="mut small">Distância em linha reta a partir do centro da área, em faixas, pelas camadas de infraestrutura publicadas pela ANM (ANTT, ANTAQ, DNIT e ANEEL). A ANM não publica o traçado, só responde se há algo dentro de cada raio. Para estimar o frete, use a <a href="viabilidade.html?sub='+encodeURIComponent(p.subs||'')+'">calculadora de viabilidade</a>.</p>'}
  catch{$('ppLog').remove()}})();
+ // geologia de detalhe: dados pontuais do SGB dentro da área (com 2 km de folga) e download recortado
+ (async()=>{try{const meu=fs.find(f=>f.geometry);if(!meu){$('ppGeo').remove();return}
+  const bb=L.geoJSON(meu).getBounds(),fx=0.02,env=[bb.getWest()-fx,bb.getSouth()-fx,bb.getEast()+fx,bb.getNorth()+fx].map(x=>x.toFixed(5)).join(','),SGB='https://geoportal.sgb.gov.br/server/rest/services/';
+  const CAM=[['Ocorrências e recursos minerais','geologia/ocorrencias/MapServer/0'],['Furos de sondagem','geologia/furos_sondagem/MapServer/0'],['Geoquímica · sedimento de corrente','geoquimica/geoquimica_integrada/MapServer/2'],['Geoquímica · concentrado de bateia','geoquimica/geoquimica_integrada/MapServer/1'],['Geoquímica · solo','geoquimica/geoquimica_integrada/MapServer/5'],['Geoquímica · rocha','geoquimica/geoquimica_integrada/MapServer/4'],['Geoquímica · mineral/minério','geoquimica/geoquimica_integrada/MapServer/7'],['Datações geocronológicas','geologia/geocronologia/MapServer/0'],['Aerolevantamentos que cobrem a área','geofisica/aerogeofisica/MapServer/0']];
+  const P=x=>new URLSearchParams({where:'1=1',geometry:env,geometryType:'esriGeometryEnvelope',inSR:'4326',spatialRel:'esriSpatialRelIntersects',...x});
+  const res=await Promise.all(CAM.map(async([t,u])=>{try{const r=await fetch(SGB+u+'/query?'+P({returnCountOnly:'true',f:'json'}));const j=await r.json();return [t,u,j.count]}catch{return [t,u,null]}}));
+  const tem=res.filter(r=>r[2]>0);
+  $('ppGeo').innerHTML='<h2>Geologia de detalhe</h2>'+(tem.length?'<table class="pptab"><tr><th>Dado do SGB</th><th>Na área (+2 km)</th><th>Baixar recorte</th></tr>'+res.map(([t,u,c])=>'<tr><td>'+t+'</td><td>'+(c==null?'—':nf(c))+'</td><td>'+(c>0?'<a href="'+SGB+u+'/query?'+P({outFields:'*',outSR:'4326',f:'geojson'})+'" target="_blank" rel="noopener" download>GeoJSON</a> · <a href="'+SGB+u+'/query?'+P({outFields:'*',f:'html'})+'" target="_blank" rel="noopener">tabela</a>':'')+'</td></tr>').join('')+'</table>':'<p>O SGB não tem ocorrências, furos, amostras geoquímicas nem datações dentro desta área e 2 km em volta.</p>')+
+   '<p class="mut small">Serviço Geológico do Brasil (GeoSGB). O recorte usa o retângulo da área com 2 km de folga. Os arquivos GeoJSON abrem no QGIS e no Google Earth Pro. Veja também o <a href="'+appLink+'">perfil geológico do ponto</a> no mapa.</p>'}
+ catch{$('ppGeo').remove()}})();
  // água: outorgas de uso de recursos hídricos (ANA e estados, via SNIRH) num raio de 5 km
  (async()=>{try{const meu=fs.find(f=>f.geometry);if(!meu){$('ppAgua').remove();return}
   const c=L.geoJSON(meu).getBounds().getCenter(),R=5,ufs=[...new Set([uf,...(p.uf||[])])];
