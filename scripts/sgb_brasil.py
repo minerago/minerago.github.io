@@ -98,10 +98,23 @@ def baixar_nacional(uf, cod, tol):
                                       "inSR": "4326", "spatialRel": "esriSpatialRelIntersects", "returnIdsOnly": "true", "f": "json"}).get("objectIds") or []
     ids.sort()
     feats = []
-    for k in range(0, len(ids), 200):
-        j = post(NACIONAL + "/query", {"objectIds": ",".join(map(str, ids[k:k + 200])), "outFields": CAMPOS, "returnGeometry": "true",
-                                        "outSR": "4326", "maxAllowableOffset": str(tol), "geometryPrecision": "4", "f": "geojson"})
-        for f in j.get("features") or []:
+    def pedir(lote):
+        # Unidades do mapa nacional são enormes: lotes pequenos e, se falhar, divide ao meio.
+        try:
+            return post(NACIONAL + "/query", {"objectIds": ",".join(map(str, lote)), "outFields": CAMPOS, "returnGeometry": "true",
+                                               "outSR": "4326", "maxAllowableOffset": str(max(tol, 0.002)), "geometryPrecision": "4",
+                                               "f": "geojson"}, tries=2).get("features") or []
+        except Exception as e:
+            if len(lote) == 1:
+                print("  unidade", lote[0], "ignorada:", e, flush=True)
+                return []
+            m = len(lote) // 2
+            return pedir(lote[:m]) + pedir(lote[m:])
+    todas = []
+    for k in range(0, len(ids), 25):
+        todas += pedir(ids[k:k + 25])
+    print("  ", len(ids), "unidades no retângulo,", len(todas), "baixadas", flush=True)
+    for f in todas:
             g, p = f.get("geometry"), f.get("properties") or {}
             if not g or not g.get("coordinates"):
                 continue
