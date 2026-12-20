@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<script src="i18n.js?v=42"></script>
-<link rel="stylesheet" href="interface.css?v=42">
+<script src="i18n.js?v=43"></script>
+<link rel="stylesheet" href="interface.css?v=43">
 <style>
 body{overflow:auto;height:auto;min-height:100%}
 .pp{max-width:1080px;margin:0 auto;padding:22px 20px 60px}
@@ -24,7 +24,7 @@ body{overflow:auto;height:auto;min-height:100%}
 .pptab th{text-align:left;width:38%;color:var(--mut);font-weight:600;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 .pptab td{padding:9px 12px;border-bottom:1px solid var(--line)}
 .ppsec{margin-top:18px}
-.ppsec h2{font-size:17px;margin:0 0 8px;color:var(--brand-900)}
+.pph3{font-size:14px;margin:14px 0 6px;color:var(--brand-900)}.ppsec h2{font-size:17px;margin:0 0 8px;color:var(--brand-900)}
 .ppbtns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
 .pplist{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px}
 .rkhead{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
@@ -71,8 +71,8 @@ body{overflow:auto;height:auto;min-height:100%}
  <div id="ppCorpo"></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="risco.js?v=42"></script>
-<script src="copernicus.js?v=42"></script>
+<script src="risco.js?v=43"></script>
+<script src="copernicus.js?v=43"></script>
 <script>
 (function(){
 'use strict';
@@ -111,6 +111,7 @@ async function main(){
  $('ppCorpo').innerHTML='<div class="ppbtns"><button class="button primary" id="ppPDF">Relatório em PDF</button><a class="button" href="'+appLink+'">Abrir no mapa completo</a><button class="button" id="ppCopiar">Copiar link desta página</button><a class="button" href="https://www.gov.br/anm/pt-br/assuntos/acesso-a-sistemas" target="_blank" rel="noopener">Cadastro Mineiro (ANM) ↗</a></div>'+
   '<div class="ppgrid"><div id="ppmap" role="img" aria-label="Mapa da poligonal do processo"></div><table class="pptab">'+linhas.map(([k,v])=>'<tr><th>'+k+'</th><td>'+(v||'—')+'</td></tr>').join('')+'</table></div>'+
   '<section class="ppsec" id="ppRisco"><h2>Nota de risco</h2><p class="mut">Calculando a nota a partir das bases oficiais…</p></section>'+
+  '<section class="ppsec" id="ppPrazo"><h2>Prazos e linha do tempo na ANM</h2><p class="mut">Carregando o Cadastro Mineiro…</p></section>'+
   '<section class="ppsec" id="ppSat"></section>'+
   '<section class="ppsec" id="ppPrev"></section><section class="ppsec" id="ppTit"></section>'+
   '<section class="ppsec" id="ppCfem"><h2>Arrecadação de CFEM do processo</h2><p class="mut">Carregando…</p></section>'+
@@ -135,6 +136,23 @@ async function main(){
  get('indicadores/cfem-proc-'+n[0]+'.json.gz').then(d=>{const l=d.filter(x=>x[0]===n).sort((a,b)=>a[1].localeCompare(b[1]));const box=$('ppCfem');
   box.innerHTML='<h2>Arrecadação de CFEM do processo</h2>'+(l.length?'<table class="pptab"><tr><th>Ano</th><td><b>Valor recolhido</b></td></tr>'+l.map(x=>'<tr><th>'+x[1]+'</th><td>'+brl(x[2])+'</td></tr>').join('')+'</table><p class="mut small">Valores nominais informados pela ANM (desde 2017).</p>':'<p class="mut">Sem CFEM registrada para este processo desde 2017.</p>')}).catch(()=>{$('ppCfem').innerHTML='<h2>Arrecadação de CFEM do processo</h2><p class="mut">Dados de CFEM indisponíveis agora.</p>'});
  // Ambiente
+
+ // prazos, linha do tempo e titulares (robô prazos_brasil.py, microdados do Cadastro Mineiro)
+ Promise.all([get('prazos/'+uf+'.json.gz'),get('prazos/eventos.json.gz')]).then(([d,ev])=>{
+  const r=d.procs[n],box=$('ppPrazo');const bd=x=>{x=String(x);return x.slice(6,8)+'/'+x.slice(4,6)+'/'+x.slice(0,4)};
+  const hoje=new Date(new Date().toDateString()),dd=x=>{x=String(x);return Math.round((new Date(+x.slice(0,4),+x.slice(4,6)-1,+x.slice(6,8))-hoje)/864e5)};
+  const quando=x=>{const k=dd(x);return bd(x)+' <span class="mut small">('+(k<0?'venceu há '+(-k)+' dias':k===0?'hoje':'faltam '+k+' dias')+')</span>'};
+  if(!r){box.innerHTML='<h2>Prazos e linha do tempo na ANM</h2><p class="mut">Sem eventos deste processo nos microdados do Cadastro Mineiro.</p>';return}
+  const PZ={alv:'Alvará de pesquisa vence',exig:'Prazo para cumprir exigência da ANM',lavra:'Prazo para requerer a lavra'};
+  const SI={alv_vencido:'Alvará vencido sem relatório final nem pedido de prorrogação',rfp_nao:'Relatório final de pesquisa não aprovado',lavra_vencido:'Prazo para requerer lavra vencido sem requerimento',tah:'Taxa anual por hectare (TAH) em cobrança, sem pagamento registrado depois',disp:'Área em disponibilidade: pode entrar em edital de leilão da ANM'};
+  let h='<h2>Prazos e linha do tempo na ANM</h2>';
+  const it=(r.pz||[]).map(([k,v,orig,x])=>'<li><b>'+E(PZ[k]||k)+':</b> '+quando(v)+(k==='alv'?' · alvará publicado em '+bd(orig)+(x==='prorrogacao'?' · <b>prorrogação já pedida</b>, aguardando a ANM':''):k==='exig'?' · exigência publicada em '+bd(orig)+(x?'':' · prazo estimado em 60 dias (a ANM não informou no evento)'):' · relatório aprovado em '+bd(orig))+'</li>');
+  h+=it.length?'<ul class="pplist">'+it.join('')+'</ul>':'<p class="mut">Nenhum prazo em aberto identificado nos eventos do Cadastro Mineiro.</p>';
+  if(r.s?.length)h+='<p><b>Sinais de que a área pode voltar à disponibilidade:</b></p><ul class="pplist">'+r.s.map(([k,v])=>'<li>'+E(SI[k]||k)+(v?' · desde '+bd(v):'')+'</li>').join('')+'</ul>';
+  if(r.a&&!(r.pz||[]).some(x=>x[0]==='alv'))h+='<p class="mut small">Último alvará de pesquisa: publicado em '+bd(r.a[0])+(r.a[1]?', vencimento em '+bd(r.a[1]):'')+'.</p>';
+  if(r.t?.length)h+='<h3 class="pph3">Histórico de titulares</h3><table class="pptab"><tr><th>Desde</th><td><b>Titular</b></td></tr>'+r.t.slice().reverse().map(([a,b,nome,tp])=>'<tr><th>'+(a?bd(a):'—')+(b?' a '+bd(b):' até hoje')+'</th><td>'+E(nome)+(tp==='A'?' <span class="mut small">(arrendatário)</span>':'')+'</td></tr>').join('')+'</table><p class="mut small">Pessoas físicas aparecem sem nome. A ANM não publica o valor das cessões.</p>';
+  if(r.e?.length)h+='<h3 class="pph3">Últimos eventos'+(r.ne>r.e.length?' ('+r.e.length+' de '+r.ne+')':'')+'</h3><table class="pptab">'+r.e.map(([dt,id])=>{const t=ev[id]||('Evento '+id);return '<tr><th>'+bd(dt)+'</th><td>'+E(t)+(/PUBL/.test(t)?' <span class="tag">DOU</span>':'')+'</td></tr>'}).join('')+'</table><p class="mut small">"DOU" indica ato publicado no Diário Oficial da União. Fonte: microdados do Cadastro Mineiro (ANM), base de '+E(d.gerado.split('-').reverse().join('/'))+'. Prazos calculados automaticamente; confirme no processo SEI.</p>';
+  box.innerHTML=h}).catch(()=>{$('ppPrazo').innerHTML='<h2>Prazos e linha do tempo na ANM</h2><p class="mut">Prazos indisponíveis agora (o robô do Cadastro Mineiro pode estar atualizando).</p>'});
  get('ambiental/sobreposicoes.json.gz').then(d=>{const it=[];(d.proc[n]||[]).forEach(([i,pc])=>{const a=d.areas[i];it.push(({uc:'Unidade de conservação',ti:'Terra indígena',quil:'Território quilombola',assent:'Assentamento'}[a[0]]||a[0])+': '+a[1]+(a[2]?' ('+a[2]+')':'')+' · '+String(pc).replace('.',',')+'% da área')});
   if(d.urb?.[n])it.push('Sobre área urbana: '+String(d.urb[n]).replace('.',',')+'% da área');const dt=d.deter?.[n];if(dt)it.push('Alerta DETER de mineração: '+dt[0]+' alerta(s), último em '+brdate(dt[2]));const ds=d.dist?.[n];if(ds){if(ds[0]!=null)it.push('Caverna mais próxima a '+String(ds[0]).replace('.',',')+' km');if(ds[2]!=null)it.push('Sítio arqueológico mais próximo a '+String(ds[2]).replace('.',',')+' km')}
   $('ppAmb').innerHTML='<h2>Checagem ambiental</h2>'+(it.length?'<ul class="pplist">'+it.map(x=>'<li>'+E(x)+'</li>').join('')+'</ul><p class="mut small">Cruzamento automático com camadas oficiais (ICMBio, FUNAI, INCRA, IBGE, INPE, CECAV, IPHAN). Confirme nos órgãos.</p>':'<p class="mut">Nenhuma sobreposição encontrada com unidades de conservação, terras indígenas, quilombolas, assentamentos ou áreas urbanas.</p>')}).catch(()=>{$('ppAmb').innerHTML='<h2>Checagem ambiental</h2><p class="mut">Checagem indisponível agora.</p>'});

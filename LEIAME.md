@@ -236,3 +236,8 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 - CFEM do ano corrente: compara só os meses já publicados pela ANM com os mesmos meses do ano anterior (antes comparava ano parcial com ano cheio).
 - "Processos que tocam área protegida": separa TI/quilombo/UC de proteção integral de APA/uso sustentável/assentamento e ignora sobreposições abaixo de 1% da área.
 - Página de auditoria (brasil/auditoria.html, noindex) confere a base com o SIGMINE da ANM.
+
+## IntegraGeo Brasil v43 — Prazos (fase 1 do roteiro) (20/12/2026)
+- Robô diário `scripts/prazos_brasil.py` lê os microdados do Cadastro Mineiro (SCM/ANM) e gera `brasil/prazos/`.
+- Nova aba **Prazos**: alvarás de pesquisa que vencem, exigências com prazo correndo e prazo para requerer lavra (próximos 90 dias), e sinais de que a área pode ir para disponibilidade/leilão.
+- Ficha do processo: prazos, histórico de titulares (pessoa física sem nome) e últimos eventos com marca de publicação no DOU.

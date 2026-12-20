@@ -11,7 +11,7 @@ window.IG_LANG=LANG;
 document.documentElement.lang=LANG==='en'?'en':LANG==='es'?'es':'pt-BR';
 const T={
 // cabeçalho e navegação
-'Explorar':['Explore','Explorar'],'Novidades':['Updates','Novedades'],'Perfis':['Profiles','Perfiles'],'Indicadores':['Indicators','Indicadores'],'Ambiente':['Environment','Ambiente'],'Salvos':['Saved','Guardados'],'Comparar':['Compare','Comparar'],'Sobre os dados':['About the data','Sobre los datos'],
+'Explorar':['Explore','Explorar'],'Novidades':['Updates','Novedades'],'Perfis':['Profiles','Perfiles'],'Prazos':['Deadlines','Plazos'],'Indicadores':['Indicators','Indicadores'],'Ambiente':['Environment','Ambiente'],'Salvos':['Saved','Guardados'],'Comparar':['Compare','Comparar'],'Sobre os dados':['About the data','Sobre los datos'],
 'Fale conosco':['Contact us','Contáctenos'],'Alto contraste':['High contrast','Alto contraste'],'Aumentar texto':['Larger text','Aumentar texto'],'Diminuir texto':['Smaller text','Reducir texto'],'Ir para a busca':['Skip to search','Ir a la búsqueda'],'Ir para o mapa':['Skip to map','Ir al mapa'],'Menu principal':['Main menu','Menú principal'],
 'Fontes: ANM · SIGMINE · IBGE':['Sources: ANM · SIGMINE · IBGE','Fuentes: ANM · SIGMINE · IBGE'],'Conferindo publicação nacional…':['Checking national release…','Verificando publicación nacional…'],
 'IntegraGeo Brasil, página inicial':['IntegraGeo Brazil, home','IntegraGeo Brasil, inicio'],'Brasil':['Brazil','Brasil'],
