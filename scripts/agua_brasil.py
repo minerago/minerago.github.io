@@ -31,7 +31,7 @@ def log(*a):
 def get(url, params, tent=5):
     for i in range(tent):
         try:
-            r = S.get(url, params=params, timeout=180)
+            r = S.post(url, data=params, timeout=240) if url.endswith("/query") else S.get(url, params=params, timeout=180)
             r.raise_for_status()
             j = r.json()
             if "error" in j:
