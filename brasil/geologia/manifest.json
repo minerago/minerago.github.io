@@ -10,7 +10,7 @@
   "AL": {
    "arquivo": "AL.json.gz",
    "feicoes": 887,
-   "bytes": 118809,
+   "bytes": 118848,
    "tolerancia_graus": 0.0015,
    "data": "2026-12-20"
   },
@@ -167,10 +167,31 @@
    "bytes": 995734,
    "tolerancia_graus": 0.0015,
    "data": "2026-12-20"
+  },
+  "BA": {
+   "arquivo": "BA.json.gz",
+   "feicoes": 5114,
+   "bytes": 1368392,
+   "tolerancia_graus": 0.0015,
+   "data": "2026-12-20"
+  },
+  "DF": {
+   "arquivo": "DF.json.gz",
+   "feicoes": 114,
+   "bytes": 22225,
+   "tolerancia_graus": 0.0015,
+   "data": "2026-12-20"
+  },
+  "PB": {
+   "arquivo": "PB.json.gz",
+   "feicoes": 606,
+   "bytes": 149208,
+   "tolerancia_graus": 0.0015,
+   "data": "2026-12-20"
   }
  },
  "fonte": "SGB · litoestratigrafia_estados",
  "url": "https://geoportal.sgb.gov.br/server/rest/services/geologia/litoestratigrafia_estados/MapServer/",
- "execucao": "2026-12-20T06:16:00+00:00",
+ "execucao": "2026-12-20T12:35:06+00:00",
  "falhas": []
 }
