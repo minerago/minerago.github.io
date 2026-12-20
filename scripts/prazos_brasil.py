@@ -118,6 +118,8 @@ def classificar(desc):
         c.add('tah_ok')
     if 'APTA PARA DISPONIBILIDADE' in d or 'LIBERADA PARA EDITAL' in d:
         c.add('disp')
+    if 'PORTARIA CONCESSÃO DE LAVRA' in d and 'PUBL' in d:
+        c.add('portaria')
     if 'PUBL' in d:
         c.add('dou')
     return c
@@ -276,7 +278,65 @@ def main():
            'fonte': URL, 'processos': sum(len(d) for d in porUF.values()), 'prazos': dict(cont), 'sinais': dict(cs),
            'ufs': sorted(porUF)}
     json.dump(man, open(os.path.join(SAIDA, 'manifest.json'), 'w'), ensure_ascii=False, indent=1)
+    boletim(proc, ev, classe, tit, hoje)
     print(json.dumps(man, ensure_ascii=False))
+
+
+def boletim(proc, ev, classe, tit, hoje):
+    """Boletim mensal: o que aconteceu em cada um dos últimos 13 meses fechados ou em curso."""
+    meses = []
+    a, m = hoje // 10000, hoje // 100 % 100
+    for _ in range(13):
+        meses.append(a * 100 + m)
+        m -= 1
+        if m == 0:
+            a, m = a - 1, 12
+    alvo = set(meses)
+    B = {k: {'novos': 0, 'uf': collections.Counter(), 'subs': collections.Counter(), 'req': collections.Counter(),
+             'fase': collections.Counter(), 'area': 0.0, 'alv': 0, 'portaria': 0, 'rfp_ok': 0, 'rfp_nao': 0,
+             'exig': 0, 'disp': 0, 'lavra_uf': collections.Counter(), 'portarias': []} for k in meses}
+    for p, (uf, fase, info) in proc.items():
+        lst = ev.get(p)
+        if not lst:
+            continue
+        lst = sorted(lst)
+        prim = lst[0][0] // 100
+        if prim in alvo:
+            b = B[prim]
+            b['novos'] += 1; b['uf'][uf] += 1; b['subs'][info[0] or 'Não informada'] += 1; b['fase'][fase] += 1
+            b['area'] += info[2] or 0
+            t = [x for x in tit.get(p, []) if x[3] == 'T']
+            nome = sorted(t, key=lambda x: x[0])[-1][2] if t else ''
+            if nome and not nome.startswith('Pessoa física'):
+                b['req'][nome] += 1
+            elif nome:
+                b['req']['Pessoas físicas'] += 1
+        vistos = set()
+        for d, e in lst:
+            mm = d // 100
+            if mm not in alvo:
+                continue
+            for c in classe.get(e, ()) & {'alv', 'portaria', 'rfp_ok', 'rfp_nao', 'exig', 'disp'}:
+                if (c, mm) in vistos:
+                    continue
+                vistos.add((c, mm))
+                B[mm][c] += 1
+                if c == 'portaria':
+                    B[mm]['lavra_uf'][uf] += 1
+                    if len(B[mm]['portarias']) < 40:
+                        B[mm]['portarias'].append([p, uf, info[0], info[1] if not info[1].startswith('Pessoa') else 'Pessoa física', info[3], d])
+    out = []
+    for k in meses:
+        b = B[k]
+        out.append({'mes': f'{k // 100}-{k % 100:02d}', 'novos': b['novos'], 'area_ha': round(b['area']),
+                    'uf': b['uf'].most_common(), 'subs': b['subs'].most_common(15), 'requerentes': b['req'].most_common(15),
+                    'fase': b['fase'].most_common(), 'alvaras': b['alv'], 'portarias': b['portaria'], 'rfp_aprovados': b['rfp_ok'],
+                    'rfp_nao': b['rfp_nao'], 'exigencias': b['exig'], 'disponibilidade': b['disp'],
+                    'lavra_uf': b['lavra_uf'].most_common(), 'lista_portarias': b['portarias']})
+    with gzip.open(os.path.join(SAIDA, 'boletim.json.gz'), 'wt', encoding='utf-8') as f:
+        json.dump({'gerado': HOJE.isoformat(), 'nota': 'Contagens sobre os processos que estão hoje no SIGMINE; processos já extintos não entram.',
+                   'meses': out}, f, ensure_ascii=False, separators=(',', ':'))
+    print('boletim', [(x['mes'], x['novos'], x['portarias']) for x in out[:3]])
 
 
 if __name__ == '__main__':
