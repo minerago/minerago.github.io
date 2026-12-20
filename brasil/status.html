@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Situação das atualizações · IntegraGeo Brasil</title>
+<style>
+:root{--verde:#16402f;--ok:#1b7a3d;--av:#b26a00;--er:#b3261e;--bg:#f6f4ef;--borda:#e3ded3}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 Inter,system-ui,Arial,sans-serif;color:#1d2520;background:#fff}
+header{background:var(--verde);color:#fff;padding:14px 20px;border-bottom:3px solid #e0a15a}header a{color:#fff;font-weight:700;text-decoration:none}
+main{max-width:1100px;margin:0 auto;padding:20px}h1{font-size:24px;margin:0 0 4px}.mut{color:#5b665f}
+.res{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}.res div{border:1px solid var(--borda);border-radius:10px;padding:10px 16px;min-width:150px}.res b{font-size:24px;display:block}
+table{width:100%;border-collapse:collapse;margin-top:8px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--borda);vertical-align:top}th{background:var(--bg);font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+.pill{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700;color:#fff}.ok{background:var(--ok)}.av{background:var(--av)}.er{background:var(--er)}.cz{background:#8a948e}
+@media(max-width:700px){td:nth-child(4),th:nth-child(4){display:none}}
+</style></head><body>
+<header><a href="./">← IntegraGeo Brasil</a></header>
+<main>
+<h1>Situação das atualizações</h1>
+<p class="mut">Cada base do site é baixada das fontes oficiais por um robô automático. Esta página mostra quando cada robô rodou pela última vez e se deu certo. Quando uma fonte oficial sai do ar, o robô tenta de novo sozinho e os dados anteriores continuam no site.</p>
+<div class="res" id="res"></div>
+<table><thead><tr><th>Base</th><th>Situação</th><th>Última atualização bem-sucedida</th><th>Frequência</th></tr></thead><tbody id="tb"><tr><td colspan="4">Carregando…</td></tr></tbody></table>
+<p class="mut" id="nota" style="margin-top:14px"></p>
+</main>
+<script>
+(function(){
+const REPO='minerago/minerago.github.io';
+// arquivo do workflow → [nome amigável, frequência, dias de tolerância]
+const ROBOS={
+ 'atualizar-brasil.yml':['Processos minerários (SIGMINE/ANM)','diária',2],
+ 'prazos-brasil.yml':['Prazos, eventos, titulares, leilões e pesquisa (SCM e SOPLE/ANM)','diária',2],
+ 'indicadores-brasil.yml':['CFEM e Anuário Mineral (ANM)','diária',2],
+ 'pmtiles-brasil.yml':['Mapa nacional em blocos','semanal',9],
+ 'atualizar-ambiental.yml':['Panorama ambiental e licenças','semanal',9],
+ 'economia-brasil.yml':['Comércio exterior e emprego (Comex Stat, CAGED)','semanal',9],
+ 'sancoes.yml':['Sanções (CEIS, CNEP, lista suja)','semanal',9],
+ 'copia-sgb.yml':['Mapas geológicos (SGB)','semanal',9],
+ 'cnpj.yml':['Dados de CNPJ (Receita Federal)','mensal',35],
+ 'dependencia-cfem.yml':['Dependência municipal da CFEM (SICONFI)','mensal',35],
+ 'satelite.yml':['Índices de satélite (Sentinel-2)','mensal',35],
+ 'atualizar.yml':['Minera GO (Goiás)','diária',2]
+};
+const fmt=d=>d?new Date(d).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'—';
+const dias=d=>(Date.now()-new Date(d))/864e5;
+async function runs(){const out=[];for(let p=1;p<=3;p++){const r=await fetch('https://api.github.com/repos/'+REPO+'/actions/runs?per_page=100&page='+p);if(!r.ok)throw Error('GitHub '+r.status);const j=await r.json();out.push(...j.workflow_runs);if(j.workflow_runs.length<100)break}return out}
+runs().then(rs=>{
+ const por={};for(const r of rs){const f=(r.path||'').split('/').pop();if(!ROBOS[f])continue;(por[f]=por[f]||[]).push(r)}
+ let n={ok:0,av:0,er:0};const linhas=Object.entries(ROBOS).map(([f,[nome,freq,tol]])=>{
+  const l=(por[f]||[]).filter(r=>r.event!=='push'||r.conclusion);const ult=l[0],ok=l.find(r=>r.conclusion==='success');
+  let cls='cz',txt='Sem registro recente';
+  if(ult&&ult.status!=='completed'){cls='av';txt='Rodando agora'}
+  else if(ok&&dias(ok.updated_at)<=tol&&ult.conclusion==='success'){cls='ok';txt='Em dia'}
+  else if(ok&&dias(ok.updated_at)<=tol){cls='av';txt='Última tentativa falhou · dados ainda em dia'}
+  else if(ult){cls='er';txt='Atrasado · usando os dados anteriores'}
+  if(cls==='ok')n.ok++;else if(cls==='er')n.er++;else if(cls==='av')n.av++;
+  return '<tr><td>'+nome+'</td><td><span class="pill '+cls+'">'+txt+'</span></td><td>'+fmt(ok&&ok.updated_at)+'</td><td>'+freq+'</td></tr>'});
+ document.getElementById('tb').innerHTML=linhas.join('');
+ document.getElementById('res').innerHTML='<div><b style="color:var(--ok)">'+n.ok+'</b>em dia</div><div><b style="color:var(--av)">'+n.av+'</b>com aviso</div><div><b style="color:var(--er)">'+n.er+'</b>atrasadas</div>';
+ document.getElementById('nota').textContent='Consultado agora às '+fmt(new Date())+'. Horários no fuso do seu computador.';
+}).catch(e=>{document.getElementById('tb').innerHTML='<tr><td colspan="4">Não foi possível consultar agora ('+e.message+'). Tente de novo em alguns minutos.</td></tr>'});
+})();
+</script>
+</body></html>

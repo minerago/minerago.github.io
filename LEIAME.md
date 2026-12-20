@@ -245,3 +245,4 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 - v47: aba **Pesquisa mineral** em Indicadores (investimento declarado em pesquisa, DIPEM/ANM, e relatórios finais aprovados); cartão **Municípios que mais dependem da CFEM** (cota-parte da CFEM ÷ receita corrente, SICONFI/Tesouro); dívida ativa da empresa na ANM na ficha do processo (só CNPJ). Robôs `pesquisa_brasil.py` e `dependencia_cfem.py`.
 - v50: sanções públicas da empresa titular na ficha (CEIS e CNEP da CGU, lista suja do MTE), robô semanal `sancoes_brasil.py`.
 - v51: mapa nacional com os polígonos de todos os processos sem escolher estado (PMTiles semanal, robô `pmtiles_brasil.py`).
+- v51: página `status.html` com a situação de cada robô (consulta a API pública do GitHub), ligada em Sobre os dados.
