@@ -142,12 +142,12 @@ async function main(){
  // logística: distância (em faixas) até ferrovia, porto, rodovia federal e linha de transmissão, pelo serviço da ANM
  (async()=>{try{const meu=fs.find(f=>f.geometry);if(!meu){$('ppLog').remove();return}
   const b=L.geoJSON(meu).getBounds().getCenter(),S='https://geo.anm.gov.br/arcgis/rest/services/SIGMINE/',FX=[5,10,25,50,100,200,400];
-  const ALVOS=[['Ferrovia','transportes/MapServer/2'],['Porto','transportes/MapServer/0'],['Rodovia federal','transportes/MapServer/1'],['Linha de transmissão','concessoes_comunicacao/MapServer/2']];
+  const ALVOS=[['Ferrovia mais próxima','transportes/MapServer/2'],['Porto mais próximo','transportes/MapServer/0'],['Rodovia federal mais próxima','transportes/MapServer/1'],['Linha de transmissão mais próxima','concessoes_comunicacao/MapServer/2']];
   const conta=async(svc,km)=>{const r=await fetch(S+svc+'/query?'+new URLSearchParams({f:'json',where:'1=1',geometry:b.lng+','+b.lat,geometryType:'esriGeometryPoint',inSR:'4326',spatialRel:'esriSpatialRelIntersects',distance:String(km*1000),units:'esriSRUnit_Meter',returnCountOnly:'true'}));const j=await r.json();if(j.error)throw Error(j.error.message);return j.count||0};
   const faixa=async svc=>{let lo=0,hi=FX.length-1;if(!(await conta(svc,FX[hi])))return null;while(lo<hi){const m=(lo+hi)>>1;if(await conta(svc,FX[m]))hi=m;else lo=m+1}return lo};
   const res=await Promise.all(ALVOS.map(async([n,s])=>{try{return [n,await faixa(s)]}catch{return [n,undefined]}}));
   const txt=i=>i===undefined?'não foi possível consultar':i===null?'mais de '+FX[FX.length-1]+' km':i===0?'até '+FX[0]+' km':'entre '+FX[i-1]+' e '+FX[i]+' km';
-  $('ppLog').innerHTML='<h2>Logística</h2><table class="pptab">'+res.map(([n,i])=>'<tr><th>'+n+' mais próxima</th><td>'+txt(i)+'</td></tr>').join('')+'</table><p class="mut small">Distância em linha reta a partir do centro da área, em faixas, pelas camadas de infraestrutura publicadas pela ANM (ANTT, ANTAQ, DNIT e ANEEL). A ANM não publica o traçado, só responde se há algo dentro de cada raio. Para estimar o frete, use a <a href="viabilidade.html?sub='+encodeURIComponent(p.subs||'')+'">calculadora de viabilidade</a>.</p>'}
+  $('ppLog').innerHTML='<h2>Logística</h2><table class="pptab">'+res.map(([n,i])=>'<tr><th>'+n+'</th><td>'+txt(i)+'</td></tr>').join('')+'</table><p class="mut small">Distância em linha reta a partir do centro da área, em faixas, pelas camadas de infraestrutura publicadas pela ANM (ANTT, ANTAQ, DNIT e ANEEL). A ANM não publica o traçado, só responde se há algo dentro de cada raio. Para estimar o frete, use a <a href="viabilidade.html?sub='+encodeURIComponent(p.subs||'')+'">calculadora de viabilidade</a>.</p>'}
  catch{$('ppLog').remove()}})();
  // vizinhos: mesma substância num raio de 20 km e tempo de tramitação na ANM
  (async()=>{try{
