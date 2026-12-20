@@ -88,7 +88,8 @@ def processos_sigmine():
         for f in d['features']:
             p = f['properties']
             if p['p'] not in out:
-                out[p['p']] = ((p.get('uf') or [uf])[0], (p.get('fase') or '').upper())
+                out[p['p']] = ((p.get('uf') or [uf])[0], (p.get('fase') or '').upper(),
+                               [p.get('subs') or '', p.get('tit') or '', round(p.get('area') or 0, 1), (p.get('mun') or [''])[0]])
     return out
 
 
@@ -196,7 +197,7 @@ def main():
     prazos, sinais = [], []
     usados = set()
 
-    for p, (uf, fase) in proc.items():
+    for p, (uf, fase, info) in proc.items():
         lst = sorted(ev.get(p, []))
         pend, sin = [], []
         a = alv.get(p)
@@ -253,9 +254,11 @@ def main():
             porUF[uf][p] = reg
         for k, v, *_ in pend:
             if inicio_venc <= v <= fim:
-                prazos.append([p, uf, k, v])
+                prazos.append([p, uf, k, v] + info)
         for k, v in sin:
-            sinais.append([p, uf, k, v])
+            if k == 'disp' and not v:
+                v = 0
+            sinais.append([p, uf, k, v] + info)
 
     for uf, d in porUF.items():
         with gzip.open(os.path.join(SAIDA, uf + '.json.gz'), 'wt', encoding='utf-8') as f:
@@ -265,8 +268,8 @@ def main():
     prazos.sort(key=lambda x: x[3])
     with gzip.open(os.path.join(SAIDA, 'resumo.json.gz'), 'wt', encoding='utf-8') as f:
         json.dump({'gerado': HOJE.isoformat(), 'janela': JANELA, 'atras': ATRAS, 'prazos': prazos, 'sinais': sinais}, f, ensure_ascii=False, separators=(',', ':'))
-    cont = collections.Counter(k for _, _, k, _ in prazos)
-    cs = collections.Counter(k for _, _, k, _ in sinais)
+    cont = collections.Counter(x[2] for x in prazos)
+    cs = collections.Counter(x[2] for x in sinais)
     man = {'gerado': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'), 'base_scm': lm,
            'fonte': URL, 'processos': sum(len(d) for d in porUF.values()), 'prazos': dict(cont), 'sinais': dict(cs),
            'ufs': sorted(porUF)}
