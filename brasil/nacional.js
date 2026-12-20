@@ -19,7 +19,7 @@ async function prepara(){
 async function mostra(){
  if(!ligado||current)return;try{await prepara()}catch(e){console.warn(e);return}
  if(current||!ligado)return;if(!map.hasLayer(layer))layer.addTo(map);
- setText('mapStatus','Todos os '+nf(meta.processos)+' processos do Brasil · clique num polígono ou escolha um estado para filtrar')}
+ setText('mapStatus','Todos os '+nf((typeof manifest!=='undefined'&&manifest?.total)||meta.processos)+' processos do Brasil · clique num polígono ou escolha um estado para filtrar');try{$('mapStatus').title='No zoom nacional o desenho vem de um arquivo atualizado toda semana; ao escolher um estado, os polígonos são os da base do dia.'}catch(e){}}
 function esconde(){if(layer&&map.hasLayer(layer))map.removeLayer(layer)}
 // clique: mostra os processos sob o ponto
 map.on('click',e=>{
