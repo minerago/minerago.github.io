@@ -61,14 +61,16 @@ async function detalhe(a){mancha.clearLayers();
  const n=a.IDNivelEmergencial;
  $('det').innerHTML='<h3 style="margin:0">'+esc(a.NMBarragem)+'</h3>'+nv(n)+(n>0&&a.DSMotivoNivelEmergencial?'<p><b>Motivo:</b> '+esc(a.DSMotivoNivelEmergencial)+'</p>':'')+
  '<dl><dt>Empresa</dt><dd>'+esc(cap(emp(a)))+'</dd><dt>Município</dt><dd>'+esc(cap(a.NMMunicipio))+' ('+esc(a.SGEstado)+')</dd><dt>Minério</dt><dd>'+esc(a.NMMinerio||'—')+'</dd><dt>Categoria de risco</dt><dd>'+esc(a.DSCategoriaRisco||'—')+'</dd><dt>Dano potencial</dt><dd>'+esc(a.DSDanoPotencialAssociado||'—')+'</dd><dt>Classe</dt><dd>'+esc(a.DSClasse||'—')+'</dd><dt>Método construtivo</dt><dd>'+esc(a.DSMetodoConstrutivo||'—')+'</dd><dt>Altura</dt><dd>'+(a.NRAlturaMaximaAtual?nf(a.NRAlturaMaximaAtual)+' m':'—')+'</dd><dt>Volume</dt><dd>'+(a.NRVolumeAtualReservatorio?nf(a.NRVolumeAtualReservatorio)+' m³':'—')+'</dd><dt>Situação</dt><dd>'+esc(a.DSSituacaoOperacional||'—')+'</dd><dt>Na Política Nacional (PNSB)</dt><dd>'+(a.BTBarragemInseridaPolitica?'Sim':'Não')+'</dd></dl><p id="mStatus" class="mut">Procurando a mancha de inundação…</p><p><a href="https://app.anm.gov.br/SIGBM/Publico" target="_blank" rel="noopener">Inspeções e declarações no SIGBM →</a></p>';
- try{const j=await q(M,{geometry:a.lng+','+a.lat,geometryType:'esriGeometryPoint',inSR:'4326',spatialRel:'esriSpatialRelIntersects',distance:'1500',units:'esriSRUnit_Meter',outFields:'*',outSR:'4326',returnGeometry:'true',maxAllowableOffset:'0.0003'});
-  const fs=j.features||[];if(!fs.length){$('mStatus').textContent='Nenhuma mancha de inundação cadastrada perto desta barragem.';return}
-  const gj={type:'FeatureCollection',features:fs.map(f=>({type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:f.geometry.rings}}))};
-  const lay=L.geoJSON(gj,{style:{color:'#1f5fbf',weight:1.5,fillColor:'#4f7fd1',fillOpacity:.35}}).addTo(mancha);
+ try{let j=await q(M,{where:'IDBarragem='+(+a.IDBarragem||0),outFields:'Zona,ModFalha,QTAreaM,Data,MINum',outSR:'4326',returnGeometry:'true',maxAllowableOffset:'0.0002'});
+  if(!(j.features||[]).length)j=await q(M,{geometry:a.lng+','+a.lat,geometryType:'esriGeometryPoint',inSR:'4326',spatialRel:'esriSpatialRelIntersects',distance:'300',units:'esriSRUnit_Meter',outFields:'Zona,ModFalha,QTAreaM,Data,MINum,Barragem',outSR:'4326',returnGeometry:'true',maxAllowableOffset:'0.0002'});
+  const fs=(j.features||[]).filter(f=>f.geometry&&f.geometry.rings);if(!fs.length){$('mStatus').textContent='Nenhuma mancha de inundação cadastrada para esta barragem.';return}
+  const cor=z=>z==='ZAS'?'#b3001b':'#1f5fbf';
+  const lay=L.geoJSON({type:'FeatureCollection',features:fs.map(f=>({type:'Feature',properties:f.attributes,geometry:{type:'Polygon',coordinates:f.geometry.rings}}))},{style:f=>({color:cor(f.properties.Zona),weight:1.2,fillColor:cor(f.properties.Zona),fillOpacity:.28})}).addTo(mancha);
   L.circleMarker([a.lat,a.lng],{radius:8,color:'#000',weight:2,fillColor:COR[n],fillOpacity:1}).addTo(mancha);
   map.fitBounds(lay.getBounds(),{padding:[20,20]});
-  $('mStatus').innerHTML='<b>Mancha de inundação</b> em azul no mapa: a área que seria alagada numa ruptura, segundo o estudo entregue pela mineradora. Aproxime para ver as cidades, estradas e casas atingidas.';
- }catch(e){$('mStatus').textContent='Não foi possível buscar a mancha agora.'}}
+  const at=fs[0].attributes,area=fs.reduce((s,f)=>s+(f.attributes.QTAreaM||0),0),zas=fs.some(f=>f.attributes.Zona==='ZAS');
+  $('mStatus').innerHTML='<b>Mancha de inundação</b> no mapa: a área que seria alagada numa ruptura'+(at.ModFalha?' por '+esc(String(at.ModFalha).toLowerCase()):'')+', segundo o estudo entregue pela mineradora'+(at.Data?' (atualizado em '+new Date(at.Data).toLocaleDateString('pt-BR')+')':'')+'. Área: '+nf(Math.round(area/1e4))+' ha.'+(zas?' Em vermelho, a <b>zona de autossalvamento</b> (ZAS), onde não há tempo para socorro chegar e a população precisa sair sozinha ao ouvir a sirene; em azul, a zona de segurança secundária.':'')+' Aproxime para ver casas, estradas e cidades atingidas.';
+ }catch(e){console.warn(e);$('mStatus').textContent='Não foi possível buscar a mancha agora.'}}
 })();
 </script>
 </body></html>
