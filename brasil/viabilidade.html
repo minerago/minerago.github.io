@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Calculadora de viabilidade · IntegraGeo Brasil</title>
+<style>
+:root{--verde:#16402f;--verde2:#2e7d57;--borda:#e3ded3;--bg:#f6f4ef;--lar:#e0a15a}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 Inter,system-ui,Arial,sans-serif;color:#1d2520}
+header{background:var(--verde);color:#fff;padding:14px 20px;border-bottom:3px solid var(--lar)}header a{color:#fff;font-weight:700;text-decoration:none}
+main{max-width:1150px;margin:0 auto;padding:20px}h1{font-size:26px;margin:0 0 4px}h2{font-size:17px;color:var(--verde);margin:18px 0 8px}.mut{color:#5b665f}.small{font-size:12px}
+.lay{display:grid;grid-template-columns:380px 1fr;gap:20px}.form{background:var(--bg);border-radius:10px;padding:14px}
+label{display:block;font-weight:600;font-size:12.5px;margin:9px 0 2px}input,select{font:inherit;padding:6px 8px;border:1px solid #c9c2b4;border-radius:6px;width:100%;background:#fff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.kpi{border:1px solid var(--borda);border-radius:10px;padding:10px 14px}.kpi b{display:block;font-size:22px;color:var(--verde)}.neg b{color:#b3261e}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:right;padding:5px 7px;border-bottom:1px solid var(--borda)}th:first-child,td:first-child{text-align:left}th{background:var(--bg);font-size:12px}
+.aviso{background:#fff7ea;border-left:4px solid var(--lar);padding:10px 14px;border-radius:6px;margin:12px 0}
+.bars{display:flex;align-items:center;gap:2px;height:140px;margin-top:6px;border-bottom:1px solid #ccc;position:relative}.bars div{flex:1;position:relative;height:100%}.bars span{position:absolute;left:0;right:0;border-radius:2px}
+@media(max-width:860px){.lay{grid-template-columns:1fr}}
+@media print{header,.noprint{display:none}.lay{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<header><a href="./">← IntegraGeo Brasil</a></header>
+<main>
+<h1>Calculadora de viabilidade</h1>
+<p class="mut">Uma conta rápida de ordem de grandeza para um depósito: receita, CFEM, frete, custos e valor presente. Serve para triagem e para conversar com investidores. Não substitui um estudo de viabilidade feito por profissional habilitado.</p>
+<div class="lay">
+<div class="form" id="f">
+ <label for="sub">Substância</label><select id="sub"></select>
+ <p class="mut small" id="subNota"></p>
+ <div class="row2"><div><label for="ton">Recurso (milhões de t de minério)</label><input id="ton" type="number" step="0.01" value="10"></div>
+ <div><label for="teor" id="teorLab">Teor</label><input id="teor" type="number" step="0.001" value="1"></div></div>
+ <div class="row2"><div><label for="rec" id="recLab">Recuperação (%)</label><input id="rec" type="number" step="0.1" value="85"></div>
+ <div><label for="prod">Lavra por ano (mil t de minério)</label><input id="prod" type="number" step="1" value="1000"></div></div>
+ <div class="row2"><div><label for="preco" id="precoLab">Preço (US$)</label><input id="preco" type="number" step="0.01"></div>
+ <div><label for="cambio">Câmbio (R$ por US$)</label><input id="cambio" type="number" step="0.01"></div></div>
+ <p class="mut small" id="precoNota"></p>
+ <label for="pag">Parcela paga pelo comprador (%)</label><input id="pag" type="number" step="0.1" value="95">
+ <h2>Custos</h2>
+ <div class="row2"><div><label for="opex">Custo de lavra e beneficiamento (R$ por t de minério)</label><input id="opex" type="number" step="0.1" value="60"></div>
+ <div><label for="capex">Investimento inicial (R$ milhões)</label><input id="capex" type="number" step="0.1" value="150"></div></div>
+ <div class="row2"><div><label for="dist">Distância até o comprador ou porto (km)</label><input id="dist" type="number" step="1" value="300"></div>
+ <div><label for="frete">Frete (R$ por t por km)</label><input id="frete" type="number" step="0.001" value="0.15"></div></div>
+ <div class="row2"><div><label for="cfem">CFEM (%)</label><input id="cfem" type="number" step="0.1"></div>
+ <div><label for="ir">IR e CSLL sobre o lucro (%)</label><input id="ir" type="number" step="0.1" value="34"></div></div>
+ <div class="row2"><div><label for="taxa">Taxa de desconto (% ao ano)</label><input id="taxa" type="number" step="0.1" value="10"></div>
+ <div><label for="impl">Anos de implantação</label><input id="impl" type="number" step="1" value="2"></div></div>
+ <p class="noprint" style="margin-top:12px"><button id="imp" style="font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #c9c2b4;background:#fff;cursor:pointer;font-weight:600">Imprimir ou salvar PDF</button></p>
+</div>
+<div>
+ <div class="kpis" id="kpis"></div>
+ <h2>Fluxo de caixa por ano (R$ milhões)</h2>
+ <div class="bars" id="bars"></div>
+ <p class="mut small">Barras verdes: fluxo positivo; vermelhas: investimento ou prejuízo. A linha mostra o acumulado descontado.</p>
+ <div style="overflow:auto"><table id="tab"></table></div>
+ <div class="aviso">Hipóteses simplificadas: preço e câmbio constantes, sem reajuste de custos, sem capital de giro, sem fechamento de mina e sem financiamento. A CFEM incide sobre a receita bruta de venda menos tributos, aqui aproximada pela receita bruta. Confira as alíquotas no <a href="guia.html#cfem">guia do regime</a>.</div>
+ <p class="mut small" id="fonte"></p>
+</div>
+</div>
+</main>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+// tipo: 'metal' = preço por unidade de metal contido; 'produto' = preço por t de produto vendido
+const SUB={
+ 'Ouro':{tipo:'metal',un:'g/t',preco:'US$ por onça troy',fator:1/31.1035,cfem:1.5,teor:1.5,rec:90,pag:99.5},
+ 'Prata':{tipo:'metal',un:'g/t',preco:'US$ por onça troy',fator:1/31.1035,cfem:2,teor:50,rec:85,pag:95},
+ 'Platina':{tipo:'metal',un:'g/t',preco:'US$ por onça troy',fator:1/31.1035,cfem:2,teor:2,rec:80,pag:95},
+ 'Cobre':{tipo:'metal',un:'%',preco:'US$ por t de metal',fator:1/100,cfem:2,teor:0.8,rec:88,pag:96},
+ 'Níquel':{tipo:'metal',un:'%',preco:'US$ por t de metal',fator:1/100,cfem:2,teor:1.2,rec:80,pag:75},
+ 'Zinco':{tipo:'metal',un:'%',preco:'US$ por t de metal',fator:1/100,cfem:2,teor:5,rec:85,pag:85},
+ 'Chumbo':{tipo:'metal',un:'%',preco:'US$ por t de metal',fator:1/100,cfem:2,teor:3,rec:85,pag:95},
+ 'Estanho':{tipo:'metal',un:'%',preco:'US$ por t de metal',fator:1/100,cfem:2,teor:0.5,rec:70,pag:95},
+ 'Alumínio':{tipo:'metal',un:'% de alumínio',preco:'US$ por t de metal',fator:1/100,cfem:3,teor:25,rec:85,pag:30,nota:'Bauxita: o preço do alumínio metálico exagera a receita de quem vende minério. Ajuste a parcela paga ou use preço manual da bauxita.'},
+ 'Ferro':{tipo:'produto',un:'recuperação mássica',preco:'US$ por t de produto (62% Fe, CFR China)',cfem:3.5,rec:60,pag:85,nota:'Preço CFR China inclui o frete marítimo; a parcela paga já desconta parte dele. Teor não é usado: informe a recuperação mássica (t de produto por t de minério).'},
+ 'Fosfato':{tipo:'produto',un:'recuperação mássica',preco:'US$ por t de concentrado',cfem:2,rec:30,pag:100},
+ 'Potássio':{tipo:'produto',un:'recuperação mássica',preco:'US$ por t de KCl',cfem:2,rec:25,pag:100},
+ 'Carvão':{tipo:'produto',un:'recuperação mássica',preco:'US$ por t',cfem:2,rec:60,pag:80},
+ 'Agregados (brita, areia)':{tipo:'produto',un:'recuperação mássica',preco:'US$ por t (informe)',cfem:1,rec:95,pag:100,manual:true},
+ 'Outra (preço manual)':{tipo:'produto',un:'recuperação mássica',preco:'US$ por t de produto (informe)',cfem:2,rec:80,pag:100,manual:true}
+};
+let PRECOS={},atual={};
+$('sub').innerHTML=Object.keys(SUB).map(k=>'<option>'+k+'</option>').join('');
+{const q=(new URLSearchParams(location.search).get('sub')||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+ const MAP=[['OURO','Ouro'],['PRATA','Prata'],['PLATINA','Platina'],['COBRE','Cobre'],['NIQUEL','Níquel'],['ZINCO','Zinco'],['CHUMBO','Chumbo'],['ESTANHO','Estanho'],['CASSITERITA','Estanho'],['BAUXITA','Alumínio'],['ALUMIN','Alumínio'],['FERRO','Ferro'],['FOSFAT','Fosfato'],['POTASS','Potássio'],['SILVINITA','Potássio'],['CARVAO','Carvão'],['AREIA','Agregados (brita, areia)'],['BRITA','Agregados (brita, areia)'],['GRANITO','Agregados (brita, areia)'],['BASALTO','Agregados (brita, areia)'],['CASCALHO','Agregados (brita, areia)']];
+ const m=q&&MAP.find(([k])=>q.includes(k));$('sub').value=m?m[1]:(q?'Outra (preço manual)':'Ouro');}
+const nf=(n,d=0)=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:d,minimumFractionDigits:d}),mi=n=>nf(n/1e6,1);
+function aplicaSub(){const k=$('sub').value,s=SUB[k];atual=s;
+ $('teorLab').textContent=s.tipo==='metal'?'Teor ('+s.un+')':'Teor (não usado)';$('teor').disabled=s.tipo!=='metal';if(s.teor)$('teor').value=s.teor;
+ $('recLab').textContent=s.tipo==='metal'?'Recuperação metalúrgica (%)':'Recuperação mássica (%)';$('rec').value=s.rec;$('pag').value=s.pag;$('cfem').value=s.cfem;
+ $('precoLab').textContent='Preço ('+s.preco+')';
+ const p=PRECOS[k];if(p&&!s.manual){$('preco').value=p[1];$('precoNota').textContent='Preço de '+p[0].split('-').reverse().join('/')+', Banco Mundial (Pink Sheet). Pode trocar.'}else{$('preco').value='';$('precoNota').textContent='Informe o preço de venda.'}
+ $('subNota').textContent=s.nota||'';calc()}
+function calc(){const s=atual,g=id=>+$(id).value||0;
+ const ton=g('ton')*1e6,prod=g('prod')*1e3,teor=g('teor'),rec=g('rec')/100,pag=g('pag')/100,preco=g('preco'),cam=g('cambio');
+ if(!ton||!prod||!preco||!cam){$('kpis').innerHTML='<div class="kpi">Preencha recurso, lavra por ano, preço e câmbio.</div>';$('bars').innerHTML='';$('tab').innerHTML='';return}
+ const vida=Math.ceil(ton/prod),impl=Math.max(0,Math.round(g('impl')));
+ let vendido,receitaT; // por ano
+ if(s.tipo==='metal'){vendido=prod*teor*s.fator*rec;receitaT=vendido*preco*pag*cam}
+ else{vendido=prod*rec;receitaT=vendido*preco*pag*cam}
+ const opex=prod*g('opex'),frete=(s.tipo==='metal'?vendido*(s.un==='g/t'?0:1)/0.3:vendido)*g('dist')*g('frete'); // metal sai como concentrado ~30%; ouro sai em barra
+ const cfem=receitaT*g('cfem')/100,capex=g('capex')*1e6,taxa=g('taxa')/100,ir=g('ir')/100;
+ const anos=[];let vpl=0,acum=0,acumD=0,payback=null,dep=capex/Math.max(1,Math.min(vida,10));
+ for(let a=1;a<=impl;a++){const fc=-capex/Math.max(1,impl);const d=fc/Math.pow(1+taxa,a);vpl+=d;acum+=fc;acumD+=d;anos.push({a,rec:0,cfem:0,opex:0,frete:0,ir:0,fc,acumD})}
+ if(!impl){vpl-=capex;acum-=capex;acumD-=capex;anos.push({a:0,rec:0,cfem:0,opex:0,frete:0,ir:0,fc:-capex,acumD})}
+ const lavrado=a=>Math.min(prod,ton-prod*(a-1));
+ for(let i=1;i<=vida;i++){const a=impl+i,f=lavrado(i)/prod,r=receitaT*f,c=cfem*f,o=opex*f,fr=frete*f,lucro=r-c-o-fr-(i<=10?dep:0),t=Math.max(0,lucro)*ir,fc=r-c-o-fr-t,d=fc/Math.pow(1+taxa,a);
+  vpl+=d;acum+=fc;acumD+=d;if(payback===null&&acum>=0)payback=a;anos.push({a,rec:r,cfem:c,opex:o,frete:fr,ir:t,fc,acumD})}
+ // TIR por bisseção
+ const fcs=anos.map(x=>[x.a,x.fc]),npv=r=>fcs.reduce((s,[a,v])=>s+v/Math.pow(1+r,a),0);let tir=null;
+ if(npv(-0.99)*npv(5)<0||npv(0)>0){let lo=-0.9,hi=5;if(npv(lo)*npv(hi)<0){for(let k=0;k<200;k++){const m=(lo+hi)/2;if(npv(lo)*npv(m)<=0)hi=m;else lo=m}tir=(lo+hi)/2}}
+ const kp=(l,v,neg)=>'<div class="kpi'+(neg?' neg':'')+'"><b>'+v+'</b>'+l+'</div>';
+ $('kpis').innerHTML=kp('valor presente líquido (R$ mi)',mi(vpl),vpl<0)+kp('taxa interna de retorno',tir===null?'—':nf(tir*100,1)+'%',tir!==null&&tir<taxa)+kp('anos de operação',nf(vida))+kp('receita por ano (R$ mi)',mi(receitaT))+kp('CFEM por ano (R$ mi)',mi(cfem))+kp('frete por ano (R$ mi)',mi(frete))+kp('retorno do investimento',payback===null?'não volta':'ano '+payback,payback===null)+kp(s.tipo==='metal'?(s.un==='g/t'?'onças vendidas por ano':'t de metal por ano'):'t de produto por ano',nf(vendido));
+ const mx=Math.max(...anos.map(x=>Math.abs(x.fc)),1),mxa=Math.max(...anos.map(x=>Math.abs(x.acumD)),1),M=Math.max(mx,mxa);
+ $('bars').innerHTML=anos.map(x=>{const h=Math.abs(x.fc)/M*50,ha=x.acumD/M*50;return '<div title="Ano '+x.a+': '+mi(x.fc)+'"><span style="background:'+(x.fc>=0?'#2e7d57':'#b3261e')+';height:'+h+'%;'+(x.fc>=0?'bottom:50%':'top:50%')+'"></span><span style="height:2px;background:#e0a15a;top:'+(50-ha)+'%"></span></div>'}).join('');
+ $('tab').innerHTML='<thead><tr><th>Ano</th><th>Receita</th><th>CFEM</th><th>Custo</th><th>Frete</th><th>IR/CSLL</th><th>Fluxo</th><th>Acumulado descontado</th></tr></thead><tbody>'+anos.map(x=>'<tr><td>'+x.a+'</td><td>'+mi(x.rec)+'</td><td>'+mi(x.cfem)+'</td><td>'+mi(x.opex)+'</td><td>'+mi(x.frete)+'</td><td>'+mi(x.ir)+'</td><td>'+mi(x.fc)+'</td><td>'+mi(x.acumD)+'</td></tr>').join('')+'</tbody>';
+}
+['ton','teor','rec','prod','preco','cambio','pag','opex','capex','dist','frete','cfem','ir','taxa','impl'].forEach(i=>$(i).addEventListener('input',calc));
+$('sub').onchange=aplicaSub;$('imp').onclick=()=>print();
+// preços do Banco Mundial já baixados pelo robô do site
+fetch('/brasil/economia/precos.json').then(r=>r.json()).then(d=>{for(const [k,v] of Object.entries(d.series||{}))PRECOS[k]=v.dados[v.dados.length-1];$('fonte').textContent='Preços: Banco Mundial, Commodity Price Data (Pink Sheet), atualizado em '+new Date(d.atualizado).toLocaleDateString('pt-BR')+'.';aplicaSub()}).catch(()=>aplicaSub());
+// câmbio PTAX de venda do Banco Central (último dia útil disponível)
+(async()=>{const hoje=new Date(),f=d=>String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'-'+d.getFullYear(),ini=new Date(hoje-10*864e5);
+ try{const u="https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoDolarPeriodo(dataInicial=@i,dataFinalCotacao=@f)?@i='"+f(ini)+"'&@f='"+f(hoje)+"'&$format=json&$orderby=dataHoraCotacao%20desc&$top=1";
+  const j=await (await fetch(u)).json(),c=j.value&&j.value[0];if(c){$('cambio').value=c.cotacaoVenda.toFixed(4);$('precoNota').textContent+=' Câmbio PTAX de venda do Banco Central em '+new Date(c.dataHoraCotacao.replace(' ','T')).toLocaleDateString('pt-BR')+'.';calc()}}
+ catch{ $('precoNota').textContent+=' Não foi possível buscar o câmbio do Banco Central agora: informe o valor.'}})();
+})();
+</script>
+</body></html>
