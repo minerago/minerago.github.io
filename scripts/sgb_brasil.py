@@ -102,8 +102,8 @@ def baixar_nacional(uf, cod, tol):
         # Unidades do mapa nacional são enormes: lotes pequenos e, se falhar, divide ao meio.
         try:
             return post(NACIONAL + "/query", {"objectIds": ",".join(map(str, lote)), "outFields": CAMPOS, "returnGeometry": "true",
-                                               "outSR": "4326", "maxAllowableOffset": str(max(tol, 0.002)), "geometryPrecision": "4",
-                                               "f": "geojson"}, tries=2).get("features") or []
+                                               "outSR": "4326", "maxAllowableOffset": str(tol), "geometryPrecision": "4",
+                                               "f": "geojson"}, tries=4 if len(lote) > 25 else 2).get("features") or []
         except Exception as e:
             if len(lote) == 1:
                 print("  unidade", lote[0], "ignorada:", e, flush=True)
@@ -111,8 +111,8 @@ def baixar_nacional(uf, cod, tol):
             m = len(lote) // 2
             return pedir(lote[:m]) + pedir(lote[m:])
     todas = []
-    for k in range(0, len(ids), 25):
-        todas += pedir(ids[k:k + 25])
+    for k in range(0, len(ids), 200):
+        todas += pedir(ids[k:k + 200])
     print("  ", len(ids), "unidades no retângulo,", len(todas), "baixadas", flush=True)
     for f in todas:
             g, p = f.get("geometry"), f.get("properties") or {}
