@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Barragens de mineração · IntegraGeo Brasil</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{--verde:#16402f;--borda:#e3ded3;--bg:#f6f4ef;--lar:#e0a15a;--n1:#f2b134;--n2:#e8590c;--n3:#b3001b;--n0:#5e8c6a}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 Inter,system-ui,Arial,sans-serif;color:#1d2520}
+header{background:var(--verde);color:#fff;padding:14px 20px;border-bottom:3px solid var(--lar)}header a{color:#fff;font-weight:700;text-decoration:none}
+main{max-width:1200px;margin:0 auto;padding:20px}h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;color:var(--verde);margin:24px 0 8px}.mut{color:#5b665f}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}.kpi{border:1px solid var(--borda);border-radius:10px;padding:10px 14px;border-top:4px solid var(--c,#ccc)}.kpi b{font-size:24px;display:block}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}select,input{font:inherit;padding:6px 8px;border:1px solid #c9c2b4;border-radius:6px}
+.lay{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}#map{height:560px;border-radius:10px;border:1px solid var(--borda)}#det{border:1px solid var(--borda);border-radius:10px;padding:12px 14px;height:560px;overflow:auto}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--borda);vertical-align:top}th{background:var(--bg);font-size:12px}tbody tr{cursor:pointer}tbody tr:hover{background:#f3f7f4}
+.nv{display:inline-block;border-radius:99px;padding:0 8px;font-size:12px;font-weight:700;color:#fff}.nv0{background:var(--n0)}.nv1{background:var(--n1);color:#3a2b00}.nv2{background:var(--n2)}.nv3{background:var(--n3)}
+dl{display:grid;grid-template-columns:150px 1fr;gap:4px 10px;margin:8px 0}dt{color:#5b665f}dd{margin:0}
+@media(max-width:820px){.lay{grid-template-columns:1fr}#det{height:auto}}
+</style></head><body>
+<header><a href="./">← IntegraGeo Brasil</a></header>
+<main>
+<h1>Barragens de mineração</h1>
+<p class="mut">Todas as barragens ativas cadastradas pelas mineradoras no SIGBM da ANM, consultadas ao vivo. O nível de emergência é declarado quando há dúvida sobre a estabilidade: nível 1 pede atenção e inspeção, nível 2 indica risco a ser controlado, e no nível 3 a ruptura é iminente ou está ocorrendo.</p>
+<div class="kpis" id="kpis"></div>
+<div class="ctl"><label>Estado <select id="fUF"><option value="">Todos</option></select></label><label>Nível <select id="fN"><option value="">Todos</option><option value="e">Só em emergência (1 a 3)</option><option value="3">Nível 3</option><option value="2">Nível 2</option><option value="1">Nível 1</option></select></label><label>Risco <select id="fR"><option value="">Todos</option><option>Alta</option><option>Média</option><option>Baixa</option></select></label><input id="fQ" placeholder="Buscar barragem, empresa ou município"></div>
+<div class="lay"><div id="map"></div><div id="det"><p class="mut">Clique numa barragem no mapa ou na lista para ver os detalhes e a mancha de inundação, quando a mineradora a cadastrou.</p></div></div>
+<h2 id="tl">Barragens</h2>
+<div style="overflow:auto"><table><thead><tr><th>Nível</th><th>Barragem</th><th>Empresa</th><th>Município</th><th>Minério</th><th>Risco</th><th>Dano potencial</th><th>Situação</th></tr></thead><tbody id="tb"><tr><td colspan="8">Carregando…</td></tr></tbody></table></div>
+<p class="mut" style="margin-top:16px">Fonte: <a href="https://app.anm.gov.br/SIGBM/Publico" target="_blank" rel="noopener">ANM · SIGBM público</a>. O histórico de inspeções e as declarações de estabilidade ficam no SIGBM, na página de cada barragem. Barragens de pessoa física aparecem sem o nome do responsável.</p>
+</main>
+<script>
+(function(){
+const S='https://geo.anm.gov.br/arcgis/rest/services/Producao/',B=S+'Barragens_Dashboard_Publico/MapServer/0/query',M=S+'Manchas_Inunda%C3%A7%C3%A3o_das_Barragens/MapServer/1/query';
+const $=id=>document.getElementById(id),nf=n=>Number(n||0).toLocaleString('pt-BR'),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const COR={'-1':'#5e8c6a',1:'#f2b134',2:'#e8590c',3:'#b3001b'},NOME={'-1':'Sem emergência',1:'Nível 1',2:'Nível 2',3:'Nível 3'};
+const nv=n=>'<span class="nv nv'+(n>0?n:0)+'">'+(n>0?'Nível '+n:'Normal')+'</span>';
+const emp=a=>/^\d{3}\.\d{3}\.\d{3}-\d{2}$/.test(a.NRCpfCnpj||'')||String(a.NRCpfCnpj||'').replace(/\D/g,'').length===11?'Pessoa física':a.NMMinerador;
+const cap=s=>String(s||'').toLowerCase().replace(/(^|[\s(/-])(\p{L})/gu,(m,x,y)=>x+y.toUpperCase());
+async function q(url,p){const r=await fetch(url,{method:'POST',body:new URLSearchParams({f:'json',...p})});const j=await r.json();if(j.error)throw Error(j.error.message);return j}
+const map=L.map('map',{preferCanvas:true}).setView([-15,-52],4);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
+let todas=[],pontos=L.layerGroup().addTo(map),mancha=L.layerGroup().addTo(map);
+async function carregar(){let off=0,out=[];for(;;){const j=await q(B,{where:'ATIVO=1',outFields:'OBJECTID,NMBarragem,NMMinerador,NRCpfCnpj,SGEstado,NMMunicipio,NMMinerio,DSCategoriaRisco,DSDanoPotencialAssociado,DSClasse,NRAlturaMaximaAtual,NRVolumeAtualReservatorio,DSSituacaoOperacional,DSPlanoAcaoEmergencial,IDNivelEmergencial,DSMotivoNivelEmergencial,DSMetodoConstrutivo,IDBarragem,BTBarragemInseridaPolitica',outSR:'4326',resultOffset:off,resultRecordCount:1000});out.push(...j.features);if(!j.exceededTransferLimit)break;off+=1000}return out}
+carregar().then(fs=>{todas=fs.filter(f=>f.geometry).map(f=>({...f.attributes,lat:f.geometry.y,lng:f.geometry.x}));
+ todas.forEach(a=>{a.IDNivelEmergencial=a.IDNivelEmergencial>0?a.IDNivelEmergencial:-1});
+ const ufs=[...new Set(todas.map(a=>a.SGEstado).filter(Boolean))].sort();$('fUF').innerHTML+=ufs.map(u=>'<option>'+u+'</option>').join('');
+ ['fUF','fN','fR'].forEach(i=>$(i).onchange=desenha);$('fQ').oninput=desenha;desenha();
+}).catch(e=>{$('tb').innerHTML='<tr><td colspan="8">Não foi possível consultar o SIGBM agora ('+esc(e.message)+'). Tente de novo em alguns minutos.</td></tr>'});
+function filtra(){const uf=$('fUF').value,n=$('fN').value,r=$('fR').value,t=$('fQ').value.trim().toLowerCase();
+ return todas.filter(a=>(!uf||a.SGEstado===uf)&&(!n||(n==='e'?a.IDNivelEmergencial>0:a.IDNivelEmergencial==n))&&(!r||a.DSCategoriaRisco===r)&&(!t||[a.NMBarragem,emp(a),a.NMMunicipio].join(' ').toLowerCase().includes(t)))}
+function desenha(){const l=filtra().sort((a,b)=>b.IDNivelEmergencial-a.IDNivelEmergencial||(a.SGEstado||'').localeCompare(b.SGEstado||''));
+ const c={'-1':0,1:0,2:0,3:0};l.forEach(a=>c[a.IDNivelEmergencial]++);
+ const alto=l.filter(a=>a.DSCategoriaRisco==='Alta'||a.DSDanoPotencialAssociado==='Alta').length;
+ $('kpis').innerHTML='<div class="kpi"><b>'+nf(l.length)+'</b>barragens ativas</div>'+[3,2,1].map(n=>'<div class="kpi" style="--c:'+COR[n]+'"><b>'+c[n]+'</b>em '+NOME[n].toLowerCase()+'</div>').join('')+'<div class="kpi" style="--c:#7a5'+'"><b>'+nf(alto)+'</b>com risco ou dano potencial alto</div>';
+ pontos.clearLayers();l.slice().reverse().forEach(a=>L.circleMarker([a.lat,a.lng],{radius:a.IDNivelEmergencial>0?7+a.IDNivelEmergencial:4,color:'#fff',weight:1,fillColor:COR[a.IDNivelEmergencial],fillOpacity:.9}).bindTooltip(esc(a.NMBarragem)).on('click',()=>detalhe(a)).addTo(pontos));
+ $('tl').textContent='Barragens ('+nf(l.length)+')';
+ $('tb').innerHTML=l.slice(0,600).map((a,i)=>'<tr data-i="'+i+'"><td>'+nv(a.IDNivelEmergencial)+'</td><td>'+esc(a.NMBarragem)+'</td><td>'+esc(cap(emp(a)))+'</td><td>'+esc(cap(a.NMMunicipio))+' ('+esc(a.SGEstado)+')</td><td>'+esc(a.NMMinerio)+'</td><td>'+esc(a.DSCategoriaRisco||'—')+'</td><td>'+esc(a.DSDanoPotencialAssociado||'—')+'</td><td>'+esc(a.DSSituacaoOperacional||'—')+'</td></tr>').join('')+(l.length>600?'<tr><td colspan="8" class="mut">Mostrando 600 de '+nf(l.length)+'. Use os filtros.</td></tr>':'');
+ $('tb').onclick=e=>{const tr=e.target.closest('tr[data-i]');if(tr){const a=l[+tr.dataset.i];detalhe(a);map.setView([a.lat,a.lng],13);scrollTo({top:$('map').offsetTop-10,behavior:'smooth'})}}}
+async function detalhe(a){mancha.clearLayers();
+ const n=a.IDNivelEmergencial;
+ $('det').innerHTML='<h3 style="margin:0">'+esc(a.NMBarragem)+'</h3>'+nv(n)+(n>0&&a.DSMotivoNivelEmergencial?'<p><b>Motivo:</b> '+esc(a.DSMotivoNivelEmergencial)+'</p>':'')+
+ '<dl><dt>Empresa</dt><dd>'+esc(cap(emp(a)))+'</dd><dt>Município</dt><dd>'+esc(cap(a.NMMunicipio))+' ('+esc(a.SGEstado)+')</dd><dt>Minério</dt><dd>'+esc(a.NMMinerio||'—')+'</dd><dt>Categoria de risco</dt><dd>'+esc(a.DSCategoriaRisco||'—')+'</dd><dt>Dano potencial</dt><dd>'+esc(a.DSDanoPotencialAssociado||'—')+'</dd><dt>Classe</dt><dd>'+esc(a.DSClasse||'—')+'</dd><dt>Método construtivo</dt><dd>'+esc(a.DSMetodoConstrutivo||'—')+'</dd><dt>Altura</dt><dd>'+(a.NRAlturaMaximaAtual?nf(a.NRAlturaMaximaAtual)+' m':'—')+'</dd><dt>Volume</dt><dd>'+(a.NRVolumeAtualReservatorio?nf(a.NRVolumeAtualReservatorio)+' m³':'—')+'</dd><dt>Situação</dt><dd>'+esc(a.DSSituacaoOperacional||'—')+'</dd><dt>Na Política Nacional (PNSB)</dt><dd>'+(a.BTBarragemInseridaPolitica?'Sim':'Não')+'</dd></dl><p id="mStatus" class="mut">Procurando a mancha de inundação…</p><p><a href="https://app.anm.gov.br/SIGBM/Publico" target="_blank" rel="noopener">Inspeções e declarações no SIGBM →</a></p>';
+ try{const j=await q(M,{geometry:a.lng+','+a.lat,geometryType:'esriGeometryPoint',inSR:'4326',spatialRel:'esriSpatialRelIntersects',distance:'1500',units:'esriSRUnit_Meter',outFields:'*',outSR:'4326',returnGeometry:'true',maxAllowableOffset:'0.0003'});
+  const fs=j.features||[];if(!fs.length){$('mStatus').textContent='Nenhuma mancha de inundação cadastrada perto desta barragem.';return}
+  const gj={type:'FeatureCollection',features:fs.map(f=>({type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:f.geometry.rings}}))};
+  const lay=L.geoJSON(gj,{style:{color:'#1f5fbf',weight:1.5,fillColor:'#4f7fd1',fillOpacity:.35}}).addTo(mancha);
+  L.circleMarker([a.lat,a.lng],{radius:8,color:'#000',weight:2,fillColor:COR[n],fillOpacity:1}).addTo(mancha);
+  map.fitBounds(lay.getBounds(),{padding:[20,20]});
+  $('mStatus').innerHTML='<b>Mancha de inundação</b> em azul no mapa: a área que seria alagada numa ruptura, segundo o estudo entregue pela mineradora. Aproxime para ver as cidades, estradas e casas atingidas.';
+ }catch(e){$('mStatus').textContent='Não foi possível buscar a mancha agora.'}}
+})();
+</script>
+</body></html>

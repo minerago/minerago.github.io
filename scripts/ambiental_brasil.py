@@ -348,7 +348,8 @@ def deter(procs, areas):
                 g = valid(shape(f["geometry"]))
                 if g is not None:
                     p = f["properties"]
-                    minas.append({"d": p.get("view_date") or "", "km": float(p.get("areamunkm") or 0), "uf": (p.get("uf") or "").upper(), "g": g})
+                    minas.append({"d": p.get("view_date") or "", "km": float(p.get("areamunkm") or 0), "uf": (p.get("uf") or "").upper(), "g": g,
+                                  "mun": (p.get("municipality") or "").title(), "b": bioma})
         except Exception as e:
             log(f"DETER {bioma}: geometrias de mineração indisponíveis:", repr(e)[:200])
     log("alertas DETER de mineração com geometria:", len(minas))
@@ -356,6 +357,7 @@ def deter(procs, areas):
     tp = STRtree([pr["g"] for pr in procs])
     ta = STRtree([a["g"] for a in areas])
     por_proc = collections.defaultdict(lambda: [0, 0.0, ""])
+    fora = []
     mine = {u: {"n": 0, "km": 0.0, "em_proc": 0, "km_em_proc": 0.0, "em_ti": 0, "em_uc": 0, "anos": collections.Counter()} for u in UFS + ["BR"]}
     for m in minas:
         ip = tp.query(m["g"], predicate="intersects")
@@ -372,6 +374,10 @@ def deter(procs, areas):
                 x["em_ti"] += 1
             if "uc" in tipos:
                 x["em_uc"] += 1
+        if not len(ip) and m["d"] >= f"{HOJE.year - 2}-01-01":
+            c = m["g"].representative_point()
+            fora.append([round(c.y, 5), round(c.x, 5), m["d"][:10], round(m["km"], 4), m["uf"], m["mun"], m["b"],
+                         "ti" if "ti" in tipos else ("uc" if "uc" in tipos else "")])
         for i in ip:
             r = por_proc[procs[i]["p"]]
             r[0] += 1; r[1] += m["km"]; r[2] = max(r[2], m["d"])
@@ -382,6 +388,16 @@ def deter(procs, areas):
                   "mun": [[k, round(v, 2)] for k, v in s["mun"].most_common(10)],
                   "mun_min": [[k, round(v, 2)] for k, v in s["mun_min"].most_common(10)],
                   "mineracao": {k: (round(v, 2) if isinstance(v, float) else v) for k, v in mine[u].items() if k != "anos"} | {"anos": {k: round(v, 2) for k, v in sorted(mine[u]["anos"].items())}}}
+    fora.sort(key=lambda x: x[2], reverse=True)
+    try:
+        with gzip.open(OUT / "garimpo-sem-titulo.json.gz", "wt", encoding="utf-8") as fh:
+            json.dump({"gerado": HOJE.isoformat(), "desde": f"{HOJE.year - 2}-01-01",
+                       "campos": ["lat", "lng", "data", "km2", "uf", "municipio", "bioma", "area_protegida"],
+                       "nota": "Alertas DETER da classe mineração que não tocam nenhum processo minerário ativo no SIGMINE. Indício para fiscalização, não prova de ilegalidade.",
+                       "alertas": fora}, fh, ensure_ascii=False, separators=(",", ":"))
+        log("alertas de mineração fora de processos:", len(fora))
+    except Exception as e:
+        log("falha ao gravar garimpo-sem-titulo:", repr(e))
     return out, biomas, {p: [v[0], round(v[1], 3), v[2]] for p, v in por_proc.items()}
 
 

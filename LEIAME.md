@@ -248,3 +248,4 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 - v51: página `status.html` com a situação de cada robô (consulta a API pública do GitHub), ligada em Sobre os dados.
 - v51: `guia.html` com regimes, passo a passo, fases, obrigações anuais, CFEM, calculadora de prazos e glossário.
 - v51: boletim mensal (`boletim.html`, dados em `prazos/boletim.json.gz` gerados pelo robô de prazos): novos processos, alvarás, portarias, relatórios aprovados, substâncias, estados e requerentes, com impressão e CSV.
+- v52: página `barragens.html` (SIGBM ao vivo: nível de emergência, motivo, mancha de inundação no mapa) e lista de alertas DETER de mineração fora de processos (`ambiental/garimpo-sem-titulo.json.gz`) na aba Desmatamento.

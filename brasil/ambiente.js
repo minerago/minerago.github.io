@@ -85,9 +85,25 @@ function deter(el,u){
   (u==='BR'?B.card('Área com alertas por estado · '+y,B.ufMap(states,porUF(x=>{const d=resumo.deter[x];return d&&d.anos[y]?Math.round(soma(d.anos[y])):null}),{fmt:km}),{note:'Clique num estado para ver o panorama dele.'})+B.card('Mineração fora de processos da ANM por estado',B.barList(UFS().map(x=>{const m=resumo.deter[x]?.mineracao;return [ufnome(x),m?m.n-m.em_proc:0]}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),{fmt:x=>nf(x)+' alertas',max:10}),{note:'Alertas de mineração que não tocam nenhum processo ativo no SIGMINE: pontos de atenção para fiscalização.'}):'')+
   B.card('Municípios com mais área alertada ('+(+y-1)+'–'+y+')',B.barList(D.mun,{fmt:km,max:10}))+
   B.card('Municípios com mais alertas de mineração',D.mun_min.length?B.barList(D.mun_min,{fmt:km,max:10}):'<p class="mut">Sem alertas de mineração.</p>')+
-  '</div><div class="row envacts"><button class="button primary" data-ink="deter_min">Ver alertas de mineração no mapa</button><button class="button" data-ink="deter_amz">DETER Amazônia</button><button class="button" data-ink="deter_cer">DETER Cerrado</button></div>'+
+  '</div><div id="garSem"></div><div class="row envacts"><button class="button primary" data-ink="deter_min">Ver alertas de mineração no mapa</button><button class="button" data-ink="deter_amz">DETER Amazônia</button><button class="button" data-ink="deter_cer">DETER Cerrado</button></div>'+
   '<p class="notice small">O DETER é um sistema de alerta rápido para fiscalização; os números não são a taxa oficial anual de desmatamento (PRODES). A área é a do alerta no município.</p>'+
   fonte(resumo.fontes.deter,resumo.status.deter);
+ garimpoSemTitulo(el.querySelector('#garSem'),u);
+}
+let garLayer=null;
+async function garimpoSemTitulo(box,u){
+ if(!box)return;let G;try{G=await IntegraMercado.getJSON('ambiental/garimpo-sem-titulo.json.gz')}catch{return}
+ const l=G.alertas.filter(a=>u==='BR'||a[4]===u);if(!l.length){box.innerHTML='';return}
+ const ap={ti:'Terra indígena',uc:'Unid. de conservação'},kmf=x=>x<1?nf(Math.round(x*100))+' ha':km(x);
+ box.innerHTML=B.card('Mineração sem processo da ANM · alertas desde '+G.desde.slice(0,4)+' ('+nf(l.length)+')',
+  '<div class="tablewrap"><table class="ftable"><thead><tr><th>Data</th><th>Município</th><th>Área</th><th>Área protegida</th><th></th></tr></thead><tbody>'+
+  l.slice(0,30).map((a,i)=>'<tr><td>'+a[2].split('-').reverse().join('/')+'</td><td>'+safe(a[5])+' ('+a[4]+')</td><td>'+kmf(a[3])+'</td><td>'+(ap[a[7]]||'—')+'</td><td><button class="button small" data-gi="'+i+'">Ver no mapa</button></td></tr>').join('')+'</tbody></table></div>'+
+  '<div class="row envacts"><button class="button primary" data-gall>Mostrar os '+nf(l.length)+' pontos no mapa</button></div>',
+  {wide:true,note:G.nota+' A posição é um ponto dentro do alerta.'});
+ const mostra=(lst,zoom)=>{if(garLayer)map.removeLayer(garLayer);garLayer=L.layerGroup(lst.map(a=>L.circleMarker([a[0],a[1]],{radius:6,color:'#fff',weight:1,fillColor:a[7]?'#b3001b':'#e8590c',fillOpacity:.95}).bindPopup('<b>Alerta DETER de mineração</b><br>'+a[2].split('-').reverse().join('/')+' · '+safe(a[5])+' ('+a[4]+')<br>'+kmf(a[3])+(a[7]?'<br>Dentro de '+ap[a[7]]:'')+'<br><span class="mut">Nenhum processo minerário ativo neste local.</span>'))).addTo(map);
+  showView('explore');setTimeout(()=>{map.invalidateSize();if(zoom)map.setView([lst[0][0],lst[0][1]],14);else map.fitBounds(L.latLngBounds(lst.map(a=>[a[0],a[1]])),{padding:[30,30]})},200)};
+ box.querySelectorAll('[data-gi]').forEach(b=>b.onclick=()=>mostra([l[+b.dataset.gi]],true));
+ box.querySelector('[data-gall]').onclick=()=>mostra(l,false);
 }
 
 function queimadas(el,u){
