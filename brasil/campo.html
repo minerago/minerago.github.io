@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#16402f">
+<link rel="manifest" href="campo.webmanifest">
+<title>Campo · IntegraGeo Brasil</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{--verde:#16402f;--borda:#e3ded3;--bg:#f6f4ef;--lar:#e0a15a}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;font:15px/1.45 Inter,system-ui,Arial,sans-serif;color:#1d2520;display:flex;flex-direction:column}
+header{background:var(--verde);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}header a{color:#fff;text-decoration:none;font-weight:700}
+#map{flex:1;min-height:45vh;background:#e9e6df}
+#painel{padding:10px 14px;border-top:3px solid var(--lar);max-height:48vh;overflow:auto;background:#fff}
+.aqui{font-size:16px}.aqui b{font-size:18px}.mut{color:#5b665f}.small{font-size:12.5px}
+button,select,input,textarea{font:inherit}button{padding:9px 12px;border-radius:8px;border:1px solid #c9c2b4;background:#fff;font-weight:600;cursor:pointer}button.p{background:var(--verde);color:#fff;border-color:var(--verde)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+dialog{border:0;border-radius:12px;max-width:520px;width:94vw}textarea{width:100%;min-height:70px}
+.ok{color:#1b7a3d;font-weight:700}.er{color:#b3261e;font-weight:700}
+ul{padding-left:18px;margin:6px 0}
+</style></head><body>
+<header><a href="./">IntegraGeo · Campo</a><span id="rede" class="small"></span></header>
+<div id="map"></div>
+<div id="painel">
+ <div id="aqui" class="aqui mut">Ligue a localização para ver em qual processo você está.</div>
+ <div class="row"><button class="p" id="gps">Ligar GPS</button><button id="marcar">Marcar ponto</button><button id="pontos">Meus pontos (<span id="np">0</span>)</button><button id="baixar">Dados sem internet</button></div>
+ <p class="mut small" id="info"></p>
+</div>
+<dialog id="dlgPonto"><form method="dialog"><h3 style="margin-top:0">Marcar ponto</h3><p class="small mut" id="dpPos"></p>
+ <label>Anotação<textarea id="dpNota" placeholder="Ex.: afloramento de quartzito, cava antiga, estrada de acesso"></textarea></label>
+ <label>Foto <input type="file" id="dpFoto" accept="image/*" capture="environment"></label>
+ <div class="row"><button class="p" value="ok" id="dpSalvar">Salvar</button><button value="cancel">Cancelar</button></div></form></dialog>
+<dialog id="dlgLista"><h3 style="margin-top:0">Meus pontos</h3><div id="lista"></div><div class="row"><button id="expGeo">Exportar GeoJSON</button><button id="expCsv">Exportar CSV</button><button id="limpar">Apagar todos</button><button onclick="this.closest('dialog').close()">Fechar</button></div><p class="small mut">Os pontos ficam só neste aparelho até você exportar.</p></dialog>
+<dialog id="dlgBaixar"><h3 style="margin-top:0">Dados para usar sem internet</h3><p class="small">Escolha os estados onde vai trabalhar. As poligonais ficam guardadas no aparelho e o GPS funciona sem sinal. O mapa de fundo só aparece onde você já navegou com internet.</p><div id="ufs" style="columns:2"></div><div class="row"><button class="p" id="salvarUFs">Baixar selecionados</button><button onclick="this.closest('dialog').close()">Fechar</button></div><p id="stUF" class="small"></p></dialog>
+<script>
+(function(){
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const UFN={AC:'Acre',AL:'Alagoas',AP:'Amapá',AM:'Amazonas',BA:'Bahia',CE:'Ceará',DF:'Distrito Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MT:'Mato Grosso',MS:'Mato Grosso do Sul',MG:'Minas Gerais',PA:'Pará',PB:'Paraíba',PR:'Paraná',PE:'Pernambuco',PI:'Piauí',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',RS:'Rio Grande do Sul',RO:'Rondônia',RR:'Roraima',SC:'Santa Catarina',SP:'São Paulo',SE:'Sergipe',TO:'Tocantins'};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw-campo.js').catch(()=>{});
+const rede=()=>$('rede').textContent=navigator.onLine?'com internet':'sem internet · usando dados guardados';addEventListener('online',rede);addEventListener('offline',rede);rede();
+const map=L.map('map',{zoomControl:true}).setView([-15,-50],4);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagem © Esri'}).addTo(map);
+const polys=L.layerGroup().addTo(map),pts=L.layerGroup().addTo(map);let eu=null,acc=null,FEAT=[],segue=true,ultimaPos=null;
+// IndexedDB para pontos e fotos
+let db;const abre=()=>new Promise((ok,er)=>{const r=indexedDB.open('integrageo-campo',1);r.onupgradeneeded=()=>r.result.createObjectStore('pontos',{keyPath:'id'});r.onsuccess=()=>{db=r.result;ok()};r.onerror=er});
+const tx=(m)=>db.transaction('pontos',m).objectStore('pontos');const todos=()=>new Promise(ok=>{const r=tx('readonly').getAll();r.onsuccess=()=>ok(r.result||[])});
+async function desenhaPts(){const l=await todos();$('np').textContent=l.length;pts.clearLayers();l.forEach(p=>L.circleMarker([p.lat,p.lng],{radius:7,color:'#fff',weight:2,fillColor:'#e0a15a',fillOpacity:1}).bindPopup(esc(p.nota||'(sem anotação)')+'<br><span class="small">'+new Date(p.t).toLocaleString('pt-BR')+(p.proc?'<br>'+esc(p.proc):'')+'</span>').addTo(pts))}
+// dados guardados (Cache API, preenchida pelo service worker ou aqui)
+const CK='integrageo-campo-dados-v1';
+async function carregaGuardados(){FEAT=[];const c=await caches.open(CK),ks=await c.keys();for(const k of ks){try{const r=await c.match(k);let b=await r.arrayBuffer();const u=new Uint8Array(b);if(u[0]===31&&u[1]===139)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const d=JSON.parse(new TextDecoder().decode(b));FEAT.push(...d.features.filter(f=>f.geometry))}catch{}}
+ $('info').textContent=FEAT.length?FEAT.length.toLocaleString('pt-BR')+' poligonais guardadas no aparelho ('+ks.map(k=>k.url.match(/([A-Z]{2})\.json\.gz/)?.[1]).filter(Boolean).join(', ')+').':'Nenhum estado guardado ainda: toque em "Dados sem internet".';
+ if(ultimaPos)ondeEstou(ultimaPos)}
+// ponto em polígono
+const dentroAnel=(x,y,r)=>{let d=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [xi,yi]=r[i],[xj,yj]=r[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))d=!d}return d};
+const dentroPoly=(x,y,c)=>dentroAnel(x,y,c[0])&&!c.slice(1).some(h=>dentroAnel(x,y,h));
+const contem=(f,x,y)=>{const g=f.geometry;return g.type==='Polygon'?dentroPoly(x,y,g.coordinates):g.type==='MultiPolygon'?g.coordinates.some(c=>dentroPoly(x,y,c)):false};
+const km=(a,b)=>{const dl=(b[1]-a[1])*Math.PI/180,dn=(b[0]-a[0])*Math.PI/180,x=Math.sin(dl/2)**2+Math.cos(a[1]*Math.PI/180)*Math.cos(b[1]*Math.PI/180)*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+function ondeEstou(pos){const x=pos.coords.longitude,y=pos.coords.latitude;
+ const aqui=FEAT.filter(f=>{const c=f.properties.c;return c&&Math.abs(c[0]-x)<0.6&&Math.abs(c[1]-y)<0.6&&contem(f,x,y)});
+ const perto=FEAT.filter(f=>f.properties.c&&km(f.properties.c,[x,y])<5&&!aqui.includes(f)).sort((a,b)=>km(a.properties.c,[x,y])-km(b.properties.c,[x,y])).slice(0,5);
+ polys.clearLayers();[...aqui,...perto].forEach(f=>L.geoJSON(f,{style:{color:aqui.includes(f)?'#ffb347':'#fff',weight:aqui.includes(f)?3:1.5,fillOpacity:aqui.includes(f)?.25:.05}}).bindPopup(esc(f.properties.p)).addTo(polys));
+ const P=f=>'<b>'+esc(f.properties.p)+'</b> · '+esc(f.properties.fase)+'<br>'+esc(f.properties.subs)+' · '+esc(f.properties.tit)+'<br><a href="processo.html?n='+encodeURIComponent(f.properties.p)+'">ficha completa</a> <span class="small mut">(precisa de internet)</span>';
+ $('aqui').innerHTML=(FEAT.length?(aqui.length?'Você está dentro de '+(aqui.length>1?aqui.length+' processos':'um processo')+':<br>'+aqui.map(P).join('<hr>'):'<span class="ok">Você não está dentro de nenhum processo minerário</span> (dados guardados).')+(perto.length?'<p class="small mut">Mais perto (até 5 km): '+perto.map(f=>esc(f.properties.p)+' a '+km(f.properties.c,[x,y]).toFixed(1).replace('.',',')+' km').join(' · ')+'</p>':''):'<span class="er">Baixe os dados do estado para saber em qual processo você está.</span>')+'<p class="small mut">Precisão do GPS: '+Math.round(pos.coords.accuracy)+' m. Ponto: '+y.toFixed(5)+', '+x.toFixed(5)+'</p>';
+ window._proc=aqui.map(f=>f.properties.p).join(', ')}
+$('gps').onclick=()=>{if(!navigator.geolocation){$('aqui').textContent='Este aparelho não tem GPS disponível no navegador.';return}
+ navigator.geolocation.watchPosition(pos=>{ultimaPos=pos;const ll=[pos.coords.latitude,pos.coords.longitude];if(!eu){eu=L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#1f6feb',fillOpacity:1}).addTo(map);acc=L.circle(ll,{radius:pos.coords.accuracy,weight:1,color:'#1f6feb',fillOpacity:.1}).addTo(map);map.setView(ll,15)}else{eu.setLatLng(ll);acc.setLatLng(ll).setRadius(pos.coords.accuracy);if(segue)map.panTo(ll)}ondeEstou(pos)},
+  e=>{$('aqui').innerHTML='<span class="er">Não foi possível ler o GPS</span> ('+esc(e.message)+'). Confira se o navegador tem permissão de localização.'},{enableHighAccuracy:true,maximumAge:5000,timeout:30000});
+ $('gps').textContent='GPS ligado';$('gps').disabled=true};
+map.on('dragstart',()=>segue=false);
+$('marcar').onclick=()=>{if(!ultimaPos){alert('Ligue o GPS primeiro.');return}$('dpPos').textContent=ultimaPos.coords.latitude.toFixed(5)+', '+ultimaPos.coords.longitude.toFixed(5)+' · ±'+Math.round(ultimaPos.coords.accuracy)+' m'+(window._proc?' · dentro de '+window._proc:'');$('dpNota').value='';$('dpFoto').value='';$('dlgPonto').showModal()};
+$('dlgPonto').addEventListener('close',async()=>{if($('dlgPonto').returnValue!=='ok')return;const f=$('dpFoto').files[0];let foto=null;
+ if(f){foto=await new Promise(ok=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>ok(b),'image/jpeg',.8)};img.src=u})}
+ const p={id:Date.now(),t:Date.now(),lat:ultimaPos.coords.latitude,lng:ultimaPos.coords.longitude,prec:Math.round(ultimaPos.coords.accuracy),nota:$('dpNota').value.trim(),proc:window._proc||'',foto};
+ tx('readwrite').put(p).onsuccess=desenhaPts});
+$('pontos').onclick=async()=>{const l=await todos();$('lista').innerHTML=l.length?'<ul>'+l.map(p=>'<li>'+new Date(p.t).toLocaleString('pt-BR')+' · '+esc(p.nota||'(sem anotação)')+(p.proc?' · '+esc(p.proc):'')+(p.foto?' · 📷':'')+'</li>').join('')+'</ul>':'<p class="mut">Nenhum ponto marcado.</p>';$('dlgLista').showModal()};
+const baixa=(blob,nome)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;a.click()};
+$('expGeo').onclick=async()=>{const l=await todos();const fc={type:'FeatureCollection',features:await Promise.all(l.map(async p=>({type:'Feature',geometry:{type:'Point',coordinates:[p.lng,p.lat]},properties:{data:new Date(p.t).toISOString(),nota:p.nota,processo:p.proc,precisao_m:p.prec,foto:p.foto?await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(p.foto)}):null}})))};baixa(new Blob([JSON.stringify(fc)],{type:'application/geo+json'}),'pontos-campo.geojson')};
+$('expCsv').onclick=async()=>{const l=await todos();const L2=[['data','latitude','longitude','precisao_m','processo','nota','tem_foto']].concat(l.map(p=>[new Date(p.t).toISOString(),p.lat,p.lng,p.prec,p.proc,p.nota,p.foto?'sim':'nao']));baixa(new Blob(['\ufeff'+L2.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\n')],{type:'text/csv'}),'pontos-campo.csv')};
+$('limpar').onclick=()=>{if(confirm('Apagar todos os pontos deste aparelho? Não dá para desfazer.')){tx('readwrite').clear().onsuccess=()=>{desenhaPts();$('dlgLista').close()}}};
+$('baixar').onclick=async()=>{const c=await caches.open(CK),ks=(await c.keys()).map(k=>k.url.match(/([A-Z]{2})\.json\.gz/)?.[1]);
+ $('ufs').innerHTML=Object.entries(UFN).sort((a,b)=>a[1].localeCompare(b[1],'pt-BR')).map(([u,n])=>'<label style="display:block"><input type="checkbox" value="'+u+'"'+(ks.includes(u)?' checked':'')+'> '+n+'</label>').join('');$('stUF').textContent='';$('dlgBaixar').showModal()};
+$('salvarUFs').onclick=async()=>{const sel=[...$('ufs').querySelectorAll('input:checked')].map(i=>i.value),c=await caches.open(CK);
+ for(const k of await c.keys()){const u=k.url.match(/([A-Z]{2})\.json\.gz/)?.[1];if(u&&!sel.includes(u))await c.delete(k)}
+ for(const u of sel){$('stUF').textContent='Baixando '+UFN[u]+'…';try{const url=new URL('dados/'+u+'.json.gz',location.href).href;if(!(await c.match(url))){const r=await fetch(url);if(!r.ok)throw 0;await c.put(url,r)}}catch{$('stUF').textContent='Falhou '+UFN[u]+': confira a internet.';return}}
+ $('stUF').innerHTML='<span class="ok">Pronto.</span> '+sel.length+' estado(s) guardado(s).';carregaGuardados()};
+abre().then(desenhaPts);carregaGuardados();
+})();
+</script>
+</body></html>

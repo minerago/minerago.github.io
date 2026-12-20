@@ -257,3 +257,4 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 - v58: ficha › Água: outorgas de uso de recursos hídricos (ANA e estados, SNIRH) num raio de 5 km.
 - v59: ficha › Geologia de detalhe (ocorrências, furos, geoquímica, geocronologia e aerolevantamentos do SGB dentro da área, com download GeoJSON recortado) e Água (outorgas ANA/estados, robô mensal `agua_brasil.py`).
 - v60: mapa de favorabilidade geológica (`favorabilidade.html`, robô semanal `favorabilidade_brasil.py`) e seção na ficha.
+- v60: app de campo (`campo.html`, PWA): GPS mostra em qual processo você está, funciona sem internet com os estados baixados, marca pontos com anotação e foto e exporta GeoJSON/CSV.
