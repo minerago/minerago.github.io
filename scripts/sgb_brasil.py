@@ -22,6 +22,9 @@ SERV = "https://geoportal.sgb.gov.br/server/rest/services/geologia/litoestratigr
 UA = {"User-Agent": "IntegraGeoBrasil/1.0 (+https://minerago.github.io/brasil/)"}
 UF_GEO = {"AC": 29, "AL": 30, "AP": 0, "AM": 1, "CE": 2, "ES": 3, "GO": 4, "MA": 5, "MT": 6, "MS": 7, "MG": 8, "PA": 9,
           "PR": 10, "PE": 28, "PI": 11, "RJ": 12, "RN": 13, "RS": 14, "RO": 26, "RR": 27, "SC": 16, "SP": 17, "SE": 18, "TO": 19}
+# estados sem mapa estadual no serviço: recorte do mapa nacional 1:1.000.000 pelo limite do IBGE
+NACIONAL = "https://geoportal.sgb.gov.br/server/rest/services/geologia/litoestratigrafia_1000000/MapServer/0"
+UF_NACIONAL = {"BA": 29, "DF": 53, "PB": 25}
 LIMITE = 7 * 1024 * 1024  # bytes comprimidos por estado
 CAMPOS = "ID_UNIDADE_ESTRATIGRAFICA,SIGLA,NOME,LITOTIPOS,ERA_MAX"
 
@@ -43,7 +46,7 @@ def get(url, params, tries=4):
 
 
 def cores(layer):
-    meta = get(SERV + str(layer), {"f": "json"})
+    meta = get(layer if str(layer).startswith("http") else SERV + str(layer), {"f": "json"})
     r = (meta.get("drawingInfo") or {}).get("renderer") or {}
     infos = list(r.get("uniqueValueInfos") or [])
     for g in r.get("uniqueValueGroups") or []:
@@ -84,6 +87,44 @@ def baixar(uf, layer, tol):
     return feats
 
 
+def baixar_nacional(uf, cod, tol):
+    """Baixa as unidades do mapa 1:1.000.000 que tocam o estado e recorta pelo limite do IBGE."""
+    from shapely.geometry import shape, mapping
+    lim = requests.get(f"https://servicodados.ibge.gov.br/api/v3/malhas/estados/{cod}",
+                       params={"formato": "application/vnd.geo+json", "qualidade": "intermediaria"}, headers=UA, timeout=120).json()
+    estado = shape(lim["features"][0]["geometry"] if "features" in lim else lim["geometry"]).buffer(0)
+    x0, y0, x1, y1 = estado.bounds
+    ids = post(NACIONAL + "/query", {"where": "1=1", "geometry": f"{x0},{y0},{x1},{y1}", "geometryType": "esriGeometryEnvelope",
+                                      "inSR": "4326", "spatialRel": "esriSpatialRelIntersects", "returnIdsOnly": "true", "f": "json"}).get("objectIds") or []
+    ids.sort()
+    feats = []
+    for k in range(0, len(ids), 200):
+        j = post(NACIONAL + "/query", {"objectIds": ",".join(map(str, ids[k:k + 200])), "outFields": CAMPOS, "returnGeometry": "true",
+                                        "outSR": "4326", "maxAllowableOffset": str(tol), "geometryPrecision": "4", "f": "geojson"})
+        for f in j.get("features") or []:
+            g, p = f.get("geometry"), f.get("properties") or {}
+            if not g or not g.get("coordinates"):
+                continue
+            try:
+                rec = shape(g).buffer(0).intersection(estado)
+            except Exception:
+                continue
+            if rec.is_empty or rec.geom_type not in ("Polygon", "MultiPolygon"):
+                if rec.geom_type == "GeometryCollection":
+                    pols = [x for x in rec.geoms if x.geom_type in ("Polygon", "MultiPolygon")]
+                    if not pols:
+                        continue
+                    from shapely.ops import unary_union
+                    rec = unary_union(pols)
+                else:
+                    continue
+            gm = mapping(rec)
+            lit = " ".join(str(p.get("LITOTIPOS") or "").split())
+            feats.append({"type": "Feature", "geometry": {"type": gm["type"], "coordinates": arred(json.loads(json.dumps(gm["coordinates"])), 4)},
+                          "properties": [p.get("ID_UNIDADE_ESTRATIGRAFICA"), p.get("SIGLA"), p.get("NOME"), lit[:220], p.get("ERA_MAX")]})
+    return feats
+
+
 def post(url, data, tries=4):
     for i in range(tries):
         try:
@@ -106,15 +147,16 @@ def main():
     man = json.loads(man_path.read_text()) if man_path.exists() else {"estados": {}}
     todas_cores = json.loads((OUT / "cores.json").read_text()) if (OUT / "cores.json").exists() else {}
     ok, falhas = 0, []
-    for uf, layer in UF_GEO.items():
+    for uf, layer in list(UF_GEO.items()) + [(u, "N") for u in UF_NACIONAL]:
         try:
             print(uf, "camada", layer, flush=True)
-            try:
-                todas_cores.update(cores(layer))
-            except Exception as e:
-                print("  sem cores:", e, flush=True)
+            if True:
+                try:
+                    todas_cores.update(cores(layer if layer != "N" else NACIONAL))
+                except Exception as e:
+                    print("  sem cores:", e, flush=True)
             for tol in (0.0015, 0.003, 0.006):
-                feats = baixar(uf, layer, tol)
+                feats = baixar(uf, layer, tol) if layer != "N" else baixar_nacional(uf, UF_NACIONAL[uf], tol)
                 if len(feats) < 5:
                     raise RuntimeError("poucas feições (%d)" % len(feats))
                 dados = gzip.compress(json.dumps({"type": "FeatureCollection", "campos": ["id", "sigla", "nome", "litotipos", "era"],
