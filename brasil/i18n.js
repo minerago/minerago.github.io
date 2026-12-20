@@ -171,7 +171,7 @@ const RULES=[
  [/^Municípios com mais focos · (\d{4})$/,m=>['Municipalities with most hotspots · '+m[1],'Municipios con más focos · '+m[1]]],
  [/^Gerada em (.+)$/,m=>['Generated on '+m[1],'Generada el '+m[1]]],
  [/^Ficha do processo minerário$/,()=>['Mining right sheet','Ficha del proceso minero']],
- [/^Base SIGMINE de (.+) · atualizada em (.+)$/,m=>['SIGMINE base of '+m[1]+' · updated '+m[2],'Base SIGMINE del '+m[1]+' · actualizada el '+m[2]]],
+ [/^Base SIGMINE de (.+) · conferida em (.+)$/,m=>['SIGMINE base of '+m[1]+' · checked '+m[2],'Base SIGMINE del '+m[1]+' · verificada el '+m[2]]],
  [/^(\d[\d.]*) imóve(l|is) do CAR tocam? o processo \((.+) ha declarados no total\)\. Limites declaratórios: não comprovam domínio nem regularidade\.$/,m=>[m[1]+' CAR propert'+(m[2]==='l'?'y touches':'ies touch')+' this right ('+m[3]+' ha declared in total). Self-declared boundaries: they do not prove ownership or compliance.',m[1]+' inmueble(s) del CAR tocan el proceso ('+m[3]+' ha declaradas en total). Límites declarativos: no prueban dominio ni regularidad.']],
 ];
 const lookup=(s,i)=>{const t=T[s];return t?t[i]:null};

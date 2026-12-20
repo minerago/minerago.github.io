@@ -39,7 +39,7 @@ body{overflow:auto;height:auto;min-height:100%}
 .rkcath{display:flex;justify-content:space-between;font-size:15px}.rkcath span{font-weight:700}
 .rkbar{height:8px;border-radius:5px;background:var(--bg);margin:8px 0;overflow:hidden}.rkbar i{display:block;height:100%}
 .rkitens{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px;font-size:13.5px}.rkitens li{display:flex;gap:8px}
-.rkpts{flex:0 0 auto;font-weight:800;color:#b3261e;min-width:32px}.rkfonte{font-size:12px;white-space:nowrap}
+.rkpts{flex:0 0 auto;font-weight:800;color:#b3261e;min-width:32px}.rkfonte{font-size:12px;overflow-wrap:anywhere}
 .rkimp{background:#fdecea;border-left:4px solid #b3261e;padding:6px 10px;border-radius:6px;font-size:13.5px;margin:6px 0}.rkimptag{display:block;font-style:normal;font-size:10px;color:#b3261e;text-transform:uppercase}
 .rkok{color:#2e8b57;font-size:13.5px;margin:6px 0 0}
 .rkbons,.rkfalta{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px}.rkbons h3,.rkfalta h3{font-size:15px;margin:0 0 6px}
@@ -109,7 +109,7 @@ async function main(){
  $('ppTitulo').textContent='Processo '+n;
  $('ppSub').textContent=nice(p.fase)+' · '+nice(p.subs)+' · '+(p.mun||[]).join(', ');
  const appLink='./?uf='+encodeURIComponent(uf)+'&processo='+encodeURIComponent(n);
- const linhas=[['Titular',E(p.tit)],['Fase',E(nice(p.fase))],['Substância',E(nice(p.subs))],['Uso',E(p.uso)],['Ano do processo',E(p.ano)],['Área',nf(p.area)+' ha'],['Estado(s)',E((p.uf||[]).map(u=>man.ufs[u]?.nome||u).join(', '))],['Municípios',E((p.mun||[]).join(', '))],['Último evento',E(p.ev)],['Base ANM',brdate(man.base_anm)]];
+ const linhas=[['Titular',E(p.tit)],['Fase',E(nice(p.fase))],['Substância',E(nice(p.subs))],['Uso',E(p.uso)],['Ano do processo',E(p.ano)],['Área',nf(p.area)+' ha'],['Estado(s)',E((p.uf||[]).map(u=>man.ufs[u]?.nome||u).join(', '))],['Municípios',E((p.mun||[]).join(', '))],['Último evento',E(p.ev)],['Base SIGMINE (ANM)',brdate(man.base_anm)]];
  $('ppCorpo').innerHTML='<div class="ppbtns"><button class="button primary" id="ppPDF">Relatório em PDF</button><a class="button" href="'+appLink+'">Abrir no mapa completo</a><button class="button" id="ppCopiar">Copiar link desta página</button><a class="button" href="viabilidade.html?sub='+encodeURIComponent(p.subs||'')+'">Calcular viabilidade</a><a class="button" href="https://www.gov.br/anm/pt-br/assuntos/acesso-a-sistemas" target="_blank" rel="noopener">Cadastro Mineiro (ANM) ↗</a></div>'+
   '<div class="ppgrid"><div id="ppmap" role="img" aria-label="Mapa da poligonal do processo"></div><table class="pptab">'+linhas.map(([k,v])=>'<tr><th>'+k+'</th><td>'+(v||'—')+'</td></tr>').join('')+'</table></div>'+
   '<section class="ppsec" id="ppRisco"><h2>Nota de risco</h2><p class="mut">Calculando a nota a partir das bases oficiais…</p></section>'+
@@ -225,7 +225,7 @@ async function main(){
   if(r.s?.length)h+='<p><b>Sinais de que a área pode voltar à disponibilidade:</b></p><ul class="pplist">'+r.s.map(([k,v])=>'<li>'+E(SI[k]||k)+(v?' · desde '+bd(v):'')+'</li>').join('')+'</ul>';
   if(r.a&&!(r.pz||[]).some(x=>x[0]==='alv'))h+='<p class="mut small">Último alvará de pesquisa: publicado em '+bd(r.a[0])+(r.a[1]?', vencimento em '+bd(r.a[1]):'')+'.</p>';
   if(r.t?.length)h+='<h3 class="pph3">Histórico de titulares</h3><table class="pptab"><tr><th>Desde</th><td><b>Titular</b></td></tr>'+r.t.slice().reverse().map(([a,b,nome,tp])=>'<tr><th>'+(a?bd(a):'—')+(b?' a '+bd(b):' até hoje')+'</th><td>'+E(nome)+(tp==='A'?' <span class="mut small">(arrendatário)</span>':'')+'</td></tr>').join('')+'</table><p class="mut small">Pessoas físicas aparecem sem nome. A ANM não publica o valor das cessões.</p>';
-  if(r.e?.length)h+='<h3 class="pph3">Últimos eventos'+(r.ne>r.e.length?' ('+r.e.length+' de '+r.ne+')':'')+'</h3><table class="pptab">'+r.e.map(([dt,id])=>{const t=ev[id]||('Evento '+id);return '<tr><th>'+bd(dt)+'</th><td>'+E(t)+(/PUBL/.test(t)?' <span class="tag">DOU</span>':'')+'</td></tr>'}).join('')+'</table><p class="mut small">"DOU" indica ato publicado no Diário Oficial da União. Fonte: microdados do Cadastro Mineiro (ANM), base de '+E(d.gerado.split('-').reverse().join('/'))+'. Prazos calculados automaticamente; confirme no processo SEI.</p>';
+  if(r.e?.length)h+='<h3 class="pph3">Últimos eventos'+(r.ne>r.e.length?' ('+r.e.length+' de '+r.ne+')':'')+'</h3><table class="pptab">'+r.e.map(([dt,id])=>{const t=ev[id]||('Evento '+id);return '<tr><th>'+bd(dt)+'</th><td>'+E(t)+(/PUBL/.test(t)?' <span class="tag">DOU</span>':'')+'</td></tr>'}).join('')+'</table><p class="mut small">"DOU" indica ato publicado no Diário Oficial da União. Fonte: microdados do Cadastro Mineiro (ANM), baixados em '+E(d.gerado.slice(0,10).split('-').reverse().join('/'))+'. Prazos calculados automaticamente; confirme no processo SEI.</p>';
   box.innerHTML=h}).catch(()=>{$('ppPrazo').innerHTML='<h2>Prazos e linha do tempo na ANM</h2><p class="mut">Prazos indisponíveis agora (o robô do Cadastro Mineiro pode estar atualizando).</p>'});
 
  get('leiloes/leiloes.json.gz').then(L=>{const rs=L.areas.filter(a=>a[2]===n);if(!rs.length)return;const box=$('ppPrazo');const brl=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}).format(v);
