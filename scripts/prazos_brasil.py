@@ -155,7 +155,9 @@ def main():
     pessoas_pj = {}
     for r in linhas(z, 'Pessoa.txt'):
         if r['TPPessoa'] == 'J':
-            pessoas_pj[r['IDPessoa']] = r['NMPessoa'].strip()
+            nome = r['NMPessoa'].strip()
+            # MEI: nome de pessoa física precedido da raiz do CNPJ
+            pessoas_pj[r['IDPessoa']] = 'Pessoa física (MEI)' if re.match(r'^\d{2}\.?\d{3}\.?\d{3}', nome) else nome
     tit = collections.defaultdict(list)
     for r in linhas(z, 'ProcessoPessoa.txt'):
         p = r['DSProcesso']

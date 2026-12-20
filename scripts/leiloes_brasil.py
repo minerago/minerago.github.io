@@ -54,6 +54,8 @@ def vencedor(nome, doc):
     nome = (nome or '').strip()
     if not nome:
         return ''
+    if re.match(r'^\d{2}\.?\d{3}\.?\d{3}', nome):  # MEI: nome da pessoa precedido da raiz do CNPJ
+        return 'Pessoa física (MEI)'
     return nome if '/' in (doc or '') else 'Pessoa física'
 
 
