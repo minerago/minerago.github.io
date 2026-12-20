@@ -252,3 +252,4 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 - v53: Ambiente › Mudanças no satélite: ranking por estado de processos com solo exposto novo dentro e em volta (anel de 500 m), a partir dos índices Sentinel-2.
 - v54: calculadora de viabilidade (`viabilidade.html`): preços do Banco Mundial, câmbio PTAX, CFEM por substância, frete, VPL, TIR e retorno; botão na ficha do processo.
 - v55: ficha › Comparar com os vizinhos (mesma substância em 20 km, fases) e tempo de tramitação na ANM comparado à mediana (`prazos/tempos.json.gz`).
+- v56: busca em linguagem comum (`busca.html`): estado, município, substância, fase, área, ano, titular, áreas protegidas e distância de ferrovia, porto ou rodovia.

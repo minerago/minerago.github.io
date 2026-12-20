@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Busca em linguagem comum · IntegraGeo Brasil</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{--verde:#16402f;--verde2:#2e7d57;--borda:#e3ded3;--bg:#f6f4ef;--lar:#e0a15a}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 Inter,system-ui,Arial,sans-serif;color:#1d2520}
+header{background:var(--verde);color:#fff;padding:14px 20px;border-bottom:3px solid var(--lar)}header a{color:#fff;font-weight:700;text-decoration:none}
+main{max-width:1200px;margin:0 auto;padding:20px}h1{font-size:26px;margin:0 0 4px}.mut{color:#5b665f}.small{font-size:12px}
+form{display:flex;gap:8px;margin:14px 0 6px}#q{flex:1;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--verde2);border-radius:8px}button{font:inherit;font-weight:700;padding:10px 16px;border:0;border-radius:8px;background:var(--verde);color:#fff;cursor:pointer}
+.ex{display:flex;flex-wrap:wrap;gap:6px}.ex a{background:#e8f0ea;color:var(--verde);border-radius:99px;padding:3px 10px;text-decoration:none;font-size:12.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.chip{background:#fff7ea;border:1px solid #f0d3a8;border-radius:99px;padding:2px 10px;font-size:12.5px}.chip.no{background:#fdecea;border-color:#f3b8b3}
+.lay{display:grid;grid-template-columns:1fr 1fr;gap:16px}#map{height:520px;border-radius:10px;border:1px solid var(--borda)}
+.tw{max-height:520px;overflow:auto;border:1px solid var(--borda);border-radius:10px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--borda);vertical-align:top}th{background:var(--bg);position:sticky;top:0}a{color:var(--verde2)}
+#st{font-weight:600;margin:8px 0}
+@media(max-width:860px){.lay{grid-template-columns:1fr}}
+</style></head><body>
+<header><a href="./">← IntegraGeo Brasil</a></header>
+<main>
+<h1>Busca em linguagem comum</h1>
+<p class="mut">Escreva o que procura como falaria com alguém. A busca entende estado, município, substância, fase, área, ano, titular, áreas protegidas e distância de ferrovia, porto ou rodovia.</p>
+<form id="f"><input id="q" placeholder="Ex.: ouro no MT em disponibilidade a menos de 50 km de ferrovia e sem terra indígena" autocomplete="off"><button>Buscar</button></form>
+<div class="ex" id="ex"></div>
+<div class="chips" id="chips"></div>
+<div id="st" class="mut"></div>
+<div class="lay"><div id="map"></div><div class="tw"><table><thead><tr><th>Processo</th><th>Fase</th><th>Substância</th><th>Titular</th><th>Município</th><th>Área (ha)</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+<p class="small mut" style="margin-top:10px"><a href="#" id="csv">Baixar resultado (CSV)</a> · Dados: ANM/SIGMINE, camadas de áreas protegidas da ANM e infraestrutura (ANTT, ANTAQ e DNIT, via ANM). "Livre" aqui quer dizer área em disponibilidade na ANM (que vai a leilão); para achar terreno sem nenhum processo, use a ferramenta de áreas livres no mapa.</p>
+</main>
+<script>
+(function(){
+const $=id=>document.getElementById(id),nf=n=>Number(n||0).toLocaleString('pt-BR',{maximumFractionDigits:1});
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const UFS={ac:'Acre',al:'Alagoas',ap:'Amapá',am:'Amazonas',ba:'Bahia',ce:'Ceará',df:'Distrito Federal',es:'Espírito Santo',go:'Goiás',ma:'Maranhão',mt:'Mato Grosso',ms:'Mato Grosso do Sul',mg:'Minas Gerais',pa:'Pará',pb:'Paraíba',pr:'Paraná',pe:'Pernambuco',pi:'Piauí',rj:'Rio de Janeiro',rn:'Rio Grande do Norte',rs:'Rio Grande do Sul',ro:'Rondônia',rr:'Roraima',sc:'Santa Catarina',sp:'São Paulo',se:'Sergipe',to:'Tocantins'};
+const EX=['ouro no MT em disponibilidade a menos de 50 km de ferrovia e sem terra indígena','lítio em Minas Gerais requerido desde 2023','areia em Goiânia','terras raras na Bahia maior que 1000 ha','cobre no Pará em concessão de lavra','calcário no MS a menos de 30 km de rodovia','fosfato em lavra sem unidade de conservação'];
+$('ex').innerHTML=EX.map(e=>'<a href="?q='+encodeURIComponent(e)+'">'+esc(e)+'</a>').join('');
+async function get(p){for(const base of ['https://raw.githubusercontent.com/minerago/minerago.github.io/main/brasil/','/brasil/']){try{const r=await fetch(base+p);if(!r.ok)continue;let b=await r.arrayBuffer();const u=new Uint8Array(b);if(u[0]===31&&u[1]===139)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();return JSON.parse(new TextDecoder().decode(b))}catch{}}throw Error('sem dados: '+p)}
+const map=L.map('map',{preferCanvas:true}).setView([-14,-52],4);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
+let pontos=L.layerGroup().addTo(map),infra=L.layerGroup().addTo(map),RES=[],cache={},MAN=null,SOB=null,MUNUF=null;
+const FASES=[[/\b(livre|livres|disponive(l|is)|disponibilidade|leilao)\b/,f=>/DISPONIBILIDADE|APTO PARA DISP/.test(f),'em disponibilidade'],
+ [/lavra garimpeira|garimp/,f=>/GARIMPEIRA/.test(f),'lavra garimpeira'],
+ [/requerimento de lavra|requereu lavra/,f=>/REQUERIMENTO DE LAVRA$/.test(f),'requerimento de lavra'],
+ [/concessao de lavra|portaria de lavra/,f=>/CONCESS[AÃ]O DE LAVRA/.test(f),'concessão de lavra'],
+ [/concessao|em lavra|\blavra\b|mina\b|minas em operacao|produzindo/,f=>/CONCESS[AÃ]O DE LAVRA|^LICENCIAMENTO|^LAVRA GARIMPEIRA|REGISTRO DE EXTRA/.test(f),'em fase de lavra'],
+ [/licenciamento/,f=>/LICENCIAMENTO/.test(f),'licenciamento'],
+ [/requerimento de pesquisa|\brequerid/,f=>/REQUERIMENTO DE PESQUISA/.test(f),'requerimento de pesquisa'],
+ [/alvara|autorizacao de pesquisa|\bpesquisa\b|em pesquisa/,f=>/AUTORIZA[CÇ][AÃ]O DE PESQUISA/.test(f),'autorização de pesquisa']];
+const PROT=[[/terra(s)? indigena|\bti\b/,'ti','terra indígena'],[/unidade(s)? de conservacao|\buc\b|parque|reserva/,'uc','unidade de conservação'],[/quilomb/,'quil','território quilombola'],[/assentamento/,'assent','assentamento']];
+const INFRA={ferrovia:['transportes/MapServer/2','ferrovia'],porto:['transportes/MapServer/0','porto'],rodovia:['transportes/MapServer/1','rodovia federal']};
+const SERVER='https://geo.anm.gov.br/arcgis/rest/services/SIGMINE/';
+function parse(qo){const q=' '+norm(qo)+' ',F={chips:[],no:[]};
+ // UF por sigla (maiúscula no texto) ou pelo nome, do nome mais longo ao mais curto
+ const PREP=['se','to','pa','ma','al','es','am','ap','pe','pi'];
+ for(const [s,nome] of Object.entries(UFS).sort((x,y)=>y[1].length-x[1].length)){const n=norm(nome);
+  if(n==='para'?/\b(no|do|em|o) para\b/.test(q):q.includes(' '+n+' ')){F.uf=s.toUpperCase();break}}
+ if(!F.uf)for(const s of Object.keys(UFS)){if(new RegExp('\\b'+s.toUpperCase()+'\\b').test(qo)||(!PREP.includes(s)&&new RegExp('\\b(no|na|em|do|da|de) '+s+'\\b').test(q))){F.uf=s.toUpperCase();break}}
+ for(const [re,fn,lab] of FASES)if(re.test(q)){F.fase=fn;F.chips.push('fase: '+lab);break}
+ let m;if(m=q.match(/(maior|acima|mais) (que|de|do que) ([\d.,]+) ?(ha|hectares)/)){F.amin=+m[3].replace(/\./g,'').replace(',','.');F.chips.push('área acima de '+nf(F.amin)+' ha')}
+ if(m=q.match(/(menor|abaixo|ate|menos) (que|de|do que)? ?([\d.,]+) ?(ha|hectares)/)){F.amax=+m[3].replace(/\./g,'').replace(',','.');F.chips.push('área até '+nf(F.amax)+' ha')}
+ if(m=q.match(/(desde|a partir de|depois de|apos) (\d{4})/)){F.anoMin=+m[2]+(m[1]==='depois de'||m[1]==='apos'?1:0);F.chips.push('desde '+F.anoMin)}
+ if(m=q.match(/antes de (\d{4})/)){F.anoMax=+m[1]-1;F.chips.push('até '+F.anoMax)}
+ if(!F.anoMin&&(m=q.match(/\b(em|de) (19[5-9]\d|20[0-4]\d)\b/))){F.anoMin=F.anoMax=+m[2];F.chips.push('ano '+m[2])}
+ if(m=q.match(/(titular|empresa|da empresa|requerente) ([a-z0-9 .&-]+?)( no | na | em | com | sem | a menos|,|$)/)){F.tit=m[2].trim();F.chips.push('titular contém "'+F.tit+'"')}
+ F.sem=[];for(const [re,k,lab] of PROT){const r=new RegExp('(sem|fora( de)?|nao (toca|esta em)|longe de) (de )?(uma |um |area de )?'+re.source);if(r.test(q)){F.sem.push(k);F.chips.push('sem '+lab)}else if(new RegExp('(em|dentro( de)?|com) (uma |um )?'+re.source).test(q)){(F.com=F.com||[]).push(k);F.chips.push('dentro de '+lab)}}
+ if(m=q.match(/(a )?(menos de|ate|no maximo) (\d+) ?km (de|da|do) (uma |um )?(ferrovia|porto|rodovia|estrada|br)/)){F.dist=+m[3];F.infra=m[6]==='estrada'||m[6]==='br'?'rodovia':m[6];F.chips.push('até '+F.dist+' km de '+INFRA[F.infra][1])}
+ return F}
+const SUBKEYS=['terras raras','ouro','prata','cobre','ferro','niquel','manganes','bauxita','aluminio','litio','grafita','niobio','tantalo','estanho','cassiterita','zinco','chumbo','tungstenio','cromo','cobalto','vanadio','titanio','zirconio','fosfato','potassio','silvinita','calcario','dolomito','gipsita','caulim','areia','argila','cascalho','saibro','granito','gnaisse','basalto','marmore','quartzito','quartzo','diamante','esmeralda','turmalina','ametista','agua mineral','carvao','turfa','talco','feldspato','mica','magnesita','barita','fluorita','sal','diatomito','uranio','berilo','pegmatito','brita','ardosia','serpentinito','cianita','areia industrial','rocha ornamental'];
+async function buscar(qo){
+ const F=parse(qo),q=norm(qo);history.replaceState(null,'','?q='+encodeURIComponent(qo));$('q').value=qo;
+ F.sub=SUBKEYS.filter(k=>new RegExp('\\b'+k+'(s|es)?\\b').test(q)).sort((a,b)=>b.length-a.length)[0];if(F.sub)F.chips.unshift('substância: '+F.sub);
+ MAN=MAN||await get('dados/manifest.json');
+ // município: precisa da UF; procura o nome nos municípios do estado ou em todos (índice do manifest)
+ $('chips').innerHTML=(F.uf?'<span class="chip">estado: '+UFS[F.uf.toLowerCase()]+'</span>':'')+F.chips.map(c=>'<span class="chip">'+esc(c)+'</span>').join('');
+ if(!F.uf){$('st').textContent='Diga o estado (por exemplo "no Pará" ou "MT") para buscar. Busca no Brasil inteiro ainda não está disponível nesta ferramenta.';$('tb').innerHTML='';pontos.clearLayers();return}
+ $('st').textContent='Carregando os processos de '+UFS[F.uf.toLowerCase()]+'…';
+ const D=cache[F.uf]=cache[F.uf]||await get('dados/'+F.uf+'.json.gz');
+ if(F.sem.length||F.com){SOB=SOB||await get('ambiental/sobreposicoes.json.gz')}
+ // município citado
+ const muns=new Set();D.features.forEach(f=>(f.properties.mun||[]).forEach(m=>muns.add(m)));
+ let mun=null;for(const m of [...muns].sort((a,b)=>b.length-a.length)){const nm=norm(m.replace(/ \([A-Z]{2}\)$/,''));if(nm.length>3&&new RegExp('\\b'+nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b').test(q)&&norm(UFS[F.uf.toLowerCase()])!==nm){mun=m;break}}
+ if(mun)$('chips').innerHTML+='<span class="chip">município: '+esc(mun)+'</span>';
+ const tipoArea=SOB?SOB.areas.map(a=>a[0]):[];
+ const vistos=new Set();let L1=D.features.filter(f=>{const p=f.properties;if(vistos.has(p.p))return false;vistos.add(p.p);
+  if(F.sub&&!norm(p.subs).includes(F.sub))return false;if(F.fase&&!F.fase(String(p.fase||'').toUpperCase()))return false;
+  if(F.amin&&!(p.area>=F.amin))return false;if(F.amax&&!(p.area<=F.amax))return false;if(F.anoMin&&!(p.ano>=F.anoMin))return false;if(F.anoMax&&!(p.ano<=F.anoMax))return false;
+  if(F.tit&&!norm(p.tit).includes(F.tit))return false;if(mun&&!(p.mun||[]).includes(mun))return false;
+  if(SOB){const t=new Set((SOB.proc[p.p]||[]).filter(([,pc])=>pc>=1).map(([i])=>tipoArea[i]));if(F.sem.some(k=>t.has(k)))return false;if(F.com&&!F.com.every(k=>t.has(k)))return false}
+  return true});
+ infra.clearLayers();
+ if(F.infra&&L1.length){$('st').textContent='Medindo a distância até '+INFRA[F.infra][1]+'…';
+  try{const xs=L1.map(f=>f.properties.c[0]),ys=L1.map(f=>f.properties.c[1]),pad=F.dist/90;
+   const env=[Math.min(...xs)-pad,Math.min(...ys)-pad,Math.max(...xs)+pad,Math.max(...ys)+pad].join(',');
+   const r=await fetch(SERVER+INFRA[F.infra][0]+'/query',{method:'POST',body:new URLSearchParams({f:'json',where:'1=1',geometry:env,geometryType:'esriGeometryEnvelope',inSR:'4326',spatialRel:'esriSpatialRelIntersects',outFields:'*',returnGeometry:'true',outSR:'4326',maxAllowableOffset:'0.005'})});const j=await r.json();
+   const segs=[];(j.features||[]).forEach(g=>{const G=g.geometry;if(G.paths)G.paths.forEach(pa=>{for(let i=1;i<pa.length;i++)segs.push([pa[i-1],pa[i]])});else if(G.x!=null)segs.push([[G.x,G.y],[G.x,G.y]])});
+   L.geoJSON({type:'FeatureCollection',features:(j.features||[]).map(g=>({type:'Feature',properties:{},geometry:g.geometry.paths?{type:'MultiLineString',coordinates:g.geometry.paths}:{type:'Point',coordinates:[g.geometry.x,g.geometry.y]}}))},{style:{color:'#5a4a3a',weight:2,dashArray:'4 3'},pointToLayer:(f,ll)=>L.circleMarker(ll,{radius:6,color:'#366d9d'})}).addTo(infra);
+   const dkm=(p,[a,b])=>{const k=Math.cos(p[1]*Math.PI/180),ax=a[0]*k,ay=a[1],bx=b[0]*k,by=b[1],px=p[0]*k,py=p[1],dx=bx-ax,dy=by-ay,t=dx||dy?Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy))):0;return Math.hypot(px-(ax+t*dx),py-(ay+t*dy))*111.32};
+   L1.forEach(f=>{let m=1e9;for(const s of segs){const d=dkm(f.properties.c,s);if(d<m)m=d}f._d=m});L1=L1.filter(f=>f._d<=F.dist).sort((a,b)=>a._d-b._d);
+  }catch(e){$('chips').innerHTML+='<span class="chip no">não foi possível medir a distância agora</span>'}}
+ RES=L1;
+ $('st').textContent=nf(L1.length)+' processos encontrados'+(L1.length>500?' (mostrando 500 na lista)':'')+'.';
+ $('tb').innerHTML=L1.slice(0,500).map(f=>{const p=f.properties;return '<tr><td><a href="processo.html?n='+encodeURIComponent(p.p)+'">'+esc(p.p)+'</a>'+(f._d!=null?' <span class="mut small">'+nf(f._d)+' km</span>':'')+'</td><td>'+esc(p.fase)+'</td><td>'+esc(p.subs)+'</td><td>'+esc(p.tit)+'</td><td>'+esc((p.mun||[]).join(', '))+'</td><td>'+nf(p.area)+'</td></tr>'}).join('')||'<tr><td colspan="6" class="mut">Nada encontrado com esses critérios. Tente tirar um deles.</td></tr>';
+ pontos.clearLayers();L1.forEach(f=>{const p=f.properties;L.circleMarker([p.c[1],p.c[0]],{radius:4,color:'#16402f',weight:1,fillColor:'#e0a15a',fillOpacity:.9}).bindPopup('<b><a href="processo.html?n='+encodeURIComponent(p.p)+'">'+esc(p.p)+'</a></b><br>'+esc(p.fase)+'<br>'+esc(p.subs)+'<br>'+nf(p.area)+' ha').addTo(pontos)});
+ if(L1.length)map.fitBounds(L.latLngBounds(L1.map(f=>[f.properties.c[1],f.properties.c[0]])).pad(.1));
+}
+$('f').onsubmit=e=>{e.preventDefault();const v=$('q').value.trim();if(v)buscar(v).catch(err=>{$('st').textContent='Não foi possível buscar agora ('+err.message+').'})};
+$('csv').onclick=e=>{e.preventDefault();if(!RES.length)return;const L=[['processo','fase','substancia','titular','municipios','area_ha','distancia_km']].concat(RES.map(f=>{const p=f.properties;return [p.p,p.fase,p.subs,p.tit,(p.mun||[]).join('; '),p.area,f._d!=null?f._d.toFixed(1):'']}));
+ const t=L.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download='integrageo-busca.csv';a.click()};
+const q0=new URLSearchParams(location.search).get('q');if(q0)buscar(q0).catch(err=>{$('st').textContent='Não foi possível buscar agora ('+err.message+').'});
+})();
+</script>
+</body></html>
