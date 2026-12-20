@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<script src="i18n.js?v=46"></script>
-<link rel="stylesheet" href="interface.css?v=46">
+<script src="i18n.js?v=47"></script>
+<link rel="stylesheet" href="interface.css?v=47">
 </head>
 <body>
 <a class="skip" href="#num">Ir para a busca</a><a class="skip" href="#map">Ir para o mapa</a>
@@ -85,7 +85,7 @@
   <section id="view-profile" class="view pad" hidden><span class="eyebrow">Panorama</span><h2 class="title">Perfis minerários</h2><p class="mut" id="profileSubtitle"></p><div id="profileContent"></div></section>
   <section id="view-indicators" class="view pad" hidden><span class="eyebrow">Painel de indicadores</span><h2 class="title">Indicadores minerários</h2><p class="mut" id="indStatus" role="status">Aguardando primeira publicação das bases nacionais.</p>
    <label class="label" for="indUF">Recorte territorial</label><select class="input" id="indUF"><option value="">Brasil</option></select>
-   <div class="sectiontabs" role="group" aria-label="Indicador"><button class="button primary" id="tabCFEM">CFEM</button><button class="button" id="tabAMB">Produção (AMB/RAL)</button><button class="button" id="tabTrade">Exportações</button><button class="button" id="tabJobs">Empregos</button></div>
+   <div class="sectiontabs" role="group" aria-label="Indicador"><button class="button primary" id="tabCFEM">CFEM</button><button class="button" id="tabAMB">Produção (AMB/RAL)</button><button class="button" id="tabTrade">Exportações</button><button class="button" id="tabJobs">Empregos</button><button class="button" id="tabPesq">Pesquisa mineral</button></div>
    <div id="indicatorContent"></div><p class="mut" id="indMessage" role="status"></p></section>
   <section id="view-commodities" class="view pad" hidden><span class="eyebrow">Mercado mineral</span><h2 class="title">Commodities minerais</h2><p class="mut">Processos, títulos de lavra, estados, titulares e CFEM de cada commodity mineral do Brasil.</p><div id="commContent"></div></section>
   <section id="view-empresas" class="view pad" hidden><span class="eyebrow">Titulares</span><h2 class="title">Empresas</h2><p class="mut">Quem detém os direitos minerários do Brasil: todos os processos de cada empresa ou pessoa, por estado, fase, commodity e município.</p><div id="empContent"><p class="mut">Carregando…</p></div></section>
@@ -149,19 +149,20 @@
 <dialog class="detail" id="gis"><form method="dialog"><button class="iconbtn close" aria-label="Fechar">×</button></form><h2>Exportação GIS</h2><p id="gisInfo" class="mut"></p><p class="notice">Geometria simplificada para consulta. Não substitui a poligonal oficial. A área de disponibilidade associada fica em atributo separado.</p><div class="row"><button class="button primary" id="shp">Shapefile (.zip)</button><button class="button" id="kmlList">KML (Google Earth)</button><button class="button" id="geo">GeoJSON</button></div><p id="gisMsg" role="status"></p></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="/js/ferramentas.js"></script>
-<script src="ferramentas-br.js?v=46"></script>
-<script src="app.js?v=46"></script>
-<script src="inicio.js?v=46"></script>
-<script src="empresas.js?v=46"></script>
-<script src="alertas.js?v=46"></script>
-<script src="commodities.js?v=46"></script>
-<script src="dados-extra.js?v=46"></script>
-<script src="ambiente.js?v=46"></script>
-<script src="relatorio.js?v=46"></script>
-<script src="geociencia.js?v=46"></script>
-<script src="mercado.js?v=46"></script>
-<script src="abertos.js?v=46"></script>
-<script src="perfis.js?v=46"></script>
-<script src="prazos.js?v=46"></script>
+<script src="ferramentas-br.js?v=47"></script>
+<script src="app.js?v=47"></script>
+<script src="inicio.js?v=47"></script>
+<script src="empresas.js?v=47"></script>
+<script src="alertas.js?v=47"></script>
+<script src="commodities.js?v=47"></script>
+<script src="dados-extra.js?v=47"></script>
+<script src="ambiente.js?v=47"></script>
+<script src="relatorio.js?v=47"></script>
+<script src="geociencia.js?v=47"></script>
+<script src="mercado.js?v=47"></script>
+<script src="abertos.js?v=47"></script>
+<script src="perfis.js?v=47"></script>
+<script src="prazos.js?v=47"></script>
+<script src="pesquisa.js?v=47"></script>
 </body>
 </html>

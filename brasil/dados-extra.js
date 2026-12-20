@@ -30,7 +30,7 @@ function dashboardLayout(){
 }
 const B=IntegraBR,pct=(a,b)=>b?((a-b)/b*100):null;
 function bindUfMap(root){root.querySelectorAll('.ufmap path[data-uf]').forEach(p=>p.onclick=()=>{$('indUF').value=p.dataset.uf===cur()?'':p.dataset.uf;render()})}
-async function render(){const token=++renderToken;ensureUfs();status('Consultando fontes oficiais…');$('indicatorContent').innerHTML='<p class="mut">Carregando indicadores…</p>';try{if(tab==='trade'||tab==='jobs'){await renderEconomy(token);return}let m=await manifestInd();if(token!==renderToken)return;let uf=cur(),root=$('indicatorContent');
+async function render(){const token=++renderToken;ensureUfs();status('Consultando fontes oficiais…');$('indicatorContent').innerHTML='<p class="mut">Carregando indicadores…</p>';try{if(tab==='pesq'){await window.IntegraPesquisa?.render($('indicatorContent'),cur(),status);return}if(tab==='trade'||tab==='jobs'){await renderEconomy(token);return}let m=await manifestInd();if(token!==renderToken)return;let uf=cur(),root=$('indicatorContent');
 if(tab==='cfem'){let meta=m.fontes.cfem;if(!meta)throw Error('CFEM ainda não validada pelo robô');let data=await file(meta.resumo);if(token!==renderToken)return;
  const annual=(uf?data.est.filter(x=>x[0]===uf).map(x=>[x[1],x[2]]):data.nac).slice().sort((a,b)=>String(a[0]).localeCompare(String(b[0])));const years=annual.map(x=>x[0]).reverse();if(!years.includes(selYear))selYear=years[0];
  const val=y=>annual.find(x=>x[0]===y)?.[1],total=val(selYear)??0,prev=val(String(+selYear-1)),nat=data.nac.find(x=>x[0]===selYear)?.[1];
@@ -46,7 +46,7 @@ if(tab==='cfem'){let meta=m.fontes.cfem;if(!meta)throw Error('CFEM ainda não va
    {label:'Acumulado desde '+(annual[0]?.[0]||''),value:compactMoney(annual.reduce((s,x)=>s+x[1],0)),note:annual.length+' anos com arrecadação'}])+
   B.card('Arrecadação anual'+(uf?' · '+ufname(uf):' · Brasil'),B.columnChart(annual,{fmt:money,fmtAxis:compactMoney,highlight:selYear}),{wide:true,note:'Valores nominais em reais, sem correção pela inflação.'+(ult&&ult[1]<12?' A base aberta da ANM tem dados completos só até '+['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][ult[1]-1]+'/'+ult[0]+'; a barra de '+ult[0]+' está incompleta.':' O ano corrente pode estar incompleto.')+' Arrecadação não equivale à distribuição aos municípios.'})+
   B.card('Mapa da arrecadação por UF · '+selYear,B.ufMap(states,byUf,{fmt:compactMoney,selected:uf}))+
-  '<div id="cfemRank"></div>';
+  '<div id="cfemRank"></div><div id="cfemDep"></div>';window.IntegraPesquisa?.dependencia($('cfemDep'),uf);
  $('cfemYear').onchange=()=>{selYear=$('cfemYear').value;render()};bindUfMap(root);status('CFEM · ANM · '+brdate(meta.base)+(source!==REMOTE?' · cópia local':''));
  if(!uf)$('cfemRank').innerHTML=B.card('Ranking das UFs · '+selYear,B.barList(rankUf,{fmt:compactMoney,max:12}),{note:'Clique num estado do mapa para ver substâncias e municípios.'});
  else{let detail=await file(meta.estados[uf]);if(token!==renderToken)return;const subs=rank(detail.sub.filter(x=>x[0]===selYear),x=>nice(x[1]),x=>x[2]),muns=rank(detail.mun.filter(x=>x[0]===selYear),x=>{const n=String(x[2]||x[1]);return n===n.toUpperCase()?n.toLocaleLowerCase('pt-BR').replace(/(^|\s|-)(\p{L})/gu,(m,a,b)=>a+(/^(de|da|do|das|dos|e)$/.test(b)?b:b.toLocaleUpperCase('pt-BR'))).replace(/ (De|Da|Do|Das|Dos|E) /g,s=>s.toLowerCase()):n},x=>x[3]);
@@ -69,7 +69,7 @@ if(tab==='cfem'){let meta=m.fontes.cfem;if(!meta)throw Error('CFEM ainda não va
 }
 if(token!==renderToken)return;setText('indMessage',m.falhas?.length?'Uma ou mais fontes não atualizaram na última execução. A versão válida anterior é preservada.':'');
 }catch(e){if(token!==renderToken)return;status('Base em validação');$('indicatorContent').innerHTML='<p class="notice">'+safe(e.message)+'. Os indicadores não serão apresentados como zero.</p>'}finally{if(token===renderToken)dashboardLayout()}}
-$('indUF').onchange=render;for(const [id,k] of [['tabCFEM','cfem'],['tabAMB','amb'],['tabTrade','trade'],['tabJobs','jobs']])$(id).onclick=()=>{tab=k;for(const [bid,bk] of [['tabCFEM','cfem'],['tabAMB','amb'],['tabTrade','trade'],['tabJobs','jobs']])$(bid).classList.toggle('primary',k===bk);render()};
+$('indUF').onchange=render;for(const [id,k] of [['tabCFEM','cfem'],['tabAMB','amb'],['tabTrade','trade'],['tabJobs','jobs'],['tabPesq','pesq']])$(id).onclick=()=>{tab=k;for(const [bid,bk] of [['tabCFEM','cfem'],['tabAMB','amb'],['tabTrade','trade'],['tabJobs','jobs'],['tabPesq','pesq']])$(bid).classList.toggle('primary',k===bk);render()};
 /* ===== Camadas temáticas (serviços ArcGIS oficiais) =====
    [chave, título, serviço, id da camada, cor, é restrição?, campo do nome da unidade, fonte] */
 const SERVER='https://geo.anm.gov.br/arcgis/rest/services/SIGMINE/';
