@@ -30,7 +30,7 @@ dl{display:grid;grid-template-columns:150px 1fr;gap:4px 10px;margin:8px 0}dt{col
 </main>
 <script>
 (function(){
-const S='https://geo.anm.gov.br/arcgis/rest/services/Producao/',B=S+'Barragens_Dashboard_Publico/MapServer/0/query',M=S+'Manchas_Inunda%C3%A7%C3%A3o_das_Barragens/MapServer/1/query';
+const S='https://geo.anm.gov.br/arcgis/rest/services/Producao/',B=S+'Barragens_Dashboard_Publico/MapServer/0/query',MS=S+'Manchas_Inunda%C3%A7%C3%A3o_das_Barragens/MapServer',M=MS+'/1/query';
 const $=id=>document.getElementById(id),nf=n=>Number(n||0).toLocaleString('pt-BR'),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const COR={'-1':'#5e8c6a',1:'#f2b134',2:'#e8590c',3:'#b3001b'},NOME={'-1':'Sem emergência',1:'Nível 1',2:'Nível 2',3:'Nível 3'};
 const nv=n=>'<span class="nv nv'+(n>0?n:0)+'">'+(n>0?'Nível '+n:'Normal')+'</span>';
@@ -57,19 +57,22 @@ function desenha(){const l=filtra().sort((a,b)=>b.IDNivelEmergencial-a.IDNivelEm
  $('tl').textContent='Barragens ('+nf(l.length)+')';
  $('tb').innerHTML=l.slice(0,600).map((a,i)=>'<tr data-i="'+i+'"><td>'+nv(a.IDNivelEmergencial)+'</td><td>'+esc(a.NMBarragem)+'</td><td>'+esc(cap(emp(a)))+'</td><td>'+esc(cap(a.NMMunicipio))+' ('+esc(a.SGEstado)+')</td><td>'+esc(a.NMMinerio)+'</td><td>'+esc(a.DSCategoriaRisco||'—')+'</td><td>'+esc(a.DSDanoPotencialAssociado||'—')+'</td><td>'+esc(a.DSSituacaoOperacional||'—')+'</td></tr>').join('')+(l.length>600?'<tr><td colspan="8" class="mut">Mostrando 600 de '+nf(l.length)+'. Use os filtros.</td></tr>':'');
  $('tb').onclick=e=>{const tr=e.target.closest('tr[data-i]');if(tr){const a=l[+tr.dataset.i];detalhe(a);map.setView([a.lat,a.lng],13);scrollTo({top:$('map').offsetTop-10,behavior:'smooth'})}}}
-async function detalhe(a){mancha.clearLayers();
+let manchaFn=null;
+async function detalhe(a){mancha.clearLayers();if(manchaFn){map.off('moveend',manchaFn);manchaFn=null}
  const n=a.IDNivelEmergencial;
  $('det').innerHTML='<h3 style="margin:0">'+esc(a.NMBarragem)+'</h3>'+nv(n)+(n>0&&a.DSMotivoNivelEmergencial?'<p><b>Motivo:</b> '+esc(a.DSMotivoNivelEmergencial)+'</p>':'')+
  '<dl><dt>Empresa</dt><dd>'+esc(cap(emp(a)))+'</dd><dt>Município</dt><dd>'+esc(cap(a.NMMunicipio))+' ('+esc(a.SGEstado)+')</dd><dt>Minério</dt><dd>'+esc(a.NMMinerio||'—')+'</dd><dt>Categoria de risco</dt><dd>'+esc(a.DSCategoriaRisco||'—')+'</dd><dt>Dano potencial</dt><dd>'+esc(a.DSDanoPotencialAssociado||'—')+'</dd><dt>Classe</dt><dd>'+esc(a.DSClasse||'—')+'</dd><dt>Método construtivo</dt><dd>'+esc(a.DSMetodoConstrutivo||'—')+'</dd><dt>Altura</dt><dd>'+(a.NRAlturaMaximaAtual?nf(a.NRAlturaMaximaAtual)+' m':'—')+'</dd><dt>Volume</dt><dd>'+(a.NRVolumeAtualReservatorio?nf(a.NRVolumeAtualReservatorio)+' m³':'—')+'</dd><dt>Situação</dt><dd>'+esc(a.DSSituacaoOperacional||'—')+'</dd><dt>Na Política Nacional (PNSB)</dt><dd>'+(a.BTBarragemInseridaPolitica?'Sim':'Não')+'</dd></dl><p id="mStatus" class="mut">Procurando a mancha de inundação…</p><p><a href="https://app.anm.gov.br/SIGBM/Publico" target="_blank" rel="noopener">Inspeções e declarações no SIGBM →</a></p>';
- try{let j=await q(M,{where:'IDBarragem='+(+a.IDBarragem||0),outFields:'Zona,ModFalha,QTAreaM,Data,MINum',outSR:'4326',returnGeometry:'true',maxAllowableOffset:'0.0002'});
-  if(!(j.features||[]).length)j=await q(M,{geometry:a.lng+','+a.lat,geometryType:'esriGeometryPoint',inSR:'4326',spatialRel:'esriSpatialRelIntersects',distance:'300',units:'esriSRUnit_Meter',outFields:'Zona,ModFalha,QTAreaM,Data,MINum,Barragem',outSR:'4326',returnGeometry:'true',maxAllowableOffset:'0.0002'});
-  const fs=(j.features||[]).filter(f=>f.geometry&&f.geometry.rings);if(!fs.length){$('mStatus').textContent='Nenhuma mancha de inundação cadastrada para esta barragem.';return}
-  const cor=z=>z==='ZAS'?'#b3001b':'#1f5fbf';
-  const lay=L.geoJSON({type:'FeatureCollection',features:fs.map(f=>({type:'Feature',properties:f.attributes,geometry:{type:'Polygon',coordinates:f.geometry.rings}}))},{style:f=>({color:cor(f.properties.Zona),weight:1.2,fillColor:cor(f.properties.Zona),fillOpacity:.28})}).addTo(mancha);
+ try{const j=await q(M,{where:'IDBarragem='+(+a.IDBarragem||0),outFields:'Zona,ModFalha,QTAreaM,Data,MINum',returnGeometry:'false',returnExtentOnly:'false'});
+  const fs=j.features||[];if(!fs.length){$('mStatus').textContent='Nenhuma mancha de inundação cadastrada para esta barragem.';return}
+  let ext=null;try{const e=await q(M,{where:'IDBarragem='+(+a.IDBarragem||0),returnExtentOnly:'true',outSR:'4326'});ext=e.extent}catch{}
+  // a ANM não entrega o polígono, só a imagem: desenha o serviço de mapa filtrado por esta barragem
+  const desenhaImg=()=>{const b=map.getBounds(),sz=map.getSize(),u=MS+'/export?'+new URLSearchParams({bbox:[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()].join(','),bboxSR:'4326',imageSR:'3857',size:sz.x+','+sz.y,format:'png32',transparent:'true',layers:'show:1',layerDefs:JSON.stringify({1:'IDBarragem='+(+a.IDBarragem)}),dpi:'96',f:'image'});
+   mancha.eachLayer(l=>{if(l instanceof L.ImageOverlay)mancha.removeLayer(l)});L.imageOverlay(u,b,{opacity:.75}).addTo(mancha)};
   L.circleMarker([a.lat,a.lng],{radius:8,color:'#000',weight:2,fillColor:COR[n],fillOpacity:1}).addTo(mancha);
-  map.fitBounds(lay.getBounds(),{padding:[20,20]});
+  if(ext&&isFinite(ext.xmin))map.fitBounds([[ext.ymin,ext.xmin],[ext.ymax,ext.xmax]],{padding:[20,20]});
+  desenhaImg();if(manchaFn)map.off('moveend',manchaFn);manchaFn=desenhaImg;map.on('moveend',manchaFn);
   const at=fs[0].attributes,area=fs.reduce((s,f)=>s+(f.attributes.QTAreaM||0),0),zas=fs.some(f=>f.attributes.Zona==='ZAS');
-  $('mStatus').innerHTML='<b>Mancha de inundação</b> no mapa: a área que seria alagada numa ruptura'+(at.ModFalha?' por '+esc(String(at.ModFalha).toLowerCase()):'')+', segundo o estudo entregue pela mineradora'+(at.Data?' (atualizado em '+new Date(at.Data).toLocaleDateString('pt-BR')+')':'')+'. Área: '+nf(Math.round(area/1e4))+' ha.'+(zas?' Em vermelho, a <b>zona de autossalvamento</b> (ZAS), onde não há tempo para socorro chegar e a população precisa sair sozinha ao ouvir a sirene; em azul, a zona de segurança secundária.':'')+' Aproxime para ver casas, estradas e cidades atingidas.';
+  $('mStatus').innerHTML='<b>Mancha de inundação</b> no mapa: a área que seria alagada numa ruptura'+(at.ModFalha?' por '+esc(String(at.ModFalha).toLowerCase()):'')+', segundo o estudo entregue pela mineradora'+(at.Data?' (atualizado em '+new Date(at.Data).toLocaleDateString('pt-BR')+')':'')+'. Área: '+nf(Math.round(area/1e4))+' ha.'+(zas?' Inclui a <b>zona de autossalvamento</b> (ZAS), onde não há tempo para socorro chegar e a população precisa sair sozinha ao ouvir a sirene.':'')+' Aproxime para ver casas, estradas e cidades atingidas.';
  }catch(e){console.warn(e);$('mStatus').textContent='Não foi possível buscar a mancha agora.'}}
 })();
 </script>
