@@ -1,5 +1,5 @@
 {
- "gerado": "2026-12-20T11:56:30+00:00",
+ "gerado": "2026-12-20T13:14:21+00:00",
  "metodo": "densidade de títulos de lavra da substância na unidade geológica ÷ densidade média no estado",
  "fonte_geologia": "SGB · litoestratigrafia_estados",
  "ufs": {
@@ -23,10 +23,20 @@
    "substancias": 12,
    "processos": 1287
   },
+  "BA": {
+   "unidades": 363,
+   "substancias": 43,
+   "processos": 31358
+  },
   "CE": {
    "unidades": 150,
    "substancias": 26,
    "processos": 9108
+  },
+  "DF": {
+   "unidades": 12,
+   "substancias": 6,
+   "processos": 331
   },
   "ES": {
    "unidades": 167,
@@ -62,6 +72,11 @@
    "unidades": 244,
    "substancias": 23,
    "processos": 22381
+  },
+  "PB": {
+   "unidades": 98,
+   "substancias": 23,
+   "processos": 4686
   },
   "PE": {
    "unidades": 201,
