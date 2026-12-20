@@ -12,7 +12,7 @@ function atalho(id,ic,t,d){return '<button class="hcard" data-go="'+id+'"><svg v
 async function render(){try{return await draw()}catch(e){console.error(e);$('homeContent').innerHTML='<p class="mut">Não foi possível montar a página inicial agora. <button class="button" onclick="IntegraHome.render()">Tentar de novo</button></p>'}}
 async function draw(){
  const root=$('homeContent');if(!manifest){root.innerHTML='<p class="mut">Conferindo a base nacional…</p>';return}
- const [c,nac]=await Promise.all([commodities(),Promise.resolve().then(()=>window.MineraExtra?.cfemNac?.()).catch(()=>null)]);
+ const [c,nac]=await Promise.all([commodities(),(async()=>{for(let i=0;i<40&&!window.MineraExtra?.cfemNac;i++)await new Promise(r=>setTimeout(r,150));return window.MineraExtra?.cfemNac?.()})().catch(()=>null)]);
  const y=new Date().getFullYear(),cf=(nac||[]).filter(x=>+x[0]<y).at(-1);
  const titulos=c?Object.values(c.commodities).reduce((s,x)=>s+x.titulos,0):null;
  const topC=c?Object.entries(c.commodities).map(([n,x])=>[n,x.cfem.find(z=>z[0]===String(cf?.[0]))?.[1]||0,x]).sort((a,b)=>b[1]-a[1]).slice(0,8):[];
