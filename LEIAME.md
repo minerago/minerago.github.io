@@ -246,3 +246,4 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 - v50: sanções públicas da empresa titular na ficha (CEIS e CNEP da CGU, lista suja do MTE), robô semanal `sancoes_brasil.py`.
 - v51: mapa nacional com os polígonos de todos os processos sem escolher estado (PMTiles semanal, robô `pmtiles_brasil.py`).
 - v51: página `status.html` com a situação de cada robô (consulta a API pública do GitHub), ligada em Sobre os dados.
+- v51: `guia.html` com regimes, passo a passo, fases, obrigações anuais, CFEM, calculadora de prazos e glossário.
