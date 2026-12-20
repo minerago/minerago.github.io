@@ -244,3 +244,4 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 - v45: robô `scripts/leiloes_brasil.py` (SOPLE/ANM) e aba **Leilões da ANM** dentro de Prazos: rodadas, áreas, lances vencedores (pessoa física sem nome) e estoque de áreas aptas para disponibilidade; leilões também na ficha do processo.
 - v47: aba **Pesquisa mineral** em Indicadores (investimento declarado em pesquisa, DIPEM/ANM, e relatórios finais aprovados); cartão **Municípios que mais dependem da CFEM** (cota-parte da CFEM ÷ receita corrente, SICONFI/Tesouro); dívida ativa da empresa na ANM na ficha do processo (só CNPJ). Robôs `pesquisa_brasil.py` e `dependencia_cfem.py`.
 - v50: sanções públicas da empresa titular na ficha (CEIS e CNEP da CGU, lista suja do MTE), robô semanal `sancoes_brasil.py`.
+- v51: mapa nacional com os polígonos de todos os processos sem escolher estado (PMTiles semanal, robô `pmtiles_brasil.py`).
