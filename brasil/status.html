@@ -6,7 +6,8 @@
 :root{--verde:#16402f;--ok:#1b7a3d;--av:#b26a00;--er:#b3261e;--bg:#f6f4ef;--borda:#e3ded3}
 *{box-sizing:border-box}body{margin:0;font:14px/1.5 Inter,system-ui,Arial,sans-serif;color:#1d2520;background:#fff}
 header{background:var(--verde);color:#fff;padding:14px 20px;border-bottom:3px solid #e0a15a}header a{color:#fff;font-weight:700;text-decoration:none}
-main{max-width:1100px;margin:0 auto;padding:20px}h1{font-size:24px;margin:0 0 4px}.mut{color:#5b665f}
+main{max-width:1100px;width:100%;box-sizing:border-box;margin:0 auto;padding:20px}
+@media(max-width:700px){main{padding:14px}main table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}}h1{font-size:24px;margin:0 0 4px}.mut{color:#5b665f}
 .res{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}.res div{border:1px solid var(--borda);border-radius:10px;padding:10px 16px;min-width:150px}.res b{font-size:24px;display:block}
 table{width:100%;border-collapse:collapse;margin-top:8px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--borda);vertical-align:top}th{background:var(--bg);font-size:12px;text-transform:uppercase;letter-spacing:.03em}
 .pill{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700;color:#fff}.ok{background:var(--ok)}.av{background:var(--av)}.er{background:var(--er)}.cz{background:#8a948e}
