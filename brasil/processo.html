@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<script src="i18n.js?v=54"></script>
-<link rel="stylesheet" href="interface.css?v=54">
+<script src="i18n.js?v=55"></script>
+<link rel="stylesheet" href="interface.css?v=55">
 <style>
 body{overflow:auto;height:auto;min-height:100%}
 .pp{max-width:1080px;margin:0 auto;padding:22px 20px 60px}
@@ -71,8 +71,8 @@ body{overflow:auto;height:auto;min-height:100%}
  <div id="ppCorpo"></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="risco.js?v=54"></script>
-<script src="copernicus.js?v=54"></script>
+<script src="risco.js?v=55"></script>
+<script src="copernicus.js?v=55"></script>
 <script>
 (function(){
 'use strict';
@@ -112,6 +112,7 @@ async function main(){
   '<div class="ppgrid"><div id="ppmap" role="img" aria-label="Mapa da poligonal do processo"></div><table class="pptab">'+linhas.map(([k,v])=>'<tr><th>'+k+'</th><td>'+(v||'—')+'</td></tr>').join('')+'</table></div>'+
   '<section class="ppsec" id="ppRisco"><h2>Nota de risco</h2><p class="mut">Calculando a nota a partir das bases oficiais…</p></section>'+
   '<section class="ppsec" id="ppPrazo"><h2>Prazos e linha do tempo na ANM</h2><p class="mut">Carregando o Cadastro Mineiro…</p></section>'+
+  '<section class="ppsec" id="ppViz"><h2>Comparar com os vizinhos</h2><p class="mut">Carregando…</p></section>'+
   '<section class="ppsec" id="ppSat"></section>'+
   '<section class="ppsec" id="ppPrev"></section><section class="ppsec" id="ppTit"></section>'+
   '<section class="ppsec" id="ppCfem"><h2>Arrecadação de CFEM do processo</h2><p class="mut">Carregando…</p></section>'+
@@ -137,6 +138,24 @@ async function main(){
   box.innerHTML='<h2>Arrecadação de CFEM do processo</h2>'+(l.length?'<table class="pptab"><tr><th>Ano</th><td><b>Valor recolhido</b></td></tr>'+l.map(x=>'<tr><th>'+x[1]+'</th><td>'+brl(x[2])+'</td></tr>').join('')+'</table><p class="mut small">Valores nominais informados pela ANM (desde 2017).</p>':'<p class="mut">Sem CFEM registrada para este processo desde 2017.</p>')}).catch(()=>{$('ppCfem').innerHTML='<h2>Arrecadação de CFEM do processo</h2><p class="mut">Dados de CFEM indisponíveis agora.</p>'});
  // Ambiente
 
+ // vizinhos: mesma substância num raio de 20 km e tempo de tramitação na ANM
+ (async()=>{try{
+  const cen=f=>{const b=L.geoJSON(f).getBounds().getCenter();return [b.lat,b.lng]},km=(a,b)=>{const R=6371,dl=(b[0]-a[0])*Math.PI/180,dn=(b[1]-a[1])*Math.PI/180,x=Math.sin(dl/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+  const meu=fs.find(f=>f.geometry);if(!meu){$('ppViz').remove();return}
+  const c0=cen(meu),sub=String(p.subs||'').toUpperCase(),vis=new Map();
+  for(const f of todos){const q=f.properties;if(q.p===n||!f.geometry||vis.has(q.p)||String(q.subs||'').toUpperCase()!==sub)continue;const b=f.bbox||null;const c=cen(f),d=km(c0,c);if(d<=20)vis.set(q.p,[q,d])}
+  const L2=[...vis.values()].sort((a,b)=>a[1]-b[1]),porFase={};L2.forEach(([q])=>porFase[nice(q.fase)]=(porFase[nice(q.fase)]||0)+1);
+  const lavra=L2.filter(([q])=>/CONCESS|LICENCIAMENTO$|^LAVRA GARIMPEIRA|REGISTRO DE EXTRA/i.test(q.fase)).length;
+  let h='<h2>Comparar com os vizinhos</h2>';
+  if(!L2.length)h+='<p>Nenhum outro processo de '+E(nice(p.subs))+' num raio de 20 km.</p>';
+  else{h+='<p><b>'+nf(L2.length)+'</b> processos de '+E(nice(p.subs))+' num raio de 20 km; <b>'+nf(lavra)+'</b> deles já estão em fase de lavra (concessão, licenciamento, lavra garimpeira ou registro de extração).</p>'+
+   '<p class="mut small">'+Object.entries(porFase).sort((a,b)=>b[1]-a[1]).map(([k,v])=>E(k)+': '+v).join(' · ')+'</p>'+
+   '<table class="pptab"><tr><th>Processo</th><th>Fase</th><th>Ano</th><th>Distância</th></tr>'+L2.slice(0,8).map(([q,d])=>'<tr><td><a href="processo.html?n='+encodeURIComponent(q.p)+'">'+E(q.p)+'</a></td><td>'+E(nice(q.fase))+'</td><td>'+E(q.ano||'—')+'</td><td>'+d.toLocaleString('pt-BR',{maximumFractionDigits:1})+' km</td></tr>').join('')+'</table>'}
+  try{const [T,P]=await Promise.all([get('prazos/tempos.json.gz'),get('prazos/'+uf+'.json.gz')]),G=T.grupos,meuT=(P.procs[n]||{}).tt||{};
+   const ref=G[uf+'|'+sub]||G[uf]||G.BR,refN=G[uf+'|'+sub]?'de '+E(nice(p.subs))+' em '+uf:G[uf]?'em '+uf:'no Brasil',an=x=>x>=730?(x/365).toLocaleString('pt-BR',{maximumFractionDigits:1})+' anos':x>=60?Math.round(x/30.4)+' meses':x+' dias';
+   const lin=Object.entries(T.etapas).filter(([k])=>ref[k]||meuT[k]!=null).map(([k,t])=>'<tr><td>'+t+'</td><td>'+(meuT[k]!=null?an(meuT[k]):'—')+'</td><td>'+(ref[k]?an(ref[k][0])+' <span class="mut small">(metade entre '+an(ref[k][1])+' e '+an(ref[k][2])+'; '+nf(ref[k][3])+' processos)</span>':'—')+'</td></tr>').join('');
+   if(lin)h+='<h3 class="pph3">Tempo de tramitação na ANM</h3><table class="pptab"><tr><th>Etapa</th><th>Este processo</th><th>Mediana '+refN+'</th></tr>'+lin+'</table><p class="mut small">'+E(T.nota)+' Calculado a partir das datas dos eventos no Cadastro Mineiro.</p>'}catch{}
+  $('ppViz').innerHTML=h}catch(e){$('ppViz').remove()}})();
  // prazos, linha do tempo e titulares (robô prazos_brasil.py, microdados do Cadastro Mineiro)
  Promise.all([get('prazos/'+uf+'.json.gz'),get('prazos/eventos.json.gz')]).then(([d,ev])=>{
   const r=d.procs[n],box=$('ppPrazo');const bd=x=>{x=String(x);return x.slice(6,8)+'/'+x.slice(4,6)+'/'+x.slice(0,4)};

@@ -251,3 +251,4 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 - v52: página `barragens.html` (SIGBM ao vivo: nível de emergência, motivo, mancha de inundação no mapa) e lista de alertas DETER de mineração fora de processos (`ambiental/garimpo-sem-titulo.json.gz`) na aba Desmatamento.
 - v53: Ambiente › Mudanças no satélite: ranking por estado de processos com solo exposto novo dentro e em volta (anel de 500 m), a partir dos índices Sentinel-2.
 - v54: calculadora de viabilidade (`viabilidade.html`): preços do Banco Mundial, câmbio PTAX, CFEM por substância, frete, VPL, TIR e retorno; botão na ficha do processo.
+- v55: ficha › Comparar com os vizinhos (mesma substância em 20 km, fases) e tempo de tramitação na ANM comparado à mediana (`prazos/tempos.json.gz`).

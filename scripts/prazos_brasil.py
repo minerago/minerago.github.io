@@ -264,6 +264,11 @@ def main():
                 v = 0
             sinais.append([p, uf, k, v] + info)
 
+    tt = tempos(proc, ev, classe)
+    for uf, d in porUF.items():
+        for p, reg in d.items():
+            if p in tt:
+                reg['tt'] = tt[p]
     for uf, d in porUF.items():
         with gzip.open(os.path.join(SAIDA, uf + '.json.gz'), 'wt', encoding='utf-8') as f:
             json.dump({'uf': uf, 'gerado': HOJE.isoformat(), 'procs': d}, f, ensure_ascii=False, separators=(',', ':'))
@@ -280,6 +285,60 @@ def main():
     json.dump(man, open(os.path.join(SAIDA, 'manifest.json'), 'w'), ensure_ascii=False, indent=1)
     boletim(proc, ev, classe, tit, hoje)
     print(json.dumps(man, ensure_ascii=False))
+
+
+def tempos(proc, ev, classe):
+    """Tempo de tramitação na ANM: protocolo -> alvará -> relatório aprovado -> portaria de lavra."""
+    import statistics
+    def dias(a, b):
+        return (dt.date(b // 10000, b // 100 % 100, b % 100) - dt.date(a // 10000, a // 100 % 100, a % 100)).days
+    grupos = collections.defaultdict(lambda: {'alv': [], 'rfp': [], 'lav': []})
+    porproc = {}
+    for p, (uf, fase, info) in proc.items():
+        lst = sorted(ev.get(p) or [])
+        if not lst:
+            continue
+        d0 = lst[0][0]
+        if d0 < 20050101:
+            continue
+        marc = {}
+        for d, e in lst:
+            for c in classe.get(e, ()) & {'alv', 'rfp_ok', 'portaria'}:
+                marc.setdefault(c, d)
+        r = {}
+        if 'alv' in marc and marc['alv'] >= d0:
+            r['alv'] = dias(d0, marc['alv'])
+        if 'rfp_ok' in marc and 'alv' in marc and marc['rfp_ok'] >= marc['alv']:
+            r['rfp'] = dias(marc['alv'], marc['rfp_ok'])
+        if 'portaria' in marc and 'rfp_ok' in marc and marc['portaria'] >= marc['rfp_ok']:
+            r['lav'] = dias(marc['rfp_ok'], marc['portaria'])
+        if not r:
+            continue
+        porproc[p] = r
+        sub = (info[0] or '').upper()
+        for chave in ('BR', uf, 'S:' + sub, uf + '|' + sub):
+            for k, v in r.items():
+                if 0 <= v <= 365 * 40:
+                    grupos[chave][k].append(v)
+    def resumo(lst):
+        if len(lst) < 5:
+            return None
+        q = statistics.quantiles(lst, n=4)
+        return [round(statistics.median(lst)), round(q[0]), round(q[2]), len(lst)]
+    out = {}
+    for chave, g in grupos.items():
+        r = {k: resumo(v) for k, v in g.items()}
+        r = {k: v for k, v in r.items() if v}
+        if r:
+            out[chave] = r
+    with gzip.open(os.path.join(SAIDA, 'tempos.json.gz'), 'wt', encoding='utf-8') as f:
+        json.dump({'gerado': HOJE.isoformat(), 'campos': ['mediana_dias', 'p25', 'p75', 'n'],
+                   'etapas': {'alv': 'Protocolo até o alvará de pesquisa', 'rfp': 'Alvará até a aprovação do relatório final',
+                              'lav': 'Relatório aprovado até a portaria de lavra'},
+                   'nota': 'Processos protocolados desde 2005 e ainda ativos no SIGMINE.', 'grupos': out},
+                  f, ensure_ascii=False, separators=(',', ':'))
+    print('tempos', out.get('BR'))
+    return porproc
 
 
 def boletim(proc, ev, classe, tit, hoje):
