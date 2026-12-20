@@ -1,0 +1,127 @@
+{
+ "gerado": "2026-12-20T11:56:30+00:00",
+ "metodo": "densidade de títulos de lavra da substância na unidade geológica ÷ densidade média no estado",
+ "fonte_geologia": "SGB · litoestratigrafia_estados",
+ "ufs": {
+  "AC": {
+   "unidades": 14,
+   "substancias": 4,
+   "processos": 426
+  },
+  "AL": {
+   "unidades": 71,
+   "substancias": 8,
+   "processos": 1278
+  },
+  "AM": {
+   "unidades": 75,
+   "substancias": 15,
+   "processos": 2845
+  },
+  "AP": {
+   "unidades": 69,
+   "substancias": 12,
+   "processos": 1287
+  },
+  "CE": {
+   "unidades": 150,
+   "substancias": 26,
+   "processos": 9108
+  },
+  "ES": {
+   "unidades": 167,
+   "substancias": 16,
+   "processos": 8845
+  },
+  "GO": {
+   "unidades": 353,
+   "substancias": 44,
+   "processos": 16074
+  },
+  "MA": {
+   "unidades": 53,
+   "substancias": 13,
+   "processos": 2614
+  },
+  "MG": {
+   "unidades": 399,
+   "substancias": 76,
+   "processos": 50490
+  },
+  "MS": {
+   "unidades": 67,
+   "substancias": 12,
+   "processos": 2967
+  },
+  "MT": {
+   "unidades": 150,
+   "substancias": 18,
+   "processos": 13539
+  },
+  "PA": {
+   "unidades": 244,
+   "substancias": 23,
+   "processos": 22381
+  },
+  "PE": {
+   "unidades": 201,
+   "substancias": 17,
+   "processos": 4829
+  },
+  "PI": {
+   "unidades": 89,
+   "substancias": 17,
+   "processos": 5635
+  },
+  "PR": {
+   "unidades": 184,
+   "substancias": 34,
+   "processos": 9424
+  },
+  "RJ": {
+   "unidades": 126,
+   "substancias": 13,
+   "processos": 6001
+  },
+  "RN": {
+   "unidades": 90,
+   "substancias": 28,
+   "processos": 4779
+  },
+  "RO": {
+   "unidades": 134,
+   "substancias": 12,
+   "processos": 5817
+  },
+  "RR": {
+   "unidades": 76,
+   "substancias": 7,
+   "processos": 1714
+  },
+  "RS": {
+   "unidades": 129,
+   "substancias": 22,
+   "processos": 12471
+  },
+  "SC": {
+   "unidades": 128,
+   "substancias": 37,
+   "processos": 12272
+  },
+  "SE": {
+   "unidades": 76,
+   "substancias": 11,
+   "processos": 1460
+  },
+  "SP": {
+   "unidades": 302,
+   "substancias": 37,
+   "processos": 14171
+  },
+  "TO": {
+   "unidades": 182,
+   "substancias": 18,
+   "processos": 4406
+  }
+ }
+}
