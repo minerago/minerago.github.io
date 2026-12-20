@@ -34,7 +34,7 @@ const S='https://geo.anm.gov.br/arcgis/rest/services/Producao/',B=S+'Barragens_D
 const $=id=>document.getElementById(id),nf=n=>Number(n||0).toLocaleString('pt-BR'),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const COR={'-1':'#5e8c6a',1:'#f2b134',2:'#e8590c',3:'#b3001b'},NOME={'-1':'Sem emergência',1:'Nível 1',2:'Nível 2',3:'Nível 3'};
 const nv=n=>'<span class="nv nv'+(n>0?n:0)+'">'+(n>0?'Nível '+n:'Normal')+'</span>';
-const emp=a=>/^\d{3}\.\d{3}\.\d{3}-\d{2}$/.test(a.NRCpfCnpj||'')||String(a.NRCpfCnpj||'').replace(/\D/g,'').length===11?'Pessoa física':a.NMMinerador;
+const emp=a=>{const d=String(a.NRCpfCnpj||'').replace(/\D/g,'');return d.length===14&&!/^\d/.test(a.NMMinerador||'')?a.NMMinerador:'Pessoa física'};
 const cap=s=>String(s||'').toLowerCase().replace(/(^|[\s(/-])(\p{L})/gu,(m,x,y)=>x+y.toUpperCase());
 async function q(url,p){const r=await fetch(url,{method:'POST',body:new URLSearchParams({f:'json',...p})});const j=await r.json();if(j.error)throw Error(j.error.message);return j}
 const map=L.map('map',{preferCanvas:true}).setView([-15,-52],4);
