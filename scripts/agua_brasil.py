@@ -44,12 +44,22 @@ def get(url, params, tent=5):
             time.sleep(5 * (i + 1))
 
 
+def conserta(v):
+    """Corrige texto que veio em UTF-8 lido como Latin-1 (ex.: RAÃZEN)."""
+    if isinstance(v, str) and ("Ã" in v or "Â" in v):
+        try:
+            return v.encode("latin-1", "ignore").decode("utf-8", "ignore") or v
+        except Exception:
+            return v
+    return v
+
+
 def campo(at, *nomes):
     low = {k.lower(): v for k, v in at.items()}
     for n in nomes:
         v = low.get(n)
         if v not in (None, "", " "):
-            return v
+            return conserta(v)
     return None
 
 
@@ -85,6 +95,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     hoje = int(time.time() * 1000)
     por_uf = collections.defaultdict(list)
+    vistos = set()
     cont = collections.Counter()
     falhas = []
     for org, url in SERVICOS:
@@ -106,6 +117,10 @@ def main():
                     vaz = round(float(vaz), 2)
                 except (TypeError, ValueError):
                     vaz = None
+                chave = (round(lat, 5), round(lng, 5), campo(at, "tfn_ds", "finalidade", "ds_finalidade"), campo(at, "int_nm_corpohidrico", "corpo_hidrico"), fim, vaz)
+                if chave in vistos:
+                    continue
+                vistos.add(chave)
                 por_uf[uf].append([round(lat, 5), round(lng, 5), orgao, campo(at, "tfn_ds", "finalidade", "ds_finalidade") or "",
                                    campo(at, "tin_ds", "interferencia", "tipo_interferencia") or "",
                                    campo(at, "tsu_ds", "manancial", "tipo_manancial") or ("Subterrânea" if "subterr" in url else "Superficial"),
