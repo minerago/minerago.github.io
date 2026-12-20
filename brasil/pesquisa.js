@@ -40,11 +40,11 @@ async function render(root,uf,status){
 async function dependencia(el,uf){
  if(!el)return;let d;try{d=await window.IntegraMercado.getJSON('indicadores/dependencia-cfem.json.gz')}catch{el.innerHTML='';return}
  const L=d.municipios.filter(x=>!uf||x[2]===uf).filter(x=>x[6]>0);if(!L.length){el.innerHTML='';return}
- const nome=x=>{const n=String(x[1]||x[0]);return (n===n.toUpperCase()?n.charAt(0)+n.slice(1).toLocaleLowerCase('pt-BR'):n)+(uf?'':' ('+x[2]+')')};
+ const nome=x=>{const n=String(x[1]||x[0]);return (n===n.toUpperCase()?titulo(n):n)+(uf?'':' ('+x[2]+')')};
  const pct=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
  const acima10=L.filter(x=>x[6]>=10).length,acima5=L.filter(x=>x[6]>=5).length;
  el.innerHTML=B.card('Municípios que mais dependem da CFEM'+(uf?' · '+(manifest?.ufs?.[uf]?.nome||uf):''),
-  '<p class="mut small">'+nf(acima10)+' municípios recebem 10% ou mais da sua receita corrente em CFEM; '+nf(acima5)+' recebem 5% ou mais.</p>'+B.barList(L.slice(0,15).map(x=>[nome(x)+' · '+money(x[4])+' em '+x[3],x[6]]),{fmt:pct,max:15}),
+  '<p class="mut small">'+nf(acima10)+' municípios recebem 10% ou mais da sua receita corrente em CFEM; '+nf(acima5)+' recebem 5% ou mais.</p>'+B.barList(L.slice(0,15).map(x=>[nome(x)+' · '+money(x[4])+' em '+x[3],x[6]]),{fmt:pct,max:15,share:false}),
   {note:'Cota-parte da CFEM recebida dividida pela receita corrente bruta da prefeitura, na Declaração de Contas Anuais (SICONFI/Tesouro Nacional) mais recente entregue. Mostra o quanto o orçamento do município depende da mineração.'});
 }
 window.IntegraPesquisa={render,dependencia};

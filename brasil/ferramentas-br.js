@@ -141,10 +141,10 @@ BR.columnChart=function(data,{fmt=String,fmtAxis=fmt,height=230,highlight=null}=
  return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img">'+g+bars+'</svg>';
 };
 /* ranking horizontal */
-BR.barList=function(entries,{fmt=String,max=10,colors=null}={}){
+BR.barList=function(entries,{fmt=String,max=10,colors=null,share=true}={}){
  if(!entries.length)return '<p class="mut">Sem dados neste recorte.</p>';
  const rows=entries.slice(0,max),top=Math.max(...rows.map(x=>Math.abs(x[1])),1),tot=entries.reduce((s,x)=>s+(x[1]||0),0);
- return '<ol class="hbars">'+rows.map(([k,v],i)=>'<li><span class="rk">'+(i+1)+'</span><span class="nm" title="'+esc(k)+'">'+esc(k)+'</span><span class="tr"><i style="width:'+(Math.abs(v)/top*100).toFixed(1)+'%;'+(colors?'background:'+colors[i%colors.length]:'')+'"></i></span><b>'+esc(fmt(v))+'</b><em>'+(tot?(v/tot*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'')+'</em></li>').join('')+'</ol>';
+ return '<ol class="hbars">'+rows.map(([k,v],i)=>'<li><span class="rk">'+(i+1)+'</span><span class="nm" title="'+esc(k)+'">'+esc(k)+'</span><span class="tr"><i style="width:'+(Math.abs(v)/top*100).toFixed(1)+'%;'+(colors?'background:'+colors[i%colors.length]:'')+'"></i></span><b>'+esc(fmt(v))+'</b><em>'+(share&&tot?(v/tot*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'')+'</em></li>').join('')+'</ol>';
 };
 /* rosca com legenda */
 BR.donut=function(entries,{fmt=String,max=7,center=''}={}){
