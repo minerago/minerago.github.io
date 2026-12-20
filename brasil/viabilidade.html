@@ -116,11 +116,13 @@ function calc(){const s=atual,g=id=>+$(id).value||0;
 $('sub').onchange=aplicaSub;$('imp').onclick=()=>print();
 // preços do Banco Mundial já baixados pelo robô do site
 fetch('/brasil/economia/precos.json').then(r=>r.json()).then(d=>{for(const [k,v] of Object.entries(d.series||{}))PRECOS[k]=v.dados[v.dados.length-1];$('fonte').textContent='Preços: Banco Mundial, Commodity Price Data (Pink Sheet), atualizado em '+new Date(d.atualizado).toLocaleDateString('pt-BR')+'.';aplicaSub()}).catch(()=>aplicaSub());
-// câmbio PTAX de venda do Banco Central (último dia útil disponível)
-(async()=>{const hoje=new Date(),f=d=>String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'-'+d.getFullYear(),ini=new Date(hoje-10*864e5);
+// câmbio PTAX de venda do Banco Central (o robô diário guarda em economia/cambio.json; se faltar, tenta direto no BC)
+(async()=>{const usa=(v,d)=>{$('cambio').value=(+v).toFixed(4);$('precoNota').textContent+=' Câmbio PTAX de venda do Banco Central em '+d.split('-').reverse().join('/')+'.';calc()};
+ try{const c=await (await fetch('/brasil/economia/cambio.json',{cache:'no-cache'})).json();if(c.venda){usa(c.venda,c.data);return}}catch{}
+ const hoje=new Date(),f=d=>String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'-'+d.getFullYear(),ini=new Date(hoje-10*864e5);
  try{const u="https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoDolarPeriodo(dataInicial=@i,dataFinalCotacao=@f)?@i='"+f(ini)+"'&@f='"+f(hoje)+"'&$format=json&$orderby=dataHoraCotacao%20desc&$top=1";
-  const j=await (await fetch(u)).json(),c=j.value&&j.value[0];if(c){$('cambio').value=c.cotacaoVenda.toFixed(4);$('precoNota').textContent+=' Câmbio PTAX de venda do Banco Central em '+new Date(c.dataHoraCotacao.replace(' ','T')).toLocaleDateString('pt-BR')+'.';calc()}}
- catch{ $('precoNota').textContent+=' Não foi possível buscar o câmbio do Banco Central agora: informe o valor.'}})();
+  const j=await (await fetch(u)).json(),c=j.value&&j.value[0];if(c){usa(c.cotacaoVenda,c.dataHoraCotacao.slice(0,10));return}}catch{}
+ $('precoNota').textContent+=' Não foi possível buscar o câmbio do Banco Central agora: informe o valor.'})();
 })();
 </script>
 </body></html>
