@@ -5,6 +5,7 @@
   var MENU = [
     ['./', 'Mapa'],
     ['busca.html', 'Busca'],
+    ['dossie.html', 'Dossiê'],
     ['boletim.html', 'Boletim'],
     ['barragens.html', 'Barragens'],
     ['favorabilidade.html', 'Favorabilidade'],
