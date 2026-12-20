@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<script src="i18n.js?v=49"></script>
-<link rel="stylesheet" href="interface.css?v=49">
+<script src="i18n.js?v=50"></script>
+<link rel="stylesheet" href="interface.css?v=50">
 <style>
 body{overflow:auto;height:auto;min-height:100%}
 .pp{max-width:1080px;margin:0 auto;padding:22px 20px 60px}
@@ -71,8 +71,8 @@ body{overflow:auto;height:auto;min-height:100%}
  <div id="ppCorpo"></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="risco.js?v=49"></script>
-<script src="copernicus.js?v=49"></script>
+<script src="risco.js?v=50"></script>
+<script src="copernicus.js?v=50"></script>
 <script>
 (function(){
 'use strict';
@@ -188,7 +188,9 @@ async function titularidade(p,n){
  if(mud.length)html+='<h3 style="font-size:15px">Mudanças de titular registradas</h3><ul class="pplist">'+mud.map(x=>'<li>'+x[0].split('-').reverse().join('/')+': '+E(x[3])+' → '+E(x[4])+'</li>').join('')+'</ul>';
  box.innerHTML=html;
  if(r&&r.cnpj&&r.cnpj.length===14)get('empresas/divida-ativa-anm.json.gz').then(D=>{const x=D.cnpj[r.cnpj];const tb=box.querySelector('.pptab');if(!tb)return;
-  const tr=document.createElement('tr');tr.innerHTML='<th>Dívida ativa na ANM</th><td>'+(x&&x[2]?new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}).format(x[1])+' em '+x[2]+' inscrição(ões) em aberto'+(x[4]?.length?' · '+E(x[4].join('; ')):''):'Nenhuma inscrição em aberto')+' <span class="mut small">(Procuradoria/ANM)</span></td>';tb.append(tr)}).catch(()=>{})}
+  const tr=document.createElement('tr');tr.innerHTML='<th>Dívida ativa na ANM</th><td>'+(x&&x[2]?new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}).format(x[1])+' em '+x[2]+' inscrição(ões) em aberto'+(x[4]?.length?' · '+E(x[4].join('; ')):''):'Nenhuma inscrição em aberto')+' <span class="mut small">(Procuradoria/ANM)</span></td>';tb.append(tr)}).catch(()=>{});
+ if(r&&r.cnpj&&r.cnpj.length===14)get('empresas/sancoes.json.gz').then(D=>{const x=D.cnpj[r.cnpj]||[];const tb=box.querySelector('.pptab');if(!tb)return;const bd=s=>s&&/^\d{4}-/.test(s)?s.split('-').reverse().join('/'):s;
+  const tr=document.createElement('tr');tr.innerHTML='<th>Sanções públicas</th><td>'+(x.length?'<ul class="pplist" style="margin:0">'+x.map(s=>'<li><b>'+E(s[0])+'</b> · '+E(s[1]||'')+(s[2]?' · '+E(s[2]):'')+(s[3]?' · desde '+E(bd(s[3])):'')+(s[4]?' até '+E(bd(s[4])):'')+'</li>').join('')+'</ul>':'Nenhuma no CEIS, no CNEP'+(D.fontes['Lista suja (MTE)']?' nem na lista suja do trabalho escravo':'')+'.')+' <span class="mut small">(CGU'+(D.fontes['Lista suja (MTE)']?' e MTE':'')+', '+E(D.gerado.split('-').reverse().join('/'))+')</span></td>';tb.append(tr)}).catch(()=>{})}
 function satelite(fs,uf,n){
  const S2=window.IntegraS2,geoms=fs.map(x=>x.geometry).filter(Boolean),bb=S2.caixa(geoms,.02);
  const hoje=new Date(),ult=hoje.getMonth()>=9?hoje.getFullYear():hoje.getFullYear()-1,ANOS=[];for(let a=2017;a<=ult;a++)ANOS.push(String(a));ANOS.push('recente');
