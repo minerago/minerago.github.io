@@ -52,13 +52,18 @@ def main():
     inv = baixar('DIPEM/InvestimentoPesquisaMineralMunicipio.csv')
     ano_uf = collections.Counter(); ano_sub = collections.Counter(); ano_et = collections.Counter(); mun = collections.Counter(); nac = collections.Counter()
     nomes = {}
+    LIMITE = 1e9  # nenhuma linha (município × substância × ano) chega a R$ 1 bi: acima disso é erro de digitação
+    descartadas = []
     for x in inv:
         a = (x.get('Ano') or '').strip()
         if not a.isdigit():
             continue
+        vals = {k: num(x.get(k)) for k in ETAPAS}
+        if sum(vals.values()) > LIMITE:
+            descartadas.append([a, x.get('UF'), x.get('Municipio'), x.get('Substancia'), round(sum(vals.values()))]); continue
         tot = 0.0
         for k, et in ETAPAS.items():
-            v = num(x.get(k)); tot += v
+            v = vals[k]; tot += v
             if v:
                 ano_et[(a, et, x.get('UF', '-').strip())] += v
         uf = x.get('UF', '-').strip(); sub = x.get('Substancia', '-').strip()
@@ -80,10 +85,11 @@ def main():
            'sub': sorted([a, s, u, r2(v)] for (a, s, u), v in ano_sub.items() if v),
            'etapa': sorted([a, e, u, r2(v)] for (a, e, u), v in ano_et.items() if v),
            'mun': sorted([a, c, nomes.get(c, ''), u, r2(v)] for (a, c, u), v in mun.items() if v),
+           'descartadas': descartadas,
            'rfp_aprovados': {'total': len(rfp), 'uf': dict(rfp_uf), 'sub': [[s, u, n] for (s, u), n in rfp_sub.most_common()]}}
     with gzip.open(os.path.join(RAIZ, 'indicadores', 'pesquisa.json.gz'), 'wt', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
-    print('investimento por ano', out['nac'][-8:], 'rfp', len(rfp))
+    print('investimento por ano', out['nac'][-8:], 'rfp', len(rfp), 'descartadas', descartadas)
 
     # dívida ativa: só CNPJ (empresas)
     da = baixar('SDA/Procuradoria_DividaAtiva.csv')
