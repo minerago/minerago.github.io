@@ -89,15 +89,15 @@ async function buscar(qo){
   if(SOB){const t=new Set((SOB.proc[p.p]||[]).filter(([,pc])=>pc>=1).map(([i])=>tipoArea[i]));if(F.sem.some(k=>t.has(k)))return false;if(F.com&&!F.com.every(k=>t.has(k)))return false}
   return true});
  infra.clearLayers();
- if(F.infra&&L1.length){$('st').textContent='Medindo a distância até '+INFRA[F.infra][1]+'…';
-  try{const xs=L1.map(f=>f.properties.c[0]),ys=L1.map(f=>f.properties.c[1]),pad=F.dist/90;
-   const env=[Math.min(...xs)-pad,Math.min(...ys)-pad,Math.max(...xs)+pad,Math.max(...ys)+pad].join(',');
-   const r=await fetch(SERVER+INFRA[F.infra][0]+'/query',{method:'POST',body:new URLSearchParams({f:'json',where:'1=1',geometry:env,geometryType:'esriGeometryEnvelope',inSR:'4326',spatialRel:'esriSpatialRelIntersects',outFields:'*',returnGeometry:'true',outSR:'4326',maxAllowableOffset:'0.005'})});const j=await r.json();
-   const segs=[];(j.features||[]).forEach(g=>{const G=g.geometry;if(G.paths)G.paths.forEach(pa=>{for(let i=1;i<pa.length;i++)segs.push([pa[i-1],pa[i]])});else if(G.x!=null)segs.push([[G.x,G.y],[G.x,G.y]])});
-   L.geoJSON({type:'FeatureCollection',features:(j.features||[]).map(g=>({type:'Feature',properties:{},geometry:g.geometry.paths?{type:'MultiLineString',coordinates:g.geometry.paths}:{type:'Point',coordinates:[g.geometry.x,g.geometry.y]}}))},{style:{color:'#5a4a3a',weight:2,dashArray:'4 3'},pointToLayer:(f,ll)=>L.circleMarker(ll,{radius:6,color:'#366d9d'})}).addTo(infra);
-   const dkm=(p,[a,b])=>{const k=Math.cos(p[1]*Math.PI/180),ax=a[0]*k,ay=a[1],bx=b[0]*k,by=b[1],px=p[0]*k,py=p[1],dx=bx-ax,dy=by-ay,t=dx||dy?Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy))):0;return Math.hypot(px-(ax+t*dx),py-(ay+t*dy))*111.32};
-   L1.forEach(f=>{let m=1e9;for(const s of segs){const d=dkm(f.properties.c,s);if(d<m)m=d}f._d=m});L1=L1.filter(f=>f._d<=F.dist).sort((a,b)=>a._d-b._d);
-  }catch(e){$('chips').innerHTML+='<span class="chip no">não foi possível medir a distância agora</span>'}}
+ if(F.infra&&L1.length){
+  // a ANM não publica a geometria das ferrovias, portos e rodovias: pergunta ao serviço, processo a processo, se há alguma a até X km
+  const MAXQ=400;if(L1.length>MAXQ){$('chips').innerHTML+='<span class="chip no">distância medida só nos '+MAXQ+' maiores processos; refine a busca para medir todos</span>';L1=L1.sort((a,b)=>(b.properties.area||0)-(a.properties.area||0)).slice(0,MAXQ)}
+  let feitos=0,falhas=0;const ok=new Set(),url=SERVER+INFRA[F.infra][0]+'/query';
+  const um=async f=>{const c=f.properties.c;for(let t=0;t<2;t++){try{const r=await fetch(url+'?'+new URLSearchParams({f:'json',where:'1=1',geometry:c[0]+','+c[1],geometryType:'esriGeometryPoint',inSR:'4326',spatialRel:'esriSpatialRelIntersects',distance:String(F.dist*1000),units:'esriSRUnit_Meter',returnCountOnly:'true'}));const j=await r.json();if(j.count>0)ok.add(f.properties.p);return}catch{}}falhas++};
+  const fila=L1.slice();await Promise.all(Array.from({length:6},async()=>{while(fila.length){await um(fila.shift());feitos++;if(feitos%20===0)$('st').textContent='Conferindo a distância até '+INFRA[F.infra][1]+'… '+feitos+' de '+L1.length}}));
+  L1=L1.filter(f=>ok.has(f.properties.p));if(falhas)$('chips').innerHTML+='<span class="chip no">'+falhas+' processos não puderam ser conferidos agora</span>';
+  try{L.tileLayer.wms?null:null;const lay=L.tileLayer.wms(SERVER.replace('/rest/services/','/services/')+'transportes/MapServer/WMSServer',{layers:INFRA[F.infra][0].split('/').pop(),format:'image/png',transparent:true,opacity:.8});lay.addTo(infra)}catch{}
+ }
  RES=L1;
  $('st').textContent=nf(L1.length)+' processos encontrados'+(L1.length>500?' (mostrando 500 na lista)':'')+'.';
  $('tb').innerHTML=L1.slice(0,500).map(f=>{const p=f.properties;return '<tr><td><a href="processo.html?n='+encodeURIComponent(p.p)+'">'+esc(p.p)+'</a>'+(f._d!=null?' <span class="mut small">'+nf(f._d)+' km</span>':'')+'</td><td>'+esc(p.fase)+'</td><td>'+esc(p.subs)+'</td><td>'+esc(p.tit)+'</td><td>'+esc((p.mun||[]).join(', '))+'</td><td>'+nf(p.area)+'</td></tr>'}).join('')||'<tr><td colspan="6" class="mut">Nada encontrado com esses critérios. Tente tirar um deles.</td></tr>';
@@ -105,7 +105,7 @@ async function buscar(qo){
  if(L1.length)map.fitBounds(L.latLngBounds(L1.map(f=>[f.properties.c[1],f.properties.c[0]])).pad(.1));
 }
 $('f').onsubmit=e=>{e.preventDefault();const v=$('q').value.trim();if(v)buscar(v).catch(err=>{$('st').textContent='Não foi possível buscar agora ('+err.message+').'})};
-$('csv').onclick=e=>{e.preventDefault();if(!RES.length)return;const L=[['processo','fase','substancia','titular','municipios','area_ha','distancia_km']].concat(RES.map(f=>{const p=f.properties;return [p.p,p.fase,p.subs,p.tit,(p.mun||[]).join('; '),p.area,f._d!=null?f._d.toFixed(1):'']}));
+$('csv').onclick=e=>{e.preventDefault();if(!RES.length)return;const L=[['processo','fase','substancia','titular','municipios','area_ha']].concat(RES.map(f=>{const p=f.properties;return [p.p,p.fase,p.subs,p.tit,(p.mun||[]).join('; '),p.area]}));
  const t=L.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download='integrageo-busca.csv';a.click()};
 const q0=new URLSearchParams(location.search).get('q');if(q0)buscar(q0).catch(err=>{$('st').textContent='Não foi possível buscar agora ('+err.message+').'});
 })();

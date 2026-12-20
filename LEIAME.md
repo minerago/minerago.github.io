@@ -253,3 +253,4 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 - v54: calculadora de viabilidade (`viabilidade.html`): preços do Banco Mundial, câmbio PTAX, CFEM por substância, frete, VPL, TIR e retorno; botão na ficha do processo.
 - v55: ficha › Comparar com os vizinhos (mesma substância em 20 km, fases) e tempo de tramitação na ANM comparado à mediana (`prazos/tempos.json.gz`).
 - v56: busca em linguagem comum (`busca.html`): estado, município, substância, fase, área, ano, titular, áreas protegidas e distância de ferrovia, porto ou rodovia.
+- v57: busca confere distância de infraestrutura no serviço da ANM (a ANM não publica o traçado); ficha › Logística com faixa de distância até ferrovia, porto, rodovia federal e linha de transmissão.
