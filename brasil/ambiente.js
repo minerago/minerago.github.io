@@ -30,9 +30,10 @@ function render(){
  if(select.options.length===1&&manifest){select.options[0].textContent='Brasil';select.options[0].value='';for(const [u,m] of Object.entries(manifest.ufs).sort((a,b)=>a[1].nome.localeCompare(b[1].nome,'pt-BR')))select.append(label(m.nome,u));if(ufSel===null&&current)select.value=current}
  ufSel=select.value;
  const root=$('envContent');
- root.innerHTML='<div class="envtabs" role="tablist">'+[['protegidas','Áreas protegidas'],['deter','Desmatamento (DETER)'],['queimadas','Queimadas'],['licenca','Licenciamento']].map(([k,t])=>'<button role="tab" type="button" data-aba="'+k+'" aria-selected="'+(k===aba)+'">'+t+'</button>').join('')+'</div><div id="envBody"><p class="mut">Carregando o panorama ambiental…</p></div>';
+ root.innerHTML='<div class="envtabs" role="tablist">'+[['protegidas','Áreas protegidas'],['deter','Desmatamento (DETER)'],['queimadas','Queimadas'],['licenca','Licenciamento'],['satelite','Mudanças no satélite']].map(([k,t])=>'<button role="tab" type="button" data-aba="'+k+'" aria-selected="'+(k===aba)+'">'+t+'</button>').join('')+'</div><div id="envBody"><p class="mut">Carregando o panorama ambiental…</p></div>';
  root.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{aba=b.dataset.aba;render()});
  const body=$('envBody');
+ if(aba==='satelite'){satelite(body,ufSel);return}
  if(aba==='licenca'){body.innerHTML='<p class="mut">Carregando licenças e embargos…</p>';loadLic().then(()=>{licencas(body,ufSel||'BR');bindMap(body)}).catch(()=>{body.innerHTML='<div class="notice">As licenças ainda estão sendo reunidas pelo robô ou a fonte não respondeu agora.</div><div id="licAgencias"></div>';window.MineraExtra?.licUI?.($('licAgencias'),ufSel)});return}
  loadResumo().then(()=>{({protegidas,deter,queimadas})[aba](body,ufSel||'BR');bindMap(body)}).catch(e=>{body.innerHTML='<div class="notice">O panorama ambiental ainda está sendo gerado pelo robô ou a fonte não respondeu agora. <button class="button" id="envRetry">Tentar de novo</button></div>';$('envRetry').onclick=()=>{resumo=null;render()}});
 }
@@ -91,6 +92,24 @@ function deter(el,u){
  garimpoSemTitulo(el.querySelector('#garSem'),u);
 }
 let garLayer=null;
+async function satelite(el,u){
+ if(!u){el.innerHTML='<div class="notice">Escolha um estado no recorte acima para ver os processos com mais solo exposto novo nas imagens de satélite.</div>';return}
+ el.innerHTML='<p class="mut">Carregando os índices de satélite de '+safe(ufnome(u))+'…</p>';
+ let S;try{S=await IntegraMercado.getJSON('satelite/'+u+'.json.gz')}catch{el.innerHTML='<div class="notice">Os índices de satélite deste estado ainda não foram gerados.</div>';return}
+ const M=S.meta,L=[];
+ for(const [p,v] of Object.entries(S.proc)){const [ha,b0,b1,hr,r0,r1,n0,n1,c0,c1]=v;if(c0<60||c1<60)continue;
+  L.push({p,ha,b0,b1,dIn:ha*(b1-b0)/100,hr,r0,r1,dOut:hr*(r1-r0)/100,n0,n1})}
+ const dentro=L.filter(x=>x.dIn>=1).sort((a,b)=>b.dIn-a.dIn),fora=L.filter(x=>x.dOut>=2&&x.dOut>Math.max(0,x.dIn)).sort((a,b)=>b.dOut-a.dOut);
+ const ha=x=>nf(Math.round(x))+' ha',pc=x=>(+x).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+ const tab=(lst,cols)=>'<div class="tablewrap"><table class="reltab"><thead><tr><th>Processo</th>'+cols.map(c=>'<th>'+c[0]+'</th>').join('')+'<th></th></tr></thead><tbody>'+lst.slice(0,40).map(x=>'<tr><td><a href="processo.html?n='+encodeURIComponent(x.p)+'">'+safe(x.p)+'</a></td>'+cols.map(c=>'<td>'+c[1](x)+'</td>').join('')+'<td><a class="mut small" href="./?uf='+u+'&processo='+encodeURIComponent(x.p)+'">mapa</a></td></tr>').join('')+'</tbody></table></div>';
+ el.innerHTML=B.kpis([{main:true,label:'Processos analisados',value:nf(L.length),note:'com pelo menos 60% da área sem nuvem nas duas datas'},
+   {label:'Com 1 ha ou mais de solo exposto novo dentro',value:nf(dentro.length)},
+   {label:'Com solo exposto novo só em volta (até 500 m)',value:nf(fora.length),note:'possível atividade fora do limite'}])+
+  '<div class="commgrid2">'+
+  B.card('Mais solo exposto novo dentro do processo',dentro.length?tab(dentro,[['Área',x=>ha(x.ha)],['Solo exposto '+M.antes+' → '+M.depois,x=>pc(x.b0)+' → '+pc(x.b1)],['Novo',x=>'<b>'+ha(x.dIn)+'</b>']]):'<p class="mut">Nenhum.</p>',{wide:true,note:'Abertura de lavra, cava, estrada ou desmatamento dentro da poligonal entre as estações secas de '+M.antes+' e '+M.depois+'.'})+
+  B.card('Solo exposto novo em volta, mais que dentro',fora.length?tab(fora,[['Anel de 500 m',x=>ha(x.hr)],['Solo exposto '+M.antes+' → '+M.depois,x=>pc(x.r0)+' → '+pc(x.r1)],['Novo em volta',x=>'<b>'+ha(x.dOut)+'</b>'],['Novo dentro',x=>ha(Math.max(0,x.dIn))]]):'<p class="mut">Nenhum.</p>',{wide:true,note:'Quando a abertura acontece no entorno e não dentro, pode ser lavra fora do limite autorizado, outra obra ou agricultura. Confira na imagem antes e depois da ficha.'})+
+  '</div><p class="notice small">Triagem automática com imagens Sentinel-2 ('+safe(M.fonte)+'), resolução de '+M.resolucao_m+' m, estação '+safe(M.estacao)+'. Solo exposto também aparece por queimada, plantio ou seca forte: abra a ficha para ver as imagens antes de concluir. Atualizado em '+new Date(M.gerado).toLocaleDateString('pt-BR')+'.</p>';
+}
 async function garimpoSemTitulo(box,u){
  if(!box)return;let G;try{G=await IntegraMercado.getJSON('ambiental/garimpo-sem-titulo.json.gz')}catch{return}
  const l=G.alertas.filter(a=>u==='BR'||a[4]===u);if(!l.length){box.innerHTML='';return}
