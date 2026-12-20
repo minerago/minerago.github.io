@@ -99,15 +99,15 @@ async function satelite(el,u){
  const M=S.meta,L=[];
  for(const [p,v] of Object.entries(S.proc)){const [ha,b0,b1,hr,r0,r1,n0,n1,c0,c1]=v;if(c0<60||c1<60)continue;
   L.push({p,ha,b0,b1,dIn:ha*(b1-b0)/100,hr,r0,r1,dOut:hr*(r1-r0)/100,n0,n1})}
- const dentro=L.filter(x=>x.dIn>=1).sort((a,b)=>b.dIn-a.dIn),fora=L.filter(x=>x.dOut>=2&&x.dOut>Math.max(0,x.dIn)).sort((a,b)=>b.dOut-a.dOut);
+ const dentro=L.filter(x=>x.dIn>=1).sort((a,b)=>b.dIn-a.dIn),fora=L.filter(x=>x.dOut>=2&&x.dOut>1.5*Math.max(0,x.dIn)).sort((a,b)=>b.dOut-a.dOut);
  const ha=x=>nf(Math.round(x))+' ha',pc=x=>(+x).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
  const tab=(lst,cols)=>'<div class="tablewrap"><table class="reltab"><thead><tr><th>Processo</th>'+cols.map(c=>'<th>'+c[0]+'</th>').join('')+'<th></th></tr></thead><tbody>'+lst.slice(0,40).map(x=>'<tr><td><a href="processo.html?n='+encodeURIComponent(x.p)+'">'+safe(x.p)+'</a></td>'+cols.map(c=>'<td>'+c[1](x)+'</td>').join('')+'<td><a class="mut small" href="./?uf='+u+'&processo='+encodeURIComponent(x.p)+'">mapa</a></td></tr>').join('')+'</tbody></table></div>';
  el.innerHTML=B.kpis([{main:true,label:'Processos analisados',value:nf(L.length),note:'com pelo menos 60% da área sem nuvem nas duas datas'},
    {label:'Com 1 ha ou mais de solo exposto novo dentro',value:nf(dentro.length)},
-   {label:'Com solo exposto novo só em volta (até 500 m)',value:nf(fora.length),note:'possível atividade fora do limite'}])+
+   {label:'Com mais solo exposto novo em volta (até 500 m) do que dentro',value:nf(fora.length),note:'possível atividade fora do limite'}])+
   '<div class="commgrid2">'+
   B.card('Mais solo exposto novo dentro do processo',dentro.length?tab(dentro,[['Área',x=>ha(x.ha)],['Solo exposto '+M.antes+' → '+M.depois,x=>pc(x.b0)+' → '+pc(x.b1)],['Novo',x=>'<b>'+ha(x.dIn)+'</b>']]):'<p class="mut">Nenhum.</p>',{wide:true,note:'Abertura de lavra, cava, estrada ou desmatamento dentro da poligonal entre as estações secas de '+M.antes+' e '+M.depois+'.'})+
-  B.card('Solo exposto novo em volta, mais que dentro',fora.length?tab(fora,[['Anel de 500 m',x=>ha(x.hr)],['Solo exposto '+M.antes+' → '+M.depois,x=>pc(x.r0)+' → '+pc(x.r1)],['Novo em volta',x=>'<b>'+ha(x.dOut)+'</b>'],['Novo dentro',x=>ha(Math.max(0,x.dIn))]]):'<p class="mut">Nenhum.</p>',{wide:true,note:'Quando a abertura acontece no entorno e não dentro, pode ser lavra fora do limite autorizado, outra obra ou agricultura. Confira na imagem antes e depois da ficha.'})+
+  B.card('Solo exposto novo em volta, bem mais que dentro',fora.length?tab(fora,[['Anel de 500 m',x=>ha(x.hr)],['Solo exposto '+M.antes+' → '+M.depois,x=>pc(x.r0)+' → '+pc(x.r1)],['Novo em volta',x=>'<b>'+ha(x.dOut)+'</b>'],['Novo dentro',x=>ha(Math.max(0,x.dIn))]]):'<p class="mut">Nenhum.</p>',{wide:true,note:'Quando a abertura acontece no entorno e não dentro, pode ser lavra fora do limite autorizado, outra obra ou agricultura. Confira na imagem antes e depois da ficha.'})+
   '</div><p class="notice small">Triagem automática com imagens Sentinel-2 ('+safe(M.fonte)+'), resolução de '+M.resolucao_m+' m, estação '+safe(M.estacao)+'. Solo exposto também aparece por queimada, plantio ou seca forte: abra a ficha para ver as imagens antes de concluir. Atualizado em '+new Date(M.gerado).toLocaleDateString('pt-BR')+'.</p>';
 }
 async function garimpoSemTitulo(box,u){
