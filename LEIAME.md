@@ -290,3 +290,4 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 - v105 (21/12/2026): rochas com potencial de remineralizador (mapa geológico SGB, por estado); unidade geológica de cada remineralizador na página e no CSV.
 - v106 (21/12/2026): próximos passos por fase na ficha do processo (manual do minerador); entradas por perfil na página inicial; camada de coprodutos (pilhas por substância).
 - v107 (21/12/2026): busca por coordenada (página inicial e ?ponto=lat,lon; link no conversor); logística e energia na ficha com gasoduto e hidrelétrica.
+- v108 (21/12/2026): índices de satélite pela mediana de até 3 cenas por ano, nos mesmos meses; antes e depois em tela cheia e maior no celular.

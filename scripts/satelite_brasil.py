@@ -48,17 +48,62 @@ CAMPOS = ["ha_area", "solo_exposto_antes_%", "solo_exposto_depois_%", "ha_anel_5
           "agua_antes_%", "agua_depois_%", "anel_agua_antes_%", "anel_agua_depois_%"]
 
 
+NCENAS = int(os.environ.get("NCENAS", "3"))  # cenas por ano compostas pela mediana
+# por quadrícula: prefere cena sem faixa vazia (borda de órbita) e, entre elas, a de menos nuvem
+rank = lambda it: (it.properties.get("s2:nodata_pixel_percentage", 100) >= 15, it.properties.get("eo:cloud_cover", 100))
+mes = lambda it: (it.datetime.month if it.datetime else int(it.properties.get("datetime", "0000-00")[5:7]))
+
+
 def melhores_cenas(cat, bbox, ano):
+    """Todas as cenas da estação seca por quadrícula, da melhor para a pior."""
     busca = cat.search(collections=["sentinel-2-l2a"], bbox=bbox, datetime=f"{ano}-07-01/{ano}-09-30",
                        query={"eo:cloud_cover": {"lt": 25}})
-    # por quadrícula: prefere cena sem faixa vazia (borda de órbita) e, entre elas, a de menos nuvem
-    rank = lambda it: (it.properties.get("s2:nodata_pixel_percentage", 100) >= 15, it.properties.get("eo:cloud_cover", 100))
     por_tile = {}
     for it in busca.items():
         t = it.properties.get("s2:mgrs_tile")
-        if t and (t not in por_tile or rank(it) < rank(por_tile[t])):
-            por_tile[t] = it
-    return por_tile
+        if t:
+            por_tile.setdefault(t, []).append(it)
+    return {t: sorted(v, key=rank) for t, v in por_tile.items()}
+
+
+def escolhe(l0, l1):
+    """Até NCENAS cenas de cada ano; no ano de antes, prefere os mesmos meses das cenas de depois."""
+    s1 = l1[:NCENAS]
+    meses = {mes(it) for it in s1}
+    s0 = sorted(l0, key=lambda it: (mes(it) not in meses, rank(it)))[:NCENAS]
+    return s0, s1
+
+
+def compoe(itens):
+    """Lê várias cenas da mesma quadrícula e junta: NDVI = mediana; solo/água = maioria das observações sem nuvem."""
+    rs = []
+    for it in itens:
+        try:
+            r = ler(it)
+        except Exception as e:
+            print("   cena ignorada", it.id, e, flush=True)
+            continue
+        if rs and (r["crs"] != rs[0]["crs"] or r["valido"].shape != rs[0]["valido"].shape):
+            continue
+        rs.append(r)
+    if not rs:
+        raise RuntimeError("nenhuma cena lida")
+    if len(rs) == 1:
+        r = rs[0]
+        r["datas"] = [r["data"]]
+        return r
+    val = np.stack([r["valido"] for r in rs])
+    nv = val.sum(0)
+    nd = np.stack([np.where(r["valido"], r["ndvi"], np.nan) for r in rs])
+    with np.errstate(all="ignore"):
+        import warnings
+        warnings.simplefilter("ignore", RuntimeWarning)
+        ndvi = np.nanmedian(nd, axis=0).astype("float32")
+    solo = (np.stack([r["solo"] for r in rs]).sum(0) * 2 > nv) & (nv > 0)
+    agua = (np.stack([r["agua"] for r in rs]).sum(0) * 2 > nv) & (nv > 0)
+    return {"crs": rs[0]["crs"], "tr": rs[0]["tr"], "valido": nv > 0, "solo": solo, "agua": agua, "ndvi": ndvi,
+            "data": rs[0]["data"], "datas": sorted(r["data"] for r in rs),
+            "nuvem": round(float(np.mean([r["nuvem"] or 0 for r in rs])), 1)}
 
 
 def ler(item):
@@ -140,12 +185,13 @@ def main():
     def tem_processo(it):
         tb = it.bbox
         return tb is not None and bool(((allb[:, 0] >= tb[0]) & (allb[:, 2] <= tb[2]) & (allb[:, 1] >= tb[1]) & (allb[:, 3] <= tb[3])).any())
-    tiles = [t for t in tiles if tem_processo(c0[t])]
+    tiles = [t for t in tiles if tem_processo(c0[t][0])]
     print(len(tiles), "quadrículas com processos dentro", flush=True)
     for k, t in enumerate(tiles):
         t0 = time.time()
         try:
-            r0, r1 = ler(c0[t]), ler(c1[t])
+            s0, s1 = escolhe(c0[t], c1[t])
+            r0, r1 = compoe(s0), compoe(s1)
         except Exception as e:
             print(" ", t, "falhou:", e, flush=True)
             continue
@@ -185,10 +231,10 @@ def main():
             if cmin >= 80:
                 feito.add(p)  # cobertura boa nos dois anos: não precisa de outra quadrícula
             n_t += 1
-        meta_t[t] = [r0["data"], r0["nuvem"], r1["data"], r1["nuvem"], c0[t].id, c1[t].id]
+        meta_t[t] = [r0["data"], r0["nuvem"], r1["data"], r1["nuvem"], s0[0].id, s1[0].id, r0["datas"], r1["datas"]]
         print(f"  {k + 1}/{len(tiles)} {t}: {n_t} processos ({time.time() - t0:.0f}s)", flush=True)
     OUT.mkdir(parents=True, exist_ok=True)
-    dados = {"meta": {"uf": uf, "antes": a0, "depois": a1, "estacao": "julho a setembro (seca)", "fonte": "Copernicus Sentinel-2 L2A via Microsoft Planetary Computer",
+    dados = {"meta": {"uf": uf, "antes": a0, "depois": a1, "estacao": "julho a setembro (seca)", "composicao": f"mediana de até {NCENAS} cenas por ano, nos mesmos meses quando possível", "fonte": "Copernicus Sentinel-2 L2A via Microsoft Planetary Computer",
                       "resolucao_m": 40, "gerado": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "processos": len(res), "total": len(geoms),
                       "cenas": meta_t},
              "campos": CAMPOS, "proc": res}
