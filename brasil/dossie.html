@@ -10,7 +10,7 @@
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<script src="i18n-paginas.js?v=100"></script><script src="i18n.js?v=100"></script>
+<script src="i18n-paginas.js?v=101"></script><script src="i18n.js?v=101"></script>
 <style>
 @page{size:A4;margin:13mm 13mm 15mm}
 *{box-sizing:border-box}
@@ -58,8 +58,8 @@ figcaption{font-size:10px;color:#5b6660;margin-top:3px}
 <body>
 <div class="barra"><b>Integra<i>Geo</i> · relatório</b><span class="st" id="st">Preparando…</span><span class="sp"></span><button class="pri" id="pdf" disabled>Salvar em PDF</button><a id="volta" href="./">Voltar ao mapa</a></div>
 <div id="doc"></div>
-<script src="risco.js?v=100"></script>
-<script src="copernicus.js?v=100"></script>
+<script src="risco.js?v=101"></script>
+<script src="copernicus.js?v=101"></script>
 <script>
 (function(){
 'use strict';
@@ -141,7 +141,7 @@ function bloco(it,r,ext,man,i,total){
  if(d<10&&(n0==null||n1==null||n0-n1<.15))return 'Leitura: pouca mudança dentro da área entre os dois anos.';
  if(dA!=null&&dA>=d-5)return 'Leitura: a mudança dentro da área acompanha a do entorno (padrão de lavoura, colheita, pasto seco ou queimada). Sozinha, não indica mineração.';
  return 'Leitura: a área mudou bem mais do que o entorno. Pode ser abertura de lavra, mas também desmate ou obra; confira nas imagens.'};
- if(sv)h+='<div class="idx"><div><small>Solo exposto dentro</small><b>'+dec(sv[1])+'% → '+dec(sv[2])+'%</b></div><div><small>Solo exposto até 500 m fora</small><b>'+dec(sv[4])+'% → '+dec(sv[5])+'%</b></div><div><small>NDVI médio</small><b>'+dec(sv[6],2)+' → '+dec(sv[7],2)+'</b></div><div><small>Pixels sem nuvem</small><b>'+dec(sv[8],0)+'% · '+dec(sv[9],0)+'%</b></div></div><p class="mut" style="font-size:10px;margin:3px 0 0">Índices automáticos '+meta.antes+' × '+meta.depois+' a 40 m (julho a setembro). '+IntegraLeitura(sv[1],sv[2],sv[4],sv[5],sv[6],sv[7])+'</p>';
+ if(sv)h+='<div class="idx"><div><small>Solo exposto dentro</small><b>'+dec(sv[1])+'% → '+dec(sv[2])+'%</b></div><div><small>Solo exposto até 500 m fora</small><b>'+dec(sv[4])+'% → '+dec(sv[5])+'%</b></div><div><small>NDVI médio</small><b>'+dec(sv[6],2)+' → '+dec(sv[7],2)+'</b></div><div><small>Pixels sem nuvem</small><b>'+dec(sv[8],0)+'% · '+dec(sv[9],0)+'%</b></div></div><p class="mut" style="font-size:10px;margin:3px 0 0">Índices automáticos '+meta.antes+' × '+meta.depois+' a 40 m (julho a setembro). '+IntegraLeitura(sv[1],sv[2],sv[4],sv[5],sv[6],sv[7])+' Números automáticos: colheita, queimada e nuvem também mudam os valores; confira nas imagens.</p>';
  else h+='<p class="mut" style="font-size:10.5px">Índices automáticos ainda não calculados para '+E(it.uf)+'.</p>';
  h+='</div>';
  // 6. Nota

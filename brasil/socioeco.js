@@ -57,7 +57,7 @@
     options: { opacity: .9 },
     onAdd(m) {
       L.LayerGroup.prototype.onAdd.call(this, m); this.clearLayers();
-      const lista = (typeof all !== 'undefined' ? all : []).filter(f => (USOS.test(f.properties.uso || '') || /FOSF|APATIT|POT[AÁ]S|SILVIN|SIENITO|FONOL|VERDETE|GLAUCON/i.test(f.properties.subs || '')) && LAVRA.test(f.properties.fase || ''));
+      const lista = (typeof all !== 'undefined' ? all : []).filter(f => (USOS.test(f.properties.uso || '') || /FOSF|APATIT|POT[AÁ]S|SILVIN|SIENITO|FONOL|VERDETE|GLAUCON/i.test(f.properties.subs || '') || /FERTILIZ|AGROMINER|REMINERAL/i.test(f.properties.tit || '')) && LAVRA.test(f.properties.fase || ''));
       if (!lista.length) { window.igToast?.('Escolha um estado para ver os produtores de insumos agrícolas minerais.'); return; }
       this._cont = {};
       const ren = L.canvas({ pane: 'catalogo' });
@@ -68,7 +68,7 @@
     },
     setOpacity(o) { this.options.opacity = o; this.eachLayer(l => l.setStyle({ fillOpacity: o })); return this; },
     legenda() { const c = this._cont || {}; return Object.keys(COR).map(k => '<span class="mbit"><i style="background:' + COR[k] + ';border-radius:50%"></i>' + NOME[k] + (c[k] ? ' (' + c[k].toLocaleString('pt-BR') + ')' : '') + '</span>').join('') +
-      '<p class="mut small" style="margin:4px 0 0">Processos em lavra, licenciamento ou registro de extração (ou com lavra requerida) cujo uso declarado à ANM é corretivo de solo, fertilizante ou insumo agrícola, mais todas as lavras de fosfato e de rochas potássicas. Remineralizadores registrados no MAPA seguem a IN MAPA nº 5/2016.</p>'; }
+      '<p class="mut small" style="margin:4px 0 0">Processos em lavra, licenciamento ou registro de extração (ou com lavra requerida) cujo uso declarado à ANM é corretivo de solo, fertilizante ou insumo agrícola, mais todas as lavras de fosfato e de rochas potássicas e as de empresas de fertilizantes (a ANM às vezes registra a mina de fosfato com outra substância, como minério de ferro em Catalão). Remineralizadores registrados no MAPA seguem a IN MAPA nº 5/2016.</p>'; }
   });
   window.IntegraAgro = { Camada };
 })();

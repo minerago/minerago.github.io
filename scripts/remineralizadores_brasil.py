@@ -24,9 +24,12 @@ def centro(g):
 
 RAIZ = Path(__file__).resolve().parents[1]
 B = RAIZ / "brasil"
+NAO_ROCHA = re.compile(r"AREIA|AGUA|ARGILA|CAULIM|BAUXITA|ALUMINIO|ZINCO|OURO|CASCALHO|SAIBRO|AMIANTO|TURFA|DIAMANTE|FERRO|MANGANES|COBRE|NIQUEL|ESTANHO|CASSITERITA|ESMERALDA|GEMA|TERRAS RARAS|LITIO|NIOBIO|TITANIO|ILMENITA")
 LAVRA = re.compile(r"CONCESS|LICENCIAMENTO|LAVRA GARIMP|REGISTRO DE EXTRA|REQUERIMENTO DE LAVRA|DIREITO DE REQUERER", re.I)
 norm = lambda s: re.sub(r"\s+", " ", unicodedata.normalize("NFD", str(s or "")).encode("ascii", "ignore").decode().upper()).strip()
 dig = lambda s: re.sub(r"\D", "", str(s or ""))
+SUF = re.compile(r"\b(LTDA|LIMITADA|S ?A|S/A|ME|EPP|EIRELI|MEI|EM RECUPERACAO JUDICIAL|INDUSTRIA E COMERCIO|COMERCIO E INDUSTRIA)\b")
+chave = lambda s: re.sub(r"[^A-Z0-9]", "", SUF.sub(" ", re.sub(r"[^A-Z0-9/ ]", " ", norm(s))))
 
 
 def ler_csv(p):
@@ -47,7 +50,7 @@ def main(arq=RAIZ / "fontes" / "sipeagrofertilizante.csv"):
     for f in sorted((B / "empresas").glob("cnpj-*.json.gz")):
         for nome, x in json.loads(gzip.decompress(f.read_bytes())).items():
             if isinstance(x, dict) and x.get("cnpj"):
-                cnpj_nome.setdefault(x["cnpj"], set()).add(norm(nome))
+                cnpj_nome.setdefault(x["cnpj"], set()).add(chave(nome))
     # processos por titular (só fases de lavra) e centróides por município
     ufs = sorted({r["UNIDADE_DA_FEDERACAO"].strip() for r in linhas})
     proc_tit, mun_pts = {}, {}
@@ -63,7 +66,7 @@ def main(arq=RAIZ / "fontes" / "sipeagrofertilizante.csv"):
             for m in p.get("mun") or []:
                 mun_pts.setdefault(norm(m), []).append(c)
             if LAVRA.search(p.get("fase") or ""):
-                proc_tit.setdefault((uf, norm(p.get("tit"))), []).append([round(c[0], 5), round(c[1], 5), p["p"], p.get("fase", ""), p.get("subs", "")])
+                proc_tit.setdefault((uf, chave(p.get("tit"))), []).append([round(c[0], 5), round(c[1], 5), p["p"], p.get("fase", ""), p.get("subs", ""), [norm(m) for m in p.get("mun") or []]])
     # pontos conferidos à mão (Goiás)
     manual = {}
     mp = RAIZ / "data" / "remineralizadores.json"
@@ -80,8 +83,11 @@ def main(arq=RAIZ / "fontes" / "sipeagrofertilizante.csv"):
             continue
         vistos.add(reg)
         uf, mun = r["UNIDADE_DA_FEDERACAO"].strip(), r.get("MUNICIPIO", "").strip()
-        doc = dig(r.get("CNPJ"))
-        pj = len(doc) == 14
+        bruto = str(r.get("CNPJ") or "")
+        doc = dig(bruto)
+        pj = "/" in bruto or len(doc) == 14  # o MAPA publica o CNPJ mascarado (**.***.915/***-**); CPF não tem barra
+        if len(doc) != 14:
+            doc = ""
         item = {"reg": reg, "status": r.get("STATUS_DO_REGISTRO", "").strip().capitalize(), "uf": uf, "mun": mun.title(),
                 "cnpj": doc if pj else "", "razao": r.get("RAZAO_SOCIAL", "").strip() if pj else "Pessoa física",
                 "fantasia": r.get("NOME_FANTASIA", "").strip() if pj else "", "atividade": r.get("ATIVIDADE", "").strip().capitalize()}
@@ -93,10 +99,15 @@ def main(arq=RAIZ / "fontes" / "sipeagrofertilizante.csv"):
             cont["conferido"] += 1
         else:
             pts = []
-            for nome in (cnpj_nome.get(doc, set()) | {norm(item["razao"])}) if pj else set():
+            nomes = (cnpj_nome.get(doc, set()) | {chave(item["razao"]), chave(item["fantasia"])}) - {""} if pj else set()
+            for nome in nomes:
                 pts += proc_tit.get((uf, nome), [])
+            # só rochas que podem virar pó de rocha; areia, água, argila e minérios metálicos ficam de fora
+            pts = [q for q in pts if not NAO_ROCHA.search(norm(q[4]))]
+            no_mun = [q for q in pts if norm(f"{mun} ({uf})") in q[5]]
+            pts = (no_mun or pts)
             if pts:
-                item.update(local="lavra_anm", pts=pts[:30])
+                item.update(local="lavra_anm", pts=[q[:5] for q in pts[:15]])
                 cont["lavra_anm"] += 1
             else:
                 mp_ = mun_pts.get(norm(f"{mun} ({uf})"))
