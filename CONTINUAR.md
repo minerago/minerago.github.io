@@ -32,13 +32,11 @@ Atualizado a cada versão publicada. Leia tudo antes de mexer.
 ## Feito até agora (resumo)
 Ver `LEIAME.md` (uma linha por versão) e o Whiteboard do projeto (colunas 1 a 7 = feito, coluna 8 = próximo).
 
-## Próximo (aprovado pelo usuário em 21/12/2026)
-Produtores rurais: produção agrícola por município (IBGE PAM: soja, milho, cana, café); mercado em volta de cada remineralizador (área plantada a 50/100/200 km, frete); potencial agrogeológico do SGB e rocha de cada lavra pelo mapa geológico; coprodutos (pilhas de estéril/rejeito do RAL).
-Investidores: manual do minerador na ficha ("seu processo está na fase X": próximos passos, prazos, documentos, órgãos); rota tecnológica por substância (nióbio, cobre até o fio); áreas livres com potencial.
-Prefeituras: áreas degradadas e passivos; painel do município (ordenamento, risco geológico SGB, CFEM).
-Pesquisadores: downloads de geofísica/geoquímica do SGB; laboratórios credenciados.
-Geral: entradas por público na página inicial; energia perto do processo; índices de satélite pelo mesmo mês com média de cenas; mapas maiores no celular; busca por coordenada; dossiê da empresa em PDF; mapa de calor dos pedidos de pesquisa.
+## Próximo (atualizado em 21/12/2026, versão 111)
+Feito hoje (v104–v111): produção agrícola por município (IBGE PAM), mercado em volta dos remineralizadores (`scripts/remin_mercado.py`), potencial agrogeológico e geologia de cada remineralizador, coprodutos (pilhas do RAL), manual do minerador na ficha (`brasil/manual.js`), entradas por perfil na página inicial, energia na ficha, busca por coordenada (`?ponto=lat,lon`), índices de satélite pela mediana de 3 cenas, tela cheia no antes/depois, mapa de calor, dossiê da empresa, mineração antiga (`scripts/mineracao_antiga.py`, workflow `mineracao-antiga.yml`), risco geológico do SGB na página do município.
+Falta: rota tecnológica por substância (precisa de pesquisa de dados confiáveis de participação do Brasil no mundo); áreas livres com potencial (juntar áreas livres + favorabilidade + infraestrutura); ordenamento territorial no painel do município; download de dados brutos de geofísica do SGB; corretivos (calcário) registrados no MAPA, que estão na mesma planilha `fontes/sipeagrofertilizante.csv` (classificação CORRETIVO, 522 registros).
 Pendente de conferir com o usuário: pontos de Goiás da Stracta (Vila Propício) e Neofertil (Mundo Novo), que caem em área de outra empresa.
+Conferir: resultado do workflow `mineracao-antiga.yml` e do novo `satelite.yml` (3 cenas por ano, mais lento).
 
 ## Cuidados aprendidos
 - Dados oficiais vêm com defeitos (vértices no oceano, nomes em maiúsculas, CNPJ mascarado): conferir sempre e olhar as telas.
