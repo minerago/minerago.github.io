@@ -28,7 +28,8 @@ Atualizado a cada versão publicada. Leia tudo antes de mexer.
 ## Código da IA (repositório privado)
 - O detector fica em `minerago/integrageo-ia` (privado): `ia_patch.py` no ramo `main` e as amostras de treino no ramo `treino`.
 - O workflow público `ia-modelo.yml` baixa o código de lá com o segredo `IA_TOKEN` (token do GitHub com acesso só a esse repositório) e roda como `scripts/ia_privado.py` (ignorado pelo git). Sem o segredo, usa a cópia antiga `scripts/ia_patch.py` e o ramo `ia-treino`, que serão apagados do público quando o segredo estiver funcionando.
-- Mudanças no detector: editar no repositório privado, não no público.
+- Mudanças no detector: editar no repositório privado, não no público (copiar o código privado para o público é bloqueado de propósito).
+- 21/12: correção só no privado: caixa do estado pelos processos típicos (RJ tinha processos em Roraima e buscava 685 quadrículas), só quadrículas com processo e timeout nas leituras (RJ e RR travaram horas). As rodadas antigas foram canceladas. Falta o usuário criar o segredo IA_TOKEN (o primeiro token foi colado no chat e deve ser apagado e refeito); depois disparar ia-modelo.yml com etapa=inferir e uf=todos e conferir no log "código da IA vindo do repositório privado".
 
 ## Principais arquivos de `brasil/`
 - `index.html` + `app.js` (mapa e abas), `catalogo.js` (catálogo de camadas; grupos IA, Culturas, MapBiomas, Agrominerais, Socioeconomia), `dados-extra.js` (camadas temáticas e legendas), `mapbiomas.js` (COG do MapBiomas no navegador), `socioeco.js` (IBGE por município, agrominerais, remineralizadores), `selecao.js` (seleção por ponto/linha/polígono/círculo e tabela de atributos), `ferramentas-mapa.js`, `risco.js` (nota de risco, versão 1.4), `copernicus.js` (Sentinel-2 e Landsat via Planetary Computer), `inicio.js` (página inicial), `topo.js` (cabeçalho das páginas avulsas).
