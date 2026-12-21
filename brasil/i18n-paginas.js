@@ -642,5 +642,6 @@ window.IG_EXTRA=[
 ["A imagem está demorando: o servidor de imagens pode estar lento.", "The image is taking long: the imagery server may be slow.", "La imagen está tardando: el servidor de imágenes puede estar lento."],
 ["Não foi possível carregar a imagem agora.", "The image could not be loaded right now.", "No se pudo cargar la imagen ahora."],
 ["Tentar de novo", "Try again", "Intentar de nuevo"],
-["Não há cena sem nuvem nesse período. Escolha outro ano acima.", "No cloud-free scene in this period. Pick another year above.", "No hay escena sin nubes en este período. Elija otro año arriba."]
+["Não há cena sem nuvem nesse período. Escolha outro ano acima.", "No cloud-free scene in this period. Pick another year above.", "No hay escena sin nubes en este período. Elija otro año arriba."],
+["O servidor do Copernicus limitou os pedidos; mostrando o mosaico anual do Sentinel-2…", "The Copernicus server rate-limited requests; showing the annual Sentinel-2 mosaic…", "El servidor de Copernicus limitó las solicitudes; mostrando el mosaico anual de Sentinel-2…"]
 ];
