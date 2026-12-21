@@ -192,8 +192,10 @@ def mineracao_mapbiomas(url, r1, gh, gw):
         win = rasterio.windows.from_bounds(*bb, transform=s.transform).round_offsets().round_lengths()
         src = s.read(1, window=win, boundless=True, fill_value=0)
         reproject(src, dst, src_transform=s.window_transform(win), src_crs=s.crs, dst_transform=r1["tr"], dst_crs=r1["crs"], resampling=Resampling.nearest)
-    m = (dst == MINERACAO).reshape(gh, PX, gw, PX).swapaxes(1, 2).reshape(gh, gw, PX * PX)
-    return m.mean(-1)
+    cort = lambda a: a.reshape(gh, PX, gw, PX).swapaxes(1, 2).reshape(gh, gw, PX * PX).mean(-1)
+    # usos que deixam solo exposto e confundem com mina: lavouras, cana, pasto, área urbana, outras áreas não vegetadas, praia, afloramento
+    confunde = np.isin(dst, [15, 18, 19, 20, 21, 23, 24, 25, 29, 35, 36, 39, 40, 41, 46, 47, 48, 62])
+    return cort(dst == MINERACAO), cort(confunde)
 
 
 def amw_pontos():
@@ -255,9 +257,9 @@ def treinar(n_quad):
     lavra, outros = processos_semente()
     sementes = [("amw", tuple(amw[i])) for i in rnd.sample(range(len(amw)), min(400, len(amw)))] if len(amw) else []
     sementes += [("lavra", p) for p in rnd.sample(lavra, min(400, len(lavra)))]
-    sementes += [("contraste", p) for p in rnd.sample(outros, min(200, len(outros)))]
+    sementes += [("contraste", p) for p in rnd.sample(outros, min(600, len(outros)))]
     rnd.shuffle(sementes)
-    cota = {"amw": n_quad * 4 // 10, "lavra": n_quad * 4 // 10, "contraste": n_quad - 2 * (n_quad * 4 // 10)}
+    cota = {"amw": n_quad * 3 // 10, "lavra": n_quad * 3 // 10, "contraste": n_quad - 2 * (n_quad * 3 // 10)}
     novos = []
     for tipo, (x, y) in sementes:
         if cota[tipo] <= 0:
@@ -280,7 +282,7 @@ def treinar(n_quad):
             X, ok = atributos(r0, r1)
             gh, gw = ok.shape
             lon, lat = centros(r1, gh, gw)
-            fm = mineracao_mapbiomas(url, r1, gh, gw) if url else np.zeros((gh, gw))
+            fm, fc = mineracao_mapbiomas(url, r1, gh, gw)
         except Exception as e:
             print(" ", t, "falhou:", e, flush=True)
             meta["quadriculas"][t] = {"erro": str(e)[:100], "data": dt.date.today().isoformat()}
@@ -297,15 +299,21 @@ def treinar(n_quad):
                         pos_amw[i, j] = True
         pos = ok & ((fm >= .15) | pos_amw)
         neg = ok & (fm == 0) & ~perto_amw
-        ip, ineg = np.argwhere(pos), np.argwhere(neg)
+        ip = np.argwhere(pos)
         rs = np.random.default_rng(len(meta["quadriculas"]))
-        if len(ineg) > max(300, 4 * len(ip)):
-            ineg = ineg[rs.choice(len(ineg), max(300, 4 * len(ip)), replace=False)]
+        # negativos difíceis: sem mineração, mas com lavoura/pasto/urbano e solo exposto (o que o modelo confundia)
+        dificil = neg & (fc >= .5) & (np.nan_to_num(X[..., 25]) >= .1)
+        idif, ifac = np.argwhere(dificil), np.argwhere(neg & ~dificil)
+        nd = min(len(idif), max(600, 3 * len(ip)))
+        nf_ = min(len(ifac), max(400, 2 * len(ip)))
+        idif = idif[rs.choice(len(idif), nd, replace=False)] if len(idif) else idif
+        ifac = ifac[rs.choice(len(ifac), nf_, replace=False)] if len(ifac) else ifac
+        ineg = np.vstack([a for a in (idif, ifac) if len(a)]) if (len(idif) or len(ifac)) else np.zeros((0, 2), int)
         idx = np.vstack([ip, ineg]) if len(ip) else ineg
         Xn = X[idx[:, 0], idx[:, 1]]
         yn = np.r_[np.ones(len(ip), "int8"), np.zeros(len(ineg), "int8")]
         X0, y0, g0 = np.vstack([X0, Xn]), np.r_[y0, yn], np.r_[g0, np.full(len(yn), t)]
-        meta["quadriculas"][t] = {"tipo": tipo, "data": dt.date.today().isoformat(), "cena": r1["data"], "positivos": int(len(ip)), "negativos": int(len(ineg))}
+        meta["quadriculas"][t] = {"tipo": tipo, "data": dt.date.today().isoformat(), "cena": r1["data"], "positivos": int(len(ip)), "negativos": int(len(ineg)), "negativos_dificeis": int(nd)}
         novos.append((t, len(ip)))
         cota[tipo] -= 1
         print(f"  {t} ({tipo}): +{len(ip)} mineração, +{len(ineg)} sem mineração ({time.time() - t0:.0f}s)", flush=True)
@@ -347,6 +355,7 @@ def treinar(n_quad):
         Xp = X0[amostra].copy(); Xp[:, j] = rng.permutation(Xp[:, j])
         imp.append([nome, round(float(base - roc_auc_score(y0[amostra], fin.predict_proba(Xp)[:, 1])), 4)])
     imp.sort(key=lambda x: -x[1])
+    pub["publicar"] = False  # versão nova só aparece na ficha depois de aplicada e aprovada na checagem
     pub.update({"nome": "IntegraGeo · detector de mineração em imagens Sentinel-2", "versao": "2." + str(len(hist)), "treinado": hoje,
                 "algoritmo": "Gradient boosting (scikit-learn) sobre quadrados de 480 m, 50 medidas espectrais, de textura, de vizinhança e de mudança desde 2019",
                 "rotulos": "MapBiomas (classe Mineração) em todo o Brasil + detecções confirmadas do Amazon Mining Watch",
@@ -432,15 +441,56 @@ def inferir(uf):
     res = {n: max(v.values(), key=lambda r: r[2]) for n, v in res.items()}
     (OUT / "modelo").mkdir(parents=True, exist_ok=True)
     pub = json.loads((OUT / "modelo.json").read_text()) if (OUT / "modelo.json").exists() else {}
-    dados = {"uf": uf, "gerado": dt.date.today().isoformat(), "versao": pub.get("versao"), "ano": a1,
+    # checagem de sanidade: quadrados ≥90% não podem somar muito mais que a mineração mapeada pelo MapBiomas no estado
+    area_ia = sum(1 for p in pontos if p[2] >= 90) * 23.04
+    area_mb = None
+    try:
+        import rasterio
+        from rasterio.enums import Resampling
+        url = mapbiomas_url()
+        with rasterio.open("/vsicurl/" + url) as s_:
+            win = rasterio.windows.from_bounds(*bbox, transform=s_.transform).round_offsets().round_lengths()
+            fator = 8
+            a = s_.read(1, window=win, out_shape=(max(1, int(win.height) // fator), max(1, int(win.width) // fator)), resampling=Resampling.mode)
+            area_mb = float((a == MINERACAO).sum()) * (30 * fator) ** 2 / 1e4
+    except Exception as e:
+        print("sem área do MapBiomas para comparar:", e)
+    print(f"{uf}: área ≥90% pelo detector {area_ia:.0f} ha; mineração MapBiomas ~{area_mb or 0:.0f} ha", flush=True)
+    dados = {"uf": uf, "area_ia_ha": round(area_ia), "area_mapbiomas_ha": round(area_mb) if area_mb else None, "gerado": dt.date.today().isoformat(), "versao": pub.get("versao"), "ano": a1,
              "campos_proc": ["prob_max_%", "quadrados_com_mineracao", "quadrados_avaliados"], "proc": res,
              "campos_pontos": ["lat", "lon", "prob_%", "processo"], "pontos": pontos}
     (OUT / "modelo" / f"{uf}.json.gz").write_bytes(gzip.compress(json.dumps(dados, separators=(",", ":")).encode(), 6, mtime=0))
     print(uf, len(res), "processos avaliados;", sum(1 for v in res.values() if v[1]), "com mineração provável", flush=True)
 
 
+def validar():
+    """Só publica o detector na ficha se, estado a estado, a área que ele aponta (≥90%) ficar perto da mineração mapeada pelo MapBiomas."""
+    pub_p = OUT / "modelo.json"
+    pub = json.loads(pub_p.read_text())
+    razoes, por_uf = [], {}
+    for arq in sorted((OUT / "modelo").glob("??.json.gz")):
+        d = json.loads(gzip.decompress(arq.read_bytes()))
+        if d.get("versao") != pub.get("versao"):
+            continue
+        a, b = d.get("area_ia_ha"), d.get("area_mapbiomas_ha")
+        if a is None or not b or b < 200:
+            continue
+        r = a / b
+        razoes.append(r)
+        por_uf[d["uf"]] = {"area_ia_ha": a, "area_mapbiomas_ha": b, "razao": round(r, 2)}
+    med = float(np.median(razoes)) if razoes else None
+    ok = bool(razoes) and len(razoes) >= 8 and med <= 3 and max(razoes) <= 10
+    pub["checagem"] = {"data": dt.date.today().isoformat(), "estados": por_uf, "razao_mediana": round(med, 2) if med else None,
+                       "regra": "publica se a mediana (área ≥90% pelo detector ÷ mineração do MapBiomas) ≤ 3 e nenhum estado > 10", "aprovado": ok}
+    pub["publicar"] = ok
+    pub_p.write_text(json.dumps(pub, ensure_ascii=False, indent=1))
+    print("checagem:", pub["checagem"])
+
+
 if __name__ == "__main__":
-    if sys.argv[1] == "treinar":
+    if sys.argv[1] == "validar":
+        validar()
+    elif sys.argv[1] == "treinar":
         treinar(int(sys.argv[2]) if len(sys.argv) > 2 else 10)
     else:
         inferir(sys.argv[2])
