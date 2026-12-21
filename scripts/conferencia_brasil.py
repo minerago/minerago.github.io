@@ -155,8 +155,28 @@ def ral():
     REF["ral_minas_brasil"] = br
 
 
+def geometrias():
+    """Mapas do site sem pontos fora do Brasil (um vértice errado faz o mapa abrir longe do estado)"""
+    def fora(c):
+        if c and isinstance(c[0], list):
+            return sum(fora(x) for x in c)
+        return 0 if (-75 < c[0] < -28 and -35 < c[1] < 6) else 1
+    ruins, vistos = [], 0
+    for pasta in ("geologia", "dados"):
+        for uf in UFS:
+            g = ler(f"{pasta}/{uf}.json.gz")
+            if not g:
+                continue
+            vistos += 1
+            n = sum(fora(f["geometry"]["coordinates"]) for f in g.get("features", []) if f.get("geometry"))
+            if n:
+                ruins.append(f"{pasta}/{uf} ({n})")
+    conferir("geometrias", "Arquivos de mapa com coordenadas fora do Brasil", len(ruins), 0, 0, "Arquivos do site (geologia e processos por estado)",
+             obs=("Com problema: " + ", ".join(ruins)) if ruins else f"{vistos} arquivos conferidos.")
+
+
 REF = {}
-for fn in (sigmine_arcgis, indice_total, pmtiles, prazos, cfem, cobertura, ral):
+for fn in (sigmine_arcgis, indice_total, pmtiles, prazos, cfem, cobertura, ral, geometrias):
     tentar(fn)
 
 ruins = [c for c in checks if c["situacao"] == "divergente"]

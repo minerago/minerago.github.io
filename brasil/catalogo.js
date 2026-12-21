@@ -50,9 +50,15 @@
     ['Só pastagem 2024', 'mb:2024:pasto', 'mb', 'mb'],
     ['Só vegetação nativa 2024', 'mb:2024:nativa', 'mb', 'mb'],
     ['Só mineração 2024', 'mb:2024:min', 'mb', 'mb']] };
+  // culturas separadas, como no mapa do MapBiomas (o MapBiomas não separa o milho: ele está em "outras lavouras temporárias")
+  const CULT_GRUPO = { c: 'Culturas agrícolas', t: 'MapBiomas 2024 (30 m)', s: '', l: [
+    ['Todas as culturas 2024', 'mb:2024:cult', 'mb', 'mb'], ['Soja 2024', 'mb:2024:soja', 'mb', 'mb'], ['Cana-de-açúcar 2024', 'mb:2024:cana', 'mb', 'mb'],
+    ['Milho e outras lavouras temporárias 2024', 'mb:2024:temp', 'mb', 'mb'], ['Café 2024', 'mb:2024:cafe', 'mb', 'mb'], ['Algodão 2024', 'mb:2024:algodao', 'mb', 'mb'],
+    ['Arroz 2024', 'mb:2024:arroz', 'mb', 'mb'], ['Citros 2024', 'mb:2024:citros', 'mb', 'mb'], ['Silvicultura (eucalipto, pinus) 2024', 'mb:2024:silvi', 'mb', 'mb']] };
   const SOC_GRUPO = { c: 'Socioeconomia', t: 'Municípios do estado escolhido (IBGE)', s: '', l: [['População dos municípios', 'soc:pop', 'soc', 'soc'], ['PIB per capita dos municípios', 'soc:pib', 'soc', 'soc']] };
   const AGRO_GRUPO = { c: 'Agrominerais', t: 'Insumos agrícolas minerais (ANM)', s: '', l: [['Remineralizadores registrados no MAPA', 'remin:todos', 'remin', 'remin'], ['Calcário, fosfato, potássio e remineralizadores em lavra', 'agro:todos', 'agro', 'agro']] };
-  const MB_SO = { agro: [39, 20, 40, 62, 41, 46, 47, 35, 48, 9], pasto: [15], nativa: [3, 4, 5, 6, 49, 11, 12, 32, 29, 50], min: [30] };
+  const MB_SO = { agro: [39, 20, 40, 62, 41, 46, 47, 35, 48, 9], pasto: [15], nativa: [3, 4, 5, 6, 49, 11, 12, 32, 29, 50], min: [30],
+    cult: [39, 20, 41, 46, 62, 40, 47, 48, 35, 9], soja: [39], cana: [20], temp: [41], cafe: [46], algodao: [62], arroz: [40], citros: [47], silvi: [9] };
 
   function criar(it) {
     const [titulo, nome, url, tipo] = it;
@@ -238,6 +244,7 @@
       cat.grupos.unshift(SOC_GRUPO);
       cat.grupos.unshift(AGRO_GRUPO);
       cat.grupos.unshift(MB_GRUPO);
+      cat.grupos.unshift(CULT_GRUPO);
       cat.grupos.unshift(IA_GRUPO);
       arvore('');
     } catch (e) { document.getElementById('catArvore').innerHTML = '<p class="mut small">Catálogo indisponível agora.</p>'; }

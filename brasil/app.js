@@ -469,3 +469,4 @@ if(location.hostname.endsWith('github.io')){const s=document.createElement('scri
   // O botão do VLibras fica no meio da tela, em cima das ferramentas do mapa: desce para o canto inferior.
   let n=0;const t=setInterval(()=>{const r=document.getElementById('vlibras-access-wrapper')?.shadowRoot;if(r||++n>40){clearInterval(t);if(r){const st=document.createElement('style');st.textContent='#vlibras-access{top:auto!important;bottom:84px!important}';r.append(st)}}},250)};v.onerror=()=>d.remove();document.head.appendChild(v)}
 updateCounts();init();
+document.addEventListener('click',e=>{document.querySelectorAll('details.navmais[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})});

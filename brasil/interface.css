@@ -595,3 +595,10 @@ body.escuro a{color:#8fd3a9}
 .hbars{container-type:inline-size}
 @container (max-width:420px){.hbars li{grid-template-columns:20px minmax(70px,1.3fr) minmax(36px,.8fr) auto 38px;gap:6px}}
 @container (max-width:330px){.hbars li{grid-template-columns:20px minmax(70px,1.4fr) minmax(30px,.7fr) auto}.hbars li>em{display:none}}
+/* menu junto da marca (à esquerda) e menu Ferramentas com as páginas avulsas */
+.appbar{justify-content:flex-start}.appbar .links{margin-left:22px;flex:1 1 auto;min-width:0}
+.navmais{position:relative;flex:none}.navmais summary{list-style:none;cursor:pointer;color:#fff;font-weight:600;padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.25)}
+.navmais summary::-webkit-details-marker{display:none}.navmais summary::after{content:" ▾"}.navmais[open] summary{background:rgba(255,255,255,.12)}
+.navmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:2000;background:var(--surface,#fff);border:1px solid var(--line,#e3ded3);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.22);padding:6px;min-width:250px;display:grid}
+.navmenu a{color:var(--ink,#1d2520);text-decoration:none;padding:8px 12px;border-radius:8px;font-size:14px}.navmenu a:hover{background:var(--bg,#f6f4ef)}
+@media(max-width:1180px){.appbar .links{margin-left:-6px}.navmais{margin-left:auto}}

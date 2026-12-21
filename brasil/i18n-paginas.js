@@ -723,5 +723,21 @@ window.IG_EXTRA=[
 ["Rocha das lavras ligadas", "Rock of linked mines", "Roca de las minas vinculadas"],
 ["O que a lei exige de um remineralizador", "What the law requires of a remineralizer", "Lo que la ley exige de un remineralizador"],
 ["Como esta página foi montada", "How this page was built", "Cómo se armó esta página"],
-["Só registros ativos", "Active registrations only", "Solo registros activos"]
+["Só registros ativos", "Active registrations only", "Solo registros activos"],
+["Ferramentas", "Tools", "Herramientas"],
+["Culturas agrícolas", "Crops", "Cultivos agrícolas"],
+["Todas as culturas 2024", "All crops 2024", "Todos los cultivos 2024"],
+["Soja 2024", "Soybean 2024", "Soja 2024"],
+["Cana-de-açúcar 2024", "Sugarcane 2024", "Caña de azúcar 2024"],
+["Milho e outras lavouras temporárias 2024", "Corn and other temporary crops 2024", "Maíz y otros cultivos temporales 2024"],
+["Café 2024", "Coffee 2024", "Café 2024"],
+["Algodão 2024", "Cotton 2024", "Algodón 2024"],
+["Arroz 2024", "Rice 2024", "Arroz 2024"],
+["Citros 2024", "Citrus 2024", "Cítricos 2024"],
+["Silvicultura (eucalipto, pinus) 2024", "Planted forest (eucalyptus, pine) 2024", "Silvicultura (eucalipto, pino) 2024"],
+["Busca em linguagem comum", "Plain-language search", "Búsqueda en lenguaje común"],
+["Dossiê do processo", "Claim dossier", "Dosier del proceso"],
+["Favorabilidade geológica", "Geological favorability", "Favorabilidad geológica"],
+["Guia do regime minerário", "Mining regime guide", "Guía del régimen minero"],
+["Arquivos de mapa com coordenadas fora do Brasil", "Map files with coordinates outside Brazil", "Archivos de mapa con coordenadas fuera de Brasil"]
 ];
