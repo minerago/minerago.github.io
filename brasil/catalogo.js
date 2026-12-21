@@ -44,8 +44,17 @@
     ['Mineração detectada fora de processos da ANM', 'ia:fora', 'ia', 'ia'],
     ['Mineração detectada dentro de processos da ANM', 'ia:dentro', 'ia', 'ia']] };
 
+  const MB_GRUPO = { c: 'Uso e cobertura da terra', t: 'MapBiomas (Coleção 10, 30 m)', s: '', l: [
+    ...[2024, 2023, 2022, 2021, 2020, 2019].map(a => ['Uso e cobertura da terra ' + a, 'mb:' + a, 'mb', 'mb']),
+    ['Só agricultura (soja, cana, milho e outras) 2024', 'mb:2024:agro', 'mb', 'mb'],
+    ['Só pastagem 2024', 'mb:2024:pasto', 'mb', 'mb'],
+    ['Só vegetação nativa 2024', 'mb:2024:nativa', 'mb', 'mb'],
+    ['Só mineração 2024', 'mb:2024:min', 'mb', 'mb']] };
+  const MB_SO = { agro: [39, 20, 40, 62, 41, 46, 47, 35, 48, 9], pasto: [15], nativa: [3, 4, 5, 6, 49, 11, 12, 32, 29, 50], min: [30] };
+
   function criar(it) {
     const [titulo, nome, url, tipo] = it;
+    if (tipo === 'mb') { const [, ano, so] = String(nome).split(':'); return new window.IntegraMapBiomas.Camada(+ano, so ? MB_SO[so] : null); }
     if (tipo === 'ia') return new IaLayer(String(nome).split(':')[1]);
     if (tipo === 'arcgis' || /MapServer\/?$/i.test(url)) {
       const id = String(nome).split(':').pop();
@@ -70,7 +79,7 @@
   }
   function legenda(it) {
     const [, nome, url, tipo] = it;
-    if (tipo === 'ia' || tipo === 'arcgis' || /MapServer/i.test(url)) return '';
+    if (tipo === 'mb' || tipo === 'ia' || tipo === 'arcgis' || /MapServer/i.test(url)) return '';
     return url + '?' + new URLSearchParams({ service: 'WMS', request: 'GetLegendGraphic', version: '1.1.1', format: 'image/png', layer: nome });
   }
   function desenhaAtivos() {
@@ -80,6 +89,7 @@
       const lg = legenda(a.it);
       return '<div class="catativo" data-k="' + E(k) + '"><div class="catlinha"><span>' + E(a.it[0]) + '</span>' + (a.it[4] ? '<button type="button" class="iconbtn" data-z title="Enquadrar a camada" aria-label="Enquadrar ' + E(a.it[0]) + '">⤢</button>' : '') + '<button type="button" class="iconbtn" data-x aria-label="Desligar ' + E(a.it[0]) + '">×</button></div>' +
         '<label class="small mut">Transparência <input type="range" min="10" max="100" value="' + Math.round(a.layer.options.opacity * 100) + '" data-op aria-label="Opacidade de ' + E(a.it[0]) + '"></label>' +
+        (a.it[3] === 'mb' ? '<details class="small" open><summary>Legenda</summary>' + window.IntegraMapBiomas.legenda(String(a.it[1]).split(':')[2] ? MB_SO[String(a.it[1]).split(':')[2]] : null) + '</details>' : '') +
         (lg ? '<details class="small"><summary>Legenda</summary><img loading="lazy" alt="Legenda de ' + E(a.it[0]) + '" src="' + E(lg) + '" style="max-width:100%"></details>' : '') + '</div>';
     }).join('');
     box.querySelectorAll('.catativo').forEach(d => {
@@ -205,6 +215,7 @@
         try { const r = await fetch(base + 'camadas/catalogo.json', { cache: 'no-cache' }); if (r.ok) { cat = await r.json(); break; } } catch (e) { }
       }
       if (!cat) throw Error('sem catálogo');
+      cat.grupos.unshift(MB_GRUPO);
       cat.grupos.unshift(IA_GRUPO);
       arvore('');
     } catch (e) { document.getElementById('catArvore').innerHTML = '<p class="mut small">Catálogo indisponível agora.</p>'; }
