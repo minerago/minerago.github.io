@@ -634,5 +634,6 @@ window.IG_EXTRA=[
 ["Com mineração", "With mining", "Con minería"],
 ["Cenas", "Scenes", "Escenas"],
 ["Enquadrar a camada", "Zoom to layer", "Encuadrar la capa"],
-["Mostrar detecções da IA nos mapas", "Show AI detections on the maps", "Mostrar detecciones de la IA en los mapas"]
+["Mostrar detecções da IA nos mapas", "Show AI detections on the maps", "Mostrar detecciones de la IA en los mapas"],
+["Pavimentada ou duplicada (traço grosso) · leito natural, implantada ou planejada (tracejado)", "Paved or dual (thick line) · dirt, built or planned (dashed)", "Pavimentada o duplicada (línea gruesa) · tierra, construida o planificada (discontinua)"]
 ];

@@ -174,7 +174,7 @@ const configs=[
  ['mun','Limites municipais','estrutura_territorial',2,'#455a64',false,'NMMunicipio','IBGE via ANM',{}],
  ['amaz','Amazônia Legal','estrutura_territorial',0,'#2e7d32',false,null,'IBGE via ANM',{}],
  ['rod','Rodovias federais','transportes',1,'#bc8133',false,'NMRodovia','DNIT via ANM',{g:'Logística'}],
- ['rodest','Rodovias estaduais','https://servicos.dnit.gov.br/dnitgeo/geoserver/vgeo/ows',0,'#e07b39',false,null,'DNIT · malha estadual (base CIDE)',{wms:'vgeo:vw_cide_rod_2021',cql:uf=>"Jurisdicao='Estadual'"+(uf?" AND Unidade_Federacao='"+uf+"'":'')}],
+ ['rodest','Rodovias estaduais','https://servicos.dnit.gov.br/dnitgeo/geoserver/vgeo/ows',0,'#e07b39',false,null,'DNIT · malha estadual (base CIDE)',{copia:'rodovias',wms:'vgeo:vw_cide_rod_2021',cql:uf=>"Jurisdicao='Estadual'"+(uf?" AND Unidade_Federacao='"+uf+"'":'')}],
  ['fer','Ferrovias','transportes',2,'#746558',false,'NMFerrovia','ANTT via ANM',{}],
  ['port','Portos','transportes',0,'#366d9d',false,'NMPorto','ANTAQ via ANM',{}],
  ['lt','Linhas de transmissão','concessoes_comunicacao',2,'#f57c00',false,'NMLinhaTransmissao','ANEEL/EPE via ANM',{g:'Energia e dutos'}],
@@ -244,6 +244,13 @@ function ufShape(uf){if(!uf)return null;if(ufGeo.has(uf))return ufGeo.get(uf);co
  const o={bbox:b,bounds:L.latLngBounds([b[1],b[0]],[b[3],b[2]]).pad(.02),contains:pt=>pt[0]>=b[0]&&pt[0]<=b[2]&&pt[1]>=b[1]&&pt[1]<=b[3]&&polys.some(p=>inRing(pt,p[0])&&!p.slice(1).some(h=>inRing(pt,h)))};ufGeo.set(uf,o);return o}
 function syncMaskStrength(){window.IntegraMask?.strong?.(!!current&&configs.some(c=>active[c[0]]))}
 function layerTile(c,where='',opacity=null){
+ if(c[8]?.copia&&current){ // cópia do IntegraGeo (robô semanal); se faltar, cai no WMS oficial
+  const g=L.featureGroup(),ren=L.canvas({pane:'tematicas'});g.options={opacity:opacity??.9,pane:'tematicas'};
+  g.setOpacity=o=>{g.options.opacity=o;g.eachLayer(l=>l.setStyle({opacity:o}));return g};
+  (async()=>{try{const r=await fetch('/brasil/'+c[8].copia+'/'+current+'.json.gz');if(!r.ok)throw 0;let b=new Uint8Array(await r.arrayBuffer());if(b[0]===31&&b[1]===139)b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    const D=JSON.parse(new TextDecoder().decode(b));D.f.forEach(([cod,sup,cs])=>L.polyline(cs.map(([x,y])=>[y,x]),{renderer:ren,color:c[4],weight:/PAV|DUP/.test(sup)?2.6:1.6,dashArray:/PLA|LEN|IMP/.test(sup)?'4 4':null,opacity:g.options.opacity}).bindTooltip(cod+(sup?' · '+({PAV:'pavimentada',DUP:'duplicada',LEN:'leito natural',IMP:'implantada',PLA:'planejada',EOD:'em obras de duplicação',EOP:'em obras de pavimentação'}[sup]||sup):''),{sticky:true}).addTo(g));
+    g.fire('load')}catch{const w=layerTile({...c,8:{...c[8],copia:null}},where,opacity);if(active[c[0]]===g){map.removeLayer(g);active[c[0]]=w;w.addTo(map)}}})();
+  return g}
  if(c[8]?.wms){const o={layers:c[8].wms,format:'image/png',transparent:true,version:'1.1.1',pane:'tematicas',opacity:opacity??.9,tileSize:512,zoomOffset:-1,attribution:c[7]};if(c[8].cql)o.CQL_FILTER=c[8].cql(current);const sh=ufShape(current);if(sh)o.bounds=sh.bounds;return L.tileLayer.wms(c[2],o)}
  const opts={layerId:c[3],where,pane:'tematicas',opacity:opacity??(['geo','solos'].includes(c[0])?.68:.78),noWrap:true,maxZoom:19,attribution:c[7]};
  const sh=ufShape(current);if(sh)opts.bounds=sh.bounds; // fora da UF nem pede ladrilho: carrega bem mais rápido
@@ -419,7 +426,7 @@ function makeThemeLegend(c){
  if(c[8]?.wms){const key=c[0],scope=current?manifest.ufs[current].nome:'Brasil';
   const s=IntegraLegend.section({key,title:c[1],subtitle:scope+' · '+c[7],swatch:'background:'+c[4],onClose:()=>{const ui=themeUI.get(key);ui.check.checked=false;ui.check.onchange()}});
   sobreCamada(key,s.body);const ct=document.createElement('label');ct.className='legend-controls';ct.innerHTML='Opacidade <input type="range" min="15" max="100" value="90" aria-label="Opacidade '+safe(c[1])+'">';ct.querySelector('input').oninput=e=>{if(active[key])active[key].setOpacity(Number(e.target.value)/100)};s.body.append(ct);
-  const it=document.createElement('div');it.className='legend-item static';it.innerHTML='<i class="legend-symbol" style="background:'+c[4]+';height:4px;border:0;border-radius:2px"></i><span>Rodovia estadual (planejada, em obra, implantada ou pavimentada)</span>';s.body.append(it);
+  const it=document.createElement('div');it.className='legend-item static';it.innerHTML='<i class="legend-symbol" style="background:'+c[4]+';height:4px;border:0;border-radius:2px"></i><span>Pavimentada ou duplicada (traço grosso) · leito natural, implantada ou planejada (tracejado)</span>';s.body.append(it);
   $('themeLegends').append(s.sec);if(!themeLegendSeen){themeLegendSeen=true;IntegraLegend.collapseProcesses()}if(legendCollapsed&&!isMobile()){legendCollapsed=false;applyLegendState()}syncLegendDock();return}
  const key=c[0],uf=current,scope=uf?manifest.ufs[uf].nome:'Brasil';
  const s=IntegraLegend.section({key,title:c[1],subtitle:scope+' · '+c[7],swatch:'background:'+c[4],onClose:()=>{const ui=themeUI.get(key);ui.check.checked=false;ui.check.onchange()}});
