@@ -21,7 +21,8 @@
   let modo = null, pts = [], tmp = L.layerGroup().addTo(map), guia = null;
   const fim = () => { modo = null; pts = []; tmp.clearLayers(); guia = null; map.getContainer().style.cursor = ''; map.doubleClickZoom.enable(); p.querySelectorAll('[data-m]').forEach(x => x.classList.remove('primary')); };
   const abrir = on => { p.hidden = !on; b.setAttribute('aria-pressed', String(on)); if (!on) fim(); };
-  b.onclick = () => abrir(p.hidden); p.querySelector('[data-fechar]').onclick = () => abrir(false);
+  b.onclick = () => abrir(p.hidden);
+  bar.addEventListener('click', e => { const t = e.target.closest('button'); if (t && t !== b && !p.hidden) abrir(false); }); p.querySelector('[data-fechar]').onclick = () => abrir(false);
   p.querySelectorAll('[data-m]').forEach(x => x.onclick = () => { fim(); modo = x.dataset.m; x.classList.add('primary'); map.getContainer().style.cursor = 'crosshair'; map.doubleClickZoom.disable();
     p.querySelector('#selDica').textContent = { ponto: 'Clique no mapa sobre o ponto.', linha: 'Clique nos vértices da linha; duplo clique termina.', poligono: 'Clique nos vértices; duplo clique fecha o polígono.', circulo: 'Clique no centro e depois na borda do círculo.' }[modo]; });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && modo) fim(); });
@@ -34,7 +35,7 @@
   async function aplica(feats, label) { fim(); const n = await window.IntegraUsaArea(feats, label); window.igToast?.(n + (n === 1 ? ' processo na seleção.' : ' processos na seleção.') + ' Abra “Tabela e gráficos” para ver e exportar.'); }
   map.on('click', e => {
     if (!modo) return; L.DomEvent.stop(e);
-    if (modo === 'ponto') return aplica([fs(circulo(e.latlng, .01, 16))], 'Seleção por ponto');
+    if (modo === 'ponto') return aplica([fs(circulo(e.latlng, .05, 16))], 'Seleção por ponto');
     if (modo === 'circulo') {
       if (!pts.length) { pts = [e.latlng]; guia = L.circle(e.latlng, { radius: 1, color: '#e07b2e', dashArray: '6 5', fillOpacity: .06, interactive: false }).addTo(tmp);
         map.on('mousemove', mv); return; }

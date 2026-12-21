@@ -16,6 +16,7 @@
       j('https://servicodados.ibge.gov.br/api/v3/agregados/' + I.ag + '/periodos/-1/variaveis/' + I.v + '?localidades=N6[N3[' + cod + ']]')]);
     const val = {}, nome = {}; let ano = '';
     ag[0].resultados[0].series.forEach(s => { const [a, v] = Object.entries(s.serie)[0]; ano = a; val[s.localidade.id] = +v; nome[s.localidade.id] = s.localidade.nome.replace(/ - \w\w$/, ''); });
+    if (k === 'pib') { const pop = await dados('pop', uf); for (const id in val) val[id] = pop.val[id] ? Math.round(val[id] * 1000 / pop.val[id]) : NaN; ano = ano + ' (população ' + pop.ano + ')'; }
     return cache[c] = { malha, val, nome, ano };
   }
   const Camada = L.LayerGroup.extend({
@@ -56,7 +57,7 @@
     options: { opacity: .9 },
     onAdd(m) {
       L.LayerGroup.prototype.onAdd.call(this, m); this.clearLayers();
-      const lista = (typeof all !== 'undefined' ? all : []).filter(f => USOS.test(f.properties.uso || '') && LAVRA.test(f.properties.fase || ''));
+      const lista = (typeof all !== 'undefined' ? all : []).filter(f => (USOS.test(f.properties.uso || '') || /FOSF|APATIT|POT[AÁ]S|SILVIN|SIENITO|FONOL|VERDETE|GLAUCON/i.test(f.properties.subs || '')) && LAVRA.test(f.properties.fase || ''));
       if (!lista.length) { window.igToast?.('Escolha um estado para ver os produtores de insumos agrícolas minerais.'); return; }
       this._cont = {};
       const ren = L.canvas({ pane: 'catalogo' });
@@ -67,7 +68,7 @@
     },
     setOpacity(o) { this.options.opacity = o; this.eachLayer(l => l.setStyle({ fillOpacity: o })); return this; },
     legenda() { const c = this._cont || {}; return Object.keys(COR).map(k => '<span class="mbit"><i style="background:' + COR[k] + ';border-radius:50%"></i>' + NOME[k] + (c[k] ? ' (' + c[k].toLocaleString('pt-BR') + ')' : '') + '</span>').join('') +
-      '<p class="mut small" style="margin:4px 0 0">Processos em lavra, licenciamento ou registro de extração (ou com lavra requerida) cujo uso declarado à ANM é corretivo de solo, fertilizante ou insumo agrícola. Remineralizadores registrados no MAPA seguem a IN MAPA nº 5/2016.</p>'; }
+      '<p class="mut small" style="margin:4px 0 0">Processos em lavra, licenciamento ou registro de extração (ou com lavra requerida) cujo uso declarado à ANM é corretivo de solo, fertilizante ou insumo agrícola, mais todas as lavras de fosfato e de rochas potássicas. Remineralizadores registrados no MAPA seguem a IN MAPA nº 5/2016.</p>'; }
   });
   window.IntegraAgro = { Camada };
 })();
