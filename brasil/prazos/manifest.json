@@ -1,8 +1,8 @@
 {
- "gerado": "2026-12-21T03:37:41+00:00",
- "base_scm": "Sun, 20 Dec 2026 07:52:33 GMT",
+ "gerado": "2026-12-21T12:02:18+00:00",
+ "base_scm": "Mon, 21 Dec 2026 07:52:18 GMT",
  "fonte": "https://dadosabertos.anm.gov.br/SCM/microdados/microdados-scm.zip",
- "processos": 262815,
+ "processos": 262826,
  "prazos": {
   "alv": 4296,
   "exig": 2107,
