@@ -419,7 +419,8 @@ function makeThemeLegend(c){
  if(c[8]?.wms){const key=c[0],scope=current?manifest.ufs[current].nome:'Brasil';
   const s=IntegraLegend.section({key,title:c[1],subtitle:scope+' · '+c[7],swatch:'background:'+c[4],onClose:()=>{const ui=themeUI.get(key);ui.check.checked=false;ui.check.onchange()}});
   sobreCamada(key,s.body);const ct=document.createElement('label');ct.className='legend-controls';ct.innerHTML='Opacidade <input type="range" min="15" max="100" value="90" aria-label="Opacidade '+safe(c[1])+'">';ct.querySelector('input').oninput=e=>{if(active[key])active[key].setOpacity(Number(e.target.value)/100)};s.body.append(ct);
-  const it=document.createElement('div');it.className='legend-item static';it.innerHTML='<i class="legend-symbol" style="background:'+c[4]+';height:4px;border:0;border-radius:2px"></i><span>Rodovia estadual (planejada, em obra, implantada ou pavimentada)</span>';s.body.append(it);return}
+  const it=document.createElement('div');it.className='legend-item static';it.innerHTML='<i class="legend-symbol" style="background:'+c[4]+';height:4px;border:0;border-radius:2px"></i><span>Rodovia estadual (planejada, em obra, implantada ou pavimentada)</span>';s.body.append(it);
+  $('themeLegends').append(s.sec);if(!themeLegendSeen){themeLegendSeen=true;IntegraLegend.collapseProcesses()}if(legendCollapsed&&!isMobile()){legendCollapsed=false;applyLegendState()}syncLegendDock();return}
  const key=c[0],uf=current,scope=uf?manifest.ufs[uf].nome:'Brasil';
  const s=IntegraLegend.section({key,title:c[1],subtitle:scope+' · '+c[7],swatch:'background:'+c[4],onClose:()=>{const ui=themeUI.get(key);ui.check.checked=false;ui.check.onchange()}});
  const body=s.body;sobreCamada(key,body);
