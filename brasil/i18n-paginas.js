@@ -1,6 +1,12 @@
 /* Traduções das páginas avulsas (guia, boletim, busca, barragens, municípios, substâncias etc.): [português, inglês, espanhol].
    Lidas pelo i18n.js. Para corrigir, altere a linha correspondente. */
 window.IG_EXTRA=[
+["Ir para o conteúdo","Skip to content","Ir al contenido"],
+["Mapa dos processos do município","Map of the municipality's mining rights","Mapa de los procesos del municipio"],
+["Base SIGMINE de", "SIGMINE base of", "Base SIGMINE del"],
+[" habitantes.", " inhabitants.", " habitantes."],
+["Mineração", "Mining", "Minería"],
+["Base SIGMINE de ", "SIGMINE base of ", "Base SIGMINE del "],
 ["Mapa", "Map", "Mapa"],
 ["Busca", "Search", "Búsqueda"],
 ["Dossiê", "Dossier", "Dosier"],

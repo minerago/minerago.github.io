@@ -36,7 +36,10 @@
     '.ig-rodape p{margin:0;max-width:640px}' +
     '.ig-rodape nav{display:flex;flex-wrap:wrap;gap:4px 16px}' +
     '@media(max-width:700px){.ig-topo{padding:8px 12px}.ig-marca span{font-size:19px}.ig-marca img{width:32px;height:32px}.ig-lang{order:1}.ig-menu{order:2;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -4px}.ig-menu::-webkit-scrollbar{display:none}.ig-menu a{white-space:nowrap;padding:8px}}' +
-    '@media print{.ig-topo,.ig-rodape{display:none!important}}';
+    '@media print{.ig-topo,.ig-rodape,.ig-pular{display:none!important}}' +
+    ':focus-visible{outline:3px solid #e0975a!important;outline-offset:2px}' +
+    '.ig-pular{position:absolute;left:8px;top:-60px;z-index:2000;background:#fff;color:#12392a!important;padding:8px 12px;border-radius:8px;font:700 14px Inter,system-ui,sans-serif}.ig-pular:focus{top:8px}' +
+    '@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}';
 
   function el(html) { var d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; }
 
@@ -55,6 +58,12 @@
       '<span class="ig-lang" data-notr role="group" aria-label="Idioma"><button data-lang="pt">PT</button><button data-lang="en">EN</button><button data-lang="es">ES</button></span></header>');
     if (extra && extra.id) { extra.classList.add('ig-pagina'); topo.insertBefore(extra, topo.querySelector('.ig-menu')); }
     if (antigo) antigo.replaceWith(topo); else document.body.insertBefore(topo, document.body.firstChild);
+    var principal = document.querySelector('main');
+    if (principal) {
+      if (!principal.id) principal.id = 'conteudo';
+      var pular = el('<a class="ig-pular" href="#' + principal.id + '">Ir para o conteúdo</a>');
+      document.body.insertBefore(pular, document.body.firstChild);
+    }
     var lang = (window.IG_LANG || 'pt');
     topo.querySelectorAll('.ig-lang button').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.lang === lang));

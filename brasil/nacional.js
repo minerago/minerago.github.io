@@ -31,6 +31,7 @@ map.on('click',e=>{
 const orig=window.openUF;
 if(typeof orig==='function'){window.openUF=async function(uf,...r){if(uf)esconde();const ok=await orig.call(this,uf,...r);if(!uf)mostra();return ok}}
 // visão nacional ao abrir
-const t=setInterval(()=>{if(typeof manifest!=='undefined'&&manifest){clearInterval(t);if(!current)mostra()}},500);
+// só baixa o desenho nacional quando o mapa está na tela (a página inicial abre mais rápido)
+const t=setInterval(()=>{const c=map.getContainer();if(typeof manifest!=='undefined'&&manifest&&c.offsetParent!==null&&c.clientWidth>0){clearInterval(t);if(!current)mostra()}},600);
 window.IntegraNacional={mostra,esconde,set ligado(v){ligado=!!v;v?mostra():esconde()}};
 })();
