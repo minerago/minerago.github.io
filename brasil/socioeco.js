@@ -4,7 +4,13 @@
   const COD = { RO: 11, AC: 12, AM: 13, RR: 14, PA: 15, AP: 16, TO: 17, MA: 21, PI: 22, CE: 23, RN: 24, PB: 25, PE: 26, AL: 27, SE: 28, BA: 29, MG: 31, ES: 32, RJ: 33, SP: 35, PR: 41, SC: 42, RS: 43, MS: 50, MT: 51, GO: 52, DF: 53 };
   const IND = {
     pop: { nome: 'População', ag: 6579, v: 9324, un: 'habitantes', cores: ['#fff5eb', '#fdd0a2', '#fd8d3c', '#d94801', '#7f2704'] },
-    pib: { nome: 'PIB per capita', ag: 5938, v: 37, un: 'R$ por habitante', cores: ['#f7fcf5', '#c7e9c0', '#74c476', '#238b45', '#00441b'] }
+    pib: { nome: 'PIB per capita', ag: 5938, v: 37, un: 'R$ por habitante', cores: ['#f7fcf5', '#c7e9c0', '#74c476', '#238b45', '#00441b'] },
+    soja: { nome: 'Produção de soja', ag: 5457, v: 214, cl: 40124, un: 'toneladas', cores: ['#fffbe6', '#fde68a', '#f5c13d', '#d08a0b', '#8a5300'] },
+    milho: { nome: 'Produção de milho', ag: 5457, v: 214, cl: 40122, un: 'toneladas', cores: ['#fff8e1', '#ffe082', '#ffb300', '#e65100', '#8d3200'] },
+    cana: { nome: 'Produção de cana-de-açúcar', ag: 5457, v: 214, cl: 40106, un: 'toneladas', cores: ['#f3fbe9', '#cde9a8', '#8dc95b', '#4c9a2a', '#25601a'] },
+    cafe: { nome: 'Produção de café', ag: 5457, v: 214, cl: 40139, un: 'toneladas', cores: ['#fbf1ea', '#e7c3a5', '#c48a5c', '#8c5530', '#4e2a12'] },
+    algodao: { nome: 'Produção de algodão', ag: 5457, v: 214, cl: 40099, un: 'toneladas', cores: ['#f7f7fb', '#d9d8ee', '#a8a6d6', '#6f6bb0', '#3f3a85'] },
+    lavouras: { nome: 'Valor da produção das lavouras', ag: 5457, v: 215, cl: 0, un: 'mil reais', cores: ['#f2f8fb', '#c4e0ee', '#7fb8d6', '#3a85b5', '#0f4d80'] }
   };
   const cache = {};
   const j = u => fetch(u).then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
@@ -13,9 +19,9 @@
     const I = IND[k], cod = COD[uf];
     const [malha, ag] = await Promise.all([
       cache['m' + uf] || (cache['m' + uf] = j('https://servicodados.ibge.gov.br/api/v3/malhas/estados/' + cod + '?formato=application/vnd.geo%2Bjson&intrarregiao=municipio&qualidade=minima')),
-      j('https://servicodados.ibge.gov.br/api/v3/agregados/' + I.ag + '/periodos/-1/variaveis/' + I.v + '?localidades=N6[N3[' + cod + ']]')]);
+      j('https://servicodados.ibge.gov.br/api/v3/agregados/' + I.ag + '/periodos/-1/variaveis/' + I.v + '?localidades=N6[N3[' + cod + ']]' + (I.cl !== undefined ? '&classificacao=782[' + I.cl + ']' : ''))]);
     const val = {}, nome = {}; let ano = '';
-    ag[0].resultados[0].series.forEach(s => { const [a, v] = Object.entries(s.serie)[0]; ano = a; val[s.localidade.id] = +v; nome[s.localidade.id] = s.localidade.nome.replace(/ - \w\w$/, ''); });
+    ag[0].resultados[0].series.forEach(s => { const [a, v] = Object.entries(s.serie)[0]; ano = a; val[s.localidade.id] = /^\d/.test(v) ? +v : (v === '-' ? 0 : NaN); nome[s.localidade.id] = s.localidade.nome.replace(/ - \w\w$/, ''); });
     if (k === 'pib') { const pop = await dados('pop', uf); for (const id in val) val[id] = pop.val[id] ? Math.round(val[id] * 1000 / pop.val[id]) : NaN; ano = ano + ' (população ' + pop.ano + ')'; }
     return cache[c] = { malha, val, nome, ano };
   }
@@ -28,12 +34,12 @@
       if (!uf) { window.igToast?.('Escolha um estado para ver ' + IND[this._k].nome.toLowerCase() + ' por município.'); return; }
       if (this._uf === uf) return; this._uf = uf; this.clearLayers();
       dados(this._k, uf).then(d => {
-        const I = IND[this._k], vs = Object.values(d.val).filter(Number.isFinite).sort((a, b) => a - b);
+        const I = IND[this._k], vs = Object.values(d.val).filter(v => Number.isFinite(v) && v > 0).sort((a, b) => a - b);
         const q = [.2, .4, .6, .8].map(p => vs[Math.floor(p * (vs.length - 1))]);
-        const cor = v => I.cores[q.filter(x => v > x).length];
+        const cor = v => !Number.isFinite(v) ? '#ddd' : v <= 0 ? '#f4f4f4' : I.cores[q.filter(x => v > x).length];
         this._quebras = q; this._ano = d.ano;
         const g = L.geoJSON(d.malha, { pane: 'catalogo', style: f => ({ color: '#555', weight: .6, fillColor: cor(d.val[f.properties.codarea]), fillOpacity: this.options.opacity, opacity: .6 }),
-          onEachFeature: (f, l) => { const id = f.properties.codarea, v = d.val[id]; l.bindTooltip('<b>' + (d.nome[id] || id) + '</b><br>' + I.nome + ' (' + d.ano + '): ' + (Number.isFinite(v) ? v.toLocaleString('pt-BR') + ' ' + I.un : '—'), { sticky: true }); } });
+          onEachFeature: (f, l) => { const id = f.properties.codarea, v = d.val[id]; l.bindTooltip('<b>' + (d.nome[id] || id) + '</b><br>' + I.nome + ' (' + d.ano + '): ' + (Number.isFinite(v) ? (v > 0 ? v.toLocaleString('pt-BR') + ' ' + I.un : 'não produz') : '—'), { sticky: true }); } });
         this.addLayer(g); this._g = g; this.fire('pronto');
         const box = document.querySelector('.catativo[data-k="' + CSS.escape(this._kcat || '') + '"] .socleg'); if (box) box.innerHTML = this.legenda();
       }).catch(() => window.igToast?.('O IBGE não respondeu agora. Tente de novo em instantes.'));
@@ -41,7 +47,7 @@
     setOpacity(o) { this.options.opacity = o; this._g?.setStyle({ fillOpacity: o }); return this; },
     legenda() { const I = IND[this._k], q = this._quebras; if (!q) return '<span class="mut">Carregando…</span>';
       const f = v => Math.round(v).toLocaleString('pt-BR'), r = ['até ' + f(q[0]), f(q[0]) + ' a ' + f(q[1]), f(q[1]) + ' a ' + f(q[2]), f(q[2]) + ' a ' + f(q[3]), 'acima de ' + f(q[3])];
-      return '<b class="small">' + I.nome + ' · ' + this._ano + ' (' + I.un + ')</b>' + r.map((t, i) => '<span class="mbit"><i style="background:' + I.cores[i] + '"></i>' + t + '</span>').join('') + '<p class="mut small" style="margin:4px 0 0">Cinco faixas com o mesmo número de municípios. Fonte: IBGE.</p>'; }
+      return '<b class="small">' + I.nome + ' · ' + this._ano + ' (' + I.un + ')</b>' + r.map((t, i) => '<span class="mbit"><i style="background:' + I.cores[i] + '"></i>' + t + '</span>').join('') + (I.cl !== undefined ? '<span class="mbit"><i style="background:#f4f4f4"></i>não produz</span>' : '') + '<p class="mut small" style="margin:4px 0 0">Cinco faixas com o mesmo número de municípios' + (I.cl !== undefined ? ' produtores. Fonte: IBGE, Produção Agrícola Municipal.' : '. Fonte: IBGE.') + '</p>'; }
   });
   window.IntegraSocio = { Camada, IND };
 })();

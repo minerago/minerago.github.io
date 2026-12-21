@@ -56,6 +56,7 @@
     ['Milho e outras lavouras temporárias 2024', 'mb:2024:temp', 'mb', 'mb'], ['Café 2024', 'mb:2024:cafe', 'mb', 'mb'], ['Algodão 2024', 'mb:2024:algodao', 'mb', 'mb'],
     ['Arroz 2024', 'mb:2024:arroz', 'mb', 'mb'], ['Citros 2024', 'mb:2024:citros', 'mb', 'mb'], ['Silvicultura (eucalipto, pinus) 2024', 'mb:2024:silvi', 'mb', 'mb']] };
   const SOC_GRUPO = { c: 'Socioeconomia', t: 'Municípios do estado escolhido (IBGE)', s: '', l: [['População dos municípios', 'soc:pop', 'soc', 'soc'], ['PIB per capita dos municípios', 'soc:pib', 'soc', 'soc']] };
+  const PAM_GRUPO = { c: 'Produção agrícola por município', t: 'IBGE, Produção Agrícola Municipal (último ano)', s: '', l: [['Soja (toneladas)', 'soc:soja', 'soc', 'soc'], ['Milho (toneladas)', 'soc:milho', 'soc', 'soc'], ['Cana-de-açúcar (toneladas)', 'soc:cana', 'soc', 'soc'], ['Café (toneladas)', 'soc:cafe', 'soc', 'soc'], ['Algodão (toneladas)', 'soc:algodao', 'soc', 'soc'], ['Valor de todas as lavouras (R$ mil)', 'soc:lavouras', 'soc', 'soc']] };
   const AGRO_GRUPO = { c: 'Agrominerais', t: 'Insumos agrícolas minerais (ANM)', s: '', l: [['Remineralizadores registrados no MAPA', 'remin:todos', 'remin', 'remin'], ['Calcário, fosfato, potássio e remineralizadores em lavra', 'agro:todos', 'agro', 'agro']] };
   const MB_SO = { agro: [39, 20, 40, 62, 41, 46, 47, 35, 48, 9], pasto: [15], nativa: [3, 4, 5, 6, 49, 11, 12, 32, 29, 50], min: [30],
     cult: [39, 20, 41, 46, 62, 40, 47, 48, 35, 9], soja: [39], cana: [20], temp: [41], cafe: [46], algodao: [62], arroz: [40], citros: [47], silvi: [9] };
@@ -244,6 +245,7 @@
       cat.grupos.unshift(SOC_GRUPO);
       cat.grupos.unshift(AGRO_GRUPO);
       cat.grupos.unshift(MB_GRUPO);
+      cat.grupos.unshift(PAM_GRUPO);
       cat.grupos.unshift(CULT_GRUPO);
       cat.grupos.unshift(IA_GRUPO);
       arvore('');

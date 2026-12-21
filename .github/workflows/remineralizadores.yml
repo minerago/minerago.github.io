@@ -8,13 +8,17 @@ permissions:
 jobs:
   gerar:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: python scripts/remineralizadores_brasil.py
+      - run: pip install -q rasterio numpy
+      - name: Mercado agrícola em volta (MapBiomas)
+        run: python scripts/remin_mercado.py
+        continue-on-error: true
       - name: Publicar
         run: |
           git config user.name "minera-go-bot"
