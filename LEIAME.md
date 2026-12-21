@@ -288,3 +288,4 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 - v103 (21/12/2026): menu à esquerda + menu Ferramentas; culturas agrícolas separadas (MapBiomas 2024); conferência diária de coordenadas fora do Brasil.
 - v104 (21/12/2026): produção agrícola por município (IBGE PAM: soja, milho, cana, café, algodão, valor das lavouras); mercado em volta de cada remineralizador (lavouras e pastagens a 50/100/200 km, MapBiomas 2024) com calculadora de frete; CONTINUAR.md.
 - v105 (21/12/2026): rochas com potencial de remineralizador (mapa geológico SGB, por estado); unidade geológica de cada remineralizador na página e no CSV.
+- v106 (21/12/2026): próximos passos por fase na ficha do processo (manual do minerador); entradas por perfil na página inicial; camada de coprodutos (pilhas por substância).

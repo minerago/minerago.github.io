@@ -602,3 +602,9 @@ body.escuro a{color:#8fd3a9}
 .navmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:2000;background:var(--surface,#fff);border:1px solid var(--line,#e3ded3);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.22);padding:6px;min-width:250px;display:grid}
 .navmenu a{color:var(--ink,#1d2520);text-decoration:none;padding:8px 12px;border-radius:8px;font-size:14px}.navmenu a:hover{background:var(--bg,#f6f4ef)}
 @media(max-width:1180px){.appbar .links{margin-left:-6px}.navmais{margin-left:auto}}
+.hpub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 18px}
+.hpubc{background:var(--card,#fff);border:1px solid var(--line,#e3e6e1);border-radius:12px;padding:12px 14px}
+.hpubc h4{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:15px}.hpubc h4 svg{width:22px;height:22px;fill:none;stroke:var(--g1,#1b7a43);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hpubc ul{list-style:none;margin:0;padding:0}.hpubc li{margin:4px 0;font-size:13.5px}.hpubc li a,.hpubc .lnk{color:var(--g1,#1b7a43);text-decoration:none;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-align:left}
+.hpubc li a:hover,.hpubc .lnk:hover{text-decoration:underline}
+@media(max-width:900px){.hpub{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.hpub{grid-template-columns:1fr}}

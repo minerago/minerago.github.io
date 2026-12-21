@@ -12,8 +12,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<script src="i18n-paginas.js?v=105"></script><script src="i18n.js?v=105"></script>
-<link rel="stylesheet" href="interface.css?v=105">
+<script src="i18n-paginas.js?v=106"></script><script src="i18n.js?v=106"></script>
+<link rel="stylesheet" href="interface.css?v=106">
 <style>
 body{overflow:auto;height:auto;min-height:100%}
 .pp{max-width:1080px;width:100%;box-sizing:border-box;margin:0 auto;padding:22px 20px 60px}
@@ -74,8 +74,8 @@ body{overflow:auto;height:auto;min-height:100%}
  <div id="ppCorpo"></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="risco.js?v=105"></script>
-<script src="copernicus.js?v=105"></script>
+<script src="risco.js?v=106"></script><script src="manual.js?v=106"></script>
+<script src="copernicus.js?v=106"></script>
 <script>
 (function(){
 'use strict';
@@ -115,6 +115,7 @@ async function main(){
   '<div class="ppgrid"><div id="ppmap" role="img" aria-label="Mapa da poligonal do processo"></div><table class="pptab">'+linhas.map(([k,v])=>'<tr><th>'+k+'</th><td>'+(v||'—')+'</td></tr>').join('')+'</table></div>'+
   '<section class="ppsec" id="ppRisco"><h2>Nota de risco</h2><p class="mut">Calculando a nota a partir das bases oficiais…</p></section>'+
   '<section class="ppsec" id="ppPrazo"><h2>Prazos e linha do tempo na ANM</h2><p class="mut">Carregando o Cadastro Mineiro…</p></section>'+
+  '<section class="ppsec" id="ppGuia"></section>'+
   '<section class="ppsec" id="ppMud"><h2>O que mudou no SIGMINE</h2><p class="mut">Carregando…</p></section>'+
   '<section class="ppsec" id="ppViz"><h2>Comparar com os vizinhos</h2><p class="mut">Carregando…</p></section>'+
   '<section class="ppsec" id="ppLog"><h2>Logística</h2><p class="mut">Medindo distâncias…</p></section>'+
@@ -130,6 +131,7 @@ async function main(){
  $('ppGerado').textContent=new Date().toLocaleString('pt-BR');
  $('ppIA').onclick=()=>analisarIA(n);
  $('ppPDF').onclick=()=>window.open('dossie.html?n='+encodeURIComponent(n),'_blank');
+ if(window.IntegraManual)$('ppGuia').innerHTML=IntegraManual(p.fase);else $('ppGuia').remove();
  window.IntegraRisco?.avaliar(f,{uf,todos,base:man.base_anm}).then(r=>{$('ppRisco').innerHTML='<h2>Nota de risco</h2>'+IntegraRisco.html(r);
   const usadas=[...new Set(r.cats.flatMap(c=>c.itens.map(i=>i.fonte)).concat(['sigmine','cfem','funai','icmbio','incra','deter','ibama','sigbm','scm']))];
   $('ppFontes').innerHTML='<h2>Fontes oficiais para conferência</h2><ul class="pplist">'+usadas.map(k=>IntegraRisco.FONTES[k]).filter(Boolean).map(([t,u])=>'<li>'+E(t)+' · <a href="'+E(u)+'" target="_blank" rel="noopener">'+E(u.replace(/^https?:\/\//,'').slice(0,60))+'</a></li>').join('')+'</ul>'}).catch(e=>{$('ppRisco').innerHTML='<h2>Nota de risco</h2><p class="mut">Não foi possível calcular a nota agora ('+E(e.message)+'). Tente de novo em instantes.</p>'});

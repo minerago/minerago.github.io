@@ -25,6 +25,12 @@ async function draw(){
   '<div class="heroart" aria-hidden="true"><img src="logo.svg" alt=""></div></section>'+
  '<div class="hstats">'+
   [['Processos ativos',nf(manifest.total),'em 27 estados'],['Títulos de lavra',titulos!=null?nf(titulos):'—','concessões, licenciamentos, PLG e registros'],['CFEM arrecadada · '+(cf?.[0]||''),cf?money(cf[1]):'—','compensação financeira (ANM)'],['Commodities',c?nf(Object.keys(c.commodities).length):'—','agrupando '+(c?nf(Object.values(c.commodities).reduce((s,x)=>s+x.subs.length,0)):'—')+' substâncias'],['Base SIGMINE',brdate(manifest.base_anm),'atualização diária automática']].map(([k,v,n])=>'<div><span>'+safe(k)+'</span><b>'+safe(v)+'</b><small>'+safe(n)+'</small></div>').join('')+'</div>'+
+ '<h3 class="hsec">Comece pelo seu perfil</h3><div class="hpub">'+
+  [['Investidor ou minerador','emp',[['dossie.html','Dossiê de diligência de um processo'],['favorabilidade.html','Onde a geologia favorece cada minério'],['viabilidade.html','Calculadora de viabilidade e frete'],['busca.html','Busca em linguagem comum']]],
+   ['Prefeitura ou órgão público','pin',[['municipio.html','Página do município: processos e CFEM'],['barragens.html','Barragens de mineração e risco'],['boletim.html','Boletim de novidades'],['layers','Camadas de território e meio ambiente']]],
+   ['Produtor rural','folha',[['remineralizadores.html','Remineralizadores perto de você e frete'],['layers','Culturas e produção agrícola no mapa'],['substancia.html?c=CALC%C3%81RIO','Calcário: processos e preço']]],
+   ['Pesquisador ou estudante','geo',[['layers','Geologia, geofísica e geoquímica do SGB'],['guia.html','Guia: fases e termos da mineração'],['coordenadas.html','Conversor de coordenadas'],['status.html','Fontes e atualização dos dados']]]]
+  .map(([t,ic,l])=>'<div class="hpubc"><h4><svg viewBox="0 0 24 24" aria-hidden="true">'+ICO[ic]+'</svg>'+safe(t)+'</h4><ul>'+l.map(([h,n])=>'<li>'+(/\.html/.test(h)?'<a href="'+h+'">'+safe(n)+'</a>':'<button class="lnk" data-go="'+h+'">'+safe(n)+'</button>')+'</li>').join('')+'</ul></div>').join('')+'</div>'+
  '<h3 class="hsec">O que você pode fazer</h3><div class="hgrupos">'+
   grupo('Encontrar','Achar processos e áreas',[
    ['explore','mapa','Mapa de processos','Número, estado, município, fase, substância ou titular'],

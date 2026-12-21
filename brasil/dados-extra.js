@@ -125,6 +125,7 @@ const configs=[
  ['mina','Minas declaradas (RAL)','Producao/Empreendimentos',0,'#8c4a1e',false,'Nmempreend','ANM · RAL 2025',{vector:true,ufWhere:'NMUFMina',cls:'Substancia',clsLabel:'Substância',split:true,r:5,grp:'Idempreend',un:['mina','minas'],sub:'áreas de lavra declaradas',prod:'ProducaoMi'}],
  ['usina','Usinas de beneficiamento','Producao/Empreendimentos',1,'#6a5acd',false,'Nmempreend','ANM · RAL 2025',{vector:true,ufWhere:'NMUFUsina',cls:null,r:5,grp:'Idempreend',un:['usina','usinas'],sub:'polígonos'}],
  ['pilha','Pilhas de estéril e rejeito','Producao/Empreendimentos',2,'#9b8f7a',false,'NMNomePilh','ANM · RAL 2025',{vector:true,ufWhere:'NMUFPilha',cls:'NMSituacao',clsLabel:'Situação',r:5,un:['pilha','pilhas']}],
+ ['copro','Coprodutos: pilhas por substância da mina','Producao/Empreendimentos',2,'#7a6a4f',false,'NMNomePilh','ANM · RAL 2025',{vector:true,ufWhere:'NMUFPilha',cls:'Substancia',clsLabel:'Substância da mina',split:true,r:5,un:['pilha','pilhas'],sub:'pilhas de estéril e rejeito declaradas; material já lavrado que pode virar brita, areia artificial ou pó de rocha'}],
  ['arrend','Arrendamentos','dados_anm',2,'#c2185b',false,'DSProcesso','ANM',{}],
  ['critmina','Minerais críticos · minas','PEM_Minas_MinCriticos2025_v1',0,'#7b1fa2',false,'Nome_Mina','ANM · Plano de Mineração 2025',{vector:true,cls:'Substancia',clsLabel:'Substância',uf:'UF',r:6}],
  ['critocorr','Minerais críticos · ocorrências','PEM_Ocorremincriticos1',0,'#ab47bc',false,'MUNICIPIO','SGB/ANM',{vector:true,cls:'SUBSTANCIA',clsLabel:'Substância',uf:'UF',split:true,r:4}],
