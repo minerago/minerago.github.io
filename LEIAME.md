@@ -264,6 +264,8 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 - v64–v65: cabeçalho com a marca, menu e rodapé em todas as páginas avulsas; topo do celular reorganizado; corrigido erro que às vezes impedia a página inicial de abrir (CFEM nacional ainda não carregada); carregamento do mapa nacional sem aviso no console.
 - v66–v68: página inicial com as ferramentas agrupadas em Encontrar, Analisar e Acompanhar (inclui dossiê, carteira, busca, barragens, viabilidade, favorabilidade, boletim, guia e app de campo); Dossiê no menu das páginas avulsas; CFEM do cartão inicial espera o dado carregar.
 
+- v69–v71: termos de uso e privacidade (LGPD); robô diário de conferência dos números (`conferencia.yml`, resultado em `brasil/conferencia.json` e na página de status); vigia dos robôs (`vigia.yml`) que abre uma issue atribuída ao responsável, e o GitHub manda e-mail, quando um robô falha duas vezes seguidas, fica dias sem rodar ou a conferência diverge; páginas por município (`municipio.html?m=`) e por substância (`substancia.html?c=`), no sitemap; "O que mudou no SIGMINE" na ficha (registro diário em `brasil/historico/mudancas/`); inglês e espanhol nas páginas avulsas (`i18n-paginas.js`); imagem de prévia (`og.jpg`) e metatags; mapa nacional só baixa quando o mapa está na tela; link para pular ao conteúdo e foco visível.
+
 ## Checklist para lançar o IntegraGeo Brasil (quando decidir publicar)
 1. Domínio: comprar o domínio, criar o arquivo `CNAME` e apontar o DNS para o GitHub Pages (Settings › Pages › Custom domain).
 2. Buscadores: `python scripts/publicar_brasil.py --lancar` (tira o noindex), ajustar as URLs do sitemap para o domínio e enviar `/brasil/sitemap.xml` no Google Search Console.
