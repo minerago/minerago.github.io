@@ -635,5 +635,12 @@ window.IG_EXTRA=[
 ["Cenas", "Scenes", "Escenas"],
 ["Enquadrar a camada", "Zoom to layer", "Encuadrar la capa"],
 ["Mostrar detecções da IA nos mapas", "Show AI detections on the maps", "Mostrar detecciones de la IA en los mapas"],
-["Pavimentada ou duplicada (traço grosso) · leito natural, implantada ou planejada (tracejado)", "Paved or dual (thick line) · dirt, built or planned (dashed)", "Pavimentada o duplicada (línea gruesa) · tierra, construida o planificada (discontinua)"]
+["Pavimentada ou duplicada (traço grosso) · leito natural, implantada ou planejada (tracejado)", "Paved or dual (thick line) · dirt, built or planned (dashed)", "Pavimentada o duplicada (línea gruesa) · tierra, construida o planificada (discontinua)"],
+["Buscando a imagem de satélite…", "Looking for the satellite image…", "Buscando la imagen de satélite…"],
+["Buscando a cena com menos nuvem…", "Looking for the least cloudy scene…", "Buscando la escena con menos nubes…"],
+["Carregando a imagem de satélite…", "Loading the satellite image…", "Cargando la imagen de satélite…"],
+["A imagem está demorando: o servidor de imagens pode estar lento.", "The image is taking long: the imagery server may be slow.", "La imagen está tardando: el servidor de imágenes puede estar lento."],
+["Não foi possível carregar a imagem agora.", "The image could not be loaded right now.", "No se pudo cargar la imagen ahora."],
+["Tentar de novo", "Try again", "Intentar de nuevo"],
+["Não há cena sem nuvem nesse período. Escolha outro ano acima.", "No cloud-free scene in this period. Pick another year above.", "No hay escena sin nubes en este período. Elija otro año arriba."]
 ];
