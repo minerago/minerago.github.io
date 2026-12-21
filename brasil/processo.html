@@ -12,8 +12,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<script src="i18n-paginas.js?v=95"></script><script src="i18n.js?v=95"></script>
-<link rel="stylesheet" href="interface.css?v=95">
+<script src="i18n-paginas.js?v=96"></script><script src="i18n.js?v=96"></script>
+<link rel="stylesheet" href="interface.css?v=96">
 <style>
 body{overflow:auto;height:auto;min-height:100%}
 .pp{max-width:1080px;width:100%;box-sizing:border-box;margin:0 auto;padding:22px 20px 60px}
@@ -74,8 +74,8 @@ body{overflow:auto;height:auto;min-height:100%}
  <div id="ppCorpo"></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="risco.js?v=95"></script>
-<script src="copernicus.js?v=95"></script>
+<script src="risco.js?v=96"></script>
+<script src="copernicus.js?v=96"></script>
 <script>
 (function(){
 'use strict';
@@ -286,10 +286,14 @@ function satelite(fs,uf,n){
   let ok=0,err=0,tm=null;
   m._estado=(txt,spin=true,retry=false)=>{ov.hidden=false;ov.querySelector('.satspin').hidden=!spin;ov.querySelector('.satmsg').innerHTML=E(txt)+(retry?' <button type="button" class="button satretry">Tentar de novo</button>':'');
    const b=ov.querySelector('.satretry');if(b)b.onclick=()=>{m._carrega(m._url,true)}};
-  m._carrega=(url,nova)=>{m._url=url;ok=0;err=0;clearTimeout(tm);if(!url){return}
+  m._carrega=(url,nova)=>{if(m._ov){m.removeLayer(m._ov);m._ov=null}m._url=url;ok=0;err=0;clearTimeout(tm);if(!url){return}
    m._estado('Carregando a imagem de satélite…');if(nova&&m.hasLayer(lay))m.removeLayer(lay);lay.setUrl(url,true);if(!m.hasLayer(lay))lay.addTo(m);else lay.redraw();
    tm=setTimeout(()=>{if(!ok)m._estado('A imagem está demorando: o servidor de imagens pode estar lento.',true,true)},20000)};
   lay.on('tileload',()=>{ok++;ov.hidden=true;clearTimeout(tm)});
+  // Landsat: uma imagem recortada só, por cima do mapa
+  m._img=(url,b)=>{m._url='';clearTimeout(tm);if(m.hasLayer(lay))m.removeLayer(lay);if(m._ov)m.removeLayer(m._ov);m._estado('Carregando a imagem Landsat…');
+   const o=L.imageOverlay(url,[[b[1],b[0]],[b[3],b[2]]],{interactive:false}).addTo(m);m._ov=o;o.bringToBack();
+   o.on('load',()=>{ov.hidden=true});o.on('error',()=>{m._estado('Não foi possível carregar a imagem Landsat agora.',false,true);ov.querySelector('.satretry')&&(ov.querySelector('.satretry').onclick=()=>m._img(url+'&r='+Date.now(),b))})};
   // o servidor recusa parte dos pedidos quando chegam muitos juntos: cada ladrilho tenta de novo até 3 vezes, espaçado
   lay.on('tileerror',e=>{if(!m._url)return;const t=e.tile,n=(t._tent||0)+1;if(n<=2&&m._url){t._tent=n;setTimeout(()=>{if(t.isConnected){const u=lay.getTileUrl(e.coords);t.src=u+(u.includes('?')?'&r='+n:'#'+n)}},1200*n+Math.random()*800);return}
    err++;if(!ok&&err>=6){clearTimeout(tm);
@@ -302,7 +306,7 @@ function satelite(fs,uf,n){
  const mostra=(m,sel,lbl)=>{const a=$(sel).value;m._caiu=false;const [ru,ra]=eox(a);m._reserva=velho(a)?null:ru;m._aoReserva=()=>{$(lbl).textContent=ra+' · mosaico anual EOX';$('satNota').textContent='O servidor de imagens do Copernicus (Microsoft Planetary Computer) limitou os pedidos agora; os mapas mostram o mosaico anual Sentinel-2 sem nuvens da EOX (s2cloudless, licença CC BY-NC-SA, uso não comercial). Recarregue a página mais tarde para ver a cena exata.'};$(lbl).textContent=(a==='recente'?'Mais recente':a)+' · buscando cena…';
   m._estado('Buscando a cena com menos nuvem…');
   por(a).then(r=>{if($(sel).value!==a)return;if(!r){m._url='';if(m.hasLayer(m._lay))m.removeLayer(m._lay);m._estado('Não há cena sem nuvem nesse período. Escolha outro ano acima.',false);$(lbl).textContent=(a==='recente'?'Mais recente':a)+' · sem cena limpa';return}
-   if(m._caiu)return;m._carrega(r.sat?S2.tilesL(r.id):S2.tiles(r.id));$(lbl).textContent=(a==='recente'?'Mais recente':a)+' · '+brdate(r.data)+(r.sat?' · '+r.sat+' (30 m)':'')}).catch(()=>{
+   if(m._caiu)return;if(r.sat){const w=bb[2]-bb[0],h=bb[3]-bb[1],B=[bb[0]-w*.6,bb[1]-h*.6,bb[2]+w*.6,bb[3]+h*.6];m._img(S2.cropL(r.id,B),B)}else m._carrega(S2.tiles(r.id));$(lbl).textContent=(a==='recente'?'Mais recente':a)+' · '+brdate(r.data)+(r.sat?' · '+r.sat+' (30 m)':'')}).catch(()=>{
    // catálogo fora do ar: cai no mosaico EOX (uso não comercial), avisando
    if(velho(a)){m._estado('O catálogo de imagens Landsat não respondeu agora. Recarregue a página em instantes.',false);$(lbl).textContent=a+' · Landsat indisponível';return}
    const id=a==='recente'||+a<2018?'s2cloudless-2025_3857':a>='2025'?'s2cloudless-2025_3857':a>='2023'?'s2cloudless-2023_3857':a>='2019'?'s2cloudless-2019_3857':'s2cloudless-2018_3857';

@@ -51,5 +51,8 @@ function landsat(bbox,ano){
  const p=busca(ano+'-06-01/'+ano+'-09-30').then(f=>f||busca(ano+'-04-01/'+ano+'-10-31')).then(f=>{const r=f?{id:f.id,data:String(f.properties.datetime||'').slice(0,10),nuvem:f.properties['eo:cloud_cover'],sat:f.properties.platform.replace('landsat-','Landsat ')}:null;ss(k,r);return r});
  cache.set(k,p);p.catch(()=>cache.delete(k));return p}
 const tilesL=id=>DATA+'tiles/WebMercatorQuad/{z}/{x}/{y}@1x.png?collection=landsat-c2-l2&assets=red&assets=green&assets=blue&nodata=0&rescale=7273,16500&color_formula=Gamma+RGB+1.7,+Saturation+1.3&item='+encodeURIComponent(id);
-window.IntegraS2={cena,seca,recente,tiles,recorte,caixa,figura,ATRIB,landsat,tilesL};
+const QL='collection=landsat-c2-l2&assets=red&assets=green&assets=blue&nodata=0&rescale=7273,16500&color_formula=Gamma+RGB+1.7,+Saturation+1.3';
+/* recorte único em PNG (um pedido só; o servidor limita muitos ladrilhos Landsat ao mesmo tempo) */
+const cropL=(id,b,lado=1400)=>DATA+'crop/'+b.map(x=>x.toFixed(5)).join(',')+'.png?'+QL+'&max_size='+lado+'&item='+encodeURIComponent(id);
+window.IntegraS2={cena,seca,recente,tiles,recorte,caixa,figura,ATRIB,landsat,tilesL,cropL};
 })();
