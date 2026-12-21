@@ -85,3 +85,30 @@ Conferir: resultado do workflow `mineracao-antiga.yml` e do novo `satelite.yml` 
 ### MapBiomas desde 1985 — 21/12/2026 (Claude)
 - Descoberto: a cópia aberta do MapBiomas (source.coop) só tem 2019–2024. Por isso `lavra_anos` só tinha 2019–2024 e `mineracao_antiga` saiu vazia (0 polígonos) em todos os estados.
 - `scripts/lavra_anos.py` e `scripts/mineracao_antiga.py` agora abrem cada ano tentando vários caminhos oficiais do MapBiomas no Google Cloud (coleções 10, 9, 8 e 7; o primeiro teste deu 403 nos caminhos da coleção 10) e por último a cópia aberta; a fonte de cada ano fica em `fontes` no arquivo gerado e no log. `mineracao_antiga` também conta no log os pixels de mineração antiga, para entender o resultado vazio.
+
+## Ideias, decisões e situação (manter sempre atualizado)
+Pedido do usuário (21/12): anotar aqui, a cada etapa, o que foi concluído, o que está em andamento e as ideias novas, mesmo as não decididas.
+
+### Decisões
+- **IA: um núcleo só.** Aperfeiçoar o detector atual e construir os usos em cima dele, em vez de criar IAs separadas para vender. Os pacotes comerciais (governo, empresa, banco etc.) usam o mesmo núcleo. IA separada só para algo de outro tipo (rocha alterada para pesquisa mineral), e bem mais tarde.
+- **Código da IA só no privado** (`minerago/integrageo-ia`). Repositório do site continua público (Pages e Actions grátis).
+- **Não publicar ainda** (noindex, sem sitemap, sem domínio).
+
+### Situação dos usos da IA (21/12)
+| Uso | Situação |
+|---|---|
+| Detectar mineração no Brasil | Em validação: reprovou na 1ª checagem (49× a área do MapBiomas); retreino com falsos alarmes rodando |
+| Lavra fora da área autorizada | Código pronto; depende do detector aprovado |
+| Garimpo sem título | Código pronto; depende do detector aprovado |
+| Mineração ano a ano / desde quando | `lavra_anos` funcionando com 2019–2024; procurando fonte oficial do MapBiomas para 1985+ |
+| Área recuperada / cava alagada | Lógica pronta em `mineracao_antiga` (campo `hoje`); camada vazia até os anos antigos do MapBiomas funcionarem |
+| Radar Sentinel-1 | No treino desde 21/12 |
+| Cava mês a mês × produção/CFEM | Adiado: área não mede produção, risco de suspeita errada |
+| Rio assoreado | Adiado: muito sujeito a erro (chuva/cheia) |
+| Rochas alteradas | Adiado: teste de pesquisa, não produto |
+
+### Plano de negócios (chefe do usuário)
+- A chefe fez um rascunho de plano de negócios e pitch ("MINERA IA"), para uso daqui a ~1 mês. Antes de usar, atualizar com o que estiver valendo: o rascunho dizia que o detector é "operacional" com 88%/75% (número de amostra, não do país real) e punha como "planejado" muita coisa que já existe no IntegraGeo (CFEM, favorabilidade, áreas livres, licenças, remineralizadores, dossiê, alertas). Pontos levantados: nome (MINERA IA × IntegraGeo), parecer sobre conflito de interesses antes de vender a governo, servidor próprio para login/API, licenças de uso das fontes.
+
+### Ideias soltas (não decididas)
+- Pacotes por cliente sobre o mesmo núcleo; validação independente por amostras conferidas por alguém de fora; login e áreas privadas quando houver servidor.
