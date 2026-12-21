@@ -684,5 +684,11 @@ window.IG_EXTRA=[
 ["Por fase", "By phase", "Por fase"],
 ["Por substância", "By commodity", "Por sustancia"],
 ["Tema escuro", "Dark theme", "Tema oscuro"],
-["Faixa de cada lado da linha", "Buffer on each side of the line", "Franja a cada lado de la línea"]
+["Faixa de cada lado da linha", "Buffer on each side of the line", "Franja a cada lado de la línea"],
+["População dos municípios", "Municipal population", "Población de los municipios"],
+["PIB per capita dos municípios", "Municipal GDP per capita", "PIB per cápita de los municipios"],
+["Socioeconomia", "Socioeconomics", "Socioeconomía"],
+["Agrominerais", "Agrominerals", "Agrominerales"],
+["Insumos agrícolas minerais (ANM)", "Mineral farm inputs (ANM)", "Insumos agrícolas minerales (ANM)"],
+["Calcário, fosfato, potássio e remineralizadores em lavra", "Limestone, phosphate, potash and rock powders in mining", "Caliza, fosfato, potasio y remineralizadores en explotación"]
 ];
