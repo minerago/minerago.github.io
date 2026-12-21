@@ -67,6 +67,11 @@
     const k = chave(it);
     if (on && !ativos.has(k)) {
       const layer = criar(it).addTo(map); ativos.set(k, { layer, it });
+      // aviso de camada pesada: se depois de 7 s ainda estiver carregando, explica e sugere aproximar
+      if (layer.on && it[3] !== 'ia') { let tm = null, avisou = false;
+        layer.on('loading', () => { clearTimeout(tm); tm = setTimeout(() => { if (avisou || !ativos.has(k)) return; avisou = true;
+          window.igToast?.('“' + it[0] + '” é uma camada pesada no servidor de origem e está demorando.' + (map.getZoom() < 8 ? ' Aproxime o mapa para carregar mais rápido.' : '')); const d = document.querySelector('.catativo[data-k="' + CSS.escape(k) + '"] .catlinha span'); if (d && !d.querySelector('.pesada')) d.insertAdjacentHTML('beforeend', ' <em class="pesada">· pesada</em>'); }, 7000); });
+        layer.on('load', () => clearTimeout(tm)); }
       const b = it[4];
       if (b && (b[2] - b[0]) * (b[3] - b[1]) < 4 && !map.getBounds().intersects([[b[1], b[0]], [b[3], b[2]]])) map.fitBounds([[b[1], b[0]], [b[3], b[2]]], { maxZoom: 11 }); // camada pequena fora da vista: leva até ela
     }

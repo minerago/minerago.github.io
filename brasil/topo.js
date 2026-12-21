@@ -2,6 +2,11 @@
    Uso: <script src="topo.js" defer></script>. Troca o <header> simples da página
    pelo cabeçalho com a marca e o menu, e acrescenta o rodapé com fontes e avisos. */
 (function () {
+
+  // tema escuro escolhido no portal vale também nas páginas avulsas
+  try { if (localStorage.getItem('integrageo:escuro') === '1') { document.documentElement.classList.add('escuro'); const st = document.createElement('style');
+    st.textContent = 'html.escuro body{background:#0f1713!important;color:#e3ebe6}html.escuro main,html.escuro .pp,html.escuro section,html.escuro .card,html.escuro table,html.escuro td,html.escuro th,html.escuro input,html.escuro select,html.escuro textarea,html.escuro dialog{background-color:#16211c!important;color:#e3ebe6!important;border-color:#2b3a33!important}html.escuro a{color:#8fd3a9}html.escuro .mut,html.escuro .small{color:#a3b3aa}html.escuro .leaflet-tile-pane{filter:brightness(.82)}';
+    document.head.append(st); } } catch (e) { }
   var MENU = [
     ['./', 'Mapa'],
     ['busca.html', 'Busca'],

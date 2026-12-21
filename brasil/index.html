@@ -12,8 +12,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<script src="i18n-paginas.js?v=89"></script><script src="i18n.js?v=89"></script>
-<link rel="stylesheet" href="interface.css?v=89">
+<script src="i18n-paginas.js?v=90"></script><script src="i18n.js?v=90"></script>
+<link rel="stylesheet" href="interface.css?v=90">
 </head>
 <body>
 <a class="skip" href="#num">Ir para a busca</a><a class="skip" href="#map">Ir para o mapa</a>
@@ -42,7 +42,7 @@
 </header>
 <div class="topline">
  <span class="status"><i class="dot" aria-hidden="true"></i><span id="baseStatus" role="status">Conferindo publicação nacional…</span></span>
- <span class="a11y"><span class="sources">Fontes: ANM · SIGMINE · IBGE</span><span class="langs" id="langSwitch" data-notr role="group" aria-label="Idioma"><button data-lang="pt">PT</button><button data-lang="en">EN</button><button data-lang="es">ES</button></span><button id="comoUsar" type="button">Como usar</button><button id="faleConosco" type="button">Fale conosco</button><button id="contraste" aria-pressed="false">Alto contraste</button><button id="fontMinus" aria-label="Diminuir texto">A−</button><button id="fontPlus" aria-label="Aumentar texto">A+</button></span>
+ <span class="a11y"><span class="sources">Fontes: ANM · SIGMINE · IBGE</span><span class="langs" id="langSwitch" data-notr role="group" aria-label="Idioma"><button data-lang="pt">PT</button><button data-lang="en">EN</button><button data-lang="es">ES</button></span><button id="temaEscuro" type="button" aria-pressed="false" title="Alternar tema escuro">Tema escuro</button><button id="comoUsar" type="button">Como usar</button><button id="faleConosco" type="button">Fale conosco</button><button id="contraste" aria-pressed="false">Alto contraste</button><button id="fontMinus" aria-label="Diminuir texto">A−</button><button id="fontPlus" aria-label="Aumentar texto">A+</button></span>
 </div>
 
 <main class="layout">
@@ -68,7 +68,7 @@
      <div class="areachip" id="commChip" hidden><span id="commChipTxt"></span><button class="button" type="button" id="commClear">Limpar</button></div>
      <div class="areachip" id="areaChip" hidden><span id="areaChipTxt">▭ Filtrando pela área desenhada no mapa</span><button class="button primary" type="button" id="areaRelatorio">📄 Relatório da área</button><button class="button" type="button" id="areaClear">Limpar área</button></div>
     </div>
-    <div class="row actions"><button id="limpar" class="button" type="button">Limpar filtros</button><button id="exportar" class="button" type="button" disabled hidden>Exportar GIS</button><button id="planilha" class="button" type="button" hidden>Baixar planilha</button><button id="relatorioBtn" class="button primary" type="button" hidden>📄 Relatório da seleção</button><button id="copiarLink" class="button" type="button" hidden>Copiar link</button></div>
+    <div class="row actions"><button id="limpar" class="button" type="button">Limpar filtros</button><button id="exportar" class="button" type="button" disabled hidden>Exportar GIS</button><button id="planilha" class="button" type="button" hidden>Baixar planilha</button><button id="tabelaBtn" class="button" type="button" onclick="window.IntegraTabela&&IntegraTabela()">Tabela e gráficos</button><button id="relatorioBtn" class="button primary" type="button" hidden>📄 Relatório da seleção</button><button id="copiarLink" class="button" type="button" hidden>Copiar link</button></div>
     <div class="stats"><div class="stat"><b id="total">—</b><span>Processos no Brasil</span></div><div class="stat"><b id="subtotal">—</b><span id="rotuloTotal">UFs disponíveis</span></div></div>
     <div class="notice" id="alerta" hidden></div>
     <p class="mut" id="info">A visão nacional agrupa os processos por UF. Escolha um estado para ver as poligonais.</p>
@@ -150,23 +150,23 @@
 <dialog class="detail" id="gis"><form method="dialog"><button class="iconbtn close" aria-label="Fechar">×</button></form><h2>Exportação GIS</h2><p id="gisInfo" class="mut"></p><p class="notice">Geometria simplificada para consulta. Não substitui a poligonal oficial. A área de disponibilidade associada fica em atributo separado.</p><div class="row"><button class="button primary" id="shp">Shapefile (.zip)</button><button class="button" id="kmlList">KML (Google Earth)</button><button class="button" id="geo">GeoJSON</button></div><p id="gisMsg" role="status"></p></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="/js/ferramentas.js"></script>
-<script src="ferramentas-br.js?v=89"></script>
-<script src="app.js?v=89"></script>
-<script src="inicio.js?v=89"></script>
-<script src="empresas.js?v=89"></script>
-<script src="alertas.js?v=89"></script>
-<script src="commodities.js?v=89"></script>
-<script src="dados-extra.js?v=89"></script>
-<script src="ambiente.js?v=89"></script>
-<script src="relatorio.js?v=89"></script>
-<script src="geociencia.js?v=89"></script>
-<script src="mercado.js?v=89"></script>
-<script src="abertos.js?v=89"></script>
-<script src="perfis.js?v=89"></script>
-<script src="prazos.js?v=89"></script>
-<script src="pesquisa.js?v=89"></script>
-<script src="nacional.js?v=89"></script>
-<script src="mapbiomas.js?v=89"></script><script src="catalogo.js?v=89"></script>
-<script src="ferramentas-mapa.js?v=89"></script>
+<script src="ferramentas-br.js?v=90"></script>
+<script src="app.js?v=90"></script>
+<script src="inicio.js?v=90"></script>
+<script src="empresas.js?v=90"></script>
+<script src="alertas.js?v=90"></script>
+<script src="commodities.js?v=90"></script>
+<script src="dados-extra.js?v=90"></script>
+<script src="ambiente.js?v=90"></script>
+<script src="relatorio.js?v=90"></script>
+<script src="geociencia.js?v=90"></script>
+<script src="mercado.js?v=90"></script>
+<script src="abertos.js?v=90"></script>
+<script src="perfis.js?v=90"></script>
+<script src="prazos.js?v=90"></script>
+<script src="pesquisa.js?v=90"></script>
+<script src="nacional.js?v=90"></script>
+<script src="mapbiomas.js?v=90"></script><script src="catalogo.js?v=90"></script>
+<script src="ferramentas-mapa.js?v=90"></script><script src="selecao.js?v=90"></script>
 </body>
 </html>

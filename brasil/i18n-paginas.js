@@ -671,5 +671,18 @@ window.IG_EXTRA=[
 ["Mineração", "Mining", "Minería"],
 ["Área urbanizada", "Urban area", "Área urbanizada"],
 ["Agropecuária", "Farming", "Agropecuaria"],
-["Floresta e vegetação nativa", "Forest and native vegetation", "Bosque y vegetación nativa"]
+["Floresta e vegetação nativa", "Forest and native vegetation", "Bosque y vegetación nativa"],
+["Selecionar", "Select", "Seleccionar"],
+["Selecionar processos", "Select claims", "Seleccionar procesos"],
+["Ponto", "Point", "Punto"],
+["Linha", "Line", "Línea"],
+["Polígono", "Polygon", "Polígono"],
+["Círculo", "Circle", "Círculo"],
+["Limpar seleção", "Clear selection", "Limpiar selección"],
+["Tabela e gráficos", "Table and charts", "Tabla y gráficos"],
+["Baixar CSV", "Download CSV", "Descargar CSV"],
+["Por fase", "By phase", "Por fase"],
+["Por substância", "By commodity", "Por sustancia"],
+["Tema escuro", "Dark theme", "Tema oscuro"],
+["Faixa de cada lado da linha", "Buffer on each side of the line", "Franja a cada lado de la línea"]
 ];

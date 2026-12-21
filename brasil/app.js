@@ -161,6 +161,15 @@ async function useAreaFile(file){const msg=$('areaMsg');msg.textContent='Lendo '
   filter();map.fitBounds(b,fitOpts({maxZoom:15}));showView('explore');$('areaPanel').hidden=true;$('areaToggle').setAttribute('aria-pressed','false');
   msg.textContent='';setText('feedback',nf(filtered.length)+(filtered.length===1?' processo toca':' processos tocam')+' a área de '+file.name+' ('+nf(Math.round(IntegraBR.areaHa(geom)))+' ha).');
  }catch(e){msg.textContent='Não foi possível usar o arquivo: '+e.message}}
+/* usada pela ferramenta Selecionar (ponto, linha, polígono, círculo) */
+window.IntegraUsaArea=async(features,label)=>{
+ const geom={type:'MultiPolygon',coordinates:features.flatMap(f=>IntegraBR.polysOf(f.geometry))};
+ const lay=L.geoJSON({type:'FeatureCollection',features},{pane:'destaque',interactive:false,style:{color:'#e07b2e',weight:2.5,dashArray:'7 5',fillColor:'#e07b2e',fillOpacity:.12}});const b=lay.getBounds();
+ const uf=current&&stateLayer.getLayers().some(l=>l.feature.properties.uf===current&&l.getBounds().intersects(b))?current:ufForBounds(b);
+ if(!uf){notice('A seleção não fica dentro de nenhum estado brasileiro.');return 0}
+ if(uf!==current)await openUF(uf);
+ clearArea(true);areaBounds=b;areaGeom=geom;areaFileLayer=lay.addTo(map);$('areaChip').hidden=false;setText('areaChipTxt','▭ '+label);
+ filter();showView('explore');setText('feedback',nf(filtered.length)+(filtered.length===1?' processo selecionado':' processos selecionados')+' · '+label);return filtered.length};
 $('areaFile').onchange=e=>{const f=e.target.files[0];if(f)useAreaFile(f);e.target.value=''};
 const dz=$('areaDrop');['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('over')}));dz.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)useAreaFile(f)});
 map.on('click',async e=>{if(!areaMode)return;if(!areaStart){areaStart=e.latlng;if(areaRect)map.removeLayer(areaRect);areaRect=L.rectangle(L.latLngBounds(e.latlng,e.latlng),{pane:'destaque',color:'#e07b2e',weight:2.5,dashArray:'7 5',fillOpacity:.06,interactive:false}).addTo(map);setText('mapStatus','Agora clique no canto oposto');return}
@@ -435,6 +444,7 @@ document.querySelectorAll('[data-view]').forEach(x=>x.onclick=()=>showView(x.dat
 let fontScale=Number(readLocal('fontScale',1))||1;
 function setScale(s){fontScale=Math.max(.9,Math.min(1.25,s));document.documentElement.style.setProperty('--ui-scale',fontScale);writeLocal('fontScale',fontScale);map.invalidateSize()}
 $('fontMinus').onclick=()=>setScale(fontScale-.05);$('fontPlus').onclick=()=>setScale(fontScale+.05);
+const escuro=readLocal('escuro',false);document.body.classList.toggle('escuro',escuro);if($('temaEscuro')){$('temaEscuro').setAttribute('aria-pressed',String(!!escuro));$('temaEscuro').onclick=()=>{const st=document.body.classList.toggle('escuro');$('temaEscuro').setAttribute('aria-pressed',String(st));writeLocal('escuro',st);try{localStorage.setItem('integrageo:escuro',st?'1':'0')}catch{}}}
 const contrast=readLocal('contrast',false);document.body.classList.toggle('highcontrast',contrast);$('contraste').setAttribute('aria-pressed',String(!!contrast));$('contraste').onclick=()=>{const state=document.body.classList.toggle('highcontrast');$('contraste').setAttribute('aria-pressed',String(state));writeLocal('contrast',state)};
 document.documentElement.style.setProperty('--ui-scale',fontScale);
 window.IntegraNews=()=>newsData?.dias?.[0];
