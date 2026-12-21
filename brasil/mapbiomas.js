@@ -24,23 +24,29 @@
     initialize(ano, so) { L.LayerGroup.prototype.initialize.call(this); this._ano = ano; this._so = so; },
     onAdd(m) {
       L.LayerGroup.prototype.onAdd.call(this, m);
-      if (this._g) return;
+      if (this._g) { if (this._recorta) { this._recorta(); m.on('zoomend viewreset', this._recorta); } return; }
       const uf = typeof current !== 'undefined' ? current : '';
       const est = uf && typeof stateLayer !== 'undefined' && stateLayer ? stateLayer.getLayers().find(l => l.feature?.properties?.uf === uf) : null;
       if (!est) { window.igToast?.('Escolha um estado para ligar o MapBiomas: a camada é desenhada só dentro do estado, para ficar leve.'); return; }
       this._g = true; this.clearLayers();
+      // recorte no contorno do estado: o raster fica num painel próprio com clip-path no formato do estado
+      this._pane = 'mbclip';
+      if (!m.getPane('mbclip')) { const pn = m.createPane('mbclip'); pn.style.zIndex = (m.getPane('catalogo')?.style.zIndex) || 410; pn.style.pointerEvents = 'none'; }
+      const geo = est.toGeoJSON().geometry, polis = geo.type === 'Polygon' ? [geo.coordinates] : geo.coordinates;
+      const recorta = () => { const pn = m.getPane('mbclip'); const d = polis.map(p => p.map(r => r.map(([x, y], i) => { const q = m.latLngToLayerPoint([y, x]); return (i ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1); }).join('') + 'Z').join('')).join(''); pn.style.clipPath = 'path(evenodd, "' + d + '")'; };
+      this._recorta = recorta; recorta(); m.on('zoomend viewreset', recorta);
       
       window.igToast?.('Carregando o MapBiomas ' + this._ano + ' em ' + (est.feature.properties.nome || uf) + '… a primeira vez leva alguns segundos.');
       carregaLibs().then(() => rasters[this._ano] || (rasters[this._ano] = window.parseGeoraster(URL_(this._ano)))).then(gr => {
         const so = this._so;
         this._lay = new window.GeoRasterLayer({
-          georaster: gr, opacity: this.options.opacity, resolution: 128, pane: 'catalogo',
-          mask: est.toGeoJSON(), mask_strategy: 'inside',
+          georaster: gr, opacity: this.options.opacity, resolution: 128, pane: this._pane,
           pixelValuesToColorFn: v => { const c = v[0]; if (so) return so.includes(c) ? RGB[c] : null; return RGB[c] || null; }
         });
         this.addLayer(this._lay);
       }).catch(e => { console.warn(e); window.igToast?.('Não foi possível abrir o arquivo do MapBiomas agora. Tente de novo mais tarde.'); this._g = false; });
     },
+    onRemove(m) { if (this._recorta) { m.off('zoomend viewreset', this._recorta); } L.LayerGroup.prototype.onRemove.call(this, m); if (![...Object.values(m._layers)].some(l => l instanceof Camada && l !== this)) { const pn = m.getPane('mbclip'); if (pn) pn.style.clipPath = ''; } },
     setOpacity(o) { this.options.opacity = o; this._lay?.setOpacity(o); return this; }
   });
   function legenda(so) {
