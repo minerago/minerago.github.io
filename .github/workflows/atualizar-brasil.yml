@@ -42,6 +42,7 @@ jobs:
           python scripts/empresas_brasil.py
           python scripts/rss_brasil.py
           python scripts/historico_brasil.py || echo "Histórico mensal não atualizado"
+          python scripts/mudancas_brasil.py || echo "Registro de mudanças não atualizado"
           python scripts/sitemap_brasil.py || echo "Sitemap não atualizado"
       - name: Conferir orçamento da publicação e salvar
         run: |
