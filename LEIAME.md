@@ -263,3 +263,9 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 - v63: data da base explicada no topo ("conferida em", com dica de que a ANM publica em dias úteis); botões de acessibilidade visíveis no celular; descrição e ícone em todas as páginas; calculadora sem estouro no celular.
 - v64–v65: cabeçalho com a marca, menu e rodapé em todas as páginas avulsas; topo do celular reorganizado; corrigido erro que às vezes impedia a página inicial de abrir (CFEM nacional ainda não carregada); carregamento do mapa nacional sem aviso no console.
 - v66–v68: página inicial com as ferramentas agrupadas em Encontrar, Analisar e Acompanhar (inclui dossiê, carteira, busca, barragens, viabilidade, favorabilidade, boletim, guia e app de campo); Dossiê no menu das páginas avulsas; CFEM do cartão inicial espera o dado carregar.
+
+## Checklist para lançar o IntegraGeo Brasil (quando decidir publicar)
+1. Domínio: comprar o domínio, criar o arquivo `CNAME` e apontar o DNS para o GitHub Pages (Settings › Pages › Custom domain).
+2. Buscadores: `python scripts/publicar_brasil.py --lancar` (tira o noindex), ajustar as URLs do sitemap para o domínio e enviar `/brasil/sitemap.xml` no Google Search Console.
+3. Revisar `termos.html` e `privacidade.html` (contato, órgão responsável) antes de divulgar.
+4. Imagem de prévia: as metatags `og:` usam endereço absoluto; trocar `minerago.github.io` pelo domínio novo.

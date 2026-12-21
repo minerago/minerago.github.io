@@ -57,7 +57,7 @@
       '<p><b style="color:#fff">IntegraGeo Brasil</b> reúne dados públicos da ANM, SGB, IBGE, INPE, ANA e outros órgãos para consulta e triagem. ' +
       'Não é um serviço oficial: confirme sempre a situação nos órgãos competentes.</p>' +
       '<nav aria-label="Links do rodapé"><a href="./?view=about">Sobre os dados</a><a href="status.html">Atualizações</a>' +
-      '<a href="guia.html">Guia do regime</a><a href="https://minerago.github.io/">Minera GO</a></nav>' +
+      '<a href="guia.html">Guia do regime</a><a href="termos.html">Termos de uso</a><a href="privacidade.html">Privacidade</a><a href="https://minerago.github.io/">Minera GO</a></nav>' +
       '<p style="width:100%;font-size:12px;opacity:.8">© ' + ano + ' IntegraGeo · dados abertos, com as fontes citadas em cada página.</p>' +
       '</div></footer>');
     document.body.appendChild(rodape);

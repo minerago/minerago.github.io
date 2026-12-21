@@ -21,6 +21,9 @@ table{width:100%;border-collapse:collapse;margin-top:8px}th,td{text-align:left;p
 <div class="res" id="res"></div>
 <table><thead><tr><th>Base</th><th>Situação</th><th>Última atualização bem-sucedida</th><th>Frequência</th></tr></thead><tbody id="tb"><tr><td colspan="4">Carregando…</td></tr></tbody></table>
 <p class="mut" id="nota" style="margin-top:14px"></p>
+<h2 id="conferencia" style="margin-top:34px">Conferência dos números</h2>
+<p class="mut">Todo dia um robô compara os números principais do site com fontes independentes (serviço geográfico da ANM, totais oficiais da CFEM) e confere se os arquivos do site batem entre si. Se algo divergir, o responsável recebe um e-mail.</p>
+<div id="conf"><p class="mut">Carregando…</p></div>
 </main>
 <script>
 (function(){
@@ -38,7 +41,11 @@ const ROBOS={
  'cnpj.yml':['Dados de CNPJ (Receita Federal)','mensal',35],
  'dependencia-cfem.yml':['Dependência municipal da CFEM (SICONFI)','mensal',35],
  'satelite.yml':['Índices de satélite (Sentinel-2)','mensal',35],
- 'atualizar.yml':['Minera GO (Goiás)','diária',2]
+ 'atualizar.yml':['Minera GO (Goiás)','diária',2],
+ 'conferencia.yml':['Conferência dos números com as fontes oficiais','diária',2],
+ 'vigia.yml':['Vigia dos robôs (aviso por e-mail)','diária',2],
+ 'favorabilidade.yml':['Favorabilidade geológica','semanal',9],
+ 'agua-brasil.yml':['Outorgas de água (ANA/SNIRH)','mensal',35]
 };
 const fmt=d=>d?new Date(d).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'—';
 const dias=d=>(Date.now()-new Date(d))/864e5;
@@ -46,7 +53,7 @@ async function runs(){const out=[];for(let p=1;p<=3;p++){const r=await fetch('ht
 runs().then(rs=>{
  const por={};for(const r of rs){const f=(r.path||'').split('/').pop();if(!ROBOS[f])continue;(por[f]=por[f]||[]).push(r)}
  let n={ok:0,av:0,er:0};const linhas=Object.entries(ROBOS).map(([f,[nome,freq,tol]])=>{
-  const l=(por[f]||[]).filter(r=>r.event!=='push'||r.conclusion);const ult=l[0],ok=l.find(r=>r.conclusion==='success');
+  const l=(por[f]||[]).filter(r=>r.status!=='completed'||['success','failure','timed_out'].includes(r.conclusion));const ult=l[0],ok=l.find(r=>r.conclusion==='success');
   let cls='cz',txt='Sem registro recente';
   if(ult&&ult.status!=='completed'){cls='av';txt='Rodando agora'}
   else if(ok&&dias(ok.updated_at)<=tol&&ult.conclusion==='success'){cls='ok';txt='Em dia'}
@@ -58,6 +65,13 @@ runs().then(rs=>{
  document.getElementById('res').innerHTML='<div><b style="color:var(--ok)">'+n.ok+'</b>em dia</div><div><b style="color:var(--av)">'+n.av+'</b>com aviso</div><div><b style="color:var(--er)">'+n.er+'</b>atrasadas</div>';
  document.getElementById('nota').textContent='Consultado agora às '+fmt(new Date())+'. Horários no fuso do seu computador.';
 }).catch(e=>{document.getElementById('tb').innerHTML='<tr><td colspan="4">Não foi possível consultar agora ('+e.message+'). Tente de novo em alguns minutos.</td></tr>'});
+fetch('conferencia.json?'+Date.now()).then(r=>r.ok?r.json():Promise.reject(Error(r.status))).then(c=>{
+ const E=x=>String(x??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+ const num=(v,rs)=>v==null?'—':(rs?'R$ '+(v/1e9).toLocaleString('pt-BR',{minimumFractionDigits:3,maximumFractionDigits:3})+' bi':Number(v).toLocaleString('pt-BR'));
+ const sit={ok:['ok','Confere'],divergente:['er','Diverge'],sem_dado:['cz','Sem dado hoje']};
+ document.getElementById('conf').innerHTML='<p><b>'+c.resumo.ok+'</b> conferem · <b>'+c.resumo.divergente+'</b> divergem · <b>'+c.resumo.sem_dado+'</b> sem dado hoje. Conferido em '+fmt(c.gerado)+'.</p><table><thead><tr><th>O que foi conferido</th><th>Situação</th><th>No site</th><th>Referência</th><th>Fonte</th></tr></thead><tbody>'+
+ c.checagens.map(x=>{const[s,t]=sit[x.situacao]||sit.sem_dado;return '<tr><td>'+E(x.nome)+(x.obs?'<br><small class="mut">'+E(x.obs)+'</small>':'')+'</td><td><span class="pill '+s+'">'+t+(x.diferenca_pct!=null?' · '+x.diferenca_pct.toLocaleString('pt-BR')+'%':'')+'</span></td><td>'+num(x.site,/^cfem/.test(x.id))+'</td><td>'+num(x.referencia,/^cfem/.test(x.id))+'</td><td>'+(x.link?'<a href="'+E(x.link)+'" target="_blank" rel="noopener">'+E(x.fonte)+'</a>':E(x.fonte))+'</td></tr>'}).join('')+'</tbody></table>';
+}).catch(()=>{document.getElementById('conf').innerHTML='<p class="mut">A primeira conferência ainda não rodou.</p>'});
 })();
 </script>
 </body></html>

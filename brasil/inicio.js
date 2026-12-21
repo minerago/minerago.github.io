@@ -50,7 +50,7 @@ async function draw(){
   B.card('Processos minerários por estado',B.ufMap(states,vals,{fmt:x=>nf(x)+' processos'}))+
  '</div>'+
  (nov?'<section class="hnews"><h3 class="hsec">Última atualização · '+brdate(nov.data)+'</h3><div class="hstats small">'+[['novo','Processos novos'],['fase','Mudanças de fase'],['titular','Mudanças de titular'],['evento','Novos eventos'],['saiu','Saíram da base']].map(([k,t])=>'<div><span>'+t+'</span><b>'+nf(nov.resumo?.[k]||0)+'</b></div>').join('')+'</div><button class="button" data-go="news">Ver todas as novidades</button></section>':'')+
- '<p class="hfoot">Fontes: ANM (SIGMINE, CFEM, RAL/AMB, SIGBM e serviços geográficos), SGB/CPRM, IBGE, SICAR, MDIC e MTE. Um processo minerário não é necessariamente uma mina em operação; confirme sempre no Cadastro Mineiro. · <a href="../">Minera GO</a></p>';
+ '<p class="hfoot">Fontes: ANM (SIGMINE, CFEM, RAL/AMB, SIGBM e serviços geográficos), SGB/CPRM, IBGE, SICAR, MDIC e MTE. Um processo minerário não é necessariamente uma mina em operação; confirme sempre no Cadastro Mineiro. · <a href="termos.html">Termos de uso</a> · <a href="privacidade.html">Privacidade</a> · <a href="status.html">Atualizações e conferência</a> · <a href="../">Minera GO</a></p>';
  root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  root.querySelectorAll('[data-comm]').forEach(b=>b.onclick=()=>window.IntegraCommodities?.open(b.dataset.comm));
  root.querySelectorAll('.ufmap path[data-uf]').forEach(p=>p.onclick=()=>{showView('explore');openUF(p.dataset.uf)});
