@@ -1,0 +1,24 @@
+name: Vigia dos robôs
+# Abre uma issue (e o GitHub manda e-mail ao responsável) quando um robô falha duas vezes
+# seguidas, fica dias sem rodar ou a conferência dos números encontra divergência.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '47 11 * * *' # 08:47 em Brasília
+permissions:
+  contents: read
+  issues: write
+  actions: read
+jobs:
+  vigiar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RESPONSAVEL: francisco-azeved0
+        run: python scripts/vigia_robos.py
