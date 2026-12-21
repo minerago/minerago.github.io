@@ -12,14 +12,14 @@ async function prepara(){
   if(!window.protomapsL)await IntegraBR.loadJS(LIB,'protomapsL');
   const P=window.protomapsL,cor=(z,f)=>phaseColor(meta.fases[f.props.f]||''),borda=(z,f)=>phaseBorder(meta.fases[f.props.f]||'');
   if(!map.getPane('nacional')){map.createPane('nacional');map.getPane('nacional').style.zIndex=380}
-  layer=P.leafletLayer({url:'/brasil/dados/'+meta.arquivo,maxDataZoom:meta.zoom_max,pane:'nacional',
+  layer=P.leafletLayer({url:meta.url||('/brasil/dados/'+meta.arquivo),maxDataZoom:meta.zoom_max,pane:'nacional',
    paintRules:[{dataLayer:'p',symbolizer:new P.PolygonSymbolizer({fill:cor,opacity:.55,stroke:borda,width:(z)=>z<7?.3:.8})}],labelRules:[]});
   return layer})().catch(e=>{carregando=null;throw e});
  return carregando}
 async function mostra(){
  if(!ligado||current)return;try{await prepara()}catch(e){console.warn(e);return}
  if(current||!ligado)return;if(!map.hasLayer(layer))layer.addTo(map);
- setText('mapStatus','Todos os '+nf((typeof manifest!=='undefined'&&manifest?.total)||meta.processos)+' processos do Brasil · clique num polígono ou escolha um estado para filtrar');try{$('mapStatus').title='No zoom nacional o desenho vem de um arquivo atualizado toda semana; ao escolher um estado, os polígonos são os da base do dia.'}catch(e){}}
+ setText('mapStatus','Todos os '+nf((typeof manifest!=='undefined'&&manifest?.total)||meta.processos)+' processos do Brasil · clique num polígono ou escolha um estado para filtrar');try{$('mapStatus').title='No zoom nacional o desenho vem de um arquivo refeito todo dia; ao escolher um estado, os polígonos são os da base do dia.'}catch(e){}}
 function esconde(){if(layer&&map.hasLayer(layer))map.removeLayer(layer)}
 // clique: mostra os processos sob o ponto
 map.on('click',e=>{

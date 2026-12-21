@@ -99,8 +99,8 @@ def indice_total():
 def pmtiles():
     """Mapa nacional × base do dia"""
     nac = ler("dados/nacional.json") or {}
-    conferir("mapa_nacional", "Processos no mapa nacional (semanal) × base do dia", nac.get("processos"), man.get("total"), 1.0,
-             "Arquivos do site (nacional.json)", obs="O desenho nacional é refeito toda semana; diferença pequena é normal.")
+    conferir("mapa_nacional", "Processos no mapa nacional × base do dia", nac.get("processos"), man.get("total"), 1.0,
+             "Arquivos do site (nacional.json)", obs="O desenho nacional é refeito todo dia, depois da base; diferença pequena é normal.")
 
 
 def prazos():

@@ -6,7 +6,8 @@ Compara duas estações secas (julho a setembro) de imagens Sentinel-2 L2A, grat
 Microsoft Planetary Computer, para todos os processos de um estado:
   - solo exposto (classe "não vegetado" do Sen2Cor, SCL 5, com NDVI < 0,15) dentro da poligonal;
   - o mesmo num anel de 500 m em volta da poligonal (atividade fora do limite);
-  - NDVI médio dentro da poligonal (perda de vegetação).
+  - NDVI médio dentro da poligonal (perda de vegetação);
+  - água (classe 6 do Sen2Cor) dentro e no anel: cava alagada, barragem nova ou curso d'água alterado.
 Resolução de trabalho: 40 m (visões reduzidas dos arquivos COG), suficiente para triagem.
 
 Grava brasil/satelite/UF.json.gz:
@@ -43,7 +44,8 @@ PIX_HA = 0.16
 NUVEM = {0, 1, 3, 8, 9, 10}  # sem dado, saturado, sombra de nuvem, nuvens, cirros
 AGUA = 6
 CAMPOS = ["ha_area", "solo_exposto_antes_%", "solo_exposto_depois_%", "ha_anel_500m", "anel_solo_antes_%", "anel_solo_depois_%",
-          "ndvi_antes", "ndvi_depois", "cobertura_antes_%", "cobertura_depois_%"]
+          "ndvi_antes", "ndvi_depois", "cobertura_antes_%", "cobertura_depois_%",
+          "agua_antes_%", "agua_depois_%", "anel_agua_antes_%", "anel_agua_depois_%"]
 
 
 def melhores_cenas(cat, bbox, ano):
@@ -83,7 +85,8 @@ def ler(item):
     scl = out["SCL"]
     valido = ~np.isin(scl, list(NUVEM))
     solo = valido & (scl == 5) & (ndvi < 0.15)
-    return {"crs": out["crs"], "tr": out["tr"], "valido": valido, "solo": solo, "ndvi": ndvi,
+    agua = valido & (scl == 6)  # classe "água" do Sen2Cor: lagos, cavas alagadas, barragens, rios largos
+    return {"crs": out["crs"], "tr": out["tr"], "valido": valido, "solo": solo, "agua": agua, "ndvi": ndvi,
             "data": item.datetime.date().isoformat() if item.datetime else item.properties.get("datetime", "")[:10],
             "nuvem": item.properties.get("eo:cloud_cover")}
 
@@ -105,8 +108,9 @@ def zona(r, geom):
     v = r["valido"][r0:r1, c0:c1] & m
     nv = int(v.sum())
     solo = int((r["solo"][r0:r1, c0:c1] & v).sum())
+    agua = int((r["agua"][r0:r1, c0:c1] & v).sum())
     nd = r["ndvi"][r0:r1, c0:c1][v]
-    return {"n": n, "nv": nv, "solo": solo, "ndvi": float(np.nanmean(nd)) if nv else None}
+    return {"n": n, "nv": nv, "solo": solo, "agua": agua, "ndvi": float(np.nanmean(nd)) if nv else None}
 
 
 def main():
@@ -171,8 +175,10 @@ def main():
             pct = lambda z: round(100 * z["solo"] / z["nv"], 1) if z and z["nv"] else None
             cob = lambda z: round(100 * z["nv"] / z["n"]) if z else None
             nd = lambda z: round(z["ndvi"], 3) if z and z["ndvi"] is not None else None
+            pag = lambda z: round(100 * z["agua"] / z["nv"], 1) if z and z["nv"] else None
             linha = [round(zi0["n"] * PIX_HA, 1), pct(zi0), pct(zi1), round(za0["n"] * PIX_HA, 1) if za0 else None, pct(za0), pct(za1),
-                     nd(zi0), nd(zi1), cob(zi0), cob(zi1)]
+                     nd(zi0), nd(zi1), cob(zi0), cob(zi1),
+                     pag(zi0), pag(zi1), pag(za0), pag(za1)]
             cmin = min(linha[8] or 0, linha[9] or 0)
             if p not in res or cmin > min(res[p][8] or 0, res[p][9] or 0):
                 res[p] = linha

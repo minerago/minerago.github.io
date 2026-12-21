@@ -158,6 +158,7 @@
     const ref = body.querySelector('#layerMessage');
     body.insertBefore(sec, ref || null);
     document.getElementById('catBusca').oninput = e => arvore(e.target.value);
+    const geral = body.querySelector('input.legend-search'); if (geral) geral.addEventListener('input', () => { const cb = document.getElementById('catBusca'); cb.value = geral.value; arvore(geral.value); });
     document.getElementById('catAdd').onclick = adicionarServico;
     document.getElementById('catArq').onchange = e => { if (e.target.files[0]) abrirArquivo(e.target.files[0]); e.target.value = ''; };
     try {

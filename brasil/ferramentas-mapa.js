@@ -46,7 +46,7 @@
   }
   function textoCoord(ll) {
     const u = geoParaUtm(ll.lat, ll.lng);
-    return { dd: ll.lat.toFixed(6) + ', ' + ll.lng.toFixed(6), dms: gms(ll.lat, 'N', 'S') + '  ' + gms(ll.lng, 'L', 'O'), utm: 'Zona ' + u.zona + u.hem + '  E ' + Math.round(u.E).toLocaleString('pt-BR') + '  N ' + Math.round(u.N).toLocaleString('pt-BR') };
+    return { dd: ll.lat.toFixed(6) + ', ' + ll.lng.toFixed(6), dms: gms(ll.lat, 'N', 'S') + '  ' + gms(ll.lng, 'L', 'O'), utm: 'UTM zona ' + u.zona + (u.hem === 'S' ? ' sul' : ' norte') + '  E ' + Math.round(u.E).toLocaleString('pt-BR') + '  N ' + Math.round(u.N).toLocaleString('pt-BR') };
   }
 
   /* ---------- botões e painéis ---------- */

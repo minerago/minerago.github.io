@@ -12,8 +12,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<script src="i18n.js?v=73"></script>
-<link rel="stylesheet" href="interface.css?v=73">
+<script src="i18n.js?v=74"></script>
+<link rel="stylesheet" href="interface.css?v=74">
 <style>
 body{overflow:auto;height:auto;min-height:100%}
 .pp{max-width:1080px;width:100%;box-sizing:border-box;margin:0 auto;padding:22px 20px 60px}
@@ -74,8 +74,8 @@ body{overflow:auto;height:auto;min-height:100%}
  <div id="ppCorpo"></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="risco.js?v=73"></script>
-<script src="copernicus.js?v=73"></script>
+<script src="risco.js?v=74"></script>
+<script src="copernicus.js?v=74"></script>
 <script>
 (function(){
 'use strict';
@@ -294,12 +294,13 @@ function satelite(fs,uf,n){
  let sync=false;const link=(x,y)=>x.on('move',()=>{if(sync)return;sync=true;y.setView(x.getCenter(),x.getZoom(),{animate:false});sync=false});link(ma,mb);link(mb,ma);
  get('satelite/'+uf+'.json.gz').then(d=>{const v=d.proc[n],M=d.meta;const box=$('satIdx');
   if(!v){box.innerHTML='<p class="mut small">Índices automáticos: '+(d?'sem cena válida cobrindo esta área.':'')+'</p>';return}
-  const [ha,b0,b1,haA,a0,a1,n0,n1,c0,c1]=v,f=x=>x==null?'—':String(x).replace('.',',');
+  const [ha,b0,b1,haA,a0,a1,n0,n1,c0,c1,w0,w1,wa0,wa1]=v,f=x=>x==null?'—':String(x).replace('.',',');
   // anel de 500 m no mapa
   box.innerHTML='<h3 style="font-size:15px;margin:12px 0 4px">Índices automáticos · estação seca de '+M.antes+' × '+M.depois+'</h3><div class="satidx">'+
    '<div><small>Solo exposto dentro da área</small><b>'+f(b0)+'% → '+f(b1)+'%</b><small>'+(b1!=null&&b0!=null?((b1-b0>=0?'+':'')+f(Math.round((b1-b0)*10)/10)+' pontos · cerca de '+f(Math.round((b1-b0)*ha/100))+' ha'):'')+'</small></div>'+
    '<div><small>Solo exposto até 500 m fora do limite</small><b>'+f(a0)+'% → '+f(a1)+'%</b><small>'+(a1!=null&&a0!=null&&haA?((a1-a0>=0?'+':'')+f(Math.round((a1-a0)*10)/10)+' pontos · cerca de '+f(Math.round((a1-a0)*haA/100))+' ha'):'')+'</small></div>'+
    '<div><small>Vegetação (NDVI médio)</small><b>'+f(n0)+' → '+f(n1)+'</b><small>quanto maior, mais vegetação</small></div>'+
+   (w0!=null&&w1!=null?'<div><small>Água dentro da área</small><b>'+f(w0)+'% → '+f(w1)+'%</b><small>'+((w1-w0>=0?'+':'')+f(Math.round((w1-w0)*10)/10)+' pontos · cava alagada, barragem ou rio'+(wa0!=null&&wa1!=null?' · no entorno: '+f(wa0)+'% → '+f(wa1)+'%':''))+'</small></div>':'')+
    '<div><small>Pixels sem nuvem</small><b>'+f(c0)+'% · '+f(c1)+'%</b><small>abaixo de 60% o índice não entra na nota</small></div></div>'+
    '<p class="mut small">Sentinel-2 L2A (Copernicus, via Microsoft Planetary Computer), melhor cena de julho a setembro de cada ano, a 40 m. Solo exposto = pixel classificado como “não vegetado” pela ESA (Sen2Cor) e com NDVI abaixo de 0,15, sem nuvem. Entre um ano e outro há variação natural (seca, queimadas, safra, versão do processamento da ESA); por isso a nota só considera mudanças muito acima do normal no estado (45 pontos ou mais) e maiores que as do entorno. Triagem automática: confira nas imagens acima.</p>';
  }).catch(()=>{$('satIdx').innerHTML='<p class="mut small">Índices automáticos de satélite ainda não calculados para '+E(uf)+'. O robô está processando os estados; volte mais tarde.</p>'});

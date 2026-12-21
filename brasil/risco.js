@@ -6,7 +6,8 @@
 'use strict';
 const RAW='https://raw.githubusercontent.com/minerago/minerago.github.io/main/brasil/',LOCAL='/brasil/';
 const ANM='https://geo.anm.gov.br/arcgis/rest/services/';
-const VERSAO='1.0 (dez/2026)';
+const VERSAO='1.1 (dez/2026)';
+const h32=t=>{let x=0;for(const ch of t)x=(Math.imul(x,31)+ch.codePointAt(0))>>>0;return x};
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=n=>Number(n||0).toLocaleString('pt-BR');
 const dec=(n,d=1)=>Number(n||0).toLocaleString('pt-BR',{maximumFractionDigits:d});
@@ -34,7 +35,7 @@ const LAVRA=/^(CONCESSÃO DE LAVRA|LAVRA GARIMPEIRA|LICENCIAMENTO|REGISTRO DE EX
 const CATS=[['tit','Titularidade',25,'O direito está válido? Há prazo, exigência ou sinal de perda em aberto?'],['ter','Território',25,'A área toca terra indígena, unidade de conservação, quilombo, cidade, caverna ou outro processo?'],['op','Operação',15,'Há sinal de atividade incompatível com a fase autorizada?'],['amb','Meio ambiente e barragens',20,'Há embargo, licença vencida ou barragem de risco por perto?'],['gov','Governança',15,'O histórico do titular e dos pagamentos de CFEM mostra sinais de alerta?']];
 const CLASSES=[[60,'Alto','#b3261e'],[40,'Elevado','#d9731a'],[20,'Moderado','#c9a227'],[0,'Baixo','#2e8b57']];
 const classe=n=>CLASSES.find(c=>n>=c[0]);
-const FONTES={sigmine:['ANM · SIGMINE','https://dados.gov.br/dados/conjuntos-dados/sistema-de-informacoes-geograficas-da-mineracao-sigmine'],
+const FONTES={receita:['Receita Federal · dados abertos do CNPJ','https://dados.gov.br/dados/conjuntos-dados/cadastro-nacional-da-pessoa-juridica---cnpj'],cgu:['CGU · CEIS e CNEP; MTE · lista suja','https://portaldatransparencia.gov.br/sancoes'],pgf:['ANM · dívida ativa (Procuradoria)','https://dadosabertos.anm.gov.br/SDA/'],sigmine:['ANM · SIGMINE','https://dados.gov.br/dados/conjuntos-dados/sistema-de-informacoes-geograficas-da-mineracao-sigmine'],
  cfem:['ANM · arrecadação da CFEM','https://dados.gov.br/dados/conjuntos-dados/sistema-arrecadacao'],
  funai:['FUNAI · terras indígenas (via ANM)','https://www.gov.br/funai/pt-br/atuacao/terras-indigenas/geoprocessamento-e-mapas'],
  icmbio:['MMA/ICMBio · unidades de conservação (via ANM)','https://cnuc.mma.gov.br/'],
@@ -103,6 +104,7 @@ async function avaliar(f,o={}){
    if(d>=45&&exIn>=15&&dha>=10)add('op',lavra?4:12,'Solo exposto dentro da área passou de '+dec(b0)+'% para '+dec(b1)+'% entre '+A+' e '+Bn+' (cerca de '+dec(dha,0)+' ha a mais), bem acima da mudança no entorno'+(lavra?'.':', sem título de lavra: verifique se há extração sem autorização.'),'s2');
    if(dA>=45&&exA>=15&&dhaA>=10)add('op',8,'No entorno de 500 m fora do limite, o solo exposto passou de '+dec(a0)+'% para '+dec(a1)+'% (cerca de '+dec(dhaA,0)+' ha a mais), mais do que dentro da área: possível atividade fora da poligonal (ou de vizinhos).','s2');
    if(n0!=null&&n1!=null&&n0-n1>=0.15)add('op',4,'A vegetação dentro da área caiu (NDVI médio de '+dec(n0,2)+' para '+dec(n1,2)+' entre '+A+' e '+Bn+').','s2');
+   {const w0=sv[10],w1=sv[11];if(w0!=null&&w1!=null&&w1-w0>=10&&(w1-w0)*(sv[0]||0)/100>=2)add('op',lavra?2:5,'Surgiu água dentro da área: de '+dec(w0)+'% para '+dec(w1)+'% dos pixels entre '+A+' e '+Bn+' (cava alagada, barragem ou desvio de curso d’água'+(lavra?')':'; sem título de lavra, confira')+').','s2');else if(w0!=null&&w1!=null&&w0-w1>=10&&(w0-w1)*(sv[0]||0)/100>=2)add('op',3,'A água dentro da área diminuiu de '+dec(w0)+'% para '+dec(w1)+'% entre '+A+' e '+Bn+' (pode ser seca do ano ou alteração de corpo hídrico).','s2')}
    if(d<20&&dA<20)bons.push('Sem aumento relevante de solo exposto dentro nem em volta da área entre '+A+' e '+Bn+' (Sentinel-2).')}}
  else faltou.push(sat?'satélite: processo sem cena válida que cubra a área':'satélite: índices ainda não calculados para '+uf+' (o robô está processando os estados)');
  /* ---- Meio ambiente e barragens ---- */
@@ -137,7 +139,20 @@ async function avaliar(f,o={}){
  const mud=(nov?.dias||[]).flatMap(d=>d.itens.filter(i=>i.p===n&&i.t==='titular').map(i=>({...i,data:d.data})));
  if(mud.length)add('gov',3,'Mudou de titular em '+brd(mud[0].data)+': '+(mud[0].ta||'?')+' → '+(mud[0].ti||'?')+'.','sigmine');
  if(o.todos&&p.tit){const cart=o.todos.filter(g=>g.properties.tit===p.tit).length;if(cart>=20)bons.push('Titular com '+nf(cart)+' processos no estado: carteira estabelecida.')}
- faltou.push('multas, débitos e exigências detalhadas no Cadastro Mineiro e no Diário Oficial','processos judiciais e situação cadastral do CNPJ');
+ /* empresa: situação do CNPJ, sanções públicas e dívida ativa na ANM */
+ const [cnd,sanc,div]=await Promise.all([p.tit?get('empresas/cnpj-'+String(h32(p.tit)%32).padStart(2,'0')+'.json.gz').catch(()=>null):null,get('empresas/sancoes.json.gz').catch(()=>null),get('empresas/divida-ativa-anm.json.gz').catch(()=>null)]);
+ const cn=cnd?.[p.tit]||null;
+ if(cn){const sit=String(cn.situacao||'');
+  if(/baixad|inapt|suspens|nula/i.test(sit))add('gov',8,'O CNPJ do titular ('+cn.cnpj.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5')+') está '+sit.toLowerCase()+' na Receita Federal.','receita');
+  else if(/ativa/i.test(sit))bons.push('CNPJ do titular ativo na Receita Federal.');
+  const sx=sanc?.cnpj?.[cn.cnpj]||[];
+  if(sx.length){const lista=[...new Set(sx.map(x=>x[0]))].join(', ');add('gov',/suja|MTE/i.test(lista)?15:10,'Empresa com sanção pública registrada ('+lista+'): '+(sx[0][1]||'')+'.','cgu')}
+  else if(sanc)bons.push('Nenhuma sanção no CEIS, no CNEP nem na lista suja do trabalho escravo.');
+  const dv=div?.cnpj?.[cn.cnpj];
+  if(dv&&dv[2]>0)add('gov',dv[1]>=100000?8:5,'Dívida ativa na ANM: '+nf(dv[2])+' inscrição(ões) em aberto'+(dv[1]?' (R$ '+dec(dv[1],0)+')':'')+'.','pgf');
+  else if(div)bons.push('Nenhuma inscrição em aberto na dívida ativa da ANM.')}
+ else if(p.tit&&!/^Pessoa/i.test(p.tit))faltou.push('situação cadastral do CNPJ (titular não ligado automaticamente a um CNPJ)');
+ faltou.push('multas, débitos e exigências detalhadas no Cadastro Mineiro e no Diário Oficial','processos judiciais');
  /* ---- Nota ---- */
  const cats=CATS.map(([id,nome,max,perg])=>{const its=itens.filter(i=>i.cat===id).sort((a,b)=>b.pts-a.pts);const bruto=its.reduce((s,i)=>s+i.pts,0);return {id,nome,max,perg,pts:Math.min(max,bruto),bruto,itens:its}});
  const soma=cats.reduce((s,c)=>s+c.pts,0),imp=itens.filter(i=>i.imp),nota=imp.length?Math.max(soma,70):soma,cl=classe(nota);
