@@ -591,3 +591,7 @@ body.escuro a{color:#8fd3a9}
 .tabhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .tabgraf{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:10px 0}@media(max-width:700px){.tabgraf{grid-template-columns:1fr}}
 .tbar{display:grid;grid-template-columns:150px 1fr 60px;gap:6px;align-items:center;font-size:12px;margin:3px 0}.tbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tbar i{display:block;height:10px;border-radius:5px;background:var(--brand-600)}.tbar em{font-style:normal;text-align:right;color:var(--mut)}
+/* listas de barras se ajustam à largura do quadro (painel lateral estreito cortava a coluna de %) */
+.hbars{container-type:inline-size}
+@container (max-width:420px){.hbars li{grid-template-columns:20px minmax(70px,1.3fr) minmax(36px,.8fr) auto 38px;gap:6px}}
+@container (max-width:330px){.hbars li{grid-template-columns:20px minmax(70px,1.4fr) minmax(30px,.7fr) auto}.hbars li>em{display:none}}

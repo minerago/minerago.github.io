@@ -12,8 +12,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<script src="i18n-paginas.js?v=97"></script><script src="i18n.js?v=97"></script>
-<link rel="stylesheet" href="interface.css?v=97">
+<script src="i18n-paginas.js?v=98"></script><script src="i18n.js?v=98"></script>
+<link rel="stylesheet" href="interface.css?v=98">
 <style>
 body{overflow:auto;height:auto;min-height:100%}
 .pp{max-width:1080px;width:100%;box-sizing:border-box;margin:0 auto;padding:22px 20px 60px}
@@ -74,8 +74,8 @@ body{overflow:auto;height:auto;min-height:100%}
  <div id="ppCorpo"></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="risco.js?v=97"></script>
-<script src="copernicus.js?v=97"></script>
+<script src="risco.js?v=98"></script>
+<script src="copernicus.js?v=98"></script>
 <script>
 (function(){
 'use strict';
@@ -229,11 +229,11 @@ async function main(){
   if(r.a&&!(r.pz||[]).some(x=>x[0]==='alv'))h+='<p class="mut small">Último alvará de pesquisa: publicado em '+bd(r.a[0])+(r.a[1]?', vencimento em '+bd(r.a[1]):'')+'.</p>';
   if(r.t?.length)h+='<h3 class="pph3">Histórico de titulares</h3><table class="pptab"><tr><th>Desde</th><td><b>Titular</b></td></tr>'+r.t.slice().reverse().map(([a,b,nome,tp])=>'<tr><th>'+(a?bd(a):'—')+(b?' a '+bd(b):' até hoje')+'</th><td>'+E(nome)+(tp==='A'?' <span class="mut small">(arrendatário)</span>':'')+'</td></tr>').join('')+'</table><p class="mut small">Pessoas físicas aparecem sem nome. A ANM não publica o valor das cessões.</p>';
   if(r.e?.length)h+='<h3 class="pph3">Últimos eventos'+(r.ne>r.e.length?' ('+r.e.length+' de '+r.ne+')':'')+'</h3><table class="pptab">'+r.e.map(([dt,id])=>{const t=ev[id]||('Evento '+id);return '<tr><th>'+bd(dt)+'</th><td>'+E(t)+(/PUBL/.test(t)?' <span class="tag">DOU</span>':'')+'</td></tr>'}).join('')+'</table><p class="mut small">"DOU" indica ato publicado no Diário Oficial da União. Fonte: microdados do Cadastro Mineiro (ANM), baixados em '+E(d.gerado.slice(0,10).split('-').reverse().join('/'))+'. Prazos calculados automaticamente; confirme no processo SEI.</p>';
-  box.innerHTML=h}).catch(()=>{$('ppPrazo').innerHTML='<h2>Prazos e linha do tempo na ANM</h2><p class="mut">Prazos indisponíveis agora (o robô do Cadastro Mineiro pode estar atualizando).</p>'});
+  box.innerHTML=h}).catch(()=>{$('ppPrazo').innerHTML='<h2>Prazos e linha do tempo na ANM</h2><p class="mut">Prazos indisponíveis agora (os dados do Cadastro Mineiro podem estar em atualização).</p>'});
 
  get('historico/mudancas/'+(/^\d{3}\./.test(n)?n.slice(0,2):'xx')+'.json.gz').catch(()=>null).then(M=>{const box=$('ppMud');if(!box)return;const l=(M?.p?.[n]||[]).slice().reverse();
   const tx=([d,t,a,b])=>t==='novo'?'Entrou na base do SIGMINE como '+E(nice(b)):t==='saiu'?'Saiu da base do SIGMINE (estava em '+E(nice(a))+')':t==='fase'?'Mudou de fase: '+E(nice(a))+' → <b>'+E(nice(b))+'</b>':t==='titular'?'Mudou de titular: '+E(a)+' → <b>'+E(b)+'</b>':E(t);
-  box.innerHTML='<h2>O que mudou no SIGMINE</h2>'+(l.length?'<table class="pptab">'+l.map(r=>'<tr><th>'+brdate(r[0])+'</th><td>'+tx(r)+'</td></tr>').join('')+'</table>':'<p>Nenhuma mudança de fase ou de titular registrada para este processo desde o início do registro diário.</p>')+'<p class="mut small">O robô compara a base do SIGMINE de um dia com a do dia anterior e guarda entradas, saídas, mudanças de fase e de titular (registro iniciado em 18/12/2026; datas da base da ANM). Pessoas físicas aparecem sem nome. Os eventos do Cadastro Mineiro estão na seção de prazos.</p>'});
+  box.innerHTML='<h2>O que mudou no SIGMINE</h2>'+(l.length?'<table class="pptab">'+l.map(r=>'<tr><th>'+brdate(r[0])+'</th><td>'+tx(r)+'</td></tr>').join('')+'</table>':'<p>Nenhuma mudança de fase ou de titular registrada para este processo desde o início do registro diário.</p>')+'<p class="mut small">O IntegraGeo compara a base do SIGMINE de um dia com a do dia anterior e guarda entradas, saídas, mudanças de fase e de titular (registro iniciado em 18/12/2026; datas da base da ANM). Pessoas físicas aparecem sem nome. Os eventos do Cadastro Mineiro estão na seção de prazos.</p>'});
  get('leiloes/leiloes.json.gz').then(L=>{const rs=L.areas.filter(a=>a[2]===n);if(!rs.length)return;const box=$('ppPrazo');const brl=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}).format(v);
   const div=document.createElement('div');div.innerHTML='<h3 class="pph3">Nos leilões de áreas da ANM</h3><table class="pptab">'+rs.sort((a,b)=>b[0]-a[0]).map(a=>'<tr><th>'+a[0]+'ª rodada · área '+a[1]+'</th><td>'+E(a[3])+' · '+E(a[4])+' · '+E(a[5])+(a[9]?' · lance vencedor '+brl(a[9]):'')+(a[10]?' · '+E(a[10]):'')+'</td></tr>').join('')+'</table><p class="mut small">Rodadas de disponibilidade (SOPLE/ANM). <a href="./?view=prazos">Ver todos os leilões ↗</a></p>';
   const ap=()=>box.querySelector('h2')&&!/Carregando/.test(box.textContent)?box.append(div):setTimeout(ap,400);ap()}).catch(()=>{});
@@ -255,7 +255,7 @@ function previsao(todos,p,uf,base){
  $('ppPrev').innerHTML='<h2>Como processos parecidos costumam evoluir</h2>'+(frase?'<p>'+E(frase)+(med!=null?' Os títulos de lavra de '+E(rot.toLowerCase())+' no estado têm, em média (mediana), '+med+' anos desde o protocolo.':'')+'</p>':'')+
   '<div class="prevtab">'+faixas.filter(x=>x.n).map(x=>'<div class="prevrow'+(x===minha?' eu':'')+'"><span>'+x.t+(x===minha?' <b>· este processo</b>':'')+'<small>'+nf(x.n)+' processos</small></span><div class="prevbar">'+x.c.map((v,i)=>v?'<i style="width:'+(v/x.n*100)+'%;background:'+COR[i]+'" title="'+NOM[i]+': '+nf(v)+'"></i>':'').join('')+'</div></div>').join('')+'</div>'+
   '<p class="small">'+NOM.map((t,i)=>'<span class="prevleg"><i style="background:'+COR[i]+'"></i>'+t+'</span>').join(' ')+'</p>'+
-  '<p class="mut small">Estimativa descritiva a partir da base SIGMINE atual: compara processos da mesma substância por tempo desde o protocolo. Processos arquivados saem da base, então as taxas tendem a ser otimistas. Com o histórico mensal que o robô começou a guardar, a previsão vai ganhar um modelo de verdade (análise de sobrevivência).</p>'}
+  '<p class="mut small">Estimativa descritiva a partir da base SIGMINE atual: compara processos da mesma substância por tempo desde o protocolo. Processos arquivados saem da base, então as taxas tendem a ser otimistas. Com o histórico mensal que o IntegraGeo começou a guardar, a previsão vai ganhar um modelo de verdade (análise de sobrevivência).</p>'}
 async function titularidade(p,n){
  const box=$('ppTit');const N=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
  const h=t=>{let x=0;for(const ch of t)x=(Math.imul(x,31)+ch.codePointAt(0))>>>0;return x%32};
@@ -264,7 +264,7 @@ async function titularidade(p,n){
  let html='<h2>Titular</h2><p><b>'+E(p.tit)+'</b> · <a href="./?view=empresas&empresa='+encodeURIComponent(p.tit)+'">perfil completo do titular ↗</a></p>';
  if(r){const c=r.cnpj.length===14?r.cnpj.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5'):r.cnpj;
   html+='<table class="pptab"><tr><th>CNPJ</th><td>'+E(c)+'</td></tr><tr><th>Situação na Receita</th><td>'+E(r.situacao||'—')+'</td></tr><tr><th>Abertura</th><td>'+(r.abertura?r.abertura.split('-').reverse().join('/'):'—')+'</td></tr><tr><th>Porte · capital</th><td>'+E(r.porte||'—')+(r.capital?' · '+new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}).format(r.capital):'')+'</td></tr><tr><th>Matriz</th><td>'+E((r.municipio||'')+(r.uf?' · '+r.uf:''))+'</td></tr><tr><th>Atividade (CNAE)</th><td>'+E(r.cnae||'—')+'</td></tr></table><p class="mut small">Receita Federal, dados abertos do CNPJ; ligação automática pelo nome do titular.</p>'}
- else html+='<p class="mut small">'+(cn?'Sem CNPJ ligado com segurança (pessoa física, empresário individual ou nome diferente na Receita).':'Dados de CNPJ ainda em preparação pelo robô.')+'</p>';
+ else html+='<p class="mut small">'+(cn?'Sem CNPJ ligado com segurança (pessoa física, empresário individual ou nome diferente na Receita).':'Dados de CNPJ ainda em preparação.')+'</p>';
  if(mud.length)html+='<h3 style="font-size:15px">Mudanças de titular registradas</h3><ul class="pplist">'+mud.map(x=>'<li>'+x[0].split('-').reverse().join('/')+': '+E(x[3])+' → '+E(x[4])+'</li>').join('')+'</ul>';
  box.innerHTML=html;
  if(r&&r.cnpj&&r.cnpj.length===14)get('empresas/divida-ativa-anm.json.gz').then(D=>{const x=D.cnpj[r.cnpj];const tb=box.querySelector('.pptab');if(!tb)return;
@@ -327,7 +327,7 @@ function satelite(fs,uf,n){
    (w0!=null&&w1!=null?'<div><small>Água dentro da área</small><b>'+f(w0)+'% → '+f(w1)+'%</b><small>'+((w1-w0>=0?'+':'')+f(Math.round((w1-w0)*10)/10)+' pontos · cava alagada, barragem ou rio'+(wa0!=null&&wa1!=null?' · no entorno: '+f(wa0)+'% → '+f(wa1)+'%':''))+'</small></div>':'')+
    '<div><small>Pixels sem nuvem</small><b>'+f(c0)+'% · '+f(c1)+'%</b><small>abaixo de 60% o índice não entra na nota</small></div></div>'+
    '<p class="mut small">Sentinel-2 L2A (Copernicus, via Microsoft Planetary Computer), melhor cena de julho a setembro de cada ano, a 40 m. Solo exposto = pixel classificado como “não vegetado” pela ESA (Sen2Cor) e com NDVI abaixo de 0,15, sem nuvem. Entre um ano e outro há variação natural (seca, queimadas, safra, versão do processamento da ESA); por isso a nota só considera mudanças muito acima do normal no estado (45 pontos ou mais) e maiores que as do entorno. Triagem automática: confira nas imagens acima.</p>';
- }).catch(()=>{$('satIdx').innerHTML='<p class="mut small">Índices automáticos de satélite ainda não calculados para '+E(uf)+'. O robô está processando os estados; volte mais tarde.</p>'});
+ }).catch(()=>{$('satIdx').innerHTML='<p class="mut small">Índices automáticos de satélite ainda não calculados para '+E(uf)+'. Os estados ainda estão sendo processados; volte mais tarde.</p>'});
  ia(uf,n,[ma,mb]);
 }
 function ia(uf,n,maps){
@@ -343,7 +343,7 @@ function ia(uf,n,maps){
   else txt='Nenhuma detecção dentro do limite nem até 1 km dele.';
   box.innerHTML='<h3 style="font-size:15px;margin:12px 0 4px">Mineração detectada por inteligência artificial</h3><p style="margin:4px 0">'+txt+'</p>'+
    (dets.length?'<label class="small"><input type="checkbox" id="satIAon" checked> Mostrar detecções da IA nos mapas</label><p class="mut small" style="margin:2px 0">Nos mapas acima: quadrado rosa = dentro do processo, roxo = até 1 km; tracejado = detecção provisória.</p>':'')+
-   '<p class="mut small">Modelo de redes neurais do <a href="https://amazonminingwatch.org" target="_blank" rel="noopener">Amazon Mining Watch</a> (Earth Genome, licença CC BY 4.0), treinado com cerca de 20 mil locais rotulados e aplicado a imagens Sentinel-2 desde 2018; cobre a bacia amazônica. Detecta cicatrizes de mineração a céu aberto, legal ou não, e pode errar. O robô do IntegraGeo confere todo dia se há dados novos.</p>';
+   '<p class="mut small">Modelo de redes neurais do <a href="https://amazonminingwatch.org" target="_blank" rel="noopener">Amazon Mining Watch</a> (Earth Genome, licença CC BY 4.0), treinado com cerca de 20 mil locais rotulados e aplicado a imagens Sentinel-2 desde 2018; cobre a bacia amazônica. Detecta cicatrizes de mineração a céu aberto, legal ou não, e pode errar. O IntegraGeo confere todo dia se há dados novos.</p>';
   const cb=$('satIAon');if(cb)cb.onchange=()=>grp.forEach((g,k)=>cb.checked?g.addTo(maps[k]):maps[k].removeLayer(g));
  }).catch(()=>{const b=$('satIA');if(b)b.innerHTML=''}).finally(()=>ia2(uf,n,maps));
 }

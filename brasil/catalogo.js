@@ -226,6 +226,13 @@
         try { const r = await fetch(base + 'camadas/catalogo.json', { cache: 'no-cache' }); if (r.ok) { cat = await r.json(); break; } } catch (e) { }
       }
       if (!cat) throw Error('sem catálogo');
+      // nomes de grupo padronizados (o SGB publica com maiúsculas e títulos internos)
+      const NOMES = { 'ANM · SIGMINE (serviços que faltavam)': 'ANM · Camadas complementares', 'Principais Classes de Commodities': 'Commodities minerais', 'Conhecimento Geocientífico': 'Geociências (SGB)',
+        'Conhecimento do Território': 'Território', 'Ativos Minerários SGB': 'Ativos minerários do SGB', 'Economia Mineral': 'Economia mineral',
+        'Aspectos Sócio-econômicos': 'Socioeconomia', 'Áreas Especiais': 'Áreas especiais', 'Minerais Metálicos': 'Minerais metálicos', 'Minerais Energéticos': 'Minerais energéticos',
+        'Petróleo, Gás Natural e Biocombustíveis': 'Petróleo, gás natural e biocombustíveis', 'Geologia Marinha': 'Geologia marinha', 'Recursos Minerais': 'Recursos minerais',
+        'Direitos Minerários': 'Direitos minerários', 'Aspectos Territoriais': 'Limites territoriais', 'Aspectos Ambientais': 'Meio ambiente' };
+      cat.grupos.forEach(g => { g.c = NOMES[g.c] || g.c; g.t = NOMES[g.t] || g.t; });
       cat.grupos.unshift(SOC_GRUPO);
       cat.grupos.unshift(AGRO_GRUPO);
       cat.grupos.unshift(MB_GRUPO);

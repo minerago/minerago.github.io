@@ -106,7 +106,7 @@ async function avaliar(f,o={}){
    if(n0!=null&&n1!=null&&n0-n1>=0.15)add('op',4,'A vegetação dentro da área caiu (NDVI médio de '+dec(n0,2)+' para '+dec(n1,2)+' entre '+A+' e '+Bn+').','s2');
    {const w0=sv[10],w1=sv[11];if(w0!=null&&w1!=null&&w1-w0>=10&&(w1-w0)*(sv[0]||0)/100>=2)add('op',lavra?2:5,'Surgiu água dentro da área: de '+dec(w0)+'% para '+dec(w1)+'% dos pixels entre '+A+' e '+Bn+' (cava alagada, barragem ou desvio de curso d’água'+(lavra?')':'; sem título de lavra, confira')+').','s2');else if(w0!=null&&w1!=null&&w0-w1>=10&&(w0-w1)*(sv[0]||0)/100>=2)add('op',3,'A água dentro da área diminuiu de '+dec(w0)+'% para '+dec(w1)+'% entre '+A+' e '+Bn+' (pode ser seca do ano ou alteração de corpo hídrico).','s2')}
    if(d<20&&dA<20)bons.push('Sem aumento relevante de solo exposto dentro nem em volta da área entre '+A+' e '+Bn+' (Sentinel-2).')}}
- else faltou.push(sat?'satélite: processo sem cena válida que cubra a área':'satélite: índices ainda não calculados para '+uf+' (o robô está processando os estados)');
+ else faltou.push(sat?'satélite: processo sem cena válida que cubra a área':'satélite: índices ainda não calculados para '+uf+' (os estados ainda estão sendo processados)');
  /* ---- Meio ambiente e barragens ---- */
  const L=lic?.proc?.[n];
  if(L?.e?.length){const es=L.e.map(i=>lic.emb[i]).filter(Boolean);add('amb',15,nf(es.length)+' embargo(s) do IBAMA ligado(s) ao processo'+(es[0]?.d?' (o mais recente em '+brd(es.map(x=>x.d).sort().pop())+')':'')+'.','ibama')}

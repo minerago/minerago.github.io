@@ -178,7 +178,7 @@ async function historicoMun(mun,fs,cf,alvo){
  const ativos=h?Object.entries(h.meses).map(([k,o])=>[mesLbl(k.slice(0,4),k.slice(5)),o.mun?.[mun]||0]):[];
  if(!box())return;
  box().innerHTML='<h3 class="sectiontitle">Histórico mês a mês</h3><div class="commgrid2">'+
-  B.card('CFEM arrecadada por mês',cfm.length?B.columnChart(cfm,{fmt:brlFull,fmtAxis:brl}):'<p class="mut">'+(cf?.munmes?'Sem arrecadação mensal registrada nos últimos 3 anos.':'O detalhamento mensal da CFEM entra na próxima atualização do robô de indicadores.')+'</p>',{note:'Últimos 36 meses, valores nominais (ANM).'})+
+  B.card('CFEM arrecadada por mês',cfm.length?B.columnChart(cfm,{fmt:brlFull,fmtAxis:brl}):'<p class="mut">'+(cf?.munmes?'Sem arrecadação mensal registrada nos últimos 3 anos.':'O detalhamento mensal da CFEM entra na próxima atualização dos indicadores.')+'</p>',{note:'Últimos 36 meses, valores nominais (ANM).'})+
   B.card('Processos ativos no município, mês a mês',ativos.length?B.columnChart(ativos,{fmt:v=>nf(v)+' processos',fmtAxis:nf}):'<p class="mut">Histórico ainda não disponível.</p>',{note:'Foto da base SIGMINE no fim de cada mês. O histórico começou em dezembro de 2026 e cresce a cada mês.'})+
   (anos.length>1?B.card('Novos processos por ano de protocolo',B.columnChart(anos,{fmt:v=>nf(v)+' processos',fmtAxis:nf}),{wide:true,note:'Ano do número do processo na ANM, só dos processos que continuam ativos hoje.'}):'')+'</div>';
 }

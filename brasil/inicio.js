@@ -57,7 +57,7 @@ async function draw(){
    ['alertas','sino','Alertas','Avisos quando um processo ou área muda, por RSS ou e-mail'],
    ['saved','estrela','Processos salvos','Sua lista, guardada neste navegador'],
    ['about','info','Sobre os dados','Fontes oficiais, datas e conferência dos números'],
-   ['status.html','pulso','Situação dos robôs','Atualizações diárias, conferência e IA']])+
+   ['status.html','pulso','Situação das atualizações','Atualizações diárias, conferência e IA']])+
  '</div>'+
  '<div class="hcols">'+
   (topC.length?B.card('Commodities que mais arrecadaram CFEM'+(cf?' · '+cf[0]:''),'<div class="htop">'+topC.map(([n,v,x],i)=>'<button class="htopi" data-comm="'+safe(n)+'"><i>'+(i+1)+'</i><b>'+safe(n)+'</b><span>'+money(v)+'</span>'+(x.critico?'<em class="crit">Crítico</em>':'')+'</button>').join('')+'</div>'):'')+

@@ -102,7 +102,7 @@ async function historicoEmpresa(e){
  const cfm=[...mm].sort((a,b)=>a[0].localeCompare(b[0])).slice(-36).map(([k,v])=>[lbl(k),v]);
  const ativos=hist?Object.entries(hist.meses).map(([k,o])=>[lbl(k),o[e.n]||0]):[];
  sec.innerHTML='<h3 class="sectiontitle">Histórico mês a mês</h3><div class="commgrid2">'+
-  B.card('CFEM paga por mês',cfm.length?B.columnChart(cfm,{fmt:brl,fmtAxis:brl}):'<p class="mut">'+(temMes?'Sem CFEM mensal nos últimos 3 anos.':'O detalhamento mensal da CFEM entra na próxima atualização do robô de indicadores.')+'</p>',{note:'Últimos 36 meses, nos processos que o titular detém hoje.'})+
+  B.card('CFEM paga por mês',cfm.length?B.columnChart(cfm,{fmt:brl,fmtAxis:brl}):'<p class="mut">'+(temMes?'Sem CFEM mensal nos últimos 3 anos.':'O detalhamento mensal da CFEM entra na próxima atualização dos indicadores.')+'</p>',{note:'Últimos 36 meses, nos processos que o titular detém hoje.'})+
   B.card('Processos ativos, mês a mês',ativos.length?B.columnChart(ativos,{fmt:v=>nf(v)+' processos',fmtAxis:nf}):'<p class="mut">Histórico disponível para titulares com 3 ou mais processos.</p>',{note:'Foto da base SIGMINE no fim de cada mês. O histórico começou em dezembro de 2026.'})+'</div>';
 }
 async function geoEmpresa(e,tipo){
@@ -141,7 +141,7 @@ async function receitaEmpresa(e){
  sec.innerHTML='<h3 class="sectiontitle">Dados da Receita Federal (CNPJ)</h3><p class="mut small">Carregando…</p>';
  let r=null,man=null;try{const nomes=[e.n,...(e.outros||[])];for(const n of nomes){const f=await window.IntegraMercado.getJSON('empresas/cnpj-'+String(h32(n)).padStart(2,'0')+'.json.gz');if(f[n]){r=f[n];break}}man=await window.IntegraMercado.getJSON('empresas/cnpj-manifest.json').catch(()=>null)}catch{}
  if(!sec.isConnected)return;
- if(!r){sec.innerHTML='<h3 class="sectiontitle">Dados da Receita Federal (CNPJ)</h3><p class="mut">'+(man?'Não foi possível ligar este titular a um CNPJ com segurança (pessoa física, empresário individual, nome diferente na Receita ou mais de uma empresa com o mesmo nome).':'A ligação com a base de CNPJ da Receita ainda está sendo montada pelo robô.')+'</p>';return}
+ if(!r){sec.innerHTML='<h3 class="sectiontitle">Dados da Receita Federal (CNPJ)</h3><p class="mut">'+(man?'Não foi possível ligar este titular a um CNPJ com segurança (pessoa física, empresário individual, nome diferente na Receita ou mais de uma empresa com o mesmo nome).':'A ligação com a base de CNPJ da Receita ainda está sendo montada.')+'</p>';return}
  const c=r.cnpj.length===14?r.cnpj.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5'):r.cnpj;
  const brd=x=>x?x.slice(8,10)+'/'+x.slice(5,7)+'/'+x.slice(0,4):'—';const idade=r.abertura?Math.floor((Date.now()-new Date(r.abertura))/31557600000):null;
  const alerta=r.situacao&&r.situacao!=='Ativa';
@@ -155,7 +155,7 @@ async function transferenciasEmpresa(e){
  if(!d)return;const alvo=new Set([e.n,...(e.outros||[])].map(normN));
  const deu=d.itens.filter(x=>alvo.has(normN(x[3]))),rec=d.itens.filter(x=>alvo.has(normN(x[4])));
  const sec=document.createElement('section');sec.className='indicator-chart wide';$('empContent')?.querySelector('.empproc')?.before(sec);
- if(!deu.length&&!rec.length){sec.innerHTML='<h3 class="sectiontitle">Cessões e transferências de direitos</h3><p class="mut">Nenhuma mudança de titular envolvendo esta empresa desde que o robô passou a registrar ('+safe(d.itens[0]?d.itens[0][0].split('-').reverse().join('/'):'dez/2026')+').</p>';return}
+ if(!deu.length&&!rec.length){sec.innerHTML='<h3 class="sectiontitle">Cessões e transferências de direitos</h3><p class="mut">Nenhuma mudança de titular envolvendo esta empresa desde o início do registro ('+safe(d.itens[0]?d.itens[0][0].split('-').reverse().join('/'):'dez/2026')+').</p>';return}
  const agrup=(l,i)=>{const m=new Map();l.forEach(x=>{const k=x[i];const o=m.get(k)||{n:k,p:[]};o.p.push(x[1]);m.set(k,o)});return [...m.values()].sort((a,b)=>b.p.length-a.p.length)};
  const A=agrup(rec,3).slice(0,8),Bv=agrup(deu,4).slice(0,8),W=760,H=Math.max(160,Math.max(A.length,Bv.length)*34+40),cy=H/2;
  const no=(x,y,t,cls)=>'<g class="gnode '+cls+'"><rect x="'+(x-110)+'" y="'+(y-13)+'" width="220" height="26" rx="13"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle">'+safe(String(t).slice(0,30))+'</text></g>';
@@ -166,7 +166,7 @@ async function transferenciasEmpresa(e){
  sec.innerHTML='<h3 class="sectiontitle">Cessões e transferências de direitos</h3><p class="mut small">À esquerda, de quem a empresa recebeu processos; à direita, para quem passou. A espessura da linha mostra o número de processos.</p>'+svg+
   '<div class="commgrid2">'+(rec.length?B.card('Recebeu ('+nf(rec.length)+')','<ul class="plist">'+rec.slice(-15).reverse().map(x=>'<li><a href="processo.html?n='+encodeURIComponent(x[1])+'" target="_blank" rel="noopener">'+safe(x[1])+'</a> · de '+safe(x[3])+' <span class="mut">· '+x[0].split('-').reverse().join('/')+'</span></li>').join('')+'</ul>'):'')+
   (deu.length?B.card('Passou adiante ('+nf(deu.length)+')','<ul class="plist">'+deu.slice(-15).reverse().map(x=>'<li><a href="processo.html?n='+encodeURIComponent(x[1])+'" target="_blank" rel="noopener">'+safe(x[1])+'</a> · para '+safe(x[4])+' <span class="mut">· '+x[0].split('-').reverse().join('/')+'</span></li>').join('')+'</ul>'):'')+'</div>'+
-  '<p class="mut small">Mudanças de titular detectadas pelo robô diário na base SIGMINE desde '+safe(d.itens[0][0].split('-').reverse().join('/'))+'. O histórico cresce a cada dia.</p>'}
+  '<p class="mut small">Mudanças de titular detectadas na comparação diária da base SIGMINE desde '+safe(d.itens[0][0].split('-').reverse().join('/'))+'. O histórico cresce a cada dia.</p>'}
 const p0=new URLSearchParams(location.search).get('empresa');if(p0)atual=p0;
 window.IntegraEmpresas={render,open,buscar,lista:()=>loadIndice()};
 })();

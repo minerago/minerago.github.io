@@ -9,7 +9,7 @@ const nice=s=>{s=String(s||'');if(!s||s==='-')return 'Não informado';return s.c
 const titulo=s=>String(s||'').toLocaleLowerCase('pt-BR').replace(/(^|\s|-)(\p{L})/gu,(m,a,b)=>a+b.toLocaleUpperCase('pt-BR')).replace(/ (De|Da|Do|Das|Dos|E) /g,x=>x.toLowerCase());
 let ano=null;
 async function render(root,uf,status){
- let d;try{d=await window.IntegraMercado.getJSON('indicadores/pesquisa.json.gz')}catch(e){root.innerHTML='<div class="notice">Dados de pesquisa mineral ainda não publicados pelo robô.</div>';return}
+ let d;try{d=await window.IntegraMercado.getJSON('indicadores/pesquisa.json.gz')}catch(e){root.innerHTML='<div class="notice">Dados de pesquisa mineral ainda não publicados.</div>';return}
  const serie=uf?Object.entries(d.uf.filter(x=>x[1]===uf).reduce((o,x)=>(o[x[0]]=(o[x[0]]||0)+x[2],o),{})).sort():d.nac.map(x=>[x[0],x[1]]);
  const anos=serie.filter(x=>x[1]>0).map(x=>x[0]).reverse();if(!anos.includes(ano))ano=anos[0];
  const val=a=>serie.find(x=>x[0]===a)?.[1]||0,tot=val(ano),ant=val(String(+ano-1));

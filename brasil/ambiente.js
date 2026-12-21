@@ -34,8 +34,8 @@ function render(){
  root.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{aba=b.dataset.aba;render()});
  const body=$('envBody');
  if(aba==='satelite'){satelite(body,ufSel);return}
- if(aba==='licenca'){body.innerHTML='<p class="mut">Carregando licenças e embargos…</p>';loadLic().then(()=>{licencas(body,ufSel||'BR');bindMap(body)}).catch(()=>{body.innerHTML='<div class="notice">As licenças ainda estão sendo reunidas pelo robô ou a fonte não respondeu agora.</div><div id="licAgencias"></div>';window.MineraExtra?.licUI?.($('licAgencias'),ufSel)});return}
- loadResumo().then(()=>{({protegidas,deter,queimadas})[aba](body,ufSel||'BR');bindMap(body)}).catch(e=>{body.innerHTML='<div class="notice">O panorama ambiental ainda está sendo gerado pelo robô ou a fonte não respondeu agora. <button class="button" id="envRetry">Tentar de novo</button></div>';$('envRetry').onclick=()=>{resumo=null;render()}});
+ if(aba==='licenca'){body.innerHTML='<p class="mut">Carregando licenças e embargos…</p>';loadLic().then(()=>{licencas(body,ufSel||'BR');bindMap(body)}).catch(()=>{body.innerHTML='<div class="notice">As licenças ainda estão sendo reunidas ou a fonte não respondeu agora.</div><div id="licAgencias"></div>';window.MineraExtra?.licUI?.($('licAgencias'),ufSel)});return}
+ loadResumo().then(()=>{({protegidas,deter,queimadas})[aba](body,ufSel||'BR');bindMap(body)}).catch(e=>{body.innerHTML='<div class="notice">O panorama ambiental ainda está sendo gerado ou a fonte não respondeu agora. <button class="button" id="envRetry">Tentar de novo</button></div>';$('envRetry').onclick=()=>{resumo=null;render()}});
 }
 $('envUF').onchange=()=>render();
 const ufnome=u=>u==='BR'?'Brasil':manifest.ufs[u]?.nome||u;
@@ -184,7 +184,7 @@ function licencas(el,u){
   (u==='BR'?B.card('Embargos ligados à mineração por estado',B.ufMap(states,porUF(x=>lic.emb_resumo[x]?.n_min||null),{fmt:x=>nf(x)+' embargos'}),{note:'Clique num estado para ver o panorama dele.'}):B.card('Municípios com mais embargos ligados à mineração',(E.mun_min||[]).length?B.barList(E.mun_min,{fmt:nf,max:10}):'<p class="mut">Nenhum embargo ligado à mineração.</p>'))+
   '</div>'+
   (temLic?'<section class="indicator-chart wide licbox"><h3 class="sectiontitle">Licenças de mineração'+(u==='BR'?'':' · '+safe(ufnome(u)))+'</h3><div class="licbar"><input class="input" id="licQ" type="search" placeholder="Empresa, município, atividade ou número" value="'+safe(licQ)+'"><select class="input" id="licSit"><option value="">Todas</option><option value="v"'+(licSit==='v'?' selected':'')+'>Vigentes</option><option value="x"'+(licSit==='x'?' selected':'')+'>Vencidas</option><option value="a"'+(licSit==='a'?' selected':'')+'>Ligadas a processo ANM</option></select></div><div id="licList"></div></section>':
-   '<p class="notice">'+safe(ufnome(u))+' ainda não publica as licenças em formato aberto que o robô consiga ler. Por enquanto estão integradas as bases de Minas Gerais e Goiás; os links oficiais do estado estão abaixo.</p>')+
+   '<p class="notice">'+safe(ufnome(u))+' ainda não publica as licenças em formato aberto legível por máquina. Por enquanto estão integradas as bases de Minas Gerais e Goiás; os links oficiais do estado estão abaixo.</p>')+
   '<section class="indicator-chart wide licbox"><h3 class="sectiontitle">Embargos do IBAMA ligados à mineração'+(u==='BR'?'':' · '+safe(ufnome(u)))+'</h3><div id="embList"></div></section>'+
   '<h3 class="hsec">Órgãos e consultas oficiais</h3><div id="licAgencias"></div>'+
   '<p class="notice small">Licenças: '+Object.values(lic.fontes).slice(0,2).map(safe).join(' · ')+'. Embargos: '+safe(lic.fontes.embargos)+'. A ligação com processos da ANM é automática (ponto da licença dentro da poligonal, ou número do processo citado na licença) e deve ser conferida no órgão.</p>'+

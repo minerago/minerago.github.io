@@ -13,21 +13,21 @@ main{max-width:1100px;width:100%;box-sizing:border-box;margin:0 auto;padding:20p
 table{width:100%;border-collapse:collapse;margin-top:8px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--borda);vertical-align:top}th{background:var(--bg);font-size:12px;text-transform:uppercase;letter-spacing:.03em}
 .pill{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700;color:#fff}.ok{background:var(--ok)}.av{background:var(--av)}.er{background:var(--er)}.cz{background:#8a948e}
 @media(max-width:700px){td:nth-child(4),th:nth-child(4){display:none}}
-</style><script src="i18n-paginas.js?v=97"></script><script src="i18n.js?v=97"></script>
-<script src="topo.js?v=97" defer></script>
+</style><script src="i18n-paginas.js?v=98"></script><script src="i18n.js?v=98"></script>
+<script src="topo.js?v=98" defer></script>
 </head><body>
 <header><a href="./">← IntegraGeo Brasil</a></header>
 <main>
 <h1>Situação das atualizações</h1>
-<p class="mut">Cada base do site é baixada das fontes oficiais por um robô automático. Esta página mostra quando cada robô rodou pela última vez e se deu certo. Quando uma fonte oficial sai do ar, o robô tenta de novo sozinho e os dados anteriores continuam no site.</p>
+<p class="mut">As bases do IntegraGeo são atualizadas automaticamente a partir das fontes oficiais, na frequência indicada abaixo. Se uma fonte fica indisponível, mantemos a última versão validada e tentamos de novo na rodada seguinte.</p>
 <div class="res" id="res"></div>
 <table><thead><tr><th>Base</th><th>Situação</th><th>Última atualização bem-sucedida</th><th>Frequência</th></tr></thead><tbody id="tb"><tr><td colspan="4">Carregando…</td></tr></tbody></table>
 <p class="mut" id="nota" style="margin-top:14px"></p>
 <h2 id="conferencia" style="margin-top:34px">Conferência dos números</h2>
-<p class="mut">Todo dia um robô compara os números principais do site com fontes independentes (serviço geográfico da ANM, totais oficiais da CFEM) e confere se os arquivos do site batem entre si. Se algo divergir, o responsável recebe um e-mail.</p>
+<p class="mut">Todo dia, os números principais do site são comparados com fontes independentes (serviço geográfico da ANM, totais oficiais da CFEM) e confere se os arquivos do site batem entre si. Divergências geram aviso imediato à equipe.</p>
 <div id="conf"><p class="mut">Carregando…</p></div>
 <h2 id="ia" style="margin-top:34px">Inteligência artificial: o detector de mineração aprendendo</h2>
-<p class="mut">O detector próprio do IntegraGeo olha quadrados de 480 m das imagens Sentinel-2 e estima a chance de haver mineração a céu aberto. Toda semana ele estuda cenas que ainda não tinha visto (rotuladas pelo MapBiomas e pelo Amazon Mining Watch), refaz o modelo e é testado em cenas que ficaram de fora. A tabela mostra a evolução.</p>
+<p class="mut">O detector próprio do IntegraGeo olha quadrados de 480 m das imagens Sentinel-2 e estima a chance de haver mineração a céu aberto. Toda semana ele estuda cenas que ainda não tinha visto (rotuladas pelo MapBiomas e pelo Amazon Mining Watch), refaz o modelo e é testado em cenas que ficaram de fora. Depois, uma conferência automática compara a área que ele marca em cada estado com a área de mineração do MapBiomas; só a versão aprovada passa a aparecer nas fichas, sem intervenção manual. A tabela mostra a evolução.</p>
 <div id="iaBox"><p class="mut">Carregando…</p></div>
 </main>
 <script>
@@ -52,7 +52,7 @@ const ROBOS={
  'satelite.yml':['Índices de satélite (Sentinel-2)','mensal',35],
  'atualizar.yml':['Minera GO (Goiás)','diária',2],
  'conferencia.yml':['Conferência dos números com as fontes oficiais','diária',2],
- 'vigia.yml':['Vigia dos robôs (aviso por e-mail)','diária',2],
+ 'vigia.yml':['Monitoramento das atualizações','diária',2],
  'favorabilidade.yml':['Favorabilidade geológica','semanal',9],
  'agua-brasil.yml':['Outorgas de água (ANA/SNIRH)','mensal',35]
 };
@@ -63,8 +63,8 @@ runs().then(rs=>{
  const por={};for(const r of rs){const f=(r.path||'').split('/').pop();if(!ROBOS[f])continue;(por[f]=por[f]||[]).push(r)}
  let n={ok:0,av:0,er:0};const linhas=Object.entries(ROBOS).map(([f,[nome,freq,tol]])=>{
   const l=(por[f]||[]).filter(r=>r.status!=='completed'||['success','failure','timed_out'].includes(r.conclusion));const ult=l[0],ok=l.find(r=>r.conclusion==='success');
-  let cls='cz',txt='Sem registro recente';
-  if(ult&&ult.status!=='completed'){cls='av';txt='Rodando agora'}
+  let cls='cz',txt='Programada';
+  if(ult&&ult.status!=='completed'){cls='av';txt='Atualizando'}
   else if(ok&&dias(ok.updated_at)<=tol&&ult.conclusion==='success'){cls='ok';txt='Em dia'}
   else if(ok&&dias(ok.updated_at)<=tol){cls='av';txt='Última tentativa falhou · dados ainda em dia'}
   else if(ult){cls='er';txt='Atrasado · usando os dados anteriores'}

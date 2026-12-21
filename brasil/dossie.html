@@ -10,7 +10,7 @@
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<script src="i18n-paginas.js?v=97"></script><script src="i18n.js?v=97"></script>
+<script src="i18n-paginas.js?v=98"></script><script src="i18n.js?v=98"></script>
 <style>
 @page{size:A4;margin:13mm 13mm 15mm}
 *{box-sizing:border-box}
@@ -58,8 +58,8 @@ figcaption{font-size:10px;color:#5b6660;margin-top:3px}
 <body>
 <div class="barra"><b>Integra<i>Geo</i> · relatório</b><span class="st" id="st">Preparando…</span><span class="sp"></span><button class="pri" id="pdf" disabled>Salvar em PDF</button><a id="volta" href="./">Voltar ao mapa</a></div>
 <div id="doc"></div>
-<script src="risco.js?v=97"></script>
-<script src="copernicus.js?v=97"></script>
+<script src="risco.js?v=98"></script>
+<script src="copernicus.js?v=98"></script>
 <script>
 (function(){
 'use strict';
@@ -122,7 +122,7 @@ function bloco(it,r,ext,man,i,total){
   '<tr><td class="k">Último evento</td><td>'+E(p.ev||'—')+'</td></tr>'+
   '<tr><td class="k">Tempo sem movimentação</td><td>'+(anos==null?'—':anos<1?'menos de 1 ano':dec(anos,0)+' anos')+'</td></tr>'+
   '<tr><td class="k">CFEM recolhida</td><td>'+(cfl.length?(ano-2)+': '+brl(cf(ano-2))+' · '+(ano-1)+': '+brl(cf(ano-1))+' · total desde 2017: '+brl(cfl.reduce((s,x)=>s+x[2],0)):(LAVRA.test(String(p.fase).toUpperCase())?'nenhuma desde 2017':'não se aplica à fase (sem lavra)'))+'</td></tr>'+
-  '<tr><td class="k">Mudanças de titular</td><td>'+(mud.length?mud.map(x=>brd(x[0])+': '+E(x[3])+' → '+E(x[4])).join('<br>'):'nenhuma registrada desde que o robô passou a acompanhar')+'</td></tr></table></div>';
+  '<tr><td class="k">Mudanças de titular</td><td>'+(mud.length?mud.map(x=>brd(x[0])+': '+E(x[3])+' → '+E(x[4])).join('<br>'):'nenhuma registrada desde o início do acompanhamento')+'</td></tr></table></div>';
  // 3. Localização
  h+='<div class="sec"><h2>3. Localização</h2><div class="mapa"><figure>'+(loc?S2.figura(loc.url,loc.bb,geoms,{rotulo:'Imagem de '+brd(loc.data)}):'<p class="mut">Imagem indisponível agora.</p>')+
   '<figcaption>Contorno laranja: poligonal do processo (SIGMINE, simplificada). '+(loc?'Sentinel-2 de '+brd(loc.data)+'.':'')+'</figcaption></figure><div>'+

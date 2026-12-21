@@ -6,9 +6,9 @@
 <title>Mineração por município · IntegraGeo Brasil</title>
 <meta property="og:type" content="website"><meta property="og:site_name" content="IntegraGeo Brasil"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="Mineração por município · IntegraGeo Brasil"><meta property="og:description" content="Processos minerários, CFEM e titulares de cada município do Brasil."><meta property="og:url" content="https://minerago.github.io/brasil/municipio.html"><meta property="og:image" content="https://minerago.github.io/brasil/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<script src="i18n-paginas.js?v=97"></script><script src="i18n.js?v=97"></script>
-<script src="topo.js?v=97" defer></script>
-<script src="paginas.js?v=97"></script>
+<script src="i18n-paginas.js?v=98"></script><script src="i18n.js?v=98"></script>
+<script src="topo.js?v=98" defer></script>
+<script src="paginas.js?v=98"></script>
 </head><body>
 <header><a href="./">← IntegraGeo Brasil</a></header>
 <main id="m"><p class="carregando">Carregando…</p></main>
@@ -66,7 +66,7 @@ h+='<h2>Mapa dos processos</h2><div id="mapa" role="region" aria-label="Mapa dos
 h+='<div class="duas"><section class="card"><h2>Fases</h2>'+barras(fases)+'</section><section class="card"><h2>Substâncias</h2>'+barras(subs.map(([s,n])=>[nice(s),n]))+'</section></div>';
 h+='<div class="duas"><section class="card"><h2>Maiores titulares</h2>'+barras(tits,nf,10)+'<p class="mut small">Pessoas físicas aparecem somadas, sem nome.</p></section>'+
  '<section class="card"><h2>CFEM recolhida por ano</h2>'+colunas(cfemAnos.slice(-15).map(([a,v])=>[a,v]),brl,'CFEM por ano')+'<p class="mut small">ANM, arrecadação da CFEM por município de origem. '+(cfemAnos.at(-1)?.[0]===anoAtual?'O último ano está em curso.':'')+'</p></section></div>';
-if(serie.length>1)h+='<section class="card" style="margin-top:18px"><h2>Processos ao longo dos meses</h2>'+linha(serie,nf,'Processos por mês')+'<p class="mut small">Retrato mensal guardado pelo robô.</p></section>';
+if(serie.length>1)h+='<section class="card" style="margin-top:18px"><h2>Processos ao longo dos meses</h2>'+linha(serie,nf,'Processos por mês')+'<p class="mut small">Retrato mensal guardado pelo IntegraGeo.</p></section>';
 const top=P.slice().sort((a,b)=>(b.area||0)-(a.area||0)).slice(0,40);
 if(top.length)h+='<h2>Processos (os '+top.length+' maiores em área'+(P.length>top.length?', de '+nf(P.length):'')+')</h2><table><tr><th>Processo</th><th>Fase</th><th>Substância</th><th>Titular</th><th>Área (ha)</th></tr>'+top.map(p=>'<tr><td><a href="processo.html?n='+encodeURIComponent(p.p)+'">'+E(p.p)+'</a></td><td>'+E(nice(p.fase))+'</td><td>'+E(nice(p.subs))+'</td><td>'+E(titular(p.tit))+'</td><td>'+nf(p.area,1)+'</td></tr>').join('')+'</table>';
 h+='<p class="mut small" style="margin-top:24px">Fontes: ANM (SIGMINE e CFEM), Tesouro Nacional (SICONFI) e IBGE. Um processo pode tocar mais de um município e conta em cada um. Um processo minerário não é necessariamente uma mina em operação.</p>';
