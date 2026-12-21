@@ -12,8 +12,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<script src="i18n.js?v=75"></script>
-<link rel="stylesheet" href="interface.css?v=75">
+<script src="i18n.js?v=76"></script>
+<link rel="stylesheet" href="interface.css?v=76">
 <style>
 body{overflow:auto;height:auto;min-height:100%}
 .pp{max-width:1080px;width:100%;box-sizing:border-box;margin:0 auto;padding:22px 20px 60px}
@@ -74,8 +74,8 @@ body{overflow:auto;height:auto;min-height:100%}
  <div id="ppCorpo"></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="risco.js?v=75"></script>
-<script src="copernicus.js?v=75"></script>
+<script src="risco.js?v=76"></script>
+<script src="copernicus.js?v=76"></script>
 <script>
 (function(){
 'use strict';
@@ -111,7 +111,7 @@ async function main(){
  $('ppSub').textContent=nice(p.fase)+' · '+nice(p.subs)+' · '+(p.mun||[]).join(', ');
  const appLink='./?uf='+encodeURIComponent(uf)+'&processo='+encodeURIComponent(n);
  const linhas=[['Titular',E(p.tit)],['Fase',E(nice(p.fase))],['Substância','<a href="substancia.html?c='+encodeURIComponent(p.subs||'')+'">'+E(nice(p.subs))+'</a>'],['Uso',E(p.uso)],['Ano do processo',E(p.ano)],['Área',nf(p.area)+' ha'],['Estado(s)',E((p.uf||[]).map(u=>man.ufs[u]?.nome||u).join(', '))],['Municípios',(p.mun||[]).map(m=>'<a href="municipio.html?m='+encodeURIComponent(m)+'">'+E(m)+'</a>').join(', ')],['Último evento',E(p.ev)],['Base SIGMINE (ANM)',brdate(man.base_anm)]];
- $('ppCorpo').innerHTML='<div class="ppbtns"><button class="button primary" id="ppPDF">Relatório em PDF</button><a class="button" href="'+appLink+'">Abrir no mapa completo</a><button class="button" id="ppCopiar">Copiar link desta página</button><a class="button" href="viabilidade.html?sub='+encodeURIComponent(p.subs||'')+'">Calcular viabilidade</a><a class="button" href="https://www.gov.br/anm/pt-br/assuntos/acesso-a-sistemas" target="_blank" rel="noopener">Cadastro Mineiro (ANM) ↗</a></div>'+
+ $('ppCorpo').innerHTML='<div class="ppbtns"><button class="button primary" id="ppPDF">Relatório em PDF</button><a class="button" href="'+appLink+'">Abrir no mapa completo</a><button class="button" id="ppCopiar">Copiar link desta página</button><a class="button" href="#ppSat" onclick="event.preventDefault();document.getElementById(\'ppSat\')?.scrollIntoView({behavior:\'smooth\'})">Satélite antes e depois ↓</a><a class="button" href="viabilidade.html?sub='+encodeURIComponent(p.subs||'')+'">Calcular viabilidade</a><a class="button" href="https://www.gov.br/anm/pt-br/assuntos/acesso-a-sistemas" target="_blank" rel="noopener">Cadastro Mineiro (ANM) ↗</a></div>'+
   '<div class="ppgrid"><div id="ppmap" role="img" aria-label="Mapa da poligonal do processo"></div><table class="pptab">'+linhas.map(([k,v])=>'<tr><th>'+k+'</th><td>'+(v||'—')+'</td></tr>').join('')+'</table></div>'+
   '<section class="ppsec" id="ppRisco"><h2>Nota de risco</h2><p class="mut">Calculando a nota a partir das bases oficiais…</p></section>'+
   '<section class="ppsec" id="ppPrazo"><h2>Prazos e linha do tempo na ANM</h2><p class="mut">Carregando o Cadastro Mineiro…</p></section>'+
@@ -274,6 +274,7 @@ function satelite(fs,uf,n){
  const S2=window.IntegraS2,geoms=fs.map(x=>x.geometry).filter(Boolean),bb=S2.caixa(geoms,.02);
  const hoje=new Date(),ult=hoje.getMonth()>=9?hoje.getFullYear():hoje.getFullYear()-1,ANOS=[];for(let a=2017;a<=ult;a++)ANOS.push(String(a));ANOS.push('recente');
  const opt=d=>ANOS.map(a=>'<option value="'+a+'"'+(a===d?' selected':'')+'>'+(a==='recente'?'Mais recente':'Seca de '+a)+'</option>').join('');
+ if(location.hash==='#ppSat')setTimeout(()=>{const el=document.getElementById('ppSat');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},600);
  $('ppSat').innerHTML='<h2>Imagens de satélite: antes e depois</h2><div class="satctl"><label>Antes <select id="satA">'+opt('2019')+'</select></label><label>Depois <select id="satB">'+opt(String(ult))+'</select></label><span class="mut small">Os dois mapas andam juntos. Contorno laranja = limite do processo.</span></div>'+
   '<div class="satgrid"><div><span class="satlbl" id="satLA"></span><div class="satmap" id="satMapA"></div></div><div><span class="satlbl" id="satLB"></span><div class="satmap" id="satMapB"></div></div></div>'+
   '<p class="mut small" id="satNota">Cenas Sentinel-2 L2A em cor natural, a melhor (menos nuvem) da estação seca de cada ano, cerca de 10 m. '+S2.ATRIB+'. Dados Copernicus livres, inclusive para uso comercial.</p><div id="satIdx"></div>';

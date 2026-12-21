@@ -33,7 +33,7 @@ def main():
         arquivos.append(nome)
     paginas = ["", "?view=profile", "?view=indicators", "?view=commodities", "?view=empresas", "?view=environment", "?view=alertas",
                "busca.html", "boletim.html", "barragens.html", "favorabilidade.html", "viabilidade.html", "guia.html", "dossie.html",
-               "municipio.html", "substancia.html", "termos.html", "privacidade.html"]
+               "municipio.html", "substancia.html", "coordenadas.html", "termos.html", "privacidade.html"]
     try:  # uma página por substância e por município
         com = json.loads((BR / "dados" / "commodities.json").read_text())["commodities"]
         paginas += ["substancia.html?c=" + quote(c, safe="") for c in sorted(com)]

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Conversor de coordenadas: graus decimais, graus-minutos-segundos e UTM; SIRGAS 2000, WGS 84, SAD 69 e Córrego Alegre; um ponto ou uma lista, com mapa e exportação.">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<meta name="robots" content="noindex, nofollow">
+<title>Conversor de coordenadas · IntegraGeo Brasil</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="IntegraGeo Brasil"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="Conversor de coordenadas · IntegraGeo Brasil"><meta property="og:description" content="Graus, GMS e UTM; SIRGAS 2000, SAD 69 e Córrego Alegre; em lote, com mapa."><meta property="og:url" content="https://minerago.github.io/brasil/coordenadas.html"><meta property="og:image" content="https://minerago.github.io/brasil/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="i18n-paginas.js?v=76"></script><script src="i18n.js?v=76"></script>
+<script src="topo.js?v=76" defer></script>
+<script src="paginas.js?v=76"></script>
+<style>
+.cv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.cv label{display:block;font-weight:600;font-size:13px;margin:10px 0 4px}
+.cv select,.cv input,.cv textarea{width:100%;font:14px/1.45 Inter,system-ui,sans-serif;padding:8px 10px;border:1px solid #c9c2b4;border-radius:8px;background:#fff}
+.cv textarea{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.lin{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.res{background:var(--bg);border-radius:12px;padding:12px 14px;margin-top:10px;font-variant-numeric:tabular-nums}
+.res div{display:grid;grid-template-columns:140px 1fr auto;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--borda)}.res div:last-child{border:0}
+.res b{font-weight:600;color:#5b665f;font-size:12.5px}.res code{font-size:14px}
+.cp{border:1px solid var(--borda);background:#fff;border-radius:8px;padding:3px 8px;cursor:pointer;font-size:12px}
+.abas{display:flex;gap:6px;margin:14px 0 4px}.abas button{border:1px solid var(--borda);background:#fff;border-radius:999px;padding:7px 14px;font:600 13.5px Inter,sans-serif;cursor:pointer}.abas button[aria-selected=true]{background:var(--verde);color:#fff;border-color:var(--verde)}
+#mapa{height:420px}
+.ok{color:#1f6a45}.erro{color:#b3261e}
+@media(max-width:860px){.cv{grid-template-columns:1fr}.res div{grid-template-columns:110px 1fr auto}}
+</style>
+</head><body>
+<header><a href="./">← IntegraGeo Brasil</a></header>
+<main id="m">
+<span class="eyebrow">Ferramenta</span>
+<h1>Conversor de coordenadas</h1>
+<p class="mut">Converta entre graus decimais, graus-minutos-segundos e UTM, e entre os sistemas usados no Brasil: SIRGAS 2000 (oficial, o mesmo da ANM), WGS 84 (GPS), SAD 69 e Córrego Alegre (mapas e memoriais antigos). Funciona para um ponto ou para uma lista inteira, como os vértices de um memorial descritivo.</p>
+<div class="abas" role="tablist"><button role="tab" aria-selected="true" data-aba="um">Um ponto</button><button role="tab" aria-selected="false" data-aba="lote">Lista de pontos</button></div>
+<div class="cv">
+<section>
+ <div id="abaUm">
+  <div class="lin"><div><label for="datIn">Sistema de entrada</label><select id="datIn"></select></div><div><label for="datOut">Converter para</label><select id="datOut"></select></div></div>
+  <label for="ent">Coordenada</label>
+  <input id="ent" placeholder="-16.4559, -49.9586 · 16°27'21&quot;S 49°57'31&quot;O · 22K 611170 8180343" autocomplete="off">
+  <p class="small mut">Aceita graus decimais (latitude, longitude), graus-minutos-segundos com N/S e L/O/W, e UTM (zona, leste, norte; o hemisfério é sul se não for informado).</p>
+  <div id="resUm" class="res" aria-live="polite"><p class="mut small" style="margin:0">Digite uma coordenada.</p></div>
+ </div>
+ <div id="abaLote" hidden>
+  <div class="lin"><div><label for="datInL">Sistema de entrada</label><select id="datInL"></select></div><div><label for="datOutL">Converter para</label><select id="datOutL"></select></div></div>
+  <label for="lote">Uma coordenada por linha (pode ter um nome antes, separado por ponto e vírgula)</label>
+  <textarea id="lote" rows="10" placeholder="V1; 22K 611170 8180343&#10;V2; 22K 611470 8180343&#10;V3; 22K 611470 8180043&#10;V4; 22K 611170 8180043"></textarea>
+  <div class="acoes"><button class="btn pri" type="button" id="conv">Converter</button><button class="btn" type="button" id="csv">Baixar planilha (CSV)</button><button class="btn" type="button" id="kml">Baixar KML</button><button class="btn" type="button" id="gj">Baixar GeoJSON</button></div>
+  <label class="small"><input type="checkbox" id="poli" checked style="width:auto"> Ligar os pontos como uma área (poligonal) e calcular a área</label>
+  <div id="resLote" class="small" aria-live="polite"></div>
+ </div>
+</section>
+<section><div id="mapa" role="region" aria-label="Mapa dos pontos convertidos"></div><p class="small mut">Pontos no SIRGAS 2000. A diferença entre SIRGAS 2000 e SAD 69 chega a cerca de 65 m: em processos minerários, sempre confira o sistema do memorial.</p></section>
+</div>
+<p class="mut small" style="margin-top:20px">Transformações com os parâmetros oficiais do IBGE (SAD 69 e Córrego Alegre para SIRGAS 2000, translação em três parâmetros); precisão típica de 1 a 5 metros, suficiente para conferência. Para trabalhos de precisão, use o ProGriD do IBGE. WGS 84 e SIRGAS 2000 são considerados iguais (diferença de centímetros).</p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(function(){
+'use strict';
+const {E,nf}=IG;const T=s=>(window.IG_T?IG_T(s):s);
+const DATUM={sirgas:['SIRGAS 2000 (oficial, ANM)',6378137,1/298.257222101,[0,0,0]],wgs:['WGS 84 (GPS)',6378137,1/298.257223563,[0,0,0]],sad69:['SAD 69',6378160,1/298.25,[-67.35,3.88,-38.22]],ca:['Córrego Alegre',6378388,1/297,[-206.05,168.28,-3.82]]};
+/* geodésicas ↔ cartesianas e mudança de sistema (translação para SIRGAS 2000) */
+function cart(lat,lon,a,f){const e2=f*(2-f),fi=lat*Math.PI/180,la=lon*Math.PI/180,N=a/Math.sqrt(1-e2*Math.sin(fi)**2);return [N*Math.cos(fi)*Math.cos(la),N*Math.cos(fi)*Math.sin(la),N*(1-e2)*Math.sin(fi)]}
+function geod(x,y,z,a,f){const e2=f*(2-f),b=a*(1-f),ep2=(a*a-b*b)/(b*b),p=Math.hypot(x,y),th=Math.atan2(z*a,p*b);const lat=Math.atan2(z+ep2*b*Math.sin(th)**3,p-e2*a*Math.cos(th)**3),lon=Math.atan2(y,x);return [lat*180/Math.PI,lon*180/Math.PI]}
+function muda(lat,lon,de,para){if(de===para)return [lat,lon];const A=DATUM[de],B=DATUM[para];let [x,y,z]=cart(lat,lon,A[1],A[2]);x+=A[3][0]-B[3][0];y+=A[3][1]-B[3][1];z+=A[3][2]-B[3][2];return geod(x,y,z,B[1],B[2])}
+/* UTM no elipsoide do sistema */
+const k0=.9996;
+function utmGeo(zona,hemS,E_,N_,a,f){const e2=f*(2-f),e1=(1-Math.sqrt(1-e2))/(1+Math.sqrt(1-e2)),ep2=e2/(1-e2),x=E_-500000,y=hemS?N_-1e7:N_,lon0=((zona-1)*6-177)*Math.PI/180,M=y/k0,mu=M/(a*(1-e2/4-3*e2*e2/64-5*e2**3/256));
+ const p1=mu+(3*e1/2-27*e1**3/32)*Math.sin(2*mu)+(21*e1*e1/16-55*e1**4/32)*Math.sin(4*mu)+(151*e1**3/96)*Math.sin(6*mu)+(1097*e1**4/512)*Math.sin(8*mu);
+ const N1=a/Math.sqrt(1-e2*Math.sin(p1)**2),T1=Math.tan(p1)**2,C1=ep2*Math.cos(p1)**2,R1=a*(1-e2)/Math.pow(1-e2*Math.sin(p1)**2,1.5),D=x/(N1*k0);
+ const lat=p1-(N1*Math.tan(p1)/R1)*(D*D/2-(5+3*T1+10*C1-4*C1*C1-9*ep2)*D**4/24+(61+90*T1+298*C1+45*T1*T1-252*ep2-3*C1*C1)*D**6/720);
+ const lon=lon0+(D-(1+2*T1+C1)*D**3/6+(5-2*C1+28*T1-3*C1*C1+8*ep2+24*T1*T1)*D**5/120)/Math.cos(p1);return [lat*180/Math.PI,lon*180/Math.PI]}
+function geoUtm(lat,lon,a,f,zf){const e2=f*(2-f),zona=zf||Math.floor((lon+180)/6)+1,lon0=((zona-1)*6-177)*Math.PI/180,ep2=e2/(1-e2),fi=lat*Math.PI/180,la=lon*Math.PI/180,N=a/Math.sqrt(1-e2*Math.sin(fi)**2),T_=Math.tan(fi)**2,C=ep2*Math.cos(fi)**2,A=Math.cos(fi)*(la-lon0);
+ const M=a*((1-e2/4-3*e2*e2/64-5*e2**3/256)*fi-(3*e2/8+3*e2*e2/32+45*e2**3/1024)*Math.sin(2*fi)+(15*e2*e2/256+45*e2**3/1024)*Math.sin(4*fi)-(35*e2**3/3072)*Math.sin(6*fi));
+ const x=k0*N*(A+(1-T_+C)*A**3/6+(5-18*T_+T_*T_+72*C-58*ep2)*A**5/120)+500000;let y=k0*(M+N*Math.tan(fi)*(A*A/2+(5-T_+9*C+4*C*C)*A**4/24+(61-58*T_+T_*T_+600*C-330*ep2)*A**6/720));if(lat<0)y+=1e7;return {zona,hem:lat<0?'S':'N',E:x,N:y}}
+const gms=(v,pos,neg)=>{const s=v<0?neg:pos;v=Math.abs(v);let g=Math.floor(v),m=Math.floor((v-g)*60),sec=((v-g)*60-m)*60;if(sec>=59.9995){sec=0;m++}if(m===60){m=0;g++}return g+'°'+String(m).padStart(2,'0')+"'"+sec.toFixed(3).padStart(6,'0')+'" '+s};
+/* leitura: devolve [lat, lon] no sistema de entrada */
+function ler(txt,dat){
+ const t=txt.trim().toUpperCase();if(!t)return null;const D=DATUM[dat];
+ let m=t.match(/^(\d{1,2})\s*([C-X])?\s+(\d{5,7}(?:[.,]\d+)?)\s*(?:M?E)?\s+(\d{6,8}(?:[.,]\d+)?)\s*(?:M?N)?$/);
+ if(m){const z=+m[1],hs=m[2]?m[2]<'N':true;return utmGeo(z,hs,+m[3].replace(',','.'),+m[4].replace(',','.'),D[1],D[2])}
+ const dms=[...t.matchAll(/(-?\d+(?:[.,]\d+)?)\s*[°º]\s*(?:(\d+(?:[.,]\d+)?)\s*['′]\s*)?(?:(\d+(?:[.,]\d+)?)\s*(?:["″]|''))?\s*([NSEWOL])?/g)];
+ if(dms.length===2){const v=dms.map(x=>{let d=Math.abs(+x[1].replace(',','.'))+(+(x[2]||'0').replace(',','.'))/60+(+(x[3]||'0').replace(',','.'))/3600;if(x[1].startsWith('-')||/[SWO]/.test(x[4]||''))d=-d;return [d,x[4]||'']});let la=v[0][0],lo=v[1][0];if(/[EWOL]/.test(v[0][1])||/[NS]/.test(v[1][1]))[la,lo]=[lo,la];if(!/[SWO]/.test((v[0][1]||'')+(v[1][1]||''))&&la>0&&lo>0&&!/[NEL]/.test(v[0][1]+v[1][1])){la=-la;lo=-lo}return [la,lo]}
+ m=t.match(/^(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)$/)||t.match(/^(-?\d+(?:,\d+)?)\s*[;\s]\s*(-?\d+(?:,\d+)?)$/);
+ if(m){let la=+m[1].replace(',','.'),lo=+m[2].replace(',','.');if(Math.abs(la)>90||(la<-34&&lo>-35))[la,lo]=[lo,la];return [la,lo]}
+ return null}
+function saidas(lat,lon,dIn,dOut){const [la,lo]=muda(lat,lon,dIn,dOut),D=DATUM[dOut],u=geoUtm(la,lo,D[1],D[2]);const [ls,os]=muda(lat,lon,dIn,'sirgas');return {la,lo,u,ls,os,dd:la.toFixed(7)+', '+lo.toFixed(7),g:gms(la,'N','S')+'  '+gms(lo,'L','O'),utm:u.zona+(u.hem==='S'?'K':'N')+' '+u.E.toFixed(2)+' '+u.N.toFixed(2)}}
+/* selects */
+const opts=Object.entries(DATUM).map(([k,v])=>'<option value="'+k+'">'+E(v[0])+'</option>').join('');
+['datIn','datOut','datInL','datOutL'].forEach(id=>document.getElementById(id).innerHTML=opts);
+document.getElementById('datOut').value='sirgas';
+/* mapa */
+const map=L.map('mapa').setView([-14,-52],4);L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'© Esri',maxZoom:19}).addTo(map);
+const grupo=L.featureGroup().addTo(map);
+const copia=v=>'<button class="cp" type="button" data-c="'+E(v)+'">'+T('Copiar')+'</button>';
+function liga(box){box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{navigator.clipboard?.writeText(b.dataset.c);b.textContent=T('Copiado')})}
+/* um ponto */
+function um(){const box=document.getElementById('resUm'),v=document.getElementById('ent').value,dIn=document.getElementById('datIn').value,dOut=document.getElementById('datOut').value;
+ const p=ler(v,dIn);if(!v.trim()){box.innerHTML='<p class="mut small" style="margin:0">'+T('Digite uma coordenada.')+'</p>';return}
+ if(!p||Math.abs(p[0])>90||Math.abs(p[1])>180){box.innerHTML='<p class="erro small" style="margin:0">'+T('Não reconheci a coordenada. Veja os formatos aceitos abaixo do campo.')+'</p>';return}
+ const s=saidas(p[0],p[1],dIn,dOut);
+ box.innerHTML='<p class="small" style="margin:0 0 6px"><b>'+E(DATUM[dOut][0])+'</b></p><div><b>'+T('Graus decimais')+'</b><code>'+E(s.dd)+'</code>'+copia(s.dd)+'</div><div><b>'+T('Graus, min., seg.')+'</b><code>'+E(s.g)+'</code>'+copia(s.g)+'</div><div><b>UTM</b><code>'+T('Zona')+' '+s.u.zona+(s.u.hem==='S'?' '+T('sul'):' '+T('norte'))+' · E '+s.u.E.toFixed(2)+' · N '+s.u.N.toFixed(2)+'</code>'+copia(s.utm)+'</div>'+(dIn!==dOut?'<p class="small mut" style="margin:6px 0 0">'+T('Deslocamento entre os sistemas')+': '+nf(L.latLng(p[0],p[1]).distanceTo(L.latLng(s.la,s.lo)),1)+' m.</p>':'');
+ liga(box);grupo.clearLayers();L.marker([s.ls,s.os]).addTo(grupo).bindPopup(E(s.dd)).openPopup();map.setView([s.ls,s.os],15)}
+['ent','datIn','datOut'].forEach(id=>document.getElementById(id).addEventListener(id==='ent'?'input':'change',um));
+/* lista */
+let ult=[];
+function lote(){const box=document.getElementById('resLote'),dIn=document.getElementById('datInL').value,dOut=document.getElementById('datOutL').value;
+ ult=[];const ruins=[];document.getElementById('lote').value.split(/\n/).forEach((l,i)=>{if(!l.trim())return;let nome='P'+(i+1),c=l;const k=l.indexOf(';');if(k>0){const a=l.slice(0,k).trim(),b=l.slice(k+1).trim();if(ler(b,dIn)&&!ler(l,dIn)){nome=a;c=b}}const p=ler(c,dIn);if(!p)ruins.push(i+1);else ult.push({nome,...saidas(p[0],p[1],dIn,dOut)})});
+ grupo.clearLayers();if(!ult.length){box.innerHTML='<p class="erro">'+T('Nenhuma coordenada reconhecida.')+'</p>';return}
+ ult.forEach(s=>L.circleMarker([s.ls,s.os],{radius:5,color:'#e0975a',weight:2,fillOpacity:.9}).addTo(grupo).bindTooltip(E(s.nome)));
+ let area='';if(document.getElementById('poli').checked&&ult.length>=3){const pg=L.polygon(ult.map(s=>[s.ls,s.os]),{color:'#e0975a',weight:2,fillOpacity:.15}).addTo(grupo);
+  let a2=0;const ps=ult.map(s=>geoUtm(s.ls,s.os,DATUM.sirgas[1],DATUM.sirgas[2],ult[0].u.zona));for(let i=0;i<ps.length;i++){const p1=ps[i],p2=ps[(i+1)%ps.length];a2+=p1.E*p2.N-p2.E*p1.N}let per=0;for(let i=0;i<ps.length;i++){const p1=ps[i],p2=ps[(i+1)%ps.length];per+=Math.hypot(p2.E-p1.E,p2.N-p1.N)}
+  area='<p><b>'+T('Área')+':</b> '+nf(Math.abs(a2)/2/1e4,4)+' ha · <b>'+T('Perímetro')+':</b> '+nf(per,2)+' m '+'<span class="mut">('+T('calculados em UTM, zona')+' '+ult[0].u.zona+')</span></p>'}
+ map.fitBounds(grupo.getBounds(),{padding:[30,30],maxZoom:16});
+ box.innerHTML=area+(ruins.length?'<p class="erro">'+T('Linhas não reconhecidas')+': '+ruins.join(', ')+'</p>':'')+'<table><tr><th>'+T('Nome')+'</th><th>'+T('Graus decimais')+'</th><th>'+T('Graus, min., seg.')+'</th><th>UTM</th></tr>'+ult.map(s=>'<tr><td>'+E(s.nome)+'</td><td>'+E(s.dd)+'</td><td>'+E(s.g)+'</td><td>'+E(s.utm)+'</td></tr>').join('')+'</table>'}
+document.getElementById('conv').onclick=lote;
+const baixa=(n,t,ty)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:ty}));a.download=n;a.click()};
+document.getElementById('csv').onclick=()=>{if(!ult.length)lote();baixa('coordenadas.csv','\ufeffnome;latitude;longitude;gms;utm_zona;utm_e;utm_n\n'+ult.map(s=>[s.nome,s.la.toFixed(8),s.lo.toFixed(8),s.g,s.u.zona+s.u.hem,s.u.E.toFixed(3),s.u.N.toFixed(3)].join(';')).join('\n'),'text/csv')};
+document.getElementById('kml').onclick=()=>{if(!ult.length)lote();const pts=ult.map(s=>'<Placemark><name>'+E(s.nome)+'</name><Point><coordinates>'+s.os+','+s.ls+',0</coordinates></Point></Placemark>').join('');const pg=document.getElementById('poli').checked&&ult.length>=3?'<Placemark><name>Poligonal</name><Polygon><outerBoundaryIs><LinearRing><coordinates>'+[...ult,ult[0]].map(s=>s.os+','+s.ls+',0').join(' ')+'</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>':'';baixa('coordenadas.kml','<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document>'+pts+pg+'</Document></kml>','application/vnd.google-earth.kml+xml')};
+document.getElementById('gj').onclick=()=>{if(!ult.length)lote();const fs=ult.map(s=>({type:'Feature',properties:{nome:s.nome},geometry:{type:'Point',coordinates:[s.os,s.ls]}}));if(document.getElementById('poli').checked&&ult.length>=3)fs.push({type:'Feature',properties:{nome:'Poligonal'},geometry:{type:'Polygon',coordinates:[[...ult,ult[0]].map(s=>[s.os,s.ls])]}});baixa('coordenadas.geojson',JSON.stringify({type:'FeatureCollection',features:fs}),'application/geo+json')};
+/* abas */
+document.querySelectorAll('.abas button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.abas button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));document.getElementById('abaUm').hidden=b.dataset.aba!=='um';document.getElementById('abaLote').hidden=b.dataset.aba!=='lote';setTimeout(()=>map.invalidateSize(),50)});
+const q=new URLSearchParams(location.search).get('c');if(q){document.getElementById('ent').value=q;um()}
+window.__conv={ler,saidas,muda,utmGeo,geoUtm};
+})();
+</script>
+</body></html>

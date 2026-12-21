@@ -30,6 +30,7 @@ async function draw(){
    ['explore','mapa','Mapa de processos','Número, estado, município, fase, substância ou titular'],
    ['busca.html','busca','Busca em linguagem comum','Ex.: “ouro no MT a 50 km de ferrovia, sem terra indígena”'],
    ['area','area','Buscar por área','Desenhe ou envie KML, KMZ ou shapefile'],
+   ['coordenadas.html','gps','Conversor de coordenadas','Graus, GMS e UTM; SIRGAS, SAD 69 e Córrego Alegre; em lote'],
    ['municipio.html','pin','Página do município','Processos, titulares e CFEM de cada cidade'],
    ['substancia.html','comm','Página da substância','Processos, estados, CFEM e preço de cada minério'],
    ['layers','cam','Camadas oficiais','Geologia, áreas protegidas, energia, logística e SGB']])+

@@ -244,6 +244,10 @@ def main():
         if 'DISPONIBILIDADE' in fase:
             sin.append(['disp', ult.get('disp', 0)])
 
+        # multas e autos de infração publicados nos últimos 5 anos (fora os anulados, arquivados ou pagos)
+        mult = [d for d, e in lst if d >= mais(hoje, -5 * 365) and re.search(r'MULTA APLICADA|AUTO (DE )?INFRA', evdesc.get(e, ''))
+                and not re.search(r'TORNA S/EFEITO|ARQUIVAMENTO|PAGAMENTO|ENCAMINHA|DEFESA|RECURSO', evdesc.get(e, ''))]
+        pagas = [d for d, e in lst if d >= mais(hoje, -5 * 365) and re.search(r'PAGAMENTO DA MULTA', evdesc.get(e, ''))]
         ultimos = lst[-N_EVENTOS:][::-1]
         for _, e in ultimos:
             usados.add(e)
@@ -251,6 +255,7 @@ def main():
         if a: reg['a'] = [a[0], a[1]]
         if pend: reg['pz'] = pend
         if sin: reg['s'] = sin
+        if mult: reg['m'] = [len(mult), max(mult), len(pagas)]
         if ultimos: reg['e'] = [[d, e] for d, e in ultimos]; reg['ne'] = len(lst)
         if tit.get(p):
             reg['t'] = sorted(tit[p], key=lambda x: x[0])[-12:]

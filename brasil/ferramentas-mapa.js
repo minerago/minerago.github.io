@@ -76,7 +76,7 @@
   const pC = painel('coordPanel', 'Coordenadas', '<p class="small mut">Ponteiro do mapa (SIRGAS 2000):</p><div id="coordAqui" class="small" style="font-variant-numeric:tabular-nums;min-height:52px">Passe o mouse ou toque no mapa.</div>' +
     '<label class="small" for="coordIr"><b>Ir para</b></label><input id="coordIr" class="input" style="width:100%" placeholder="-16.4559, -49.9586 · 16°27\'S 49°57\'O · 22K 680000 8170000">' +
     '<div class="row" style="margin-top:6px"><button class="button primary" type="button" id="coordBtn">Ir</button><button class="button" type="button" id="coordCopiar">Copiar ponto</button></div><p class="small mut" id="coordMsg" role="status"></p>' +
-    '<p class="small mut">Aceita graus decimais, graus-minutos-segundos e UTM (zona, leste e norte).</p>');
+    '<p class="small mut">Aceita graus decimais, graus-minutos-segundos e UTM (zona, leste e norte).</p><p class="small"><a href="coordenadas.html" target="_blank" rel="noopener">Conversor completo: SAD 69, Córrego Alegre e listas de vértices ↗</a></p>');
   let marca = null, ultimo = null;
   const mostra = ll => { const t = textoCoord(ll); document.getElementById('coordAqui').innerHTML = E(t.dd) + '<br>' + E(t.dms) + '<br>' + E(t.utm); };
   const mover = e => { if (!pC.hidden) mostra(e.latlng); };

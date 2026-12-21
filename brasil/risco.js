@@ -6,7 +6,7 @@
 'use strict';
 const RAW='https://raw.githubusercontent.com/minerago/minerago.github.io/main/brasil/',LOCAL='/brasil/';
 const ANM='https://geo.anm.gov.br/arcgis/rest/services/';
-const VERSAO='1.1 (dez/2026)';
+const VERSAO='1.2 (dez/2026)';
 const h32=t=>{let x=0;for(const ch of t)x=(Math.imul(x,31)+ch.codePointAt(0))>>>0;return x};
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=n=>Number(n||0).toLocaleString('pt-BR');
@@ -152,7 +152,20 @@ async function avaliar(f,o={}){
   if(dv&&dv[2]>0)add('gov',dv[1]>=100000?8:5,'Dívida ativa na ANM: '+nf(dv[2])+' inscrição(ões) em aberto'+(dv[1]?' (R$ '+dec(dv[1],0)+')':'')+'.','pgf');
   else if(div)bons.push('Nenhuma inscrição em aberto na dívida ativa da ANM.')}
  else if(p.tit&&!/^Pessoa/i.test(p.tit))faltou.push('situação cadastral do CNPJ (titular não ligado automaticamente a um CNPJ)');
- faltou.push('multas, débitos e exigências detalhadas no Cadastro Mineiro e no Diário Oficial','processos judiciais');
+ /* prazos, exigências, alvará, TAH e multas (microdados do Cadastro Mineiro) */
+ const pzd=await get('prazos/'+uf+'.json.gz').catch(()=>null),pr=pzd?.procs?.[n];
+ if(!pzd)faltou.push('prazos, exigências e multas do Cadastro Mineiro (arquivo indisponível agora)');
+ else if(pr){const hoje=+base.replace(/-/g,''),bd=x=>{x=String(x);return x.slice(6,8)+'/'+x.slice(4,6)+'/'+x.slice(0,4)},ja=t=>itens.some(i=>i.txt.includes(t));
+  for(const [tipo,d] of pr.s||[]){
+   if(tipo==='alv_vencido')add('tit',10,'O alvará de pesquisa venceu em '+bd(d)+' sem relatório final registrado: a área pode ser declarada disponível.','scm');
+   if(tipo==='lavra_vencido')add('tit',8,'O prazo de 1 ano para requerer a lavra após a aprovação do relatório venceu em '+bd(d)+'.','scm');
+   if(tipo==='rfp_nao')add('tit',6,'O relatório final de pesquisa foi não aprovado em '+bd(d)+'.','scm');
+   if(tipo==='tah')add('gov',6,'Débito de TAH (taxa anual por hectare) registrado em '+bd(d)+', sem pagamento posterior.','scm')}
+  const ex=(pr.pz||[]).find(x=>x[0]==='exig');
+  if(ex&&!ja('exigência da ANM publicada'))ex[1]<hoje?add('tit',8,'Exigência da ANM publicada em '+bd(ex[2])+' com prazo vencido em '+bd(ex[1])+' e sem resposta registrada.','scm'):add('tit',4,'Exigência da ANM em aberto: publicada em '+bd(ex[2])+', prazo até '+bd(ex[1])+(ex[3]?'':' (prazo estimado em 60 dias)')+'.','scm');
+  if(pr.m){const [qt,ult,pg]=pr.m;add('gov',Math.min(12,4*qt),nf(qt)+' multa(s) ou auto(s) de infração publicados nos últimos 5 anos (o último em '+bd(ult)+')'+(pg?'; '+nf(pg)+' pagamento(s) de multa registrado(s)':'')+'.','scm')}
+  else bons.push('Nenhuma multa ou auto de infração publicado nos últimos 5 anos.')}
+ faltou.push('processos judiciais: o CNJ (DataJud) não permite buscar processos pelo CNPJ ou nome das partes, e não há consulta aberta unificada dos tribunais. Consulte o titular nos sites dos tribunais.');
  /* ---- Nota ---- */
  const cats=CATS.map(([id,nome,max,perg])=>{const its=itens.filter(i=>i.cat===id).sort((a,b)=>b.pts-a.pts);const bruto=its.reduce((s,i)=>s+i.pts,0);return {id,nome,max,perg,pts:Math.min(max,bruto),bruto,itens:its}});
  const soma=cats.reduce((s,c)=>s+c.pts,0),imp=itens.filter(i=>i.imp),nota=imp.length?Math.max(soma,70):soma,cl=classe(nota);
