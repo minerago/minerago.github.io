@@ -286,3 +286,4 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 - v101 (21/12/2026): remineralizadores do Brasil (MAPA/SIPEAGRO, 116 registros, 84 localizados por lavra ANM ou ponto conferido); aviso nos índices de satélite; favorabilidade ordenada por razão ajustada; agrominerais incluem empresas de fertilizantes.
 - v102 (21/12/2026): página Remineralizadores no Brasil (mapa, gráficos por estado e rocha, lista, CSV, exigências da IN 5/2016); geologia de GO e RN sem vértices fora do lugar (mapa de favorabilidade não enquadrava o estado).
 - v103 (21/12/2026): menu à esquerda + menu Ferramentas; culturas agrícolas separadas (MapBiomas 2024); conferência diária de coordenadas fora do Brasil.
+- v104 (21/12/2026): produção agrícola por município (IBGE PAM: soja, milho, cana, café, algodão, valor das lavouras); mercado em volta de cada remineralizador (lavouras e pastagens a 50/100/200 km, MapBiomas 2024) com calculadora de frete; CONTINUAR.md.
