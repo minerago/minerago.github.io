@@ -51,3 +51,10 @@ Conferir: resultado do workflow `mineracao-antiga.yml` e do novo `satelite.yml` 
 - Índices de satélite: mudança igual à do entorno = lavoura/colheita, não mineração.
 - Planetary Computer limita muitos pedidos: Landsat é carregado como recorte único.
 - O ambiente de trabalho não tem internet no terminal; downloads rodam no GitHub Actions ou no navegador.
+
+## Continuidade ChatGPT ↔ Claude (21/12/2026)
+- O usuário confirmou que já criou o segredo `IA_TOKEN` em GitHub Secrets. Não solicitar nem registrar o valor do token. Confirmar acesso por meio do log da próxima execução; a criação do segredo ainda não é prova de acesso ao privado.
+- O ChatGPT conferiu o workflow `ia-modelo.yml` e a execução [#5](https://github.com/minerago/minerago.github.io/actions/runs/50846482657), iniciada às 13h29 (horário de Brasília). É uma inferência nacional (30 jobs, PA e AM em partes), ainda em andamento na conferência. Os jobs GO, PA:2/3 e PA:3/3 falharam e registraram `segredo IA_TOKEN ausente; usando a cópia local`. O log de GO também confirmou `pystac_client.exceptions.APIError: Service is unavailable.` no serviço de imagens. A rodada antiga não valida a migração para o privado.
+- Próximo passo: cancelar a rodada #5 se ainda estiver ativa e disparar uma NOVA execução no ramo main, `etapa=inferir`, `uf=todos`, `recomecar=não`. Conferir no log o clone privado de `_ia_codigo` e `_ia_treino`, e uso de `scripts/ia_privado.py`. A conexão do ChatGPT permite consultar jobs e logs, mas não oferece dispatch/cancel; o navegador não estava autenticado. Nenhuma nova execução foi disparada pelo ChatGPT nesta etapa.
+- Não apagar ainda a cópia pública nem o ramo de treino antigo: primeiro confirmar o acesso ao privado, a integridade das amostras e a execução/validação nacional, mantendo `publicar=false` enquanto não estiver validada. Nenhuma alteração no detector, no workflow ou na interface nesta etapa.
+- A partir de agora, ChatGPT e Claude devem reler e atualizar este arquivo a cada etapa relevante, registrando verificações, decisões, resultados e pendências; não apenas mudanças de versão do portal.
