@@ -6,7 +6,7 @@
 'use strict';
 const RAW='https://raw.githubusercontent.com/minerago/minerago.github.io/main/brasil/',LOCAL='/brasil/';
 const ANM='https://geo.anm.gov.br/arcgis/rest/services/';
-const VERSAO='1.3 (dez/2026)';
+const VERSAO='1.4 (dez/2026)';
 const h32=t=>{let x=0;for(const ch of t)x=(Math.imul(x,31)+ch.codePointAt(0))>>>0;return x};
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=n=>Number(n||0).toLocaleString('pt-BR');
@@ -103,7 +103,7 @@ async function avaliar(f,o={}){
    const exIn=d-dA,exA=dA-d;
    if(d>=45&&exIn>=15&&dha>=10)add('op',lavra?4:12,'Solo exposto dentro da área passou de '+dec(b0)+'% para '+dec(b1)+'% entre '+A+' e '+Bn+' (cerca de '+dec(dha,0)+' ha a mais), bem acima da mudança no entorno'+(lavra?'.':', sem título de lavra: verifique se há extração sem autorização.'),'s2');
    if(dA>=45&&exA>=15&&dhaA>=10)add('op',8,'No entorno de 500 m fora do limite, o solo exposto passou de '+dec(a0)+'% para '+dec(a1)+'% (cerca de '+dec(dhaA,0)+' ha a mais), mais do que dentro da área: possível atividade fora da poligonal (ou de vizinhos).','s2');
-   if(n0!=null&&n1!=null&&n0-n1>=0.15)add('op',4,'A vegetação dentro da área caiu (NDVI médio de '+dec(n0,2)+' para '+dec(n1,2)+' entre '+A+' e '+Bn+').','s2');
+   if(n0!=null&&n1!=null&&n0-n1>=0.2&&exIn>=10)add('op',4,'A vegetação dentro da área caiu mais do que no entorno (NDVI médio de '+dec(n0,2)+' para '+dec(n1,2)+' entre '+A+' e '+Bn+').','s2');
    {const w0=sv[10],w1=sv[11];if(w0!=null&&w1!=null&&w1-w0>=10&&(w1-w0)*(sv[0]||0)/100>=2)add('op',lavra?2:5,'Surgiu água dentro da área: de '+dec(w0)+'% para '+dec(w1)+'% dos pixels entre '+A+' e '+Bn+' (cava alagada, barragem ou desvio de curso d’água'+(lavra?')':'; sem título de lavra, confira')+').','s2');else if(w0!=null&&w1!=null&&w0-w1>=10&&(w0-w1)*(sv[0]||0)/100>=2)add('op',3,'A água dentro da área diminuiu de '+dec(w0)+'% para '+dec(w1)+'% entre '+A+' e '+Bn+' (pode ser seca do ano ou alteração de corpo hídrico).','s2')}
    if(d<20&&dA<20)bons.push('Sem aumento relevante de solo exposto dentro nem em volta da área entre '+A+' e '+Bn+' (Sentinel-2).')}}
  else faltou.push(sat?'satélite: processo sem cena válida que cubra a área':'satélite: índices ainda não calculados para '+uf+' (os estados ainda estão sendo processados)');

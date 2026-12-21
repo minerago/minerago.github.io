@@ -282,3 +282,4 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 - v92–v93 (21/12/2026): alerta de mineração nova vista por satélite (Amazon Mining Watch, compara cada atualização) na aba Alertas; cópia semanal dos pontos do SGB (ocorrências, furos, datações, fontes hidrominerais) com volta automática ao serviço oficial.
 - v94–v97 (21/12/2026): antes e depois com Landsat desde 1985 (recorte único); radar Sentinel-1 no detector próprio (entra no próximo treino de domingo).
 - v98 (21/12/2026): listas de barras se ajustam ao quadro (resumo das novidades não corta); grupos do catálogo com nomes padronizados; textos sem menção a robôs, página de situação em tom institucional.
+- v99 (21/12/2026): índices de satélite com leitura automática (mudança igual à do entorno = lavoura/colheita, não mineração); nota de risco 1.4 só pontua queda de NDVI quando a área muda mais que o entorno.
