@@ -12,8 +12,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<script src="i18n-paginas.js?v=93"></script><script src="i18n.js?v=93"></script>
-<link rel="stylesheet" href="interface.css?v=93">
+<script src="i18n-paginas.js?v=94"></script><script src="i18n.js?v=94"></script>
+<link rel="stylesheet" href="interface.css?v=94">
 <style>
 body{overflow:auto;height:auto;min-height:100%}
 .pp{max-width:1080px;width:100%;box-sizing:border-box;margin:0 auto;padding:22px 20px 60px}
@@ -74,8 +74,8 @@ body{overflow:auto;height:auto;min-height:100%}
  <div id="ppCorpo"></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="risco.js?v=93"></script>
-<script src="copernicus.js?v=93"></script>
+<script src="risco.js?v=94"></script>
+<script src="copernicus.js?v=94"></script>
 <script>
 (function(){
 'use strict';
@@ -273,12 +273,12 @@ async function titularidade(p,n){
   const tr=document.createElement('tr');tr.innerHTML='<th>Sanções públicas</th><td>'+(x.length?'<ul class="pplist" style="margin:0">'+x.map(s=>'<li><b>'+E(s[0])+'</b> · '+E(s[1]||'')+(s[2]?' · '+E(s[2]):'')+(s[3]?' · desde '+E(bd(s[3])):'')+(s[4]?' até '+E(bd(s[4])):'')+'</li>').join('')+'</ul>':'Nenhuma no CEIS, no CNEP'+(D.fontes['Lista suja (MTE)']?' nem na lista suja do trabalho escravo':'')+'.')+' <span class="mut small">(CGU'+(D.fontes['Lista suja (MTE)']?' e MTE':'')+', '+E(D.gerado.split('-').reverse().join('/'))+')</span></td>';tb.append(tr)}).catch(()=>{})}
 function satelite(fs,uf,n){
  const S2=window.IntegraS2,geoms=fs.map(x=>x.geometry).filter(Boolean),bb=S2.caixa(geoms,.02);
- const hoje=new Date(),ult=hoje.getMonth()>=9?hoje.getFullYear():hoje.getFullYear()-1,ANOS=[];for(let a=2017;a<=ult;a++)ANOS.push(String(a));ANOS.push('recente');
- const opt=d=>ANOS.map(a=>'<option value="'+a+'"'+(a===d?' selected':'')+'>'+(a==='recente'?'Mais recente':'Seca de '+a)+'</option>').join('');
+ const hoje=new Date(),ult=hoje.getMonth()>=9?hoje.getFullYear():hoje.getFullYear()-1,ANOS=[];for(let a=1985;a<=ult;a++)if(a!==2012)ANOS.push(String(a));ANOS.push('recente');
+ const opt=d=>ANOS.map(a=>'<option value="'+a+'"'+(a===d?' selected':'')+'>'+(a==='recente'?'Mais recente':'Seca de '+a+(+a<2017?' (Landsat)':''))+'</option>').join('');
  if(location.hash==='#ppSat'){let mexeu=false;addEventListener('wheel',()=>mexeu=true,{once:true});addEventListener('touchmove',()=>mexeu=true,{once:true});[600,2500,5000].forEach(t=>setTimeout(()=>{const el=document.getElementById('ppSat');if(el&&!mexeu)el.scrollIntoView({behavior:t>600?'auto':'smooth',block:'start'})},t))}
  $('ppSat').innerHTML='<h2>Imagens de satélite: antes e depois</h2><div class="satctl"><label>Antes <select id="satA">'+opt('2019')+'</select></label><label>Depois <select id="satB">'+opt(String(ult))+'</select></label><span class="mut small">Os dois mapas andam juntos. Contorno laranja = limite do processo.</span></div>'+
   '<div class="satgrid"><div><span class="satlbl" id="satLA"></span><div class="satmap" id="satMapA"></div></div><div><span class="satlbl" id="satLB"></span><div class="satmap" id="satMapB"></div></div></div>'+
-  '<div id="satIA"></div><p class="mut small" id="satNota">Cenas Sentinel-2 L2A em cor natural, a melhor (menos nuvem) da estação seca de cada ano, cerca de 10 m. '+S2.ATRIB+'. Dados Copernicus livres, inclusive para uso comercial.</p><div id="satIdx"></div>';
+  '<div id="satIA"></div><p class="mut small" id="satNota">Cenas Sentinel-2 L2A em cor natural, a melhor (menos nuvem) da estação seca de cada ano, cerca de 10 m. De 1985 a 2016, cenas Landsat 5, 7 e 8 (USGS/NASA, domínio público, 30 m). '+S2.ATRIB+'. Dados Copernicus livres, inclusive para uso comercial.</p><div id="satIdx"></div>';
  const mk=id=>{const m=L.map(id,{scrollWheelZoom:false,zoomSnap:.5});m.attributionControl.setPrefix(false);const lay=L.tileLayer('',{maxZoom:17,maxNativeZoom:15,attribution:'Copernicus Sentinel-2'}); // só entra no mapa quando houver endereço
   const g=L.geoJSON({type:'FeatureCollection',features:fs.filter(x=>x.geometry)},{style:{color:'#ffb347',weight:2.5,fill:false}}).addTo(m);m._lay=lay;
   // aviso de carregamento sobre o mapa (cinza vazio parecia erro)
@@ -297,13 +297,14 @@ function satelite(fs,uf,n){
     m._estado('Não foi possível carregar a imagem agora.',false,true)}});
   return [m,g]};
  const [ma,ga]=mk('satMapA'),[mb]=mk('satMapB');
- const por=a=>a==='recente'?S2.recente(bb):S2.seca(bb,a);
+ const velho=a=>a!=='recente'&&+a<2017,por=a=>a==='recente'?S2.recente(bb):velho(a)?S2.landsat(bb,+a):S2.seca(bb,a);
  const eox=a=>{const id=a==='recente'||+a>=2025?'s2cloudless-2025_3857':+a>=2023?'s2cloudless-2023_3857':+a>=2019?'s2cloudless-2019_3857':'s2cloudless-2018_3857';return['https://tiles.maps.eox.at/wmts/1.0.0/'+id+'/default/g/{z}/{y}/{x}.jpg',id.slice(12,16)]};
- const mostra=(m,sel,lbl)=>{const a=$(sel).value;m._caiu=false;const [ru,ra]=eox(a);m._reserva=ru;m._aoReserva=()=>{$(lbl).textContent=ra+' · mosaico anual EOX';$('satNota').textContent='O servidor de imagens do Copernicus (Microsoft Planetary Computer) limitou os pedidos agora; os mapas mostram o mosaico anual Sentinel-2 sem nuvens da EOX (s2cloudless, licença CC BY-NC-SA, uso não comercial). Recarregue a página mais tarde para ver a cena exata.'};$(lbl).textContent=(a==='recente'?'Mais recente':a)+' · buscando cena…';
+ const mostra=(m,sel,lbl)=>{const a=$(sel).value;m._caiu=false;const [ru,ra]=eox(a);m._reserva=velho(a)?null:ru;m._aoReserva=()=>{$(lbl).textContent=ra+' · mosaico anual EOX';$('satNota').textContent='O servidor de imagens do Copernicus (Microsoft Planetary Computer) limitou os pedidos agora; os mapas mostram o mosaico anual Sentinel-2 sem nuvens da EOX (s2cloudless, licença CC BY-NC-SA, uso não comercial). Recarregue a página mais tarde para ver a cena exata.'};$(lbl).textContent=(a==='recente'?'Mais recente':a)+' · buscando cena…';
   m._estado('Buscando a cena com menos nuvem…');
   por(a).then(r=>{if($(sel).value!==a)return;if(!r){m._url='';if(m.hasLayer(m._lay))m.removeLayer(m._lay);m._estado('Não há cena sem nuvem nesse período. Escolha outro ano acima.',false);$(lbl).textContent=(a==='recente'?'Mais recente':a)+' · sem cena limpa';return}
-   if(m._caiu)return;m._carrega(S2.tiles(r.id));$(lbl).textContent=(a==='recente'?'Mais recente':a)+' · '+brdate(r.data)}).catch(()=>{
+   if(m._caiu)return;m._carrega(r.sat?S2.tilesL(r.id):S2.tiles(r.id));$(lbl).textContent=(a==='recente'?'Mais recente':a)+' · '+brdate(r.data)+(r.sat?' · '+r.sat+' (30 m)':'')}).catch(()=>{
    // catálogo fora do ar: cai no mosaico EOX (uso não comercial), avisando
+   if(velho(a)){m._estado('O catálogo de imagens Landsat não respondeu agora. Recarregue a página em instantes.',false);$(lbl).textContent=a+' · Landsat indisponível';return}
    const id=a==='recente'||+a<2018?'s2cloudless-2025_3857':a>='2025'?'s2cloudless-2025_3857':a>='2023'?'s2cloudless-2023_3857':a>='2019'?'s2cloudless-2019_3857':'s2cloudless-2018_3857';
    m._carrega('https://tiles.maps.eox.at/wmts/1.0.0/'+id+'/default/g/{z}/{y}/{x}.jpg');$(lbl).textContent=id.slice(12,16)+' · mosaico EOX';
    $('satNota').textContent='O catálogo do Copernicus não respondeu agora; mostrando o mosaico anual EOX (licença não comercial) no lugar.'})};

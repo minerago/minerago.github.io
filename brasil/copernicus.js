@@ -40,5 +40,16 @@ function figura(url,bbox,geoms,o={}){
  return '<svg class="s2fig" viewBox="0 0 1000 '+H+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+(o.rotulo||'Imagem Sentinel-2')+'"><rect width="1000" height="'+H+'" fill="#d9d4ca"/><image href="'+url+'" x="0" y="0" width="1000" height="'+H+'" preserveAspectRatio="none"/>'+
   geoms.filter(Boolean).map(g=>'<path d="'+path(g)+'" fill="none" stroke="#ffb347" stroke-width="4" stroke-linejoin="round" vector-effect="non-scaling-stroke" fill-rule="evenodd"/>').join('')+
   (o.rotulo?'<g><rect x="12" y="12" rx="14" width="'+(o.rotulo.length*13+28)+'" height="34" fill="rgba(10,47,92,.85)"/><text x="26" y="35" fill="#fff" font-family="Inter,Arial" font-weight="700" font-size="20">'+o.rotulo+'</text></g>':'')+'</svg>'}
-window.IntegraS2={cena,seca,recente,tiles,recorte,caixa,figura,ATRIB};
+/* Landsat (Collection 2 nível 2, USGS/NASA, domínio público) para os anos antes do Sentinel-2: 1985 a 2016, 30 m.
+   Landsat 5 até 2011, Landsat 7 só até 2002 (depois a falha do SLC deixa listras), Landsat 8 a partir de 2013. */
+function landsat(bbox,ano){
+ const b=bbox.map(x=>+x.toFixed(4)),k='L|'+b.join(',')+'|'+ano;
+ if(cache.has(k))return cache.get(k);const s=ss(k);if(s!==undefined){const p=Promise.resolve(s);cache.set(k,p);return p}
+ const plat=ano<=2011?['landsat-5','landsat-4']:ano<=2012?['landsat-7']:['landsat-8','landsat-9'];if(ano<=2002)plat.push('landsat-7');
+ const busca=per=>fetch(STAC+'?collections=landsat-c2-l2&bbox='+b.join(',')+'&datetime='+per+'&limit=100&sortby=eo:cloud_cover&fields=id,bbox,properties.eo:cloud_cover,properties.datetime,properties.platform',{signal:AbortSignal.timeout(25000)}).then(r=>{if(!r.ok)throw Error('STAC '+r.status);return r.json()})
+  .then(j=>(j.features||[]).filter(f=>f.bbox&&contem(f.bbox,b)&&plat.includes(f.properties.platform)&&(f.properties['eo:cloud_cover']??100)<=30).sort((x,y)=>x.properties['eo:cloud_cover']-y.properties['eo:cloud_cover'])[0]);
+ const p=busca(ano+'-06-01/'+ano+'-09-30').then(f=>f||busca(ano+'-04-01/'+ano+'-10-31')).then(f=>{const r=f?{id:f.id,data:String(f.properties.datetime||'').slice(0,10),nuvem:f.properties['eo:cloud_cover'],sat:f.properties.platform.replace('landsat-','Landsat ')}:null;ss(k,r);return r});
+ cache.set(k,p);p.catch(()=>cache.delete(k));return p}
+const tilesL=id=>DATA+'tiles/WebMercatorQuad/{z}/{x}/{y}@1x.png?collection=landsat-c2-l2&assets=red&assets=green&assets=blue&nodata=0&rescale=7273,18182&color_formula=Gamma+RGB+1.5,+Saturation+1.2&item='+encodeURIComponent(id);
+window.IntegraS2={cena,seca,recente,tiles,recorte,caixa,figura,ATRIB,landsat,tilesL};
 })();
