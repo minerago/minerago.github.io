@@ -1,0 +1,65 @@
+{
+ "fonte": "Earth Genome · Amazon Mining Watch (CC BY 4.0)",
+ "url": "https://data.source.coop/earthgenome/amazon-mining-watch/amazon_basin_detections.geojson",
+ "modelo": "Amazon_ACA_48px_v4.10b-18d-20g-21a-22bc-ensemble_detections",
+ "etag": "\"f67f0fb8fe8674aa3138932f6996b6d6-14\"",
+ "baixado": "2026-12-21",
+ "conferido": "2026-12-21",
+ "ufs": {
+  "AM": {
+   "deteccoes": 6794,
+   "em_processo": 3962,
+   "fora_de_processo": 2832,
+   "processos_com_deteccao": 134
+  },
+  "RR": {
+   "deteccoes": 1778,
+   "em_processo": 57,
+   "fora_de_processo": 1721,
+   "processos_com_deteccao": 14
+  },
+  "PA": {
+   "deteccoes": 75214,
+   "em_processo": 62251,
+   "fora_de_processo": 12963,
+   "processos_com_deteccao": 4809
+  },
+  "AP": {
+   "deteccoes": 2568,
+   "em_processo": 2405,
+   "fora_de_processo": 163,
+   "processos_com_deteccao": 77
+  },
+  "MA": {
+   "deteccoes": 1551,
+   "em_processo": 1429,
+   "fora_de_processo": 122,
+   "processos_com_deteccao": 67
+  },
+  "MT": {
+   "deteccoes": 16044,
+   "em_processo": 14443,
+   "fora_de_processo": 1601,
+   "processos_com_deteccao": 854
+  },
+  "TO": {
+   "deteccoes": 25,
+   "em_processo": 25,
+   "fora_de_processo": 0,
+   "processos_com_deteccao": 13
+  },
+  "RO": {
+   "deteccoes": 3015,
+   "em_processo": 2878,
+   "fora_de_processo": 137,
+   "processos_com_deteccao": 197
+  },
+  "AC": {
+   "deteccoes": 6,
+   "em_processo": 3,
+   "fora_de_processo": 3,
+   "processos_com_deteccao": 2
+  }
+ },
+ "metodo": "Rede neural convolucional (ensemble) sobre imagens Sentinel-2, quadrados de ~480 m; detecção confirmada quando aparece em dois períodos anuais."
+}
