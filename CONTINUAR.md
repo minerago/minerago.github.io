@@ -27,7 +27,7 @@ Atualizado a cada versão publicada. Leia tudo antes de mexer.
 
 ## Código da IA (repositório privado)
 - O detector fica em `minerago/integrageo-ia` (privado): `ia_patch.py` no ramo `main` e as amostras de treino no ramo `treino`.
-- O workflow público `ia-modelo.yml` baixa o código de lá com o segredo `IA_TOKEN` (token do GitHub com acesso só a esse repositório) e roda como `scripts/ia_privado.py` (ignorado pelo git). Sem o segredo, usa a cópia antiga `scripts/ia_patch.py` e o ramo `ia-treino`, que serão apagados do público quando o segredo estiver funcionando.
+- O workflow público `ia-modelo.yml` baixa o código de lá com o segredo `IA_TOKEN` (token do GitHub com acesso só a esse repositório) e roda como `scripts/ia_privado.py` (ignorado pelo git). Sem o segredo, o workflow para com erro (não há mais cópia pública: `scripts/ia_patch.py` foi removido em 21/12). O ramo público antigo `ia-treino` ainda existe e só deve ser apagado com o ok do usuário. O histórico do git público ainda contém versões antigas do código (até o commit de 21/12); apagar isso exigiria reescrever o histórico do repositório do site.
 - Mudanças no detector: editar no repositório privado, não no público (copiar o código privado para o público é bloqueado de propósito).
 - 21/12: correção só no privado: caixa do estado pelos processos típicos (RJ tinha processos em Roraima e buscava 685 quadrículas), só quadrículas com processo e timeout nas leituras (RJ e RR travaram horas). As rodadas antigas foram canceladas. Falta o usuário criar o segredo IA_TOKEN (o primeiro token foi colado no chat e deve ser apagado e refeito); depois disparar ia-modelo.yml com etapa=inferir e uf=todos e conferir no log "código da IA vindo do repositório privado".
 
@@ -80,7 +80,7 @@ Conferir: resultado do workflow `mineracao-antiga.yml` e do novo `satelite.yml` 
 - Correção no privado (commit 734e6db): sem balanceamento; 40% das quadrículas novas de treino saem dos pontos onde a última aplicação errou ("erro"); em cada quadrícula, os negativos que o modelo anterior ainda dava ≥50% entram como negativos (até 3.000, "falsos_alarmes_corrigidos" no meta).
 - Workflow: `always()` trocado por `!cancelled()` em inferir e validar, para que cancelar funcione.
 - Disparada rodada `etapa=tudo`, `quadriculas=30` (treino + aplicação + checagem). Conferir a nova razão mediana; se ainda passar de 3, repetir o treino (cada rodada corrige os erros da anterior).
-- A cópia pública `scripts/ia_patch.py` e o ramo `ia-treino` continuam, por ora, como reserva; apagar depois que o detector for aprovado.
+- 21/12 à noite: `scripts/ia_patch.py` removido do público e o workflow não usa mais nenhuma reserva pública (o token já foi confirmado na #6; as amostras do privado são mais novas que as do ramo público).
 
 ### MapBiomas desde 1985 — 21/12/2026 (Claude)
 - Descoberto: a cópia aberta do MapBiomas (source.coop) só tem 2019–2024. Por isso `lavra_anos` só tinha 2019–2024 e `mineracao_antiga` saiu vazia (0 polígonos) em todos os estados.

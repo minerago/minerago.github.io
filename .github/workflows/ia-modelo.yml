@@ -1,5 +1,5 @@
 name: IA · treinar e aplicar o detector de mineração
-# Treino toda semana (soma quadrículas novas às amostras do ramo ia-treino) e aplicação por estado todo mês.
+# Treino toda semana (soma quadrículas novas às amostras do ramo treino do repositório privado minerago/integrageo-ia) e aplicação por estado todo mês.
 on:
   workflow_dispatch:
     inputs:
@@ -34,19 +34,19 @@ jobs:
         env:
           IA_TOKEN: ${{ secrets.IA_TOKEN }}
         run: |
-          if [ -n "$IA_TOKEN" ]; then git clone -q --depth 1 "https://x-access-token:${IA_TOKEN}@github.com/minerago/integrageo-ia.git" _ia_codigo && cp _ia_codigo/ia_patch.py scripts/ia_privado.py && echo "código da IA vindo do repositório privado"; else echo "::warning::segredo IA_TOKEN ausente; usando a cópia local de scripts/ia_patch.py"; fi
+          if [ -n "$IA_TOKEN" ]; then git clone -q --depth 1 "https://x-access-token:${IA_TOKEN}@github.com/minerago/integrageo-ia.git" _ia_codigo && cp _ia_codigo/ia_patch.py scripts/ia_privado.py && echo "código da IA vindo do repositório privado"; else echo "::error::segredo IA_TOKEN ausente: o código da IA fica só no repositório privado"; exit 1; fi
       - name: Amostras anteriores (privado, ramo treino)
         env:
           IA_TOKEN: ${{ secrets.IA_TOKEN }}
         run: |
           if [ "${{ github.event.inputs.recomecar }}" = sim ]; then mkdir -p _ia_treino; rm -f brasil/ia/modelo.json; exit 0; fi
           if [ -n "$IA_TOKEN" ]; then git clone --depth 1 -b treino "https://x-access-token:${IA_TOKEN}@github.com/minerago/integrageo-ia.git" _ia_treino || mkdir -p _ia_treino
-          else git clone --depth 1 -b ia-treino "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" _ia_treino || mkdir -p _ia_treino; fi
+          else echo "::error::segredo IA_TOKEN ausente"; exit 1; fi
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install numpy rasterio pystac-client planetary-computer shapely pyproj scikit-learn
-      - run: python $( [ -f scripts/ia_privado.py ] && echo scripts/ia_privado.py || echo scripts/ia_patch.py ) treinar "${{ github.event.inputs.quadriculas || '12' }}"
+      - run: python scripts/ia_privado.py treinar "${{ github.event.inputs.quadriculas || '12' }}"
       - name: Guardar amostras (privado, ramo treino)
         env:
           IA_TOKEN: ${{ secrets.IA_TOKEN }}
@@ -56,7 +56,7 @@ jobs:
           git config user.name "minera-go-bot"; git config user.email "bot@users.noreply.github.com"
           git add -A; git commit -qm "Amostras de treino $(date +%F)"
           if [ -n "$IA_TOKEN" ]; then git push -f "https://x-access-token:${IA_TOKEN}@github.com/minerago/integrageo-ia.git" treino
-          else git branch -m ia-treino; git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ia-treino; fi
+          else echo "::error::segredo IA_TOKEN ausente: amostras não são guardadas no repositório público"; exit 1; fi
       - name: Publicar métricas
         run: |
           git config user.name "minera-go-bot"
@@ -91,8 +91,7 @@ jobs:
             git clone -q --depth 1 "https://x-access-token:${IA_TOKEN}@github.com/minerago/integrageo-ia.git" _ia_codigo && cp _ia_codigo/ia_patch.py scripts/ia_privado.py
             git clone -q --depth 1 -b treino "https://x-access-token:${IA_TOKEN}@github.com/minerago/integrageo-ia.git" _ia_treino
           else
-            echo "::warning::segredo IA_TOKEN ausente; usando a cópia local"
-            git clone --depth 1 -b ia-treino "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" _ia_treino
+            echo "::error::segredo IA_TOKEN ausente: o código da IA fica só no repositório privado"; exit 1
           fi
       - if: steps.vez.outputs.roda
         uses: actions/setup-python@v5
@@ -101,7 +100,7 @@ jobs:
       - if: steps.vez.outputs.roda
         run: pip install numpy rasterio pystac-client planetary-computer shapely pyproj scikit-learn
       - if: steps.vez.outputs.roda
-        run: python $( [ -f scripts/ia_privado.py ] && echo scripts/ia_privado.py || echo scripts/ia_patch.py ) inferir "${{ matrix.uf }}"
+        run: python scripts/ia_privado.py inferir "${{ matrix.uf }}"
       - name: Publicar
         if: steps.vez.outputs.roda
         run: |
@@ -128,8 +127,8 @@ jobs:
         env:
           IA_TOKEN: ${{ secrets.IA_TOKEN }}
         run: |
-          if [ -n "$IA_TOKEN" ]; then git clone -q --depth 1 "https://x-access-token:${IA_TOKEN}@github.com/minerago/integrageo-ia.git" _ia_codigo && cp _ia_codigo/ia_patch.py scripts/ia_privado.py && echo "código da IA vindo do repositório privado"; else echo "::warning::segredo IA_TOKEN ausente; usando a cópia local de scripts/ia_patch.py"; fi
-      - run: python $( [ -f scripts/ia_privado.py ] && echo scripts/ia_privado.py || echo scripts/ia_patch.py ) validar
+          if [ -n "$IA_TOKEN" ]; then git clone -q --depth 1 "https://x-access-token:${IA_TOKEN}@github.com/minerago/integrageo-ia.git" _ia_codigo && cp _ia_codigo/ia_patch.py scripts/ia_privado.py && echo "código da IA vindo do repositório privado"; else echo "::error::segredo IA_TOKEN ausente: o código da IA fica só no repositório privado"; exit 1; fi
+      - run: python scripts/ia_privado.py validar
       - name: Publicar
         run: |
           git config user.name "minera-go-bot"
