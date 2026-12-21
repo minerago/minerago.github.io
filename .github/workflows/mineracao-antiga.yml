@@ -1,0 +1,34 @@
+name: Mineração antiga (MapBiomas)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/mineracao_antiga.py]
+concurrency:
+  group: mineracao-antiga
+permissions:
+  contents: write
+jobs:
+  uf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        uf: [MG, PA, BA, GO, MT, SP, RS, SC, PR, MS, TO, RO, AM, AP, RR, AC, MA, PI, CE, RN, PB, PE, AL, SE, ES, RJ, DF]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q numpy rasterio
+      - run: python scripts/mineracao_antiga.py ${{ matrix.uf }}
+      - name: Publicar
+        run: |
+          git config user.name "minera-go-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add brasil/mapbiomas/mineracao_antiga/
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Mineração antiga ${{ matrix.uf }} $(date +%F)"
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && exit 0; sleep $((RANDOM % 30 + 10)); done; exit 1

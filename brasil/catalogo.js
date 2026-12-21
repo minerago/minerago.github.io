@@ -57,6 +57,7 @@
     ['Arroz 2024', 'mb:2024:arroz', 'mb', 'mb'], ['Citros 2024', 'mb:2024:citros', 'mb', 'mb'], ['Silvicultura (eucalipto, pinus) 2024', 'mb:2024:silvi', 'mb', 'mb']] };
   const SOC_GRUPO = { c: 'Socioeconomia', t: 'Municípios do estado escolhido (IBGE)', s: '', l: [['População dos municípios', 'soc:pop', 'soc', 'soc'], ['PIB per capita dos municípios', 'soc:pib', 'soc', 'soc']] };
   const CALOR_GRUPO = { c: 'Corrida mineral', t: 'Mapa de calor dos processos do estado (segue os filtros)', s: '', l: [['Pedidos de pesquisa recentes (últimos anos)', 'calor:pesquisa', 'calor', 'calor'], ['Todos os processos filtrados', 'calor:todos', 'calor', 'calor']] };
+  const PASSIVO_GRUPO = { c: 'Passivos e recuperação', t: 'MapBiomas (Coleção 10) e ANM', s: '', l: [['Mineração antiga: o que é hoje (possíveis passivos)', 'antiga:todos', 'antiga', 'antiga']] };
   const PAM_GRUPO = { c: 'Produção agrícola por município', t: 'IBGE, Produção Agrícola Municipal (último ano)', s: '', l: [['Soja (toneladas)', 'soc:soja', 'soc', 'soc'], ['Milho (toneladas)', 'soc:milho', 'soc', 'soc'], ['Cana-de-açúcar (toneladas)', 'soc:cana', 'soc', 'soc'], ['Café (toneladas)', 'soc:cafe', 'soc', 'soc'], ['Algodão (toneladas)', 'soc:algodao', 'soc', 'soc'], ['Valor de todas as lavouras (R$ mil)', 'soc:lavouras', 'soc', 'soc']] };
   const AGRO_GRUPO = { c: 'Agrominerais', t: 'Insumos agrícolas minerais (ANM)', s: '', l: [['Remineralizadores registrados no MAPA', 'remin:todos', 'remin', 'remin'], ['Calcário, fosfato, potássio e remineralizadores em lavra', 'agro:todos', 'agro', 'agro'], ['Rochas com potencial de remineralizador (mapa geológico SGB)', 'agrogeo:todos', 'agrogeo', 'agrogeo']] };
   const MB_SO = { agro: [39, 20, 40, 62, 41, 46, 47, 35, 48, 9], pasto: [15], nativa: [3, 4, 5, 6, 49, 11, 12, 32, 29, 50], min: [30],
@@ -65,6 +66,7 @@
   function criar(it) {
     const [titulo, nome, url, tipo] = it;
     if (tipo === 'agro') return new window.IntegraAgro.Camada();
+    if (tipo === 'antiga') { const c = new window.IntegraAntiga.Camada(); c.on('pronto', () => desenhaAtivos()); return c; }
     if (tipo === 'calor') { const c = new window.IntegraCalor.Camada(String(nome).split(':')[1]); c.on('pronto', () => desenhaAtivos()); return c; }
     if (tipo === 'agrogeo') { const c = new window.IntegraAgroGeo.Camada(); c.on('pronto', () => desenhaAtivos()); return c; }
     if (tipo === 'remin') { const c = new window.IntegraRemin.Camada(); c.on('pronto', () => desenhaAtivos()); return c; }
@@ -99,7 +101,7 @@
   }
   function legenda(it) {
     const [, nome, url, tipo] = it;
-    if (tipo === 'remin' || tipo === 'agro' || tipo === 'agrogeo' || tipo === 'calor' || tipo === 'soc' || tipo === 'mb' || tipo === 'ia' || tipo === 'arcgis' || /MapServer/i.test(url)) return '';
+    if (tipo === 'remin' || tipo === 'agro' || tipo === 'agrogeo' || tipo === 'calor' || tipo === 'antiga' || tipo === 'soc' || tipo === 'mb' || tipo === 'ia' || tipo === 'arcgis' || /MapServer/i.test(url)) return '';
     return url + '?' + new URLSearchParams({ service: 'WMS', request: 'GetLegendGraphic', version: '1.1.1', format: 'image/png', layer: nome });
   }
   function desenhaAtivos() {
@@ -110,6 +112,7 @@
       return '<div class="catativo" data-k="' + E(k) + '"><div class="catlinha"><span>' + E(a.it[0]) + '</span>' + (a.it[4] ? '<button type="button" class="iconbtn" data-z title="Enquadrar a camada" aria-label="Enquadrar ' + E(a.it[0]) + '">⤢</button>' : '') + '<button type="button" class="iconbtn" data-x aria-label="Desligar ' + E(a.it[0]) + '">×</button></div>' +
         '<label class="small mut">Transparência <input type="range" min="10" max="100" value="' + Math.round(a.layer.options.opacity * 100) + '" data-op aria-label="Opacidade de ' + E(a.it[0]) + '"></label>' +
         (a.it[3] === 'remin' ? '<div class="socleg">' + a.layer.legenda() + '</div>' : '') +
+        (a.it[3] === 'antiga' ? '<div class="socleg">' + a.layer.legenda() + '</div>' : '') +
         (a.it[3] === 'calor' ? '<div class="socleg">' + a.layer.legenda() + '</div>' : '') +
         (a.it[3] === 'agrogeo' ? '<div class="socleg">' + a.layer.legenda() + '</div>' : '') +
         (a.it[3] === 'agro' ? '<div class="socleg">' + a.layer.legenda() + '</div>' : '') +
@@ -249,6 +252,7 @@
       cat.grupos.forEach(g => { g.c = NOMES[g.c] || g.c; g.t = NOMES[g.t] || g.t; });
       cat.grupos.unshift(SOC_GRUPO);
       cat.grupos.unshift(CALOR_GRUPO);
+      cat.grupos.unshift(PASSIVO_GRUPO);
       cat.grupos.unshift(AGRO_GRUPO);
       cat.grupos.unshift(MB_GRUPO);
       cat.grupos.unshift(PAM_GRUPO);

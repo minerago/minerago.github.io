@@ -182,3 +182,32 @@
   });
   window.IntegraCalor = { Camada };
 })();
+/* Mineração antiga (possíveis passivos): áreas que o MapBiomas viu como mineração e hoje não são mais. */
+(function () {
+  'use strict';
+  const COR = { 'vegetação nativa': '#2f8f4e', 'pastagem': '#d8c35a', 'lavoura': '#e58fb5', 'mosaico agropecuário': '#e8d9a8', 'silvicultura': '#8a6a1c', 'solo exposto': '#c0392b', 'água (cava alagada, lago ou rio)': '#2f6fd6', 'área urbana': '#7f8c8d', 'areal': '#f0a868', 'afloramento rochoso': '#b07040', 'aquicultura': '#103a8a', 'outro uso': '#999' };
+  const cache = {};
+  const gz = async u => { const r = await fetch(u); if (!r.ok) throw Error(r.status); let b = new Uint8Array(await r.arrayBuffer()); if (b[0] === 31 && b[1] === 139) b = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); return JSON.parse(new TextDecoder().decode(b)); };
+  const Camada = L.LayerGroup.extend({
+    options: { opacity: .7 },
+    onAdd(m) {
+      L.LayerGroup.prototype.onAdd.call(this, m);
+      const uf = typeof current !== 'undefined' ? current : '';
+      if (!uf) { window.igToast?.('Escolha um estado para ver as áreas de mineração antiga.'); return; }
+      if (this._uf === uf) return; this._uf = uf; this.clearLayers();
+      (cache[uf] || (cache[uf] = gz('mapbiomas/mineracao_antiga/' + uf + '.json.gz'))).then(d => {
+        const cont = {}; d.features.forEach(f => cont[f.properties.hoje] = (cont[f.properties.hoje] || 0) + f.properties.ha);
+        this._cont = cont; this._meta = d.meta;
+        this._g = L.geoJSON(d, { renderer: L.canvas({ pane: 'catalogo' }), style: f => ({ color: COR[f.properties.hoje] || '#999', weight: 1.2, fillColor: COR[f.properties.hoje] || '#999', fillOpacity: this.options.opacity }),
+          onEachFeature: (f, l) => { const p = f.properties; l.bindPopup('<b>Mineração antiga</b><br>' + p.ha.toLocaleString('pt-BR') + ' ha · mineração vista pelo satélite' + (p.desde ? ' desde ' + p.desde : '') + '<br>Hoje: <b>' + p.hoje + '</b><br><span class="small mut">MapBiomas (60 m). Pode ser área recuperada, abandonada ou erro de classificação; confira no satélite.</span>'); } }).addTo(this);
+        this.fire('pronto');
+        window.igToast?.(d.features.length.toLocaleString('pt-BR') + ' áreas que já foram mineração e hoje têm outro uso neste estado.');
+      }).catch(() => { delete cache[uf]; window.igToast?.('As áreas de mineração antiga deste estado ainda estão sendo calculadas.'); });
+    },
+    setOpacity(o) { this.options.opacity = o; this._g?.setStyle({ fillOpacity: o }); return this; },
+    legenda() { const c = this._cont; if (!c) return '<span class="mut">Carregando…</span>';
+      return Object.entries(c).sort((a, b) => b[1] - a[1]).map(([k, v]) => '<span class="mbit"><i style="background:' + (COR[k] || '#999') + '"></i>Hoje: ' + k + ' · ' + Math.round(v).toLocaleString('pt-BR') + ' ha</span>').join('') +
+        '<p class="mut small" style="margin:4px 0 0">Áreas que o MapBiomas classificou como mineração em ' + (this._meta?.anos_referencia || []).join(', ') + ' e que não são mais em ' + (this._meta?.ano_atual || '') + '. Solo exposto e água costumam indicar área ainda não recuperada; vegetação nativa, recuperação ou regeneração.</p>'; }
+  });
+  window.IntegraAntiga = { Camada };
+})();

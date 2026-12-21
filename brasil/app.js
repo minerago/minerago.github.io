@@ -478,4 +478,4 @@ let pontoMk=null;
 window.IntegraPonto=async(lat,lon,r=.05)=>{const kLat=110.574,kLon=111.32*Math.cos(lat*Math.PI/180),ring=[];for(let i=0;i<=32;i++){const a=2*Math.PI*i/32;ring.push([lon+r*Math.cos(a)/kLon,lat+r*Math.sin(a)/kLat])}
  showView('explore');const n=await window.IntegraUsaArea([{type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[ring]}}],'Ponto '+lat.toFixed(5)+', '+lon.toFixed(5));
  if(pontoMk)map.removeLayer(pontoMk);pontoMk=L.marker([lat,lon],{pane:'destaque'}).addTo(map).bindPopup('<b>Ponto '+lat.toLocaleString('pt-BR',{maximumFractionDigits:5})+', '+lon.toLocaleString('pt-BR',{maximumFractionDigits:5})+'</b><br>'+(n?nf(n)+(n===1?' processo minerário cobre':' processos minerários cobrem')+' este ponto (veja a lista).':'Nenhum processo minerário cobre este ponto.')+'<br><span class="small mut">Ligue camadas (geologia, áreas protegidas, CAR) e clique no ponto para ver o resto.</span>').openPopup();
- map.setView([lat,lon],Math.max(map.getZoom(),13))};
+ const vai=()=>map.setView([lat,lon],14);vai();setTimeout(vai,900);setTimeout(()=>pontoMk?.openPopup(),950)};
