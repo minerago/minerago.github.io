@@ -773,5 +773,11 @@ window.IG_EXTRA=[
 ["Ver o que há neste ponto no mapa (processos e camadas)", "See what is at this point on the map (claims and layers)", "Ver qué hay en este punto en el mapa (procesos y capas)"],
 ["Logística e energia", "Logistics and energy", "Logística y energía"],
 ["Gasoduto mais próximo", "Nearest gas pipeline", "Gasoducto más cercano"],
-["Hidrelétrica mais próxima", "Nearest hydropower plant", "Hidroeléctrica más cercana"]
+["Hidrelétrica mais próxima", "Nearest hydropower plant", "Hidroeléctrica más cercana"],
+["Dossiê em PDF", "PDF dossier", "Dosier en PDF"],
+["Corrida mineral", "Mineral rush", "Carrera minera"],
+["Pedidos de pesquisa recentes (últimos anos)", "Recent exploration applications (last years)", "Solicitudes de exploración recientes (últimos años)"],
+["Todos os processos filtrados", "All filtered claims", "Todos los procesos filtrados"],
+["Tela cheia", "Full screen", "Pantalla completa"],
+["Fechar tela cheia", "Exit full screen", "Salir de pantalla completa"]
 ];

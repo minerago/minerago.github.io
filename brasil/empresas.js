@@ -53,7 +53,7 @@ async function perfil(nome){
  const rank=indice.empresas.findIndex(r=>r[0]===nome)+1;
  root.innerHTML='<div class="commback"><button class="button" id="empVoltar">← Todos os titulares</button><span class="eyebrow">Titular de direitos minerários</span><span class="eyebrow alt">'+nf(rank)+'º no Brasil em processos</span></div>'+
   '<h3 class="commtitle">'+safe(e.n)+'</h3>'+(e.outros.length?'<p class="mut small">Também aparece como: '+e.outros.map(safe).join(' · ')+'</p>':'')+
-  '<div class="row emptools"><button class="button primary" id="empMapa">Ver no mapa · '+safe(manifest.ufs[ufs[0][0]]?.nome||ufs[0][0])+'</button><button class="button" id="empSeguir" aria-pressed="'+!!seg+'">'+(seg?'✓ Acompanhando':'🔔 Acompanhar esta empresa')+'</button><button class="button" id="empCSV">Baixar planilha</button><button class="button" id="empKML">Baixar KML</button><button class="button" id="empGeo">Baixar GeoJSON</button><button class="button" id="empLink">Copiar link</button></div>'+
+  '<div class="row emptools"><button class="button primary" id="empMapa">Ver no mapa · '+safe(manifest.ufs[ufs[0][0]]?.nome||ufs[0][0])+'</button><button class="button" id="empSeguir" aria-pressed="'+!!seg+'">'+(seg?'✓ Acompanhando':'🔔 Acompanhar esta empresa')+'</button><button class="button" id="empCSV">Baixar planilha</button><button class="button" id="empKML">Baixar KML</button><button class="button" id="empGeo">Baixar GeoJSON</button><button class="button" id="empDos" title="Relatório de diligência com os processos mais avançados da empresa (até 25)">Dossiê em PDF</button><button class="button" id="empLink">Copiar link</button></div>'+
   B.kpis([{main:true,label:'Processos ativos',value:nf(e.t),note:'em '+ufs.length+' '+(ufs.length>1?'estados':'estado')},{label:'Títulos de lavra',value:nf(e.tt),note:'concessões, licenciamentos, PLG e registros'},{label:'Área total',value:compact(e.a)+' ha',note:'soma das áreas determinadas'},{label:'Commodity principal',value:Object.keys(e.c)[0]||'—',note:nf(Object.values(e.c)[0]||0)+' processos'}])+
   '<div class="commgrid2">'+
   B.card('Processos por estado',B.ufMap(states,e.uf,{fmt:x=>nf(x)+' processos'}),{note:'Clique num estado para ver os processos deste titular no mapa.'})+
@@ -65,7 +65,7 @@ async function perfil(nome){
   '<section class="indicator-chart wide empproc"><h3 class="sectiontitle">Processos ('+nf(e.t)+')</h3><input class="input" id="empProcQ" type="search" placeholder="Filtrar por número, fase, substância ou estado" value="'+safe(filtroProc)+'"><div id="empProcList"></div></section>';
  procList(e);receitaEmpresa(e);cfemEmpresa(e).then(()=>historicoEmpresa(e)).then(()=>transferenciasEmpresa(e));
  $('empVoltar').onclick=voltar;
- $('empKML').onclick=()=>geoEmpresa(e,'kml');$('empGeo').onclick=()=>geoEmpresa(e,'geojson');
+ $('empKML').onclick=()=>geoEmpresa(e,'kml');$('empDos').onclick=()=>dossieEmpresa(e);$('empGeo').onclick=()=>geoEmpresa(e,'geojson');
  const mapa=uf=>{try{const u=new URL(location.href);u.searchParams.delete('empresa');u.searchParams.delete('view');history.replaceState(null,'',u)}catch{}pendingParams=new URLSearchParams({q:e.n});showView('explore');openUF(uf)};
  $('empMapa').onclick=()=>mapa(ufs[0][0]);
  root.querySelectorAll('.ufmap path[data-uf]').forEach(p=>p.onclick=()=>{if(e.uf[p.dataset.uf])mapa(p.dataset.uf)});
@@ -105,6 +105,16 @@ async function historicoEmpresa(e){
   B.card('CFEM paga por mês',cfm.length?B.columnChart(cfm,{fmt:brl,fmtAxis:brl}):'<p class="mut">'+(temMes?'Sem CFEM mensal nos últimos 3 anos.':'O detalhamento mensal da CFEM entra na próxima atualização dos indicadores.')+'</p>',{note:'Últimos 36 meses, nos processos que o titular detém hoje.'})+
   B.card('Processos ativos, mês a mês',ativos.length?B.columnChart(ativos,{fmt:v=>nf(v)+' processos',fmtAxis:nf}):'<p class="mut">Histórico disponível para titulares com 3 ou mais processos.</p>',{note:'Foto da base SIGMINE no fim de cada mês. O histórico começou em dezembro de 2026.'})+'</div>';
 }
+async function dossieEmpresa(e){
+ const G=window.IntegraMercado,btn=$('empDos'),txt=btn.textContent;btn.disabled=true;btn.textContent='Preparando…';
+ try{const nomes=new Set([e.n,...(e.outros||[])]),fs=[],peso=f=>/CONCESS|LICENCIAMENTO$|^LAVRA GARIMP|REGISTRO DE EXTRA/i.test(f.fase)?3:/REQUERIMENTO DE LAVRA|DIREITO DE REQUERER/i.test(f.fase)?2:/AUTORIZA/i.test(f.fase)?1:0;
+  for(const uf of Object.keys(e.uf)){const d=await G.getJSON('dados/'+uf+'.json.gz',{raw:false});(d.features||[]).forEach(f=>{if(nomes.has(f.properties.tit)&&!fs.some(x=>x.p===f.properties.p))fs.push(f.properties)})}
+  if(!fs.length)throw Error('sem processos');
+  fs.sort((a,b)=>peso(b)-peso(a)||(+b.area||0)-(+a.area||0));
+  if(fs.length>25)notice?.('A empresa tem '+nf(fs.length)+' processos; o dossiê traz os 25 mais avançados e maiores.');
+  location.href='dossie.html?n='+encodeURIComponent(fs.slice(0,25).map(f=>f.p).join(','));
+ }catch(err){btn.textContent='Não foi possível agora';setTimeout(()=>{btn.textContent=txt;btn.disabled=false},2500);return}
+ btn.textContent=txt;btn.disabled=false}
 async function geoEmpresa(e,tipo){
  const G=window.IntegraMercado,btn=$(tipo==='kml'?'empKML':'empGeo'),txt=btn.textContent;btn.disabled=true;btn.textContent='Preparando…';
  try{const nomes=new Set([e.n,...(e.outros||[])]),fs=[];

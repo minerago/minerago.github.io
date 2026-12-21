@@ -153,3 +153,32 @@
   });
   window.IntegraAgroGeo = { Camada };
 })();
+/* Corrida mineral: mapa de calor dos pedidos de pesquisa recentes (ou de todos os processos), seguindo os filtros do mapa. */
+(function () {
+  'use strict';
+  let lib = null;
+  const carrega = () => lib || (lib = new Promise((ok, erro) => { if (L.heatLayer) return ok(); const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js'; s.onload = ok; s.onerror = erro; document.head.append(s); }));
+  const Camada = L.LayerGroup.extend({
+    options: { opacity: .8 },
+    initialize(k) { L.LayerGroup.prototype.initialize.call(this); this._k = k; },
+    onAdd(m) {
+      L.LayerGroup.prototype.onAdd.call(this, m); this.clearLayers();
+      const base = typeof filtered !== 'undefined' && filtered.length ? filtered : (typeof all !== 'undefined' ? all : []);
+      if (!base.length) { window.igToast?.('Escolha um estado para ver o mapa de calor.'); return; }
+      const ano = new Date().getFullYear();
+      const lista = this._k === 'pesquisa' ? base.filter(f => +f.properties.ano >= ano - 2 && /REQUERIMENTO DE PESQUISA|AUTORIZA/i.test(f.properties.fase || '')) : base;
+      this._n = lista.length; this._ano = ano;
+      carrega().then(() => {
+        const pts = lista.filter(f => f._bounds).map(f => { const b = f._bounds; return [(b[1] + b[3]) / 2, (b[0] + b[2]) / 2, Math.min(1, Math.sqrt((+f.properties.area || 50) / 1000))]; });
+        if (!pts.length) { window.igToast?.('Nenhum processo para o mapa de calor com os filtros atuais.'); return; }
+        this._h = L.heatLayer(pts, { pane: 'catalogo', radius: 22, blur: 18, maxZoom: 11, minOpacity: .25 }).addTo(this);
+        this._h._canvas && (this._h._canvas.style.opacity = this.options.opacity);
+        this.fire('pronto');
+        window.igToast?.(pts.length.toLocaleString('pt-BR') + (this._k === 'pesquisa' ? ' pedidos e alvarás de pesquisa de ' + (ano - 2) + ' para cá.' : ' processos no mapa de calor.'));
+      }).catch(() => window.igToast?.('Não foi possível carregar o mapa de calor agora.'));
+    },
+    setOpacity(o) { this.options.opacity = o; if (this._h?._canvas) this._h._canvas.style.opacity = o; return this; },
+    legenda() { return '<span class="mbit"><i style="background:linear-gradient(90deg,#3b4cc0,#4fd1c5,#f6e05e,#e53e3e);width:60px"></i>menos → mais processos</span><p class="mut small" style="margin:4px 0 0">' + (this._k === 'pesquisa' ? 'Pedidos e alvarás de pesquisa com número de ' + ((this._ano || new Date().getFullYear()) - 2) + ' em diante. ' : '') + 'Segue os filtros do mapa (substância, fase, titular): filtre por lítio, por exemplo, para ver onde está a corrida. Áreas maiores pesam mais.</p>'; }
+  });
+  window.IntegraCalor = { Camada };
+})();
