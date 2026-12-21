@@ -295,3 +295,4 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 - v110 (21/12/2026): mineração antiga e o que existe hoje no lugar (MapBiomas, possíveis passivos); busca por coordenada centraliza no ponto.
 - v111 (21/12/2026): risco geológico do SGB na página do município (setores, pessoas, tipo); link para laboratórios credenciados do MAPA.
 - v112 (21/12/2026): MapBiomas desenhado só dentro do estado escolhido (mais leve); legendas das camadas do catálogo também no quadro Legenda do mapa; camadas por estado se refazem ao trocar de estado.
+- v113 (21/12/2026): página de corretivos (calcário) do MAPA; área livre por unidade geológica na favorabilidade; ordenamento do território no município; aerolevantamentos do SGB com download na ficha; rota da mina ao uso final na página da substância.

@@ -12,8 +12,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<script src="i18n-paginas.js?v=112"></script><script src="i18n.js?v=112"></script>
-<link rel="stylesheet" href="interface.css?v=112">
+<script src="i18n-paginas.js?v=113"></script><script src="i18n.js?v=113"></script>
+<link rel="stylesheet" href="interface.css?v=113">
 <style>
 body{overflow:auto;height:auto;min-height:100%}
 .pp{max-width:1080px;width:100%;box-sizing:border-box;margin:0 auto;padding:22px 20px 60px}
@@ -77,8 +77,8 @@ body{overflow:auto;height:auto;min-height:100%}
  <div id="ppCorpo"></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="risco.js?v=112"></script><script src="manual.js?v=112"></script>
-<script src="copernicus.js?v=112"></script>
+<script src="risco.js?v=113"></script><script src="manual.js?v=113"></script>
+<script src="copernicus.js?v=113"></script>
 <script>
 (function(){
 'use strict';
@@ -123,6 +123,7 @@ async function main(){
   '<section class="ppsec" id="ppViz"><h2>Comparar com os vizinhos</h2><p class="mut">Carregando…</p></section>'+
   '<section class="ppsec" id="ppLog"><h2>Logística e energia</h2><p class="mut">Medindo distâncias…</p></section>'+
   '<section class="ppsec" id="ppGeo"><h2>Geologia de detalhe</h2><p class="mut">Consultando o Serviço Geológico do Brasil…</p></section>'+
+  '<section class="ppsec" id="ppAero"></section>'+
   '<section class="ppsec" id="ppFav"></section>'+
   '<section class="ppsec" id="ppAgua"><h2>Água: outorgas por perto</h2><p class="mut">Consultando a ANA…</p></section>'+
   '<section class="ppsec" id="ppSat"></section>'+
@@ -151,6 +152,13 @@ async function main(){
  get('indicadores/cfem-proc-'+n[0]+'.json.gz').then(d=>{const l=d.filter(x=>x[0]===n).sort((a,b)=>a[1].localeCompare(b[1]));const box=$('ppCfem');
   box.innerHTML='<h2>Arrecadação de CFEM do processo</h2>'+(l.length?'<table class="pptab"><tr><th>Ano</th><td><b>Valor recolhido</b></td></tr>'+l.map(x=>'<tr><th>'+x[1]+'</th><td>'+brl(x[2])+'</td></tr>').join('')+'</table><p class="mut small">Valores nominais informados pela ANM (desde 2017).</p>':'<p class="mut">Sem CFEM registrada para este processo desde 2017.</p>')}).catch(()=>{$('ppCfem').innerHTML='<h2>Arrecadação de CFEM do processo</h2><p class="mut">Dados de CFEM indisponíveis agora.</p>'});
  // Ambiente
+
+ // aerolevantamentos do SGB que cobrem a área, com link para baixar os dados brutos
+ (async()=>{const box=$('ppAero');try{const meu=fs.find(f=>f.geometry);if(!meu){box.remove();return}const bb=L.geoJSON(meu).getBounds();
+  const r=await fetch('https://geoportal.sgb.gov.br/server/rest/services/geofisica/aerogeofisica/MapServer/0/query?'+new URLSearchParams({f:'json',where:'1=1',geometry:[bb.getWest(),bb.getSouth(),bb.getEast(),bb.getNorth()].join(','),geometryType:'esriGeometryEnvelope',inSR:'4326',spatialRel:'esriSpatialRelIntersects',outFields:'TITULO,METODOS,ESPACAMENTO_LV_M,ALTURA_VOO_M,ANO_CONCLUSAO,IMAGENS,ID_PROJETO',returnGeometry:'false',orderByFields:'ANO_CONCLUSAO DESC'}));
+  const j=await r.json();if(j.error)throw Error(j.error.message);const l=(j.features||[]).map(x=>x.attributes);
+  box.innerHTML='<h2>Dados brutos de geofísica (aerolevantamentos do SGB)</h2>'+(l.length?'<table class="pptab wide"><tr><th>Projeto</th><th>Métodos</th><th>Linhas</th><th>Ano</th><th>Dados</th></tr>'+l.map(a=>'<tr><td>'+E(a.TITULO||'')+(a.ID_PROJETO?' <span class="mut small">('+E(a.ID_PROJETO)+')</span>':'')+'</td><td>'+E(a.METODOS||'—')+'</td><td>'+(a.ESPACAMENTO_LV_M?E(a.ESPACAMENTO_LV_M)+' m':'—')+(a.ALTURA_VOO_M?' · voo a '+E(a.ALTURA_VOO_M)+' m':'')+'</td><td>'+E(a.ANO_CONCLUSAO||'—')+'</td><td>'+(/^https?:/.test(a.IMAGENS||'')?'<a href="'+E(a.IMAGENS)+'" target="_blank" rel="noopener">Baixar ↗</a>':'—')+'</td></tr>').join('')+'</table><p class="mut small">Levantamentos aerogeofísicos (magnetometria, gamaespectrometria e outros) cujo polígono cobre a área do processo. O link leva ao repositório do SGB com as imagens e os dados de linha. Espaçamento menor = mais detalhe.</p>':'<p>Nenhum aerolevantamento do SGB cobre esta área.</p>')
+ }catch(e){box.innerHTML='<h2>Dados brutos de geofísica (aerolevantamentos do SGB)</h2><p class="mut">O Serviço Geológico do Brasil não respondeu agora.</p>'}})();
 
  // logística: distância (em faixas) até ferrovia, porto, rodovia federal e linha de transmissão, pelo serviço da ANM
  (async()=>{try{const meu=fs.find(f=>f.geometry);if(!meu){$('ppLog').remove();return}

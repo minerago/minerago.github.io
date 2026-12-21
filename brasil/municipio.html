@@ -6,9 +6,9 @@
 <title>Mineração por município · IntegraGeo Brasil</title>
 <meta property="og:type" content="website"><meta property="og:site_name" content="IntegraGeo Brasil"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="Mineração por município · IntegraGeo Brasil"><meta property="og:description" content="Processos minerários, CFEM e titulares de cada município do Brasil."><meta property="og:url" content="https://minerago.github.io/brasil/municipio.html"><meta property="og:image" content="https://minerago.github.io/brasil/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<script src="i18n-paginas.js?v=112"></script><script src="i18n.js?v=112"></script>
-<script src="topo.js?v=112" defer></script>
-<script src="paginas.js?v=112"></script>
+<script src="i18n-paginas.js?v=113"></script><script src="i18n.js?v=113"></script>
+<script src="topo.js?v=113" defer></script>
+<script src="paginas.js?v=113"></script>
 </head><body>
 <header><a href="./">← IntegraGeo Brasil</a></header>
 <main id="m"><p class="carregando">Carregando…</p></main>
@@ -67,11 +67,32 @@ h+='<div class="duas"><section class="card"><h2>Fases</h2>'+barras(fases)+'</sec
 h+='<div class="duas"><section class="card"><h2>Maiores titulares</h2>'+barras(tits,nf,10)+'<p class="mut small">Pessoas físicas aparecem somadas, sem nome.</p></section>'+
  '<section class="card"><h2>CFEM recolhida por ano</h2>'+colunas(cfemAnos.slice(-15).map(([a,v])=>[a,v]),brl,'CFEM por ano')+'<p class="mut small">ANM, arrecadação da CFEM por município de origem. '+(cfemAnos.at(-1)?.[0]===anoAtual?'O último ano está em curso.':'')+'</p></section></div>';
 if(serie.length>1)h+='<section class="card" style="margin-top:18px"><h2>Processos ao longo dos meses</h2>'+linha(serie,nf,'Processos por mês')+'<p class="mut small">Retrato mensal guardado pelo IntegraGeo.</p></section>';
+h+='<section class="card" style="margin-top:18px" id="ordem"><h2>Ordenamento do território: quanto do município tem processo minerário</h2><p class="mut">Calculando com a malha do IBGE…</p></section>';
 h+='<section class="card" style="margin-top:18px" id="risco"><h2>Risco geológico (Serviço Geológico do Brasil)</h2><p class="mut">Consultando os setores de risco mapeados pelo SGB…</p></section>';
 const top=P.slice().sort((a,b)=>(b.area||0)-(a.area||0)).slice(0,40);
 if(top.length)h+='<h2>Processos (os '+top.length+' maiores em área'+(P.length>top.length?', de '+nf(P.length):'')+')</h2><table><tr><th>Processo</th><th>Fase</th><th>Substância</th><th>Titular</th><th>Área (ha)</th></tr>'+top.map(p=>'<tr><td><a href="processo.html?n='+encodeURIComponent(p.p)+'">'+E(p.p)+'</a></td><td>'+E(nice(p.fase))+'</td><td>'+E(nice(p.subs))+'</td><td>'+E(titular(p.tit))+'</td><td>'+nf(p.area,1)+'</td></tr>').join('')+'</table>';
 h+='<p class="mut small" style="margin-top:24px">Fontes: ANM (SIGMINE e CFEM), Tesouro Nacional (SICONFI) e IBGE. Um processo pode tocar mais de um município e conta em cada um. Um processo minerário não é necessariamente uma mina em operação.</p>';
 $m.innerHTML=h;
+(async()=>{const box=document.getElementById('ordem');try{
+ let cod=ibge;if(!cod){const l=await (await fetch('https://servicodados.ibge.gov.br/api/v1/localidades/estados/'+uf+'/municipios')).json();cod=(l.find(m=>semAcento(m.nome)===alvo)||{}).id}
+ if(!cod)throw Error('sem código');
+ const g=await (await fetch('https://servicodados.ibge.gov.br/api/v3/malhas/municipios/'+cod+'?formato=application/vnd.geo%2Bjson&qualidade=intermediaria')).json();
+ const polis=gg=>gg.type==='Polygon'?[gg.coordinates]:gg.type==='MultiPolygon'?gg.coordinates:[];
+ const dentroAnel=(x,y,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [xi,yi]=r[i],[xj,yj]=r[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
+ const dentro=(x,y,gg)=>polis(gg).some(p=>dentroAnel(x,y,p[0])&&!p.slice(1).some(h=>dentroAnel(x,y,h)));
+ const mg=(g.features?g.features[0]:g).geometry;let W=180,E=-180,S=90,N=-90;polis(mg).forEach(p=>p[0].forEach(([x,y])=>{W=Math.min(W,x);E=Math.max(E,x);S=Math.min(S,y);N=Math.max(N,y)}));
+ const bb=fs.map(f=>{let a=180,b=-180,c=90,d=-90;polis(f.geometry).forEach(p=>p[0].forEach(([x,y])=>{a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,y);d=Math.max(d,y)}));return [a,b,c,d,f]});
+ const cls=fz=>/CONCESS|^LICENCIAMENTO$|^LAVRA GARIMP|^REGISTRO DE EXTRA/.test(fz)?'Título de lavra':/REQUERIMENTO DE LAVRA|DIREITO DE REQUERER|REQUERIMENTO DE LICEN|REQUERIMENTO DE REGISTRO/.test(fz)?'Pedido de lavra':/PESQUISA|RECONHECIMENTO/.test(fz)?'Pesquisa':/DISPONIB/.test(fz)?'Disponibilidade (leilão)':'Outros';
+ const ORD=['Título de lavra','Pedido de lavra','Pesquisa','Disponibilidade (leilão)','Outros'],COR={'Título de lavra':'#b3261e','Pedido de lavra':'#e07b39','Pesquisa':'#2f6db5','Disponibilidade (leilão)':'#7c7c7c','Outros':'#9aa'};
+ const n=70,cont={},tot={v:0};for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=W+(i+.5)*(E-W)/n,y=S+(j+.5)*(N-S)/n;if(!dentro(x,y,mg))continue;tot.v++;
+  let best=null;for(const [a,b,c,d,f] of bb){if(x<a||x>b||y<c||y>d)continue;if(dentro(x,y,f.geometry)){const k=cls(String(f.properties.fase||'').toUpperCase());if(!best||ORD.indexOf(k)<ORD.indexOf(best))best=k}}
+  cont[best||'Livre']=(cont[best||'Livre']||0)+1}
+ const pct=k=>tot.v?100*(cont[k]||0)/tot.v:0,coberto=100-pct('Livre');
+ box.innerHTML='<h2>Ordenamento do território: quanto do município tem processo minerário</h2><div class="kpis">'+kpi(coberto.toLocaleString('pt-BR',{maximumFractionDigits:0})+'%','do território com algum processo')+kpi(pct('Título de lavra').toLocaleString('pt-BR',{maximumFractionDigits:1})+'%','com título de lavra')+kpi(pct('Livre').toLocaleString('pt-BR',{maximumFractionDigits:0})+'%','sem processo')+'</div>'+
+  '<div style="display:flex;height:22px;border-radius:6px;overflow:hidden;margin:8px 0">'+[...ORD,'Livre'].filter(k=>cont[k]).map(k=>'<i title="'+k+': '+pct(k).toFixed(1).replace('.',',')+'%" style="width:'+pct(k)+'%;background:'+(COR[k]||'#e8ece6')+'"></i>').join('')+'</div>'+
+  '<p class="small">'+[...ORD,'Livre'].filter(k=>cont[k]).map(k=>'<span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px"><i style="width:11px;height:11px;border-radius:2px;background:'+(COR[k]||'#e8ece6')+';display:inline-block;border:1px solid #ccc"></i>'+k+' '+pct(k).toFixed(1).replace('.',',')+'%</span>').join('')+'</p>'+
+  '<p class="mut small">Estimativa por amostragem em grade dentro do limite do IBGE (onde processos se sobrepõem, vale a fase mais avançada). Para áreas protegidas, terras indígenas, cidade e CAR, ligue essas camadas no <a href="./?uf='+uf+'&municipio='+encodeURIComponent(q)+'">mapa</a>. Plano diretor e zoneamento municipal não têm base nacional aberta.</p>';
+}catch(e){box.remove()}})();
 (async()=>{const box=document.getElementById('risco');try{
  const n0=nome.replace(/'/g,"''"),n1=semAcento(nome).toUpperCase().replace(/'/g,"''");
  const where="uf='"+uf+"' AND (municipio='"+n0+"' OR UPPER(municipio)='"+n0.toUpperCase()+"' OR UPPER(municipio)='"+n1+"')";

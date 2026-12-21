@@ -5,9 +5,9 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Substâncias minerais · IntegraGeo Brasil</title>
 <meta property="og:type" content="website"><meta property="og:site_name" content="IntegraGeo Brasil"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="Substâncias minerais · IntegraGeo Brasil"><meta property="og:description" content="Processos, CFEM, estados, titulares e preço de cada substância mineral no Brasil."><meta property="og:url" content="https://minerago.github.io/brasil/substancia.html"><meta property="og:image" content="https://minerago.github.io/brasil/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<script src="i18n-paginas.js?v=112"></script><script src="i18n.js?v=112"></script>
-<script src="topo.js?v=112" defer></script>
-<script src="paginas.js?v=112"></script>
+<script src="i18n-paginas.js?v=113"></script><script src="i18n.js?v=113"></script>
+<script src="topo.js?v=113" defer></script>
+<script src="paginas.js?v=113"></script><script src="rota.js?v=113"></script>
 </head><body>
 <header><a href="./">← IntegraGeo Brasil</a></header>
 <main id="m"><p class="carregando">Carregando…</p></main>
@@ -42,6 +42,7 @@ let h='<span class="eyebrow">'+E(cl?.nome||'Substância mineral')+'</span><h1>'+
 h+='<div class="duas"><section class="card"><h2>CFEM recolhida por ano</h2>'+colunas((x.cfem||[]).slice(-15).map(([a,v])=>[a,v/100]),brl,'CFEM por ano')+'<p class="mut small">ANM, arrecadação da CFEM das substâncias do grupo.'+((x.cfem||[]).at(-1)?.[0]===anoAtual?' O último ano está em curso.':'')+'</p></section>'+
  '<section class="card"><h2>'+(pr?'Preço internacional':'Processos por estado')+'</h2>'+(pr?linha(pr.dados.slice(-120).map(([m,v])=>[m.slice(5)+'/'+m.slice(2,4),v]),v=>nf(v,v<10?2:0),'Preço')+'<p class="mut small">'+E(pr.serie)+' '+E(pr.unid)+', média mensal, últimos 10 anos. '+E(precos.origem)+'.</p>':barras(ufs,nf,12))+'</section></div>';
 h+='<div class="duas">'+(pr?'<section class="card"><h2>Processos por estado</h2>'+barras(ufs,nf,12)+'</section>':'')+'<section class="card"><h2>CFEM por estado em '+(uc?uc[0]:'—')+'</h2>'+barras(cfemUf,brl,12)+'</section>'+(pr?'':'<section class="card"><h2>Fases</h2>'+barras(Object.entries(x.fases).sort((a,b)=>b[1]-a[1]).map(([f,n])=>[nice(f),n]))+'</section>')+'</div>';
+h+=window.IntegraRota?.(nome)||'';
 const tit=new Map();(x.titulares||[]).forEach(([t,n])=>{const k=titular(t);tit.set(k,(tit.get(k)||0)+n)});
 h+='<div class="duas"><section class="card"><h2>Municípios com mais processos</h2>'+barras((x.municipios||[]).map(([m,n])=>[m,n,'municipio.html?m='+encodeURIComponent(m)]),nf,10)+'</section>'+
  '<section class="card"><h2>Maiores titulares</h2>'+barras([...tit].sort((a,b)=>b[1]-a[1]),nf,10)+'<p class="mut small">Entre os maiores titulares; pessoas físicas aparecem somadas, sem nome.</p></section></div>';
