@@ -6,7 +6,7 @@
 'use strict';
 const RAW='https://raw.githubusercontent.com/minerago/minerago.github.io/main/brasil/',LOCAL='/brasil/';
 const ANM='https://geo.anm.gov.br/arcgis/rest/services/';
-const VERSAO='1.2 (dez/2026)';
+const VERSAO='1.3 (dez/2026)';
 const h32=t=>{let x=0;for(const ch of t)x=(Math.imul(x,31)+ch.codePointAt(0))>>>0;return x};
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=n=>Number(n||0).toLocaleString('pt-BR');
@@ -35,7 +35,7 @@ const LAVRA=/^(CONCESSÃO DE LAVRA|LAVRA GARIMPEIRA|LICENCIAMENTO|REGISTRO DE EX
 const CATS=[['tit','Titularidade',25,'O direito está válido? Há prazo, exigência ou sinal de perda em aberto?'],['ter','Território',25,'A área toca terra indígena, unidade de conservação, quilombo, cidade, caverna ou outro processo?'],['op','Operação',15,'Há sinal de atividade incompatível com a fase autorizada?'],['amb','Meio ambiente e barragens',20,'Há embargo, licença vencida ou barragem de risco por perto?'],['gov','Governança',15,'O histórico do titular e dos pagamentos de CFEM mostra sinais de alerta?']];
 const CLASSES=[[60,'Alto','#b3261e'],[40,'Elevado','#d9731a'],[20,'Moderado','#c9a227'],[0,'Baixo','#2e8b57']];
 const classe=n=>CLASSES.find(c=>n>=c[0]);
-const FONTES={receita:['Receita Federal · dados abertos do CNPJ','https://dados.gov.br/dados/conjuntos-dados/cadastro-nacional-da-pessoa-juridica---cnpj'],cgu:['CGU · CEIS e CNEP; MTE · lista suja','https://portaldatransparencia.gov.br/sancoes'],pgf:['ANM · dívida ativa (Procuradoria)','https://dadosabertos.anm.gov.br/SDA/'],sigmine:['ANM · SIGMINE','https://dados.gov.br/dados/conjuntos-dados/sistema-de-informacoes-geograficas-da-mineracao-sigmine'],
+const FONTES={amw:['Amazon Mining Watch · detecção por IA (Earth Genome, CC BY 4.0)','https://amazonminingwatch.org'],receita:['Receita Federal · dados abertos do CNPJ','https://dados.gov.br/dados/conjuntos-dados/cadastro-nacional-da-pessoa-juridica---cnpj'],cgu:['CGU · CEIS e CNEP; MTE · lista suja','https://portaldatransparencia.gov.br/sancoes'],pgf:['ANM · dívida ativa (Procuradoria)','https://dadosabertos.anm.gov.br/SDA/'],sigmine:['ANM · SIGMINE','https://dados.gov.br/dados/conjuntos-dados/sistema-de-informacoes-geograficas-da-mineracao-sigmine'],
  cfem:['ANM · arrecadação da CFEM','https://dados.gov.br/dados/conjuntos-dados/sistema-arrecadacao'],
  funai:['FUNAI · terras indígenas (via ANM)','https://www.gov.br/funai/pt-br/atuacao/terras-indigenas/geoprocessamento-e-mapas'],
  icmbio:['MMA/ICMBio · unidades de conservação (via ANM)','https://cnuc.mma.gov.br/'],
@@ -152,6 +152,10 @@ async function avaliar(f,o={}){
   if(dv&&dv[2]>0)add('gov',dv[1]>=100000?8:5,'Dívida ativa na ANM: '+nf(dv[2])+' inscrição(ões) em aberto'+(dv[1]?' (R$ '+dec(dv[1],0)+')':'')+'.','pgf');
   else if(div)bons.push('Nenhuma inscrição em aberto na dívida ativa da ANM.')}
  else if(p.tit&&!/^Pessoa/i.test(p.tit))faltou.push('situação cadastral do CNPJ (titular não ligado automaticamente a um CNPJ)');
+ /* mineração detectada por IA (Amazon Mining Watch, bacia amazônica) */
+ const iad=await get('ia/'+uf+'.json.gz').catch(()=>null),iap=iad?.proc?.[n];
+ if(iap){if(!lavra)add('amb',10,'Inteligência artificial detectou sinais de mineração dentro da área desde '+iap[1]+' ('+nf(iap[0])+' quadrado(s) de ~480 m), mas o processo ainda não tem título de lavra ou licenciamento.','amw');
+  else bons.push('A detecção de mineração por IA dentro da área ('+iap[1]+') é compatível com a fase de lavra.')}
  /* prazos, exigências, alvará, TAH e multas (microdados do Cadastro Mineiro) */
  const pzd=await get('prazos/'+uf+'.json.gz').catch(()=>null),pr=pzd?.procs?.[n];
  if(!pzd)faltou.push('prazos, exigências e multas do Cadastro Mineiro (arquivo indisponível agora)');

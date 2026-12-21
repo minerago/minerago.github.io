@@ -19,8 +19,34 @@
     }
   });
 
+  /* mineração detectada por IA (Amazon Mining Watch), lida dos arquivos brasil/ia/UF.json.gz */
+  const IA_UFS = ['AC', 'AM', 'AP', 'MA', 'MT', 'PA', 'RO', 'RR', 'TO'];
+  async function gz(u) { const r = await fetch(u); if (!r.ok) return null; let b = new Uint8Array(await r.arrayBuffer()); if (b[0] === 31 && b[1] === 139) b = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); return JSON.parse(new TextDecoder().decode(b)); }
+  const IaLayer = L.LayerGroup.extend({
+    options: { opacity: .8 },
+    initialize(modo) { L.LayerGroup.prototype.initialize.call(this); this._modo = modo; this._r = L.canvas({ pane: 'catalogo' }); },
+    onAdd(m) {
+      L.LayerGroup.prototype.onAdd.call(this, m);
+      if (this._ok) return; this._ok = 1; const h = .00218, cor = this._modo === 'fora' ? '#ff3b6b' : '#c77dff';
+      IA_UFS.forEach(uf => gz('/brasil/ia/' + uf + '.json.gz').then(D => {
+        if (!D) return;
+        D.det.filter(d => this._modo === 'fora' ? !d[5] : !!d[5]).forEach(d => {
+          L.rectangle([[d[0] - h, d[1] - h], [d[0] + h, d[1] + h]], { renderer: this._r, color: cor, weight: 1, fillOpacity: .35 * this.options.opacity, opacity: this.options.opacity })
+            .bindPopup('<b>Mineração detectada por IA</b><br>Desde ' + d[2] + ' · confiança ' + Math.round(d[3] * 100) + '%' + (d[4] === 'p' ? ' (provisória)' : '') +
+              (d[5] ? '<br>Dentro do processo <a href="processo.html?n=' + encodeURIComponent(d[5]) + '#ppSat" target="_blank">' + E(d[5]) + '</a>' : d[6] ? '<br>Fora de processos; o mais próximo (até 1 km) é <a href="processo.html?n=' + encodeURIComponent(d[6]) + '" target="_blank">' + E(d[6]) + '</a>' : '<br><b>Fora de qualquer processo da ANM</b>') +
+              '<br><span style="font-size:11px">Amazon Mining Watch (Earth Genome, CC BY 4.0) · pode haver falso positivo</span>').addTo(this);
+        });
+      }).catch(() => { }));
+    },
+    setOpacity(o) { this.options.opacity = o; this.eachLayer(l => l.setStyle({ opacity: o, fillOpacity: .35 * o })); return this; }
+  });
+  const IA_GRUPO = { c: 'Inteligência artificial', t: 'Mineração detectada por satélite (Amazon Mining Watch)', s: '', l: [
+    ['Mineração detectada fora de processos da ANM', 'ia:fora', 'ia', 'ia'],
+    ['Mineração detectada dentro de processos da ANM', 'ia:dentro', 'ia', 'ia']] };
+
   function criar(it) {
     const [titulo, nome, url, tipo] = it;
+    if (tipo === 'ia') return new IaLayer(String(nome).split(':')[1]);
     if (tipo === 'arcgis' || /MapServer\/?$/i.test(url)) {
       const id = String(nome).split(':').pop();
       return new ArcTiles(url, /^\d+(,\d+)*$/.test(id) ? id : '', { pane: 'catalogo', opacity: .8, attribution: 'ANM/serviço oficial' });
@@ -40,7 +66,7 @@
   }
   function legenda(it) {
     const [, nome, url, tipo] = it;
-    if (tipo === 'arcgis' || /MapServer/i.test(url)) return '';
+    if (tipo === 'ia' || tipo === 'arcgis' || /MapServer/i.test(url)) return '';
     return url + '?' + new URLSearchParams({ service: 'WMS', request: 'GetLegendGraphic', version: '1.1.1', format: 'image/png', layer: nome });
   }
   function desenhaAtivos() {
@@ -166,6 +192,7 @@
         try { const r = await fetch(base + 'camadas/catalogo.json', { cache: 'no-cache' }); if (r.ok) { cat = await r.json(); break; } } catch (e) { }
       }
       if (!cat) throw Error('sem catálogo');
+      cat.grupos.unshift(IA_GRUPO);
       arvore('');
     } catch (e) { document.getElementById('catArvore').innerHTML = '<p class="mut small">Catálogo indisponível agora.</p>'; }
   }
