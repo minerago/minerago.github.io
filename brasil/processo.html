@@ -12,8 +12,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<script src="i18n-paginas.js?v=106"></script><script src="i18n.js?v=106"></script>
-<link rel="stylesheet" href="interface.css?v=106">
+<script src="i18n-paginas.js?v=107"></script><script src="i18n.js?v=107"></script>
+<link rel="stylesheet" href="interface.css?v=107">
 <style>
 body{overflow:auto;height:auto;min-height:100%}
 .pp{max-width:1080px;width:100%;box-sizing:border-box;margin:0 auto;padding:22px 20px 60px}
@@ -74,8 +74,8 @@ body{overflow:auto;height:auto;min-height:100%}
  <div id="ppCorpo"></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="risco.js?v=106"></script><script src="manual.js?v=106"></script>
-<script src="copernicus.js?v=106"></script>
+<script src="risco.js?v=107"></script><script src="manual.js?v=107"></script>
+<script src="copernicus.js?v=107"></script>
 <script>
 (function(){
 'use strict';
@@ -118,7 +118,7 @@ async function main(){
   '<section class="ppsec" id="ppGuia"></section>'+
   '<section class="ppsec" id="ppMud"><h2>O que mudou no SIGMINE</h2><p class="mut">Carregando…</p></section>'+
   '<section class="ppsec" id="ppViz"><h2>Comparar com os vizinhos</h2><p class="mut">Carregando…</p></section>'+
-  '<section class="ppsec" id="ppLog"><h2>Logística</h2><p class="mut">Medindo distâncias…</p></section>'+
+  '<section class="ppsec" id="ppLog"><h2>Logística e energia</h2><p class="mut">Medindo distâncias…</p></section>'+
   '<section class="ppsec" id="ppGeo"><h2>Geologia de detalhe</h2><p class="mut">Consultando o Serviço Geológico do Brasil…</p></section>'+
   '<section class="ppsec" id="ppFav"></section>'+
   '<section class="ppsec" id="ppAgua"><h2>Água: outorgas por perto</h2><p class="mut">Consultando a ANA…</p></section>'+
@@ -152,12 +152,12 @@ async function main(){
  // logística: distância (em faixas) até ferrovia, porto, rodovia federal e linha de transmissão, pelo serviço da ANM
  (async()=>{try{const meu=fs.find(f=>f.geometry);if(!meu){$('ppLog').remove();return}
   const b=L.geoJSON(meu).getBounds().getCenter(),S='https://geo.anm.gov.br/arcgis/rest/services/SIGMINE/',FX=[5,10,25,50,100,200,400];
-  const ALVOS=[['Ferrovia mais próxima','transportes/MapServer/2'],['Porto mais próximo','transportes/MapServer/0'],['Rodovia federal mais próxima','transportes/MapServer/1'],['Linha de transmissão mais próxima','concessoes_comunicacao/MapServer/2']];
+  const ALVOS=[['Ferrovia mais próxima','transportes/MapServer/2'],['Porto mais próximo','transportes/MapServer/0'],['Rodovia federal mais próxima','transportes/MapServer/1'],['Linha de transmissão mais próxima','concessoes_comunicacao/MapServer/2'],['Gasoduto mais próximo','concessoes_comunicacao/MapServer/0'],['Hidrelétrica mais próxima','concessoes_comunicacao/MapServer/1']];
   const conta=async(svc,km)=>{const r=await fetch(S+svc+'/query?'+new URLSearchParams({f:'json',where:'1=1',geometry:b.lng+','+b.lat,geometryType:'esriGeometryPoint',inSR:'4326',spatialRel:'esriSpatialRelIntersects',distance:String(km*1000),units:'esriSRUnit_Meter',returnCountOnly:'true'}));const j=await r.json();if(j.error)throw Error(j.error.message);return j.count||0};
   const faixa=async svc=>{let lo=0,hi=FX.length-1;if(!(await conta(svc,FX[hi])))return null;while(lo<hi){const m=(lo+hi)>>1;if(await conta(svc,FX[m]))hi=m;else lo=m+1}return lo};
   const res=await Promise.all(ALVOS.map(async([n,s])=>{try{return [n,await faixa(s)]}catch{return [n,undefined]}}));
   const txt=i=>i===undefined?'não foi possível consultar':i===null?'mais de '+FX[FX.length-1]+' km':i===0?'até '+FX[0]+' km':'entre '+FX[i-1]+' e '+FX[i]+' km';
-  $('ppLog').innerHTML='<h2>Logística</h2><table class="pptab">'+res.map(([n,i])=>'<tr><th>'+n+'</th><td>'+txt(i)+'</td></tr>').join('')+'</table><p class="mut small">Distância em linha reta a partir do centro da área, em faixas, pelas camadas de infraestrutura publicadas pela ANM (ANTT, ANTAQ, DNIT e ANEEL). A ANM não publica o traçado, só responde se há algo dentro de cada raio. Para estimar o frete, use a <a href="viabilidade.html?sub='+encodeURIComponent(p.subs||'')+'">calculadora de viabilidade</a>.</p>'}
+  $('ppLog').innerHTML='<h2>Logística e energia</h2><table class="pptab">'+res.map(([n,i])=>'<tr><th>'+n+'</th><td>'+txt(i)+'</td></tr>').join('')+'</table><p class="mut small">Distância em linha reta a partir do centro da área, em faixas, pelas camadas de infraestrutura publicadas pela ANM (ANTT, ANTAQ, DNIT, ANEEL e ANP). Energia elétrica e gás pesam no custo de britagem, moagem e beneficiamento. A ANM não publica o traçado, só responde se há algo dentro de cada raio. Para estimar o frete, use a <a href="viabilidade.html?sub='+encodeURIComponent(p.subs||'')+'">calculadora de viabilidade</a>.</p>'}
  catch{$('ppLog').remove()}})();
  // geologia de detalhe: dados pontuais do SGB dentro da área (com 2 km de folga) e download recortado
  (async()=>{try{const meu=fs.find(f=>f.geometry);if(!meu){$('ppGeo').remove();return}

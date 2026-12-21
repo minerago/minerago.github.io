@@ -20,7 +20,7 @@ async function draw(){
  const nov=window.IntegraNews?.();
  root.innerHTML=
  '<section class="hero"><div class="herotxt"><span class="eyebrow">Plataforma nacional de inteligência mineral</span><h2>Inteligência territorial e mineral do Brasil</h2><p>Processos minerários da ANM em todos os estados, com geologia, áreas protegidas, CAR, barragens, minerais críticos, CFEM e produção, num só mapa.</p>'+
-  '<form class="herosearch" id="homeSearch" role="search"><label class="sr-only" for="homeQ">Buscar</label><input id="homeQ" class="input" placeholder="Número do processo ou commodity (ex.: 861.336/2004, lítio, ouro)" autocomplete="off"><button class="button primary">Buscar</button></form><p class="mut small" id="homeMsg" role="status"></p>'+
+  '<form class="herosearch" id="homeSearch" role="search"><label class="sr-only" for="homeQ">Buscar</label><input id="homeQ" class="input" placeholder="Processo, commodity ou coordenada (ex.: 861.336/2004, lítio, -16.68, -49.25)" autocomplete="off"><button class="button primary">Buscar</button></form><p class="mut small" id="homeMsg" role="status"></p>'+
   '<div class="row"><button class="button heroBtn" data-go="explore">Abrir o mapa</button><button class="button heroBtn2" data-go="commodities">Ver commodities</button><button class="button heroBtn2" id="homeTour">Como usar</button></div></div>'+
   '<div class="heroart" aria-hidden="true"><img src="logo.svg" alt=""></div></section>'+
  '<div class="hstats">'+
@@ -76,7 +76,7 @@ async function draw(){
  root.querySelectorAll('[data-comm]').forEach(b=>b.onclick=()=>window.IntegraCommodities?.open(b.dataset.comm));
  root.querySelectorAll('.ufmap path[data-uf]').forEach(p=>p.onclick=()=>{showView('explore');openUF(p.dataset.uf)});
  $('homeTour').onclick=()=>{showView('explore');setTimeout(startTour,400)};
- $('homeSearch').onsubmit=async e=>{e.preventDefault();const q=$('homeQ').value.trim();if(!q)return;const d=String(q).replace(/\D/g,'');
+ $('homeSearch').onsubmit=async e=>{e.preventDefault();const q=$('homeQ').value.trim();if(!q)return;const pt=window.IntegraLeCoord?.(q);if(pt){window.IntegraPonto(pt[0],pt[1]);return}const d=String(q).replace(/\D/g,'');
   if(d.length>=5&&/^[\d.\/\s-]+$/.test(q)){showView('explore');$('num').value=q;$('pesquisaNacional').requestSubmit();return}
   const cc=await commodities();const t=clean(q);const hit=cc&&Object.entries(cc.commodities).find(([n,x])=>clean(n).includes(t)||x.subs.some(s=>clean(s[0]).includes(t)));
   if(hit){window.IntegraCommodities.open(hit[0]);return}

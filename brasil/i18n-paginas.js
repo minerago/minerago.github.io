@@ -769,5 +769,9 @@ window.IG_EXTRA=[
 ["Silvicultura", "Planted forest", "Silvicultura"],
 ["Produção agrícola por município", "Farm production by municipality", "Producción agrícola por municipio"],
 ["Rochas com potencial de remineralizador (mapa geológico SGB)", "Rocks with rock-dust potential (SGB geological map)", "Rocas con potencial de remineralizador (mapa geológico SGB)"],
-["Coprodutos: pilhas por substância da mina", "Co-products: waste piles by mine commodity", "Coproductos: pilas por sustancia de la mina"]
+["Coprodutos: pilhas por substância da mina", "Co-products: waste piles by mine commodity", "Coproductos: pilas por sustancia de la mina"],
+["Ver o que há neste ponto no mapa (processos e camadas)", "See what is at this point on the map (claims and layers)", "Ver qué hay en este punto en el mapa (procesos y capas)"],
+["Logística e energia", "Logistics and energy", "Logística y energía"],
+["Gasoduto mais próximo", "Nearest gas pipeline", "Gasoducto más cercano"],
+["Hidrelétrica mais próxima", "Nearest hydropower plant", "Hidroeléctrica más cercana"]
 ];

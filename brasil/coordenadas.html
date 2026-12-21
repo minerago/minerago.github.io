@@ -6,9 +6,9 @@
 <title>Conversor de coordenadas · IntegraGeo Brasil</title>
 <meta property="og:type" content="website"><meta property="og:site_name" content="IntegraGeo Brasil"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="Conversor de coordenadas · IntegraGeo Brasil"><meta property="og:description" content="Graus, GMS e UTM; SIRGAS 2000, SAD 69 e Córrego Alegre; em lote, com mapa."><meta property="og:url" content="https://minerago.github.io/brasil/coordenadas.html"><meta property="og:image" content="https://minerago.github.io/brasil/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<script src="i18n-paginas.js?v=106"></script><script src="i18n.js?v=106"></script>
-<script src="topo.js?v=106" defer></script>
-<script src="paginas.js?v=106"></script>
+<script src="i18n-paginas.js?v=107"></script><script src="i18n.js?v=107"></script>
+<script src="topo.js?v=107" defer></script>
+<script src="paginas.js?v=107"></script>
 <style>
 .cv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
 .cv label{display:block;font-weight:600;font-size:13px;margin:10px 0 4px}
@@ -99,7 +99,7 @@ function um(){const box=document.getElementById('resUm'),v=document.getElementBy
  const p=ler(v,dIn);if(!v.trim()){box.innerHTML='<p class="mut small" style="margin:0">'+T('Digite uma coordenada.')+'</p>';return}
  if(!p||Math.abs(p[0])>90||Math.abs(p[1])>180){box.innerHTML='<p class="erro small" style="margin:0">'+T('Não reconheci a coordenada. Veja os formatos aceitos abaixo do campo.')+'</p>';return}
  const s=saidas(p[0],p[1],dIn,dOut);
- box.innerHTML='<p class="small" style="margin:0 0 6px"><b>'+E(DATUM[dOut][0])+'</b></p><div><b>'+T('Graus decimais')+'</b><code>'+E(s.dd)+'</code>'+copia(s.dd)+'</div><div><b>'+T('Graus, min., seg.')+'</b><code>'+E(s.g)+'</code>'+copia(s.g)+'</div><div><b>UTM</b><code>'+T('Zona')+' '+s.u.zona+(s.u.hem==='S'?' '+T('sul'):' '+T('norte'))+' · E '+s.u.E.toFixed(2)+' · N '+s.u.N.toFixed(2)+'</code>'+copia(s.utm)+'</div>'+(dIn!==dOut?'<p class="small mut" style="margin:6px 0 0">'+T('Deslocamento entre os sistemas')+': '+nf(L.latLng(p[0],p[1]).distanceTo(L.latLng(s.la,s.lo)),1)+' m.</p>':'');
+ box.innerHTML='<p class="small" style="margin:0 0 6px"><b>'+E(DATUM[dOut][0])+'</b></p><div><b>'+T('Graus decimais')+'</b><code>'+E(s.dd)+'</code>'+copia(s.dd)+'</div><div><b>'+T('Graus, min., seg.')+'</b><code>'+E(s.g)+'</code>'+copia(s.g)+'</div><div><b>UTM</b><code>'+T('Zona')+' '+s.u.zona+(s.u.hem==='S'?' '+T('sul'):' '+T('norte'))+' · E '+s.u.E.toFixed(2)+' · N '+s.u.N.toFixed(2)+'</code>'+copia(s.utm)+'</div>'+(dIn!==dOut?'<p class="small mut" style="margin:6px 0 0">'+T('Deslocamento entre os sistemas')+': '+nf(L.latLng(p[0],p[1]).distanceTo(L.latLng(s.la,s.lo)),1)+' m.</p>':'')+'<p class="small" style="margin:8px 0 0"><a href="./?ponto='+s.ls.toFixed(6)+','+s.os.toFixed(6)+'">'+T('Ver o que há neste ponto no mapa (processos e camadas)')+' →</a></p>';
  liga(box);grupo.clearLayers();L.marker([s.ls,s.os]).addTo(grupo).bindPopup(E(s.dd)).openPopup();map.setView([s.ls,s.os],15)}
 ['ent','datIn','datOut'].forEach(id=>document.getElementById(id).addEventListener(id==='ent'?'input':'change',um));
 /* lista */
