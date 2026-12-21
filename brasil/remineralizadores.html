@@ -21,8 +21,8 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 8px;
 .mt{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}.mt th,.mt td{padding:5px 8px;border-bottom:1px solid #e5e7e3;text-align:right}.mt th:first-child,.mt td:first-child{text-align:left}.fr{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:8px}.fr input{width:110px}
 .leg span{display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:12px}.leg i{width:12px;height:12px;border-radius:50%;display:inline-block}
 @media(max-width:820px){.lay{grid-template-columns:1fr}#map{height:380px}}
-</style><script src="i18n-paginas.js?v=104"></script><script src="i18n.js?v=104"></script>
-<script src="topo.js?v=104" defer></script>
+</style><script src="i18n-paginas.js?v=105"></script><script src="i18n.js?v=105"></script>
+<script src="topo.js?v=105" defer></script>
 </head><body>
 <header><a href="./">← IntegraGeo Brasil</a></header>
 <main>
@@ -35,7 +35,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 8px;
 <h2>Mercado em volta e frete</h2>
 <div class="card" id="mer"><p class="mut small">Clique num remineralizador no mapa ou na lista para ver quanta lavoura e pastagem existe a até 50, 100 e 200 km dele.</p></div>
 <h2>Lista</h2>
-<div class="tw"><table><thead><tr><th>Empresa</th><th>Município</th><th>Registro MAPA</th><th>Rocha (lavra ANM)</th><th>Lavouras a 100 km</th><th>Posição</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="tw"><table><thead><tr><th>Empresa</th><th>Município</th><th>Registro MAPA</th><th>Rocha (ANM e mapa geológico)</th><th>Lavouras a 100 km</th><th>Posição</th></tr></thead><tbody id="tb"></tbody></table></div>
 <p class="small"><button id="csv" type="button">Baixar CSV</button></p>
 <h2>O que a lei exige de um remineralizador</h2>
 <div class="req"><p>Regras da Instrução Normativa MAPA nº 5/2016 (resumo; confira o texto oficial):</p><ul>
@@ -48,7 +48,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 8px;
 <p class="small mut" id="fonte"></p>
 <ul class="small mut"><li><b>Registro:</b> cadastro de estabelecimentos do MAPA (SIPEAGRO, dados abertos), classificação “Remineralizador”. O MAPA publica o CNPJ mascarado, então a ligação com a ANM é feita pelo nome da empresa.</li>
 <li><b>Posição:</b> verde-escuro = ponto da mina conferido um a um (Goiás); verde = lavra da ANM da mesma empresa no mesmo estado (o marcador fica no centro da poligonal); verde-claro = sem lavra encontrada, posição aproximada no centro do município.</li>
-<li><b>Rocha:</b> substância das lavras da ANM ligadas a cada empresa. Areia, argila, água e minérios metálicos ficam de fora, porque não viram pó de rocha.</li>
+<li><b>Rocha:</b> substância das lavras da ANM ligadas a cada empresa. Areia, argila, água e minérios metálicos ficam de fora, porque não viram pó de rocha. Abaixo dela aparece a unidade do mapa geológico do SGB (escala 1:1.000.000) onde fica o ponto; nessa escala uma pedreira pequena pode cair numa unidade vizinha, então a substância da ANM vale mais.</li>
 <li>Pessoas físicas aparecem sem nome. Lista útil para triagem: confirme o registro no MAPA e o título na ANM antes de qualquer decisão.</li></ul>
 </main>
 <script>
@@ -77,7 +77,7 @@ function mercado(i){sel=i;const m=M[i.reg],el=$('mer');aneis.clearLayers();
 $('leg').innerHTML=Object.keys(COR).map(k=>'<span><i style="background:'+COR[k]+'"></i>'+POS[k]+'</span>').join('');
 const barras=(el,m)=>{const it=[...m].sort((a,b)=>b[1]-a[1]).slice(0,12),mx=it[0]?.[1]||1;el.innerHTML=it.length?it.map(([k,v])=>'<div class="bar"><span title="'+E(k)+'">'+E(k)+'</span><i style="width:'+(v/mx*100)+'%"></i><em>'+v+'</em></div>').join(''):'<p class="mut small">Sem dados.</p>'};
 const conta=(a,f)=>{const m=new Map();a.forEach(i=>{const k=f(i);if(k)m.set(k,(m.get(k)||0)+1)});return m};
-const pop=i=>'<b>'+E(i.fantasia||i.razao)+'</b>'+(i.fantasia&&i.fantasia!==i.razao?'<br><span class="mut">'+E(i.razao)+'</span>':'')+'<br>Registro MAPA '+E(i.reg)+' · '+E(i.status)+'<br>'+E(i.mun)+' ('+i.uf+')'+(i.rochas?'<br>Rocha: '+E(i.rochas.slice(0,3).join(', ')):'')+(i.bases_pct!=null?'<br>Soma de bases: '+String(i.bases_pct).replace('.',',')+'%':'');
+const pop=i=>'<b>'+E(i.fantasia||i.razao)+'</b>'+(i.fantasia&&i.fantasia!==i.razao?'<br><span class="mut">'+E(i.razao)+'</span>':'')+'<br>Registro MAPA '+E(i.reg)+' · '+E(i.status)+'<br>'+E(i.mun)+' ('+i.uf+')'+(i.rochas?'<br>Rocha: '+E(i.rochas.slice(0,3).join(', ')):'')+(i.geo?'<br>Mapa geológico: '+E(i.geo[1])+' <span class="mut">('+E(String(i.geo[2]).split(', ').slice(0,4).join(', '))+')</span>':'')+(i.bases_pct!=null?'<br>Soma de bases: '+String(i.bases_pct).replace('.',',')+'%':'');
 function desenha(){
  const uf=$('fUF').value,st=$('fS').value,q=$('fQ').value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  vis=D.itens.filter(i=>(!uf||i.uf===uf)&&(!st||i.status===st)&&(!q||(i.razao+' '+i.fantasia+' '+i.mun).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(q)));
@@ -86,7 +86,7 @@ function desenha(){
  barras($('gUF'),conta(vis,i=>NOMES[i.uf]||i.uf));barras($('gRo'),conta(vis,i=>(i.rochas||[])[0]||'Não identificada'));
  grp.clearLayers();vis.forEach(i=>(i.pts||[]).forEach(([x,y,p,fase,subs])=>L.circleMarker([y,x],{radius:i.local==='municipio'?5:7,color:'#fff',weight:1.4,fillColor:COR[i.local],fillOpacity:.95}).on('click',()=>mercado(i)).bindPopup(pop(i)+(M[i.reg]?'<br>Lavouras a 100 km: '+mil(lav(M[i.reg]['100'])):'')+(p?'<br>Lavra ANM: <a href="processo.html?n='+encodeURIComponent(p)+'" target="_blank">'+E(p)+'</a> · '+E(subs)+' · '+E(String(fase).toLowerCase()):'')).addTo(grp)));
  if(grp.getLayers().length)map.fitBounds(grp.getBounds().pad(.1),{maxZoom:9});
- $('tb').innerHTML=vis.map((i,n)=>'<tr data-n="'+n+'"><td><b>'+E(i.fantasia||i.razao)+'</b>'+(i.fantasia&&i.fantasia!==i.razao?'<br><span class="mut small">'+E(i.razao)+'</span>':'')+'</td><td>'+E(i.mun)+' ('+i.uf+')</td><td>'+E(i.reg)+'<br><span class="mut small">'+E(i.status)+'</span></td><td>'+E((i.rochas||[]).slice(0,3).join(', ')||'—')+'</td><td>'+(M[i.reg]?mil(lav(M[i.reg]['100'])):'—')+'</td><td><span class="tag t-'+i.local+'">'+POS[i.local]+'</span>'+(i.pts?.[0]?.[2]?'<br><a class="small" href="processo.html?n='+encodeURIComponent(i.pts[0][2])+'" target="_blank">'+E(i.pts[0][2])+'</a>':'')+'</td></tr>').join('');
+ $('tb').innerHTML=vis.map((i,n)=>'<tr data-n="'+n+'"><td><b>'+E(i.fantasia||i.razao)+'</b>'+(i.fantasia&&i.fantasia!==i.razao?'<br><span class="mut small">'+E(i.razao)+'</span>':'')+'</td><td>'+E(i.mun)+' ('+i.uf+')</td><td>'+E(i.reg)+'<br><span class="mut small">'+E(i.status)+'</span></td><td>'+E((i.rochas||[]).slice(0,3).join(', ')||'—')+(i.geo?'<br><span class="mut small" title="'+E(i.geo[2])+'">Mapa geológico: '+E(i.geo[1])+'</span>':'')+'</td><td>'+(M[i.reg]?mil(lav(M[i.reg]['100'])):'—')+'</td><td><span class="tag t-'+i.local+'">'+POS[i.local]+'</span>'+(i.pts?.[0]?.[2]?'<br><a class="small" href="processo.html?n='+encodeURIComponent(i.pts[0][2])+'" target="_blank">'+E(i.pts[0][2])+'</a>':'')+'</td></tr>').join('');
  $('tb').querySelectorAll('tr').forEach(r=>r.onclick=e=>{if(e.target.closest('a'))return;const i=vis[+r.dataset.n];mercado(i);if(i.pts?.[0]){map.setView([i.pts[0][1],i.pts[0][0]],8);window.scrollTo({top:0,behavior:'smooth'})}});
  history.replaceState(null,'','?'+new URLSearchParams(Object.entries({uf,st:st===''?'todos':''}).filter(([,v])=>v)));
 }
@@ -96,8 +96,8 @@ Promise.all([fetch('agro/remineralizadores.json').then(r=>r.json()),fetch('agro/
  const q=new URLSearchParams(location.search);if(q.get('uf'))$('fUF').value=q.get('uf');if(q.get('st')==='todos')$('fS').value='';
  $('fonte').textContent='Fonte: '+d.fonte+'. Gerado em '+d.gerado.split('-').reverse().join('/')+'. Lavras: ANM/SIGMINE.';
  ['fUF','fS'].forEach(k=>$(k).onchange=desenha);let t;$('fQ').oninput=()=>{clearTimeout(t);t=setTimeout(desenha,200)};desenha()});
-$('csv').onclick=()=>{const c=v=>'"'+String(v??'').replace(/"/g,'""')+'"',h=['Empresa','Nome fantasia','UF','Município','Registro MAPA','Situação','Rochas','Posição','Lavra ANM','Longitude','Latitude','Lavouras a 50 km (ha)','Lavouras a 100 km (ha)','Lavouras a 200 km (ha)','Pastagem a 100 km (ha)'];
- const L_=vis.map(i=>[i.razao,i.fantasia,i.uf,i.mun,i.reg,i.status,(i.rochas||[]).join(', '),POS[i.local],i.pts?.[0]?.[2]||'',i.pts?.[0]?.[0]??'',i.pts?.[0]?.[1]??'',...(M[i.reg]?[lav(M[i.reg]['50']),lav(M[i.reg]['100']),lav(M[i.reg]['200']),M[i.reg]['100'].pasto]:['','','',''])].map(c).join(';'));
+$('csv').onclick=()=>{const c=v=>'"'+String(v??'').replace(/"/g,'""')+'"',h=['Empresa','Nome fantasia','UF','Município','Registro MAPA','Situação','Rochas','Posição','Lavra ANM','Longitude','Latitude','Lavouras a 50 km (ha)','Lavouras a 100 km (ha)','Lavouras a 200 km (ha)','Pastagem a 100 km (ha)','Unidade geológica (SGB)','Litotipos da unidade'];
+ const L_=vis.map(i=>[i.razao,i.fantasia,i.uf,i.mun,i.reg,i.status,(i.rochas||[]).join(', '),POS[i.local],i.pts?.[0]?.[2]||'',i.pts?.[0]?.[0]??'',i.pts?.[0]?.[1]??'',...(M[i.reg]?[lav(M[i.reg]['50']),lav(M[i.reg]['100']),lav(M[i.reg]['200']),M[i.reg]['100'].pasto]:['','','','']),i.geo?.[1]||'',i.geo?.[2]||''].map(c).join(';'));
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+h.map(c).join(';')+'\n'+L_.join('\n')],{type:'text/csv'}));a.download='remineralizadores.csv';a.click()};
 })();
 </script>

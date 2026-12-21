@@ -22,6 +22,48 @@ def centro(g):
         return None
     return sum(x for x, _ in anel) / len(anel), sum(y for _, y in anel) / len(anel)
 
+def dentro(x, y, g):
+    """Ponto dentro de Polygon/MultiPolygon (raio cruzando arestas; buracos contam)."""
+    polis = [g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"] if g["type"] == "MultiPolygon" else []
+    for pol in polis:
+        c = False
+        for anel in pol:
+            n = len(anel)
+            for i in range(n):
+                x1, y1 = anel[i][:2]
+                x2, y2 = anel[i - 1][:2]
+                if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+                    c = not c
+        if c:
+            return True
+    return False
+
+
+_GEO = {}
+
+
+def geologia(uf, x, y):
+    """Unidade do mapa geológico do SGB (brasil/geologia/UF.json.gz) sob o ponto: [sigla, nome, litotipos]."""
+    if uf not in _GEO:
+        f = B / "geologia" / f"{uf}.json.gz"
+        feats = json.load(gzip.open(f))["features"] if f.exists() else []
+        idx = []
+        for ft in feats:
+            g = ft.get("geometry")
+            if not g:
+                continue
+            pts = [c for pol in ([g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]) for c in pol[0]]
+            if pts:
+                idx.append((min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts), ft))
+        _GEO[uf] = idx
+    for x0, y0, x1, y1, ft in _GEO[uf]:
+        if x0 <= x <= x1 and y0 <= y <= y1 and dentro(x, y, ft["geometry"]):
+            p = ft["properties"]
+            p = p if isinstance(p, list) else list(p.values())
+            return [p[1], p[2], p[3]] if len(p) >= 4 else None
+    return None
+
+
 RAIZ = Path(__file__).resolve().parents[1]
 B = RAIZ / "brasil"
 NAO_ROCHA = re.compile(r"AREIA|AGUA|ARGILA|CAULIM|BAUXITA|ALUMINIO|ZINCO|OURO|CASCALHO|SAIBRO|AMIANTO|TURFA|DIAMANTE|FERRO|MANGANES|COBRE|NIQUEL|ESTANHO|CASSITERITA|ESMERALDA|GEMA|TERRAS RARAS|LITIO|NIOBIO|TITANIO|ILMENITA")
@@ -125,6 +167,13 @@ def main(arq=RAIZ / "fontes" / "sipeagrofertilizante.csv"):
                 else:
                     item["local"] = "sem_local"
                     cont["sem_local"] += 1
+        if item.get("pts") and item.get("local") != "municipio":
+            try:
+                gu = geologia(uf, item["pts"][0][0], item["pts"][0][1])
+                if gu:
+                    item["geo"] = gu
+            except Exception as e:
+                print("geologia", uf, e, file=sys.stderr)
         out.append(item)
     (B / "agro").mkdir(exist_ok=True)
     (B / "agro" / "remineralizadores.json").write_text(json.dumps({"fonte": "MAPA · SIPEAGRO (dados abertos), estabelecimentos com classificação Remineralizador; posição pelas lavras da ANM do mesmo CNPJ",

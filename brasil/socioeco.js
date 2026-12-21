@@ -110,3 +110,46 @@
   });
   window.IntegraRemin = { Camada };
 })();
+/* Potencial agrogeológico: unidades do mapa geológico do SGB (1:1.000.000) que contêm rochas usadas como
+   remineralizador ou fonte de potássio. Triagem pelo tipo de rocha; não substitui análise química. */
+(function () {
+  'use strict';
+  const CAT = [
+    ['alc', 'Alcalinas e potássicas (fonolito, sienito, kamafugito, verdete…)', '#7b5ea7', /fonol|kamafug|sienit|nefelin|traquit|glauconi|verdete|carbonatit|flogopit|lamprof|kimberl|basanit/i],
+    ['bas', 'Basálticas (basalto, diabásio, andesito, gabro)', '#2f7d4f', /basalt|diab[aá]s|andesit|gabro|norito/i],
+    ['ult', 'Ultramáficas (serpentinito, dunito, piroxenito)', '#b5651d', /serpentin|dunit|piroxen|ultram[aá]f|peridot|talco xisto|esteatit/i],
+    ['xis', 'Xistos e anfibolitos (biotita xisto, micaxisto…)', '#5b8fb9', /biotita xisto|biotita-xisto|mica ?xisto|micaxist|anfibol|clorita xisto|xisto m[aá]fico|metabasalt|metagabro/i]
+  ];
+  const cat = t => { for (const c of CAT) if (c[3].test(t || '')) return c; return null; };
+  const cache = {};
+  async function geo(uf) {
+    if (cache[uf]) return cache[uf];
+    const r = await fetch('geologia/' + uf + '.json.gz'); if (!r.ok) throw Error(r.status);
+    let b = new Uint8Array(await r.arrayBuffer());
+    if (b[0] === 31 && b[1] === 139) b = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    return cache[uf] = JSON.parse(new TextDecoder().decode(b));
+  }
+  const Camada = L.LayerGroup.extend({
+    options: { opacity: .55 },
+    onAdd(m) {
+      L.LayerGroup.prototype.onAdd.call(this, m);
+      const uf = typeof current !== 'undefined' ? current : '';
+      if (!uf) { window.igToast?.('Escolha um estado para ver as rochas com potencial de remineralizador.'); return; }
+      if (this._uf === uf) return; this._uf = uf; this.clearLayers();
+      geo(uf).then(d => {
+        const cont = {}, ren = L.canvas({ pane: 'catalogo' });
+        const fs = d.features.filter(f => { const c = cat(f.properties[3]); if (c) { f._c = c; cont[c[0]] = (cont[c[0]] || 0) + 1; } return c; });
+        this._cont = cont;
+        this._g = L.geoJSON({ type: 'FeatureCollection', features: fs }, { renderer: ren, style: f => ({ color: f._c[2], weight: .5, fillColor: f._c[2], fillOpacity: this.options.opacity }),
+          onEachFeature: (f, l) => { const p = f.properties; l.bindPopup('<b>' + p[2] + '</b> <span class="mut">(' + p[1] + ')</span><br>' + f._c[1].split(' (')[0] + '<br><span class="small">Rochas da unidade: ' + p[3] + '</span><br><span class="small mut">' + (p[4] || '') + ' · SGB 1:1.000.000. A unidade inteira não é dessa rocha; confirme em campo e com análise.</span>'); } }).addTo(this);
+        this.fire('pronto');
+        window.igToast?.(fs.length.toLocaleString('pt-BR') + ' unidades geológicas com rochas de interesse para remineralizador neste estado.');
+      }).catch(() => window.igToast?.('O mapa geológico deste estado ainda não está disponível no IntegraGeo.'));
+    },
+    setOpacity(o) { this.options.opacity = o; this._g?.setStyle({ fillOpacity: o }); return this; },
+    legenda() { const c = this._cont; if (!c) return '<span class="mut">Carregando…</span>';
+      return CAT.map(k => '<span class="mbit"><i style="background:' + k[2] + '"></i>' + k[1] + ' · ' + (c[k[0]] || 0) + '</span>').join('') +
+        '<p class="mut small" style="margin:4px 0 0">Unidades do mapa geológico do SGB que contêm esses tipos de rocha. É uma triagem: a unidade pode ter outras rochas, e o produto precisa passar nas exigências do MAPA (soma de bases, potássio, sílica livre).</p>'; }
+  });
+  window.IntegraAgroGeo = { Camada };
+})();
