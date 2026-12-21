@@ -131,7 +131,7 @@ const configs=[
  ['explora','Investimento em pesquisa mineral','PEM_Explora2025',0,'#00897b',false,'Município','ANM · Plano de Mineração 2025',{vector:true,cls:'Substância',clsLabel:'Substância',uf:'UF',r:5}],
  ['geo','Geologia','geociencias',2,'#a9874f',false,null,'SGB/CPRM via ANM',{g:'Geologia e solos'}],
  ['solos','Pedologia','https://geoportal.sgb.gov.br/server/rest/services/pronasolos/IBGE_solos_250k/MapServer',0,'#af7950',false,null,'IBGE/SGB · PronaSolos',{}],
- ['ocor','Ocorrências e recursos minerais','https://geoportal.sgb.gov.br/server/rest/services/geologia/ocorrencias/MapServer',0,'#c2185b',false,'TOPONIMIA','SGB · GeoSGB',{g:'Geociências (SGB)',noQuery:true}],
+ ['ocor','Ocorrências e recursos minerais','https://geoportal.sgb.gov.br/server/rest/services/geologia/ocorrencias/MapServer',0,'#c2185b',false,'TOPONIMIA','SGB · GeoSGB',{g:'Geociências (SGB)',noQuery:true,pontos:'ocor'}],
  ['lito','Geologia do Brasil 1:1.000.000','https://geoportal.sgb.gov.br/server/rest/services/geologia/litoestratigrafia_1000000/MapServer',0,'#b08d57',false,null,'SGB · Carta Geológica 2004',{noQuery:true}],
  ['lito250','Geologia 1:250.000','https://geoportal.sgb.gov.br/server/rest/services/geologia/litoestratigrafia_250000/MapServer',0,'#a1887f',false,null,'SGB · Litoestratigrafia 1:250.000',{noQuery:true}],
  ['litouf','Mapa geológico do estado','https://geoportal.sgb.gov.br/server/rest/services/geologia/litoestratigrafia_estados/MapServer',4,'#8d6e63',false,null,'SGB · mapas geológicos estaduais',{noQuery:true}],
@@ -141,11 +141,11 @@ const configs=[
  ['provest','Províncias estruturais','https://geoportal.sgb.gov.br/server/rest/services/Mapa_de_Províncias_Estruturais/MapServer',0,'#90a4ae',false,'PROVINCIA','SGB',{noQuery:true}],
  ['bacsed','Bacias sedimentares','https://geoportal.sgb.gov.br/server/rest/services/geologia/bacias_sedimentares/MapServer',0,'#bcaaa4',false,'nome_bacia','SGB',{noQuery:true}],
  ['aero','Aerolevantamentos geofísicos','https://geoportal.sgb.gov.br/server/rest/services/geofisica/aerogeofisica/MapServer',0,'#5c6bc0',false,'TITULO','SGB',{noQuery:true}],
- ['furos','Furos de sondagem','https://geoportal.sgb.gov.br/server/rest/services/geologia/furos_sondagem/MapServer',0,'#37474f',false,'PROJETO','SGB',{noQuery:true}],
- ['geocron','Datações geocronológicas','https://geoportal.sgb.gov.br/server/rest/services/geologia/geocronologia/MapServer',0,'#8d6e63',false,'TOPONIMIA','SGB',{noQuery:true}],
+ ['furos','Furos de sondagem','https://geoportal.sgb.gov.br/server/rest/services/geologia/furos_sondagem/MapServer',0,'#37474f',false,'PROJETO','SGB',{noQuery:true,pontos:'furos'}],
+ ['geocron','Datações geocronológicas','https://geoportal.sgb.gov.br/server/rest/services/geologia/geocronologia/MapServer',0,'#8d6e63',false,'TOPONIMIA','SGB',{noQuery:true,pontos:'geocron'}],
  ['geodiv','Geodiversidade 1:1.000.000','https://geoportal.sgb.gov.br/server/rest/services/gestaoterritorial/geodiversidade_1000000/MapServer',0,'#7cb342',false,null,'SGB',{noQuery:true}],
  ['hidrogeo','Domínios hidrogeológicos','https://geoportal.sgb.gov.br/server/rest/services/hidrologia/Dominios_hidrogeologicos_Brasil/MapServer',0,'#4fc3f7',false,null,'SGB',{noQuery:true}],
- ['hidromin','Fontes hidrominerais','https://geoportal.sgb.gov.br/server/rest/services/hidrologia/fontes_hidrominerais/MapServer',0,'#0288d1',false,'cidade','SGB',{noQuery:true}],
+ ['hidromin','Fontes hidrominerais','https://geoportal.sgb.gov.br/server/rest/services/hidrologia/fontes_hidrominerais/MapServer',0,'#0288d1',false,'cidade','SGB',{noQuery:true,pontos:'hidromin'}],
  ['geossit','Geossítios','https://geoportal.sgb.gov.br/server/rest/services/gestaoterritorial/geossit/MapServer',0,'#43a047',false,'nome','SGB · Geossit',{noQuery:true}],
  ['risco','Setores de risco geológico','https://geoportal.sgb.gov.br/server/rest/services/gestaoterritorial/risco/MapServer',0,'#e53935',false,'municipio','SGB',{noQuery:true}],
  ['gqsed','Geoquímica · sedimento de corrente','https://geoportal.sgb.gov.br/server/rest/services/geoquimica/geoquimica_integrada/MapServer',2,'#26a69a',false,null,'SGB · Geoquímica integrada',{g:'Geoquímica e geofísica (SGB)',noQuery:true}],
@@ -244,6 +244,13 @@ function ufShape(uf){if(!uf)return null;if(ufGeo.has(uf))return ufGeo.get(uf);co
  const o={bbox:b,bounds:L.latLngBounds([b[1],b[0]],[b[3],b[2]]).pad(.02),contains:pt=>pt[0]>=b[0]&&pt[0]<=b[2]&&pt[1]>=b[1]&&pt[1]<=b[3]&&polys.some(p=>inRing(pt,p[0])&&!p.slice(1).some(h=>inRing(pt,h)))};ufGeo.set(uf,o);return o}
 function syncMaskStrength(){window.IntegraMask?.strong?.(!!current&&configs.some(c=>active[c[0]]))}
 function layerTile(c,where='',opacity=null){
+ if(c[8]?.pontos&&current){ // cópia semanal do IntegraGeo dos pontos do SGB; se faltar, usa o serviço oficial
+  const g=L.featureGroup(),ren=L.canvas({pane:'tematicas'});g.options={opacity:opacity??.9,pane:'tematicas'};
+  g.setOpacity=o=>{g.options.opacity=o;g.eachLayer(l=>l.setStyle({opacity:o,fillOpacity:o*.85}));return g};
+  (async()=>{try{const r=await fetch('/brasil/sgb_pontos/'+c[8].pontos+'/'+current+'.json.gz');if(!r.ok)throw 0;let b=new Uint8Array(await r.arrayBuffer());if(b[0]===31&&b[1]===139)b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    const D=JSON.parse(new TextDecoder().decode(b));D.f.forEach(([x,y,t])=>L.circleMarker([y,x],{renderer:ren,radius:4,color:'#fff',weight:.8,fillColor:c[4],fillOpacity:g.options.opacity*.85,opacity:g.options.opacity}).bindTooltip(t||c[1],{sticky:true}).addTo(g));
+    g.fire('load')}catch{const w=layerTile({...c,8:{...c[8],pontos:null}},where,opacity);if(active[c[0]]===g){map.removeLayer(g);active[c[0]]=w;w.addTo(map)}}})();
+  return g}
  if(c[8]?.copia&&current){ // cópia do IntegraGeo (robô semanal); se faltar, cai no WMS oficial
   const g=L.featureGroup(),ren=L.canvas({pane:'tematicas'});g.options={opacity:opacity??.9,pane:'tematicas'};
   g.setOpacity=o=>{g.options.opacity=o;g.eachLayer(l=>l.setStyle({opacity:o}));return g};

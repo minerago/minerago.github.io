@@ -31,6 +31,7 @@ ROBOS = {
     "economia-brasil.yml": ("Comércio exterior e emprego", 10),
     "sancoes.yml": ("Sanções (CEIS, CNEP, lista suja)", 10),
     "copia-sgb.yml": ("Mapas geológicos (SGB)", 10),
+    "copia-sgb-pontos.yml": ("Pontos do SGB (ocorrências, furos, datações)", 10),
     "favorabilidade.yml": ("Favorabilidade geológica", 10),
     "agua-brasil.yml": ("Outorgas de água (ANA)", 40),
     "cnpj.yml": ("Dados de CNPJ (Receita Federal)", 40),

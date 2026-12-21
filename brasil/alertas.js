@@ -26,6 +26,15 @@ function pendentes(){
 async function update(){await loadSubs();const n=pendentes().length,b=$('alertCount');if(!b)return;b.textContent=n>999?Math.round(n/1000)+' mil':n;b.hidden=!n}
 const matches=i=>!!motivo(i);
 function chip(k,v,t){return '<span class="fchip">'+safe(t||v)+'<button type="button" aria-label="Deixar de acompanhar '+safe(t||v)+'" data-k="'+k+'" data-v="'+safe(v)+'">×</button></span>'}
+async function iaAlertas(sv){
+ const box=$('alertIA');if(!box)return;let d;try{const r=await fetch('/brasil/ia/novos.json?v='+encodeURIComponent(manifest?.execucao||''));if(!r.ok)return;d=await r.json()}catch{return}
+ const meus=new Set(sv.map(x=>x.p)),ev=(d.eventos||[]).filter(e=>meus.has(e.p)||st.ufs.includes(e.uf)).sort((a,b)=>b.data.localeCompare(a.data));
+ box.hidden=false;
+ box.innerHTML='<div class="alerthead"><div><h3>Mineração nova vista por satélite</h3><p class="mut small">Quando o modelo de IA Amazon Mining Watch (Earth Genome) publica uma atualização, o robô compara com a anterior e avisa aqui os processos salvos e os estados acompanhados que ganharam áreas novas com sinal de mineração. As atualizações saem a cada poucos meses e só cobrem a bacia amazônica. Última conferência: '+brdate(d.atualizado||'')+'.</p></div></div>'+
+ (!ev.length?'<p class="empty">Nenhuma detecção nova nos processos salvos ou nos estados que você acompanha.</p>':
+ '<div class="alertlist">'+ev.slice(0,60).map(e=>'<button class="alertitem" data-p="'+safe(e.p)+'" data-uf="'+safe(e.uf)+'" data-ia="1"><span class="ntype t-evento">IA</span><b>'+safe(e.p)+'</b><span>'+(meus.has(e.p)?'Processo salvo':'Estado acompanhado: '+safe(e.uf))+'</span><small>Áreas com sinal de mineração: '+nf(e.antes)+' → '+nf(e.agora)+'</small><em>'+brdate(e.data)+'</em></button>').join('')+'</div>'+(ev.length>60?'<p class="mut small">Mostrando 60 de '+nf(ev.length)+'.</p>':''));
+ box.querySelectorAll('[data-ia]').forEach(b=>b.onclick=()=>window.open('processo.html?n='+encodeURIComponent(b.dataset.p)+'#ppSat','_blank'));
+}
 async function render(){
  const root=$('alertContent');if(!manifest){root.innerHTML='<p class="mut">Aguardando a base nacional.</p>';return}
  await Promise.all([loadSubs(),loadFeeds()]);
@@ -40,6 +49,7 @@ async function render(){
    !pend.length?'<p class="empty">Nenhuma mudança nova. Tudo em dia.</p>':
    '<p><b>'+nf(pend.length)+'</b> '+(pend.length>1?'mudanças':'mudança')+'.</p><div class="alertlist">'+pend.slice(0,80).map(i=>'<button class="alertitem" data-p="'+safe(i.p)+'" data-uf="'+safe(i.uf?.[0]||'')+'" data-t="'+i.t+'"><span class="ntype t-'+i.t+'">'+({novo:'Novo',fase:'Fase',titular:'Titular',evento:'Evento',saiu:'Saiu'}[i.t])+'</span><b>'+safe(i.p)+'</b><span>'+safe(i.ti||'—')+'</span><small>'+safe(nice(i.s)||'')+' · '+safe((i.m||[]).join(', ')||(i.uf||[]).join(', '))+(i.t==='fase'?' · '+safe(nice(i.fa))+' → '+safe(nice(i.f)):'')+'</small><em>'+safe(i.motivo)+' · '+brdate(i.dia)+'</em></button>').join('')+'</div>'+(pend.length>80?'<p class="mut small">Mostrando 80. Veja todas em Novidades com "Só o que acompanho".</p>':''))+
  '</section>'+
+ '<section class="alertbox" id="alertIA" hidden></section>'+
  '<h3 class="hsec">O que você acompanha</h3><div class="alertgrid">'+
   '<section class="indicator-chart"><h4>Processos salvos <span class="mut">('+nf(sv.length)+')</span></h4>'+(sv.length?'<p class="chips">'+sv.slice(0,12).map(x=>'<span class="fchip">'+safe(x.p)+'</span>').join('')+(sv.length>12?' <span class="mut">+'+nf(sv.length-12)+'</span>':'')+'</p>':'<p class="mut small">Abra a ficha de um processo e toque em ☆ Salvar.</p>')+'<button class="button" data-go="saved">Ver salvos</button></section>'+
   '<section class="indicator-chart"><h4>Empresas <span class="mut">('+nf(st.empresas.length)+')</span></h4><p class="chips">'+st.empresas.map(v=>chip('empresas',v)).join('')+'</p><div class="addrow"><label class="sr-only" for="alertEmp">Buscar empresa</label><input class="input" id="alertEmp" type="search" placeholder="Nome da empresa" autocomplete="off" list="alertEmpList"><datalist id="alertEmpList"></datalist><button class="button" id="alertEmpAdd">Acompanhar</button></div><p class="mut small" id="alertEmpMsg" role="status"></p></section>'+
@@ -58,6 +68,7 @@ async function render(){
  root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showView(b.dataset.go));
  root.querySelectorAll('.alertitem').forEach(b=>b.onclick=()=>{if(b.dataset.t==='saiu'){window.igToast?.('Este processo saiu da base ativa do SIGMINE.');return}showView('explore');openUF(b.dataset.uf,b.dataset.p)});
  root.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{navigator.clipboard?.writeText(b.dataset.copy).then(()=>{window.igToast?.('Link do feed copiado. Cole no seu leitor de RSS.')})});
+ iaAlertas(sv);
  if($('mailCriar'))$('mailCriar').onclick=criarMail;
  if($('alertVisto'))$('alertVisto').onclick=()=>{st.visto=newsData?.dias?.[0]?.data||st.visto;salvar();render()};
  $('alertUFAdd').onclick=()=>{const v=$('alertUF').value;if(v&&!has('ufs',v))toggle('ufs',v)};

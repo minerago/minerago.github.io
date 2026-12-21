@@ -690,5 +690,8 @@ window.IG_EXTRA=[
 ["Socioeconomia", "Socioeconomics", "Socioeconomía"],
 ["Agrominerais", "Agrominerals", "Agrominerales"],
 ["Insumos agrícolas minerais (ANM)", "Mineral farm inputs (ANM)", "Insumos agrícolas minerales (ANM)"],
-["Calcário, fosfato, potássio e remineralizadores em lavra", "Limestone, phosphate, potash and rock powders in mining", "Caliza, fosfato, potasio y remineralizadores en explotación"]
+["Calcário, fosfato, potássio e remineralizadores em lavra", "Limestone, phosphate, potash and rock powders in mining", "Caliza, fosfato, potasio y remineralizadores en explotación"],
+["Mineração nova vista por satélite", "New mining seen from satellite", "Minería nueva vista por satélite"],
+["Nenhuma detecção nova nos processos salvos ou nos estados que você acompanha.", "No new detections in your saved claims or followed states.", "Ninguna detección nueva en los procesos guardados o en los estados que sigue."],
+["Áreas com sinal de mineração", "Areas with mining signal", "Áreas con señal de minería"]
 ];

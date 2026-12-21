@@ -55,7 +55,15 @@ def main():
                                               "c" if pr.get("status") == "confirmed" else "p"])
     print({u: len(v) for u, v in sorted(por_uf.items())}, flush=True)
     resumo = {}
+    hoje = dt.date.today().isoformat()
+    nov_p = OUT / "novos.json"
+    novos = json.loads(nov_p.read_text()) if nov_p.exists() else {"eventos": []}
     for uf, dets in por_uf.items():
+        antes = {}
+        try:
+            antes = json.loads(gzip.decompress((OUT / f"{uf}.json.gz").read_bytes())).get("proc", {})
+        except Exception:
+            antes = None
         arq = RAIZ / "dados" / f"{uf}.json.gz"
         procs = []
         if arq.exists():
@@ -93,12 +101,21 @@ def main():
                 x[2] = max(x[2], d[3])
             elif perto:
                 viz[perto] = viz.get(perto, 0) + 1
+        if antes is not None:
+            for p_, x in proc.items():
+                n0 = (antes.get(p_) or [0])[0]
+                if x[0] > n0:
+                    novos["eventos"].append({"data": hoje, "uf": uf, "p": p_, "antes": n0, "agora": x[0]})
         fora = sum(1 for d in dets if not d[5])
         resumo[uf] = {"deteccoes": len(dets), "em_processo": len(dets) - fora, "fora_de_processo": fora, "processos_com_deteccao": len(proc)}
         (OUT / f"{uf}.json.gz").write_bytes(gzip.compress(json.dumps(
             {"uf": uf, "campos": ["lat", "lon", "inicio", "confianca", "situacao", "processo", "processo_ate_1km"], "det": dets, "proc": proc, "viz": viz},
             ensure_ascii=False, separators=(",", ":")).encode(), 6, mtime=0))
         print(uf, resumo[uf], flush=True)
+    lim = (dt.date.today() - dt.timedelta(days=400)).isoformat()
+    novos["eventos"] = [e for e in novos["eventos"] if e["data"] >= lim][-5000:]
+    novos["atualizado"] = hoje
+    nov_p.write_text(json.dumps(novos, ensure_ascii=False, separators=(",", ":")))
     man = {"fonte": "Earth Genome · Amazon Mining Watch (CC BY 4.0)", "url": URL, "modelo": nome_modelo, "etag": etag,
            "baixado": dt.date.today().isoformat(), "conferido": dt.date.today().isoformat(), "ufs": resumo,
            "metodo": "Rede neural convolucional (ensemble) sobre imagens Sentinel-2, quadrados de ~480 m; detecção confirmada quando aparece em dois períodos anuais."}
