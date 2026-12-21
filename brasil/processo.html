@@ -12,8 +12,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<script src="i18n.js?v=79"></script>
-<link rel="stylesheet" href="interface.css?v=79">
+<script src="i18n.js?v=80"></script>
+<link rel="stylesheet" href="interface.css?v=80">
 <style>
 body{overflow:auto;height:auto;min-height:100%}
 .pp{max-width:1080px;width:100%;box-sizing:border-box;margin:0 auto;padding:22px 20px 60px}
@@ -26,7 +26,7 @@ body{overflow:auto;height:auto;min-height:100%}
 .pptab td{padding:9px 12px;border-bottom:1px solid var(--line)}
 .ppsec{margin-top:18px}
 .pph3{font-size:14px;margin:14px 0 6px;color:var(--brand-900)}.ppsec h2{font-size:17px;margin:0 0 8px;color:var(--brand-900)}
-.ppbtns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.ppbtns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.iadlg{max-width:720px;width:calc(100% - 32px);border:0;border-radius:16px;padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.3)}.iadlg h2{margin:0 0 6px;font-size:20px}.iadlg textarea{width:100%;box-sizing:border-box;font:12px/1.4 ui-monospace,monospace;border:1px solid #ddd;border-radius:10px;padding:10px}.iadlg::backdrop{background:rgba(10,30,40,.45)}
 .ppsec{min-width:0;max-width:100%}.pptab td,.pptab th{overflow-wrap:break-word}
 @media(max-width:700px){.ppsec .pptab{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}.pptab{font-size:13px}.pptab.wide td,.pptab.wide th{min-width:92px;width:auto}main{overflow-x:hidden}.rkfonte{white-space:normal;overflow-wrap:anywhere}.prevrow{grid-template-columns:110px 1fr}.ppgrid>*,.rkgrid>*,.rkhead>*{min-width:0}.rkhead{grid-template-columns:1fr;justify-items:start}.pp li,.pp p{overflow-wrap:anywhere}}
 .pplist{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px}
@@ -74,8 +74,8 @@ body{overflow:auto;height:auto;min-height:100%}
  <div id="ppCorpo"></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="risco.js?v=79"></script>
-<script src="copernicus.js?v=79"></script>
+<script src="risco.js?v=80"></script>
+<script src="copernicus.js?v=80"></script>
 <script>
 (function(){
 'use strict';
@@ -111,7 +111,7 @@ async function main(){
  $('ppSub').textContent=nice(p.fase)+' · '+nice(p.subs)+' · '+(p.mun||[]).join(', ');
  const appLink='./?uf='+encodeURIComponent(uf)+'&processo='+encodeURIComponent(n);
  const linhas=[['Titular',E(p.tit)],['Fase',E(nice(p.fase))],['Substância','<a href="substancia.html?c='+encodeURIComponent(p.subs||'')+'">'+E(nice(p.subs))+'</a>'],['Uso',E(p.uso)],['Ano do processo',E(p.ano)],['Área',nf(p.area)+' ha'],['Estado(s)',E((p.uf||[]).map(u=>man.ufs[u]?.nome||u).join(', '))],['Municípios',(p.mun||[]).map(m=>'<a href="municipio.html?m='+encodeURIComponent(m)+'">'+E(m)+'</a>').join(', ')],['Último evento',E(p.ev)],['Base SIGMINE (ANM)',brdate(man.base_anm)]];
- $('ppCorpo').innerHTML='<div class="ppbtns"><button class="button primary" id="ppPDF">Relatório em PDF</button><a class="button" href="'+appLink+'">Abrir no mapa completo</a><button class="button" id="ppCopiar">Copiar link desta página</button><a class="button" href="#ppSat" onclick="event.preventDefault();document.getElementById(\'ppSat\')?.scrollIntoView({behavior:\'smooth\'})">Satélite antes e depois ↓</a><a class="button" href="viabilidade.html?sub='+encodeURIComponent(p.subs||'')+'">Calcular viabilidade</a><a class="button" href="https://www.gov.br/anm/pt-br/assuntos/acesso-a-sistemas" target="_blank" rel="noopener">Cadastro Mineiro (ANM) ↗</a></div>'+
+ $('ppCorpo').innerHTML='<div class="ppbtns"><button class="button primary" id="ppPDF">Relatório em PDF</button><a class="button" href="'+appLink+'">Abrir no mapa completo</a><button class="button" id="ppCopiar">Copiar link desta página</button><button class="button" id="ppIA" title="Monta uma pergunta com os dados desta ficha para um assistente de IA">✨ Analisar com IA</button><a class="button" href="#ppSat" onclick="event.preventDefault();document.getElementById(\'ppSat\')?.scrollIntoView({behavior:\'smooth\'})">Satélite antes e depois ↓</a><a class="button" href="viabilidade.html?sub='+encodeURIComponent(p.subs||'')+'">Calcular viabilidade</a><a class="button" href="https://www.gov.br/anm/pt-br/assuntos/acesso-a-sistemas" target="_blank" rel="noopener">Cadastro Mineiro (ANM) ↗</a></div>'+
   '<div class="ppgrid"><div id="ppmap" role="img" aria-label="Mapa da poligonal do processo"></div><table class="pptab">'+linhas.map(([k,v])=>'<tr><th>'+k+'</th><td>'+(v||'—')+'</td></tr>').join('')+'</table></div>'+
   '<section class="ppsec" id="ppRisco"><h2>Nota de risco</h2><p class="mut">Calculando a nota a partir das bases oficiais…</p></section>'+
   '<section class="ppsec" id="ppPrazo"><h2>Prazos e linha do tempo na ANM</h2><p class="mut">Carregando o Cadastro Mineiro…</p></section>'+
@@ -128,6 +128,7 @@ async function main(){
   '<section class="ppsec" id="ppFontes"></section>'+
   '<p class="mut small">Dados públicos da ANM (SIGMINE e CFEM) e camadas oficiais, organizados pelo IntegraGeo Brasil. Geometria simplificada para consulta. Processo minerário não é necessariamente mina em operação; confirme a situação no Cadastro Mineiro.</p>';
  $('ppGerado').textContent=new Date().toLocaleString('pt-BR');
+ $('ppIA').onclick=()=>analisarIA(n);
  $('ppPDF').onclick=()=>window.open('dossie.html?n='+encodeURIComponent(n),'_blank');
  window.IntegraRisco?.avaliar(f,{uf,todos,base:man.base_anm}).then(r=>{$('ppRisco').innerHTML='<h2>Nota de risco</h2>'+IntegraRisco.html(r);
   const usadas=[...new Set(r.cats.flatMap(c=>c.itens.map(i=>i.fonte)).concat(['sigmine','cfem','funai','icmbio','incra','deter','ibama','sigbm','scm']))];
@@ -335,6 +336,20 @@ function ia2(uf,n,maps){
    (v?'<p style="margin:4px 0">Chance de mineração a céu aberto visível na imagem de '+D.ano+': <b>'+nivel(v[0])+'</b> (maior quadrado: '+v[0]+'%). '+(v[1]?'<b>'+v[1]+'</b> de '+v[2]+' quadrado(s) de 480 m com 50% ou mais (amarelo nos mapas).':'Nenhum dos '+v[2]+' quadrado(s) avaliados passou de 50%.')+'</p>':'<p class="mut small">Área sem quadrado avaliado (nuvem ou fora da cena).</p>')+
    '<p class="mut small">Modelo treinado pelo próprio IntegraGeo (versão '+E(M.versao||'')+', '+E(String(M.treinado||'').split('-').reverse().join('/'))+') com '+nf(M.treino?.amostras||0)+' quadrados rotulados pelo MapBiomas e pelo Amazon Mining Watch em '+nf(M.treino?.quadriculas||0)+' cenas. Teste em cenas que ele não viu: acerta '+pc(met.precisao_70)+' das vezes em que diz 70% ou mais e encontra '+pc(met.revocacao_70)+' das minas (AUC '+(met.auc??'—')+'). Aprende toda semana com cenas novas; <a href="status.html#ia">ver evolução</a>. É triagem, não prova.</p>';
   box.append(div)}).catch(()=>{});
+}
+function analisarIA(n){
+ const corpo=$('ppCorpo'),tx=x=>(x?.innerText||'').replace(/\n{2,}/g,'\n').trim();
+ const sec=id=>tx(document.getElementById(id)).slice(0,1400);
+ const resumo=tx(corpo.querySelector('.pptab')).slice(0,1600);
+ const partes=[['Dados do processo (ANM/SIGMINE)',resumo],['Nota de risco',sec('ppRisco')],['Geologia de detalhe',sec('ppGeo')],['Satélite e IA',sec('ppSat')],['Prazos e eventos',sec('ppPrazos')],['Checagem ambiental',sec('ppAmb')],['Logística',sec('ppLog')]].filter(x=>x[1]);
+ const pergunta='Você é um analista sênior de geologia econômica e direito minerário no Brasil. Analise o processo minerário '+n+' com base nos dados abaixo, tirados da ficha pública do IntegraGeo Brasil ('+location.href.split('#')[0]+').\n\nResponda em português do Brasil, em Markdown, com estas seções: 1) O que os dados mostram; 2) Geologia e potencial das substâncias (diga quando o potencial for baixo); 3) Situação legal e prazos na ANM, com riscos de perder a área; 4) Restrições ambientais e sociais; 5) Logística e mercado; 6) Riscos e o que falta saber; 7) De três a cinco próximos passos, por prioridade. Seja específico e assinale o que precisa ser confirmado em fonte oficial.\n\n'+partes.map(([t,v])=>'## '+t+'\n'+v).join('\n\n');
+ const curto=pergunta.slice(0,7000);
+ const dlg=document.createElement('dialog');dlg.className='iadlg';
+ dlg.innerHTML='<h2>Analisar este processo com IA</h2><p class="mut small">Montamos uma pergunta com os dados desta ficha. Escolha um assistente: ele abre numa nova aba com a pergunta pronta (no Gemini, cole com Ctrl+V). Os dados são públicos; nada é enviado sem você clicar.</p><textarea readonly rows="10">'+E(pergunta)+'</textarea><div class="ppbtns"><button class="button" data-c>Copiar pergunta</button><a class="button primary" target="_blank" rel="noopener" href="https://claude.ai/new?q='+encodeURIComponent(curto)+'">Abrir no Claude ↗</a><a class="button" target="_blank" rel="noopener" href="https://chatgpt.com/?q='+encodeURIComponent(curto)+'">Abrir no ChatGPT ↗</a><a class="button" target="_blank" rel="noopener" data-g href="https://gemini.google.com/app">Abrir no Gemini ↗</a><button class="button" data-x>Fechar</button></div><p class="mut small">A resposta de uma IA é uma opinião automática: confira prazos, títulos e restrições nos órgãos oficiais antes de decidir.</p>';
+ document.body.append(dlg);dlg.showModal();
+ const cp=()=>navigator.clipboard?.writeText(pergunta).catch(()=>{});
+ dlg.querySelector('[data-c]').onclick=e=>{cp();e.target.textContent='Copiada ✓'};dlg.querySelector('[data-g]').onclick=cp;
+ dlg.querySelector('[data-x]').onclick=()=>dlg.close();dlg.onclose=()=>dlg.remove();
 }
 main().catch(e=>{$('ppSub').textContent='Não foi possível carregar o processo agora ('+e.message+'). Tente de novo em instantes.'});
 })();

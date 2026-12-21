@@ -72,6 +72,49 @@ if(token!==renderToken)return;setText('indMessage',m.falhas?.length?'Uma ou mais
 $('indUF').onchange=render;for(const [id,k] of [['tabCFEM','cfem'],['tabAMB','amb'],['tabTrade','trade'],['tabJobs','jobs'],['tabPesq','pesq']])$(id).onclick=()=>{tab=k;for(const [bid,bk] of [['tabCFEM','cfem'],['tabAMB','amb'],['tabTrade','trade'],['tabJobs','jobs'],['tabPesq','pesq']])$(bid).classList.toggle('primary',k===bk);render()};
 /* ===== Camadas temáticas (serviços ArcGIS oficiais) =====
    [chave, título, serviço, id da camada, cor, é restrição?, campo do nome da unidade, fonte] */
+/* O que é cada camada, como ler e unidades (mostrado no topo da legenda) */
+const AMOSTRA='Use <b>Identificar</b> e clique num ponto para ver projeto, data, descrição da amostra e rocha/solo de origem. Os teores químicos completos estão no <a href="https://geosgb.sgb.gov.br" target="_blank" rel="noopener">GeoSGB</a>.';
+const AMOSTRA_I={en:"Use <b>Identify</b> and click a point to see project, date, sample description and source rock/soil. Full chemical results are in <a href=\"https://geosgb.sgb.gov.br\" target=\"_blank\" rel=\"noopener\">GeoSGB</a>.",es:"Use <b>Identificar</b> y haga clic en un punto para ver proyecto, fecha, descripción de la muestra y roca/suelo de origen. Los resultados químicos completos están en <a href=\"https://geosgb.sgb.gov.br\" target=\"_blank\" rel=\"noopener\">GeoSGB</a>."};
+const SOBRE={
+ gqrocha:{i:{en:"Each square is a <b>rock sample collection point</b> chemically analysed by SGB (not a rock type or grade). Use it to find where analyses already exist. __AM__",es:"Cada cuadrado es un <b>punto de muestreo de roca</b> analizado químicamente por el SGB (no es tipo de roca ni ley). Sirve para saber dónde ya hay análisis. __AM__"},t:'Cada quadrado é um <b>ponto de coleta de amostra de rocha</b> analisada quimicamente pelo SGB (não é tipo de rocha nem teor). Serve para achar onde já há análise e comparar com alvos. '+AMOSTRA},
+ gqsolo:{i:{en:"Points of <b>soil samples</b> analysed by SGB. Soil anomalies usually sit close to the source. __AM__",es:"Puntos de <b>muestras de suelo</b> analizadas por el SGB. Las anomalías en suelo suelen estar cerca de la fuente. __AM__"},t:'Pontos de <b>amostras de solo</b> analisadas pelo SGB. Anomalias em solo costumam ficar perto da fonte. '+AMOSTRA},
+ gqsed:{i:{en:"Points of <b>stream sediment</b> samples (fine sand from riverbeds). Each sample represents the upstream basin: an anomalous value points to a source upstream. __AM__",es:"Puntos de <b>sedimento de corriente</b> (arena fina del lecho de los ríos). Cada muestra representa la cuenca aguas arriba. __AM__"},t:'Pontos de <b>sedimento de corrente</b> (areia fina do leito dos rios). Cada amostra representa a bacia a montante: um valor anômalo indica fonte rio acima. '+AMOSTRA},
+ gqbat:{i:{en:"Points of <b>panned concentrate</b>: heavy minerals (gold, cassiterite, zircon, monazite…) separated in the pan from river sediment. __AM__",es:"Puntos de <b>concentrado de batea</b>: minerales pesados (oro, casiterita, circón, monacita…) separados en la batea. __AM__"},t:'Pontos de <b>concentrado de bateia</b>: minerais pesados (ouro, cassiterita, zircão, monazita…) separados na bateia a partir do sedimento do rio. '+AMOSTRA},
+ gama:{i:{en:"Ternary image of <b>airborne gamma-ray spectrometry</b>: <b>red = potassium (K)</b>, <b>green = thorium (eTh)</b>, <b>blue = uranium (eU)</b>. White = all three high; black = all three low. Helps separate rock types and spot hydrothermal alteration (high potassium).",es:"Imagen ternaria de la <b>gamaespectrometría aérea</b>: <b>rojo = potasio (K)</b>, <b>verde = torio (eTh)</b>, <b>azul = uranio (eU)</b>. Blanco = los tres altos; negro = los tres bajos. Ayuda a separar rocas y ver alteración hidrotermal."},t:'Imagem ternária da <b>gamaespectrometria aérea</b>: cada cor mistura três elementos radioativos naturais das rochas e solos. <b>Vermelho = potássio (K)</b>, <b>verde = tório (eTh)</b>, <b>azul = urânio (eU)</b>. Branco = os três altos; preto = os três baixos. Ajuda a separar tipos de rocha e a ver alteração hidrotermal (potássio alto).',tern:true,so:true},
+ mag:{i:{en:"<b>Analytic signal amplitude</b> of the magnetic field (SGB airborne surveys), in nT/m. Cold colours (blue) = low; warm colours (red, pink) = high, at the edges of magnetic bodies such as iron formations and mafic/ultramafic rocks. Relative scale: compare colours within one region.",es:"<b>Amplitud de la señal analítica</b> del campo magnético (levantamientos aéreos del SGB), en nT/m. Colores fríos (azul) = bajo; cálidos (rojo, rosa) = alto, en bordes de cuerpos magnéticos. Escala relativa."},t:'<b>Amplitude do sinal analítico</b> do campo magnético (aerolevantamentos do SGB), em nT/m. Cores frias (azul) = sinal baixo; cores quentes (vermelho, rosa) = sinal alto, na borda de corpos magnéticos como formações ferríferas, rochas máficas e ultramáficas. A escala é relativa: compare cores na mesma região.',ramp:['#1a237e','#1e88e5','#26c6da','#66bb6a','#ffee58','#ff7043','#e53935','#f06292'],lo:'baixo',hi:'alto (nT/m)',so:true},
+ grav:{i:{en:"Shows the <b>coverage of gravity data</b> in Brazil: average spacing between gravity stations (not rock density). Smaller spacing = more detailed gravity map.",es:"Muestra la <b>cobertura de datos gravimétricos</b>: distancia media entre estaciones (no es densidad de la roca). Menor distancia = mapa más detallado."},t:'Mostra a <b>cobertura de dados gravimétricos</b> do Brasil: a distância média entre as estações onde a gravidade foi medida (não é densidade da rocha). Quanto menor a distância, mais detalhado o mapa gravimétrico daquela região.'},
+ anom:{t:'Folhas com cartas de anomalias magnéticas e gamaespectrométricas interpretadas pelo SGB. Clique com <b>Identificar</b> para ver o nome da carta.'},
+ aero:{t:'Contorno das áreas cobertas por aerolevantamentos geofísicos (magnetometria e gamaespectrometria). Indica onde há dado aéreo de alta resolução.'},
+ furos:{t:'Furos de sondagem cadastrados pelo SGB, com projeto e profundidade (use Identificar).'},
+ geocron:{t:'Amostras com idade de rocha medida em laboratório (U-Pb, Sm-Nd, Ar-Ar etc.). Idades em milhões de anos (Ma).'},
+ ocor:{t:'Ocorrências, depósitos e minas conhecidas no cadastro do SGB, com substância e situação.'},
+ lito:{t:'Unidades geológicas da Carta Geológica do Brasil ao Milionésimo (2004). Clique nas classes para filtrar e ver a descrição.'},
+ lito250:{t:'Unidades geológicas em escala 1:250.000, mais detalhada; não cobre todo o país.'},
+ litouf:{t:'Mapa geológico oficial de cada estado, na escala publicada pelo SGB.'},
+ estrut:{t:'Falhas, zonas de cisalhamento, lineamentos e dobras da Carta Geológica de 2004.'},
+ geodiv:{t:'Geodiversidade: unidades do meio físico com indicação de potencial e limitação de uso (obras, agricultura, mineração, turismo).'},
+ hidrogeo:{t:'Domínios hidrogeológicos: tipo de aquífero (poroso, fraturado, cárstico) e potencial de água subterrânea.'},
+ risco:{t:'Setores de risco geológico alto e muito alto (deslizamento, inundação, erosão) mapeados pelo SGB nos municípios.'},
+ provaur:{t:'Províncias auríferas do Brasil: grandes regiões com concentração de depósitos de ouro.'},
+ distaur:{t:'Distritos auríferos: áreas menores, dentro das províncias, com garimpos e minas de ouro conhecidos.'},
+ solos:{t:'Classes de solo do IBGE (1:250.000). A sigla indica a ordem (ex.: LV = Latossolo Vermelho, PV = Argissolo Vermelho).'},
+ geo:{t:'Geologia do SGB distribuída pela ANM. Clique nas unidades para filtrar o mapa e ler a litologia.'},
+ mancha:{t:'Área que pode ser alagada se a barragem se romper (estudo do empreendedor, cadastrado no SIGBM).'},
+ front:{t:'Faixa de 150 km ao longo da fronteira terrestre: pesquisa e lavra dependem de assentimento prévio do Conselho de Defesa Nacional.'},
+ rodest:{i:{en:"State highways (codes like GO-060, MG-050) from the network states report to DNIT. Select a state to see only its roads. Local unpaved roads are not all included.",es:"Carreteras estatales (siglas como GO-060, MG-050) de la red que los estados informan al DNIT. Seleccione un estado para ver solo las suyas."},t:'Rodovias estaduais (siglas como GO-060, MG-050) da malha que os estados informam ao DNIT para a base da CIDE. Selecione um estado para ver só as dele. A base nacional não traz todas as estradas vicinais.'},
+ rod:{t:'Rodovias federais (BR) do Sistema Nacional de Viação.'},
+ cnen:{t:'Áreas de interesse para energia nuclear (urânio e tório), com regras próprias da CNEN.'}
+};
+function sobreCamada(key,body){
+ const x=SOBRE[key];if(!x)return;const lg=window.IG_LANG,txt=(x.i&&x.i[lg])?x.i[lg].replace('__AM__',AMOSTRA_I[lg]||''):x.t;
+ const d=document.createElement('div');d.className='lsec-sobre';d.setAttribute('data-noi18n','');d.innerHTML='<p>'+txt+'</p>';
+ if(x.ramp)d.insertAdjacentHTML('beforeend','<div class="lsec-ramp" style="background:linear-gradient(90deg,'+x.ramp.join(',')+')"></div><div class="lsec-ramplab"><span>'+x.lo+'</span><span>'+x.hi+'</span></div>');
+ if(x.tern){const c=document.createElement('canvas');c.width=132;c.height=116;c.className='lsec-tern';const g=c.getContext('2d'),im=g.createImageData(132,116);
+  const A=[66,4],Bv=[4,112],C=[128,112],den=(Bv[1]-C[1])*(A[0]-C[0])+(C[0]-Bv[0])*(A[1]-C[1]);
+  for(let y=0;y<116;y++)for(let x0=0;x0<132;x0++){const a=((Bv[1]-C[1])*(x0-C[0])+(C[0]-Bv[0])*(y-C[1]))/den,b=((C[1]-A[1])*(x0-C[0])+(A[0]-C[0])*(y-C[1]))/den,cc=1-a-b;if(a<0||b<0||cc<0)continue;const m=Math.max(a,b,cc),i=(y*132+x0)*4;im.data[i]=255*a/m;im.data[i+1]=255*b/m;im.data[i+2]=255*cc/m;im.data[i+3]=255}
+  g.putImageData(im,0,0);const w=document.createElement('div');w.className='lsec-ternw';w.append(c);w.insertAdjacentHTML('beforeend','<div class="lsec-ternlab"><span style="color:#c62828">▲ K</span><span style="color:#2e7d32">◣ eTh</span><span style="color:#1565c0">◢ eU</span></div>');d.append(w)}
+ body.append(d);
+}
 const SERVER='https://geo.anm.gov.br/arcgis/rest/services/SIGMINE/';
 /* [chave, título, serviço, id da camada, cor, é restrição?, campo do nome da unidade, fonte, opções]
    serviço: nome dentro de SIGMINE/, caminho "Pasta/Serviço" na raiz da ANM, ou URL completa.
@@ -112,7 +155,7 @@ const configs=[
  ['anom','Cartas de anomalia aerogeofísica','https://geoportal.sgb.gov.br/server/rest/services/geofisica/cartas_anomalia/MapServer',0,'#d81b60',false,null,'SGB · Cartas de anomalia',{noQuery:true}],
  ['gama','Gamaespectrometria (ternário K-Th-U)','https://geoportal.sgb.gov.br/server/rest/services/Mapas_Tern_Mag_MIL1/MapServer',0,'#ab47bc',false,null,'SGB · Aerogeofísica',{noQuery:true}],
  ['mag','Magnetometria (amplitude do sinal analítico)','https://geoportal.sgb.gov.br/server/rest/services/Mapas_Tern_Mag_MIL1/MapServer',1,'#3949ab',false,null,'SGB · Aerogeofísica',{noQuery:true}],
- ['grav','Gravimetria (densidade)','https://geoportal.sgb.gov.br/server/rest/services/Grav_Brasil_Public_MIL1/MapServer',2,'#00838f',false,null,'SGB · Gravimetria',{noQuery:true}],
+ ['grav','Gravimetria · cobertura de estações','https://geoportal.sgb.gov.br/server/rest/services/Grav_Brasil_Public_MIL1/MapServer',2,'#00838f',false,null,'SGB · Gravimetria',{noQuery:true}],
  ['uc','Unidades de conservação','protecao_conservacao_natureza',0,'#33864a',true,'NMUnidadeConservacao','ICMBio/MMA via ANM',{g:'Áreas protegidas e restrições'}],
  ['ti','Terras indígenas','sociedade_cultura',2,'#7951a0',true,'NMTerraIndigena','FUNAI via ANM',{}],
  ['quil','Territórios quilombolas','sociedade_cultura',3,'#a65d93',true,'NMTerritorioQuilombola','INCRA via ANM',{}],
@@ -131,6 +174,7 @@ const configs=[
  ['mun','Limites municipais','estrutura_territorial',2,'#455a64',false,'NMMunicipio','IBGE via ANM',{}],
  ['amaz','Amazônia Legal','estrutura_territorial',0,'#2e7d32',false,null,'IBGE via ANM',{}],
  ['rod','Rodovias federais','transportes',1,'#bc8133',false,'NMRodovia','DNIT via ANM',{g:'Logística'}],
+ ['rodest','Rodovias estaduais','https://servicos.dnit.gov.br/dnitgeo/geoserver/vgeo/ows',0,'#e07b39',false,null,'DNIT · malha estadual (base CIDE)',{wms:'vgeo:vw_cide_rod_2021',cql:uf=>"Jurisdicao='Estadual'"+(uf?" AND Unidade_Federacao='"+uf+"'":'')}],
  ['fer','Ferrovias','transportes',2,'#746558',false,'NMFerrovia','ANTT via ANM',{}],
  ['port','Portos','transportes',0,'#366d9d',false,'NMPorto','ANTAQ via ANM',{}],
  ['lt','Linhas de transmissão','concessoes_comunicacao',2,'#f57c00',false,'NMLinhaTransmissao','ANEEL/EPE via ANM',{g:'Energia e dutos'}],
@@ -144,7 +188,7 @@ const isVector=c=>!!c[8]?.vector;
 map.createPane('tematicas');map.getPane('tematicas').style.zIndex=350;map.getPane('tematicas').style.pointerEvents='none';
 const EsriOverlay=L.TileLayer.extend({getTileUrl:function(coords){
  const z=coords.z,w=40075016.68557849,n=w/Math.pow(2,z),x=-w/2+coords.x*n,y=w/2-coords.y*n;
- const bb=[x,y-n,x+n,y].join(','),params=new URLSearchParams({bbox:bb,bboxSR:'3857',imageSR:'3857',size:'256,256',format:'png32',transparent:'true',layers:'show:'+this.options.layerId,f:'image'});
+ const bb=[x,y-n,x+n,y].join(','),ts=this.options.tileSize||256,params=new URLSearchParams({bbox:bb,bboxSR:'3857',imageSR:'3857',size:ts+','+ts,format:'png32',transparent:'true',layers:'show:'+this.options.layerId,f:'image'});
  if(this.options.where)params.set('layerDefs',JSON.stringify({[this.options.layerId]:this.options.where}));
  return this._url+'/export?'+params;
 }});
@@ -157,6 +201,11 @@ function startIdentify(){if(!configs.some(c=>active[c[0]]&&!isVector(c)))return;
 $('identifyToggle').onclick=()=>identifying?stopIdentify():startIdentify();
 $('layerToggle').onclick=()=>{const opening=$('layerPanel').hidden;if(opening&&measuring)$('measureToggle').click();if(opening)stopIdentify();$('layerPanel').hidden=!opening;$('layerToggle').setAttribute('aria-pressed',String(opening));if(opening)setTimeout(()=>$('layerPanel').querySelector('.basemap[aria-checked=true]')?.focus(),50)};
 $('layerClose').onclick=closeLayers;
+function desligarTodas(){const P=$('layerPanel');let n=0;P.querySelectorAll('input[type=checkbox]:checked').forEach(i=>{if(['layerTotals','layerProcesses','catIdent'].includes(i.id))return;i.checked=false;i.dispatchEvent(new Event('change',{bubbles:true}));n++});
+ document.querySelectorAll('#catAtivos [data-x]').forEach(b=>{b.click();n++});setText('layerMessage',n?'Camadas desligadas. As poligonais dos processos continuam como estavam.':'Nenhuma camada ligada.')}
+window.IntegraDesligarTodas=desligarTodas;
+$('layerLimpar').onclick=desligarTodas;
+$('layerRecolher').onclick=()=>{$('layerPanel').querySelectorAll('.layerset:not(.closed)').forEach(g=>g.querySelector('.layergroup')?.click());$('layerPanel').querySelectorAll('details[open]').forEach(d=>d.open=false)};
 async function arcJSON(url,params={}){
  const u=new URL(url);for(const [k,v] of Object.entries({f:'json',...params}))u.searchParams.set(k,v);
  const r=await IntegraBR.fetchRetry(u,{signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error('Serviço indisponível');
@@ -195,9 +244,10 @@ function ufShape(uf){if(!uf)return null;if(ufGeo.has(uf))return ufGeo.get(uf);co
  const o={bbox:b,bounds:L.latLngBounds([b[1],b[0]],[b[3],b[2]]).pad(.02),contains:pt=>pt[0]>=b[0]&&pt[0]<=b[2]&&pt[1]>=b[1]&&pt[1]<=b[3]&&polys.some(p=>inRing(pt,p[0])&&!p.slice(1).some(h=>inRing(pt,h)))};ufGeo.set(uf,o);return o}
 function syncMaskStrength(){window.IntegraMask?.strong?.(!!current&&configs.some(c=>active[c[0]]))}
 function layerTile(c,where='',opacity=null){
+ if(c[8]?.wms){const o={layers:c[8].wms,format:'image/png',transparent:true,version:'1.1.1',pane:'tematicas',opacity:opacity??.9,tileSize:512,zoomOffset:-1,attribution:c[7]};if(c[8].cql)o.CQL_FILTER=c[8].cql(current);const sh=ufShape(current);if(sh)o.bounds=sh.bounds;return L.tileLayer.wms(c[2],o)}
  const opts={layerId:c[3],where,pane:'tematicas',opacity:opacity??(['geo','solos'].includes(c[0])?.68:.78),noWrap:true,maxZoom:19,attribution:c[7]};
  const sh=ufShape(current);if(sh)opts.bounds=sh.bounds; // fora da UF nem pede ladrilho: carrega bem mais rápido
- return c[0]==='solos'&&!where?L.tileLayer(urlFor(c)+'/tile/{z}/{y}/{x}',opts):new EsriOverlay(urlFor(c),opts);
+ return c[0]==='solos'&&!where?L.tileLayer(urlFor(c)+'/tile/{z}/{y}/{x}',opts):new EsriOverlay(urlFor(c),{...opts,tileSize:512,zoomOffset:-1,updateWhenZooming:false,keepBuffer:3}); // ladrilhos de 512 px: 4× menos pedidos ao servidor
 }
 function setTheme(c,where='',opacity=null){
  const old=active[c[0]];if(old)map.removeLayer(old);
@@ -331,7 +381,7 @@ function drawVector(c){
 function makeVectorLegend(c){
  const key=c[0],uf=current,scope=uf?manifest.ufs[uf].nome:'Brasil';
  const s=IntegraLegend.section({key,title:c[1],subtitle:scope+' · '+c[7],swatch:'background:'+c[4],onClose:()=>{const ui=themeUI.get(key);ui.check.checked=false;ui.check.onchange()}});
- const body=s.body;const msg=document.createElement('p');msg.className='lsec-msg';msg.textContent='Carregando pontos oficiais…';
+ const body=s.body;sobreCamada(key,body);const msg=document.createElement('p');msg.className='lsec-msg';msg.textContent='Carregando pontos oficiais…';
  const controls=document.createElement('label');controls.className='legend-controls';controls.innerHTML='Opacidade <input type="range" min="15" max="100" value="'+Math.round((active[key]?.options.opacity??.9)*100)+'">';
  controls.querySelector('input').oninput=e=>{const v=Number(e.target.value)/100;if(active[key]){active[key].options.opacity=v;active[key].eachLayer(l=>l.setStyle({opacity:v,fillOpacity:v}))}};
  body.append(controls,msg);$('themeLegends').append(s.sec);if(!themeLegendSeen){themeLegendSeen=true;IntegraLegend.collapseProcesses()}if(legendCollapsed&&!isMobile()){legendCollapsed=false;applyLegendState()}syncLegendDock();
@@ -366,9 +416,13 @@ function makeVectorLegend(c){
 }
 function makeThemeLegend(c){
  if(isVector(c))return makeVectorLegend(c);
+ if(c[8]?.wms){const key=c[0],scope=current?manifest.ufs[current].nome:'Brasil';
+  const s=IntegraLegend.section({key,title:c[1],subtitle:scope+' · '+c[7],swatch:'background:'+c[4],onClose:()=>{const ui=themeUI.get(key);ui.check.checked=false;ui.check.onchange()}});
+  sobreCamada(key,s.body);const ct=document.createElement('label');ct.className='legend-controls';ct.innerHTML='Opacidade <input type="range" min="15" max="100" value="90" aria-label="Opacidade '+safe(c[1])+'">';ct.querySelector('input').oninput=e=>{if(active[key])active[key].setOpacity(Number(e.target.value)/100)};s.body.append(ct);
+  const it=document.createElement('div');it.className='legend-item static';it.innerHTML='<i class="legend-symbol" style="background:'+c[4]+';height:4px;border:0;border-radius:2px"></i><span>Rodovia estadual (planejada, em obra, implantada ou pavimentada)</span>';s.body.append(it);return}
  const key=c[0],uf=current,scope=uf?manifest.ufs[uf].nome:'Brasil';
  const s=IntegraLegend.section({key,title:c[1],subtitle:scope+' · '+c[7],swatch:'background:'+c[4],onClose:()=>{const ui=themeUI.get(key);ui.check.checked=false;ui.check.onchange()}});
- const body=s.body;
+ const body=s.body;sobreCamada(key,body);
  const warn=document.createElement('div');warn.className='lsec-warn';warn.hidden=true;warn.innerHTML='<span>Esta camada só aparece com o mapa mais aproximado.</span>';
  const zoomBtn=document.createElement('button');zoomBtn.className='button';zoomBtn.textContent='Aproximar';warn.append(zoomBtn);body.append(warn);
  const controls=document.createElement('label');controls.className='legend-controls';controls.innerHTML='Opacidade <input type="range" min="15" max="100" value="'+Math.round(active[key].options.opacity*100)+'" aria-label="Opacidade '+safe(c[1])+'">';body.append(controls);
@@ -386,7 +440,7 @@ function makeThemeLegend(c){
   const tabs=document.createElement('div');tabs.className='segtabs';tabs.setAttribute('role','tablist');
   const content=document.createElement('div');
   const modes=[];if(hasUnits)modes.push(['units','Unidades']);if(hasClasses)modes.push(['classes',['geo','solos'].includes(key)?'Unidades do mapa':'Classes']);
-  if(!hasClasses){const sym=entries[0];const row=document.createElement('div');row.className='legend-item static';row.innerHTML=(sym?.imageData?'<img class="legend-image" alt="" src="data:'+safe(sym.contentType||'image/png')+';base64,'+safe(sym.imageData)+'">':'<i class="legend-symbol" style="background:'+c[4]+'55;border-color:'+c[4]+'"></i>')+'<span>'+safe(entries.length===1&&sym.label?nice(sym.label):c[1])+'</span>';body.append(row)}
+  if(!hasClasses&&!SOBRE[key]?.so){const sym=entries[0];const row=document.createElement('div');row.className='legend-item static';row.innerHTML=(sym?.imageData?'<img class="legend-image" alt="" src="data:'+safe(sym.contentType||'image/png')+';base64,'+safe(sym.imageData)+'">':'<i class="legend-symbol" style="background:'+c[4]+'55;border-color:'+c[4]+'"></i>')+'<span>'+safe(entries.length===1&&sym.label?nice(sym.label):c[1])+'</span>';body.append(row)}
   if(modes.length>1){for(const [m,t] of modes){const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.dataset.mode=m;b.textContent=t;b.onclick=()=>show(m);tabs.append(b)}body.append(tabs)}
   body.append(details,content);
   let mode=modes[0]?.[0];
@@ -463,7 +517,7 @@ function makeThemeLegend(c){
    }
    q.oninput=()=>{limit=60;renderList()};allBtn.hidden=true;allBtn.onclick=reset;renderList();
   }
-  if(mode)show(mode);else msg.textContent='Legenda oficial · '+scope;
+  if(mode)show(mode);else msg.textContent=SOBRE[key]?.so?'Fonte: '+c[7]:'Legenda oficial · '+scope;
  }catch{if(!s.sec.isConnected)return;msg.textContent='Legenda oficial indisponível neste momento.';const b=document.createElement('button');b.className='button legend-reset';b.textContent='Tentar novamente';b.onclick=()=>{s.body.querySelectorAll(':scope>:not(.legend-controls):not(.lsec-warn):not(.lsec-msg)').forEach(x=>x.remove());load()};body.append(b)}};load();
 }
 function refreshThemes(){
@@ -502,7 +556,7 @@ function resultCard(c,item){
  return '<article class="identify-card"><b>'+safe(nice(headline))+'</b><dl>'+ordered.slice(0,14).map(([k,v])=>'<dt>'+safe(k)+'</dt><dd>'+safe(nice(String(v)))+'</dd>').join('')+'</dl></article>';
 }
 map.on('click',async e=>{
- if(!identifying||measuring)return;const token=++identifySeq,selected=configs.filter(c=>active[c[0]]&&!isVector(c));if(!selected.length)return;
+ if(!identifying||measuring)return;const token=++identifySeq,selected=configs.filter(c=>active[c[0]]&&!isVector(c)&&!c[8]?.wms);if(!selected.length)return;
  if(identifyPopup)map.closePopup(identifyPopup);identifyPopup=L.popup({minWidth:290,maxWidth:360,maxHeight:360,autoPan:true}).setLatLng(e.latlng).setContent('<b>Identificar camadas</b><p class="mut">Consultando fontes oficiais…</p>').openOn(map);
  const results=await Promise.all(selected.map(async c=>{try{const d=await arcJSON(urlFor(c)+'/identify',identifyParams(e,c));return [c,d.results||[]]}catch{return [c,null]}}));
  if(token!==identifySeq||!identifying||!identifyPopup)return;

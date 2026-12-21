@@ -92,23 +92,46 @@ function deter(el,u){
  garimpoSemTitulo(el.querySelector('#garSem'),u);
 }
 let garLayer=null;
+let satIdx=null;
+async function satBusca(box,q){
+ const d=String(q||'').replace(/\D/g,'');
+ if(!/^\d{5,10}$/.test(d)){box.innerHTML='<div class="notice">Digite o número e o ano do processo, por exemplo 861.336/2004.</div>';return}
+ const pid=d.slice(0,-4).padStart(6,'0')+'/'+d.slice(-4);box.innerHTML='<p class="mut">Procurando '+safe(pid)+'…</p>';
+ try{satIdx=satIdx||await getJSON(manifest.indice,true)}catch{box.innerHTML='<div class="notice">Não foi possível consultar o índice nacional agora. Tente de novo em instantes.</div>';return}
+ const m=satIdx.find(([p])=>p.replace(/\D/g,'')===pid.replace(/\D/g,''));
+ if(!m){box.innerHTML='<div class="notice"><b>'+safe(pid)+'</b> não está na base do SIGMINE publicada pela ANM. Confira o número; processos arquivados ou sem poligonal não aparecem.</div>';return}
+ const ufs=m[1]||[];if(!ufs.length){box.innerHTML='<div class="notice"><b>'+safe(m[0])+'</b> existe, mas sem estado verificável na base da ANM, então não tem imagem de satélite.</div>';return}
+ let v=null,uf=ufs[0],S=null;
+ for(const u of ufs){try{S=await IntegraMercado.getJSON('satelite/'+u+'.json.gz')}catch{S=null}if(S&&S.proc[m[0]]){v=S.proc[m[0]];uf=u;break}}
+ const ficha='<a class="button primary" href="processo.html?n='+encodeURIComponent(m[0])+'#ppSat">Ver imagens antes e depois</a> <a class="button" href="./?uf='+uf+'&processo='+encodeURIComponent(m[0])+'">Ver no mapa</a>';
+ if(!S){box.innerHTML='<div class="notice">Os índices de satélite de '+safe(ufnome(uf))+' ainda não foram gerados. As imagens da ficha funcionam mesmo assim.<div class="row envacts">'+ficha+'</div></div>';return}
+ if(!v){box.innerHTML='<div class="notice"><b>'+safe(m[0])+'</b> ('+safe(ufnome(uf))+') não tem índice automático: nenhuma cena Sentinel-2 da estação seca cobriu a área inteira com o anel de 500 m (área na borda de duas cenas, muito grande ou poligonal inválida). As imagens da ficha podem existir.<div class="row envacts">'+ficha+'</div></div>';return}
+ const [ha,b0,b1,hr,r0,r1,n0,n1,c0,c1]=v,M=S.meta,f=x=>x==null?'—':(+x).toLocaleString('pt-BR',{maximumFractionDigits:1});
+ const nuvem=c0<60||c1<60;
+ box.innerHTML=B.card('Processo '+safe(m[0])+' · '+safe(ufnome(uf)),
+  (nuvem?'<div class="notice small">Imagem com nuvem demais em uma das datas ('+f(c0)+'% e '+f(c1)+'% da área visível): os números abaixo são pouco confiáveis.</div>':'')+
+  '<div class="tablewrap"><table class="reltab"><tbody><tr><th>Área</th><td>'+f(ha)+' ha</td></tr><tr><th>Solo exposto dentro ('+M.antes+' → '+M.depois+')</th><td>'+f(b0)+'% → '+f(b1)+'% · novo: <b>'+f(Math.max(0,ha*(b1-b0)/100))+' ha</b></td></tr><tr><th>Solo exposto no anel de 500 m</th><td>'+f(r0)+'% → '+f(r1)+'% · novo: '+f(Math.max(0,hr*(r1-r0)/100))+' ha</td></tr><tr><th>Vegetação (NDVI)</th><td>'+f(n0)+' → '+f(n1)+'</td></tr><tr><th>Área sem nuvem</th><td>'+f(c0)+'% · '+f(c1)+'%</td></tr></tbody></table></div><div class="row envacts">'+ficha+'</div>',{wide:true});
+}
 async function satelite(el,u){
- if(!u){el.innerHTML='<div class="notice">Escolha um estado no recorte acima para ver os processos com mais solo exposto novo nas imagens de satélite.</div>';return}
+ const fb='<form class="row envacts" id="satBuscaF" style="margin-bottom:12px;flex-wrap:wrap;gap:8px"><input class="input" id="satBuscaQ" placeholder="Buscar um processo (ex.: 861.336/2004)" aria-label="Número do processo" style="max-width:320px"><button class="button primary" type="submit">Ver satélite do processo</button></form><div id="satBuscaR"></div>';
+ const liga=()=>{const f=document.getElementById('satBuscaF');if(f)f.onsubmit=e=>{e.preventDefault();satBusca(document.getElementById('satBuscaR'),document.getElementById('satBuscaQ').value)}};
+ if(!u){el.innerHTML=fb+'<div class="notice">Busque um processo acima ou escolha um estado no recorte para ver os processos com mais solo exposto novo nas imagens de satélite.</div>';liga();return}
  el.innerHTML='<p class="mut">Carregando os índices de satélite de '+safe(ufnome(u))+'…</p>';
- let S;try{S=await IntegraMercado.getJSON('satelite/'+u+'.json.gz')}catch{el.innerHTML='<div class="notice">Os índices de satélite deste estado ainda não foram gerados.</div>';return}
+ let S;try{S=await IntegraMercado.getJSON('satelite/'+u+'.json.gz')}catch{el.innerHTML=fb+'<div class="notice">Os índices de satélite deste estado ainda não foram gerados.</div>';liga();return}
  const M=S.meta,L=[];
  for(const [p,v] of Object.entries(S.proc)){const [ha,b0,b1,hr,r0,r1,n0,n1,c0,c1]=v;if(c0<60||c1<60)continue;
   L.push({p,ha,b0,b1,dIn:ha*(b1-b0)/100,hr,r0,r1,dOut:hr*(r1-r0)/100,n0,n1})}
  const dentro=L.filter(x=>x.dIn>=1).sort((a,b)=>b.dIn-a.dIn),fora=L.filter(x=>x.dOut>=2&&x.dOut>1.5*Math.max(0,x.dIn)).sort((a,b)=>b.dOut-a.dOut);
  const ha=x=>nf(Math.round(x))+' ha',pc=x=>(+x).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
  const tab=(lst,cols)=>'<div class="tablewrap"><table class="reltab"><thead><tr><th>Processo</th>'+cols.map(c=>'<th>'+c[0]+'</th>').join('')+'<th></th></tr></thead><tbody>'+lst.slice(0,40).map(x=>'<tr><td><a href="processo.html?n='+encodeURIComponent(x.p)+'">'+safe(x.p)+'</a></td>'+cols.map(c=>'<td>'+c[1](x)+'</td>').join('')+'<td><a class="mut small" href="./?uf='+u+'&processo='+encodeURIComponent(x.p)+'">mapa</a></td></tr>').join('')+'</tbody></table></div>';
- el.innerHTML=B.kpis([{main:true,label:'Processos analisados',value:nf(L.length),note:'com pelo menos 60% da área sem nuvem nas duas datas'},
+ el.innerHTML=fb+B.kpis([{main:true,label:'Processos analisados',value:nf(L.length),note:'com pelo menos 60% da área sem nuvem nas duas datas'},
    {label:'Com 1 ha ou mais de solo exposto novo dentro',value:nf(dentro.length)},
    {label:'Com mais solo exposto novo em volta (até 500 m) do que dentro',value:nf(fora.length),note:'possível atividade fora do limite'}])+
   '<div class="commgrid2">'+
   B.card('Mais solo exposto novo dentro do processo',dentro.length?tab(dentro,[['Área',x=>ha(x.ha)],['Solo exposto '+M.antes+' → '+M.depois,x=>pc(x.b0)+' → '+pc(x.b1)],['Novo',x=>'<b>'+ha(x.dIn)+'</b>']]):'<p class="mut">Nenhum.</p>',{wide:true,note:'Abertura de lavra, cava, estrada ou desmatamento dentro da poligonal entre as estações secas de '+M.antes+' e '+M.depois+'.'})+
   B.card('Solo exposto novo em volta, bem mais que dentro',fora.length?tab(fora,[['Anel de 500 m',x=>ha(x.hr)],['Solo exposto '+M.antes+' → '+M.depois,x=>pc(x.r0)+' → '+pc(x.r1)],['Novo em volta',x=>'<b>'+ha(x.dOut)+'</b>'],['Novo dentro',x=>ha(Math.max(0,x.dIn))]]):'<p class="mut">Nenhum.</p>',{wide:true,note:'Quando a abertura acontece no entorno e não dentro, pode ser lavra fora do limite autorizado, outra obra ou agricultura. Confira na imagem antes e depois da ficha.'})+
   '</div><p class="notice small">Triagem automática com imagens Sentinel-2 ('+safe(M.fonte)+'), resolução de '+M.resolucao_m+' m, estação '+safe(M.estacao)+'. Solo exposto também aparece por queimada, plantio ou seca forte: abra a ficha para ver as imagens antes de concluir. Atualizado em '+new Date(M.gerado).toLocaleDateString('pt-BR')+'.</p>';
+ liga();
 }
 async function garimpoSemTitulo(box,u){
  if(!box)return;let G;try{G=await IntegraMercado.getJSON('ambiental/garimpo-sem-titulo.json.gz')}catch{return}

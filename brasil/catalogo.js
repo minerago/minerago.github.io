@@ -49,14 +49,18 @@
     if (tipo === 'ia') return new IaLayer(String(nome).split(':')[1]);
     if (tipo === 'arcgis' || /MapServer\/?$/i.test(url)) {
       const id = String(nome).split(':').pop();
-      return new ArcTiles(url, /^\d+(,\d+)*$/.test(id) ? id : '', { pane: 'catalogo', opacity: .8, attribution: 'ANM/serviço oficial' });
+      return new ArcTiles(url, /^\d+(,\d+)*$/.test(id) ? id : '', { pane: 'catalogo', opacity: .8, attribution: 'ANM/serviço oficial', tileSize: 512, zoomOffset: -1 });
     }
-    return L.tileLayer.wms(url, { layers: nome, format: 'image/png', transparent: true, version: '1.1.1', pane: 'catalogo', opacity: .8, attribution: url.includes('sgb.gov.br') ? 'SGB · P3M' : 'WMS externo' });
+    return L.tileLayer.wms(url, { layers: nome, format: 'image/png', transparent: true, version: '1.1.1', pane: 'catalogo', tileSize: 512, zoomOffset: -1, opacity: .8, attribution: url.includes('sgb.gov.br') ? 'SGB · P3M' : 'WMS externo' });
   }
   function chave(it) { return it[2] + '|' + it[1]; }
   function liga(it, on) {
     const k = chave(it);
-    if (on && !ativos.has(k)) { const layer = criar(it).addTo(map); ativos.set(k, { layer, it }); }
+    if (on && !ativos.has(k)) {
+      const layer = criar(it).addTo(map); ativos.set(k, { layer, it });
+      const b = it[4];
+      if (b && (b[2] - b[0]) * (b[3] - b[1]) < 4 && !map.getBounds().intersects([[b[1], b[0]], [b[3], b[2]]])) map.fitBounds([[b[1], b[0]], [b[3], b[2]]], { maxZoom: 11 }); // camada pequena fora da vista: leva até ela
+    }
     if (!on && ativos.has(k)) { map.removeLayer(ativos.get(k).layer); ativos.delete(k); }
     desenhaAtivos(); conta();
   }
@@ -74,13 +78,14 @@
     if (!ativos.size) { box.innerHTML = ''; return; }
     box.innerHTML = '<p class="small"><b>Ligadas do catálogo</b></p>' + [...ativos].map(([k, a]) => {
       const lg = legenda(a.it);
-      return '<div class="catativo" data-k="' + E(k) + '"><div class="catlinha"><span>' + E(a.it[0]) + '</span><button type="button" class="iconbtn" data-x aria-label="Desligar ' + E(a.it[0]) + '">×</button></div>' +
+      return '<div class="catativo" data-k="' + E(k) + '"><div class="catlinha"><span>' + E(a.it[0]) + '</span>' + (a.it[4] ? '<button type="button" class="iconbtn" data-z title="Enquadrar a camada" aria-label="Enquadrar ' + E(a.it[0]) + '">⤢</button>' : '') + '<button type="button" class="iconbtn" data-x aria-label="Desligar ' + E(a.it[0]) + '">×</button></div>' +
         '<label class="small mut">Transparência <input type="range" min="10" max="100" value="' + Math.round(a.layer.options.opacity * 100) + '" data-op aria-label="Opacidade de ' + E(a.it[0]) + '"></label>' +
         (lg ? '<details class="small"><summary>Legenda</summary><img loading="lazy" alt="Legenda de ' + E(a.it[0]) + '" src="' + E(lg) + '" style="max-width:100%"></details>' : '') + '</div>';
     }).join('');
     box.querySelectorAll('.catativo').forEach(d => {
       const a = ativos.get(d.dataset.k);
       d.querySelector('[data-x]').onclick = () => { liga(a.it, false); document.querySelectorAll('#catArvore input[data-k="' + CSS.escape(d.dataset.k) + '"]').forEach(i => i.checked = false); };
+      const z = d.querySelector('[data-z]'); if (z) z.onclick = () => { const b = a.it[4]; map.fitBounds([[b[1], b[0]], [b[3], b[2]]], { maxZoom: 12 }); };
       d.querySelector('[data-op]').oninput = e => a.layer.setOpacity(e.target.value / 100);
     });
   }
@@ -153,6 +158,14 @@
     });
     return { type: 'FeatureCollection', features: feats };
   }
+  /* termos em inglês frequentes nas camadas internacionais do SGB (mapa tectônico da América do Sul etc.) */
+  const TERMOS = { 'thrust fault or reverse fault': 'Falha de empurrão ou inversa', 'normal fault': 'Falha normal', 'strike-slip fault': 'Falha transcorrente',
+    'transcurrent fault': 'Falha transcorrente', 'fault': 'Falha', 'inferred fault': 'Falha inferida', 'shear zone': 'Zona de cisalhamento', 'anticline': 'Anticlinal',
+    'syncline': 'Sinclinal', 'fold': 'Dobra', 'dike': 'Dique', 'dyke': 'Dique', 'volcano': 'Vulcão', 'active volcano': 'Vulcão ativo', 'kimberlite': 'Kimberlito',
+    'impact crater': 'Cratera de impacto', 'suture zone': 'Zona de sutura', 'plate boundary': 'Limite de placas', 'subduction zone': 'Zona de subducção',
+    'ridge': 'Dorsal', 'transform fault': 'Falha transformante', 'craton': 'Cráton', 'unknown': 'Desconhecido', 'certain': 'Certo', 'approximate': 'Aproximado',
+    'type': 'Tipo', 'name': 'Nome', 'age': 'Idade', 'description': 'Descrição', 'country': 'País', 'reference': 'Referência', 'source': 'Fonte' };
+  const tr = v => TERMOS[String(v).trim().toLowerCase()] || v;
   /* clique no mapa: dados das camadas WMS ligadas */
   map.on('click', async e => {
     if (!ativos.size || !document.getElementById('catIdent')?.checked) return;
@@ -164,7 +177,7 @@
       try { const j = await fetch(a.it[2] + '?' + q, { signal: AbortSignal.timeout(12000) }).then(r => r.json()); return [a.it[0], j.features || []]; } catch (err) { return [a.it[0], []]; }
     }));
     const com = res.filter(([, fs]) => fs.length); if (!com.length) return;
-    const html = com.map(([t, fs]) => '<p><b>' + E(t) + '</b></p>' + fs.map(f => { const pr = f.properties || {}; return '<table class="small">' + Object.keys(pr).filter(k => pr[k] != null && String(pr[k]).trim() !== '' && !/^(gid|fid|objectid|id|shape|geom)/i.test(k)).slice(0, 10).map(k => '<tr><th>' + E(k.replace(/_/g, ' ')) + '</th><td>' + E(String(pr[k]).slice(0, 140)) + '</td></tr>').join('') + '</table>'; }).join('<hr>')).join('');
+    const html = com.map(([t, fs]) => '<p><b>' + E(t) + '</b></p>' + fs.map(f => { const pr = f.properties || {}; return '<table class="small">' + Object.keys(pr).filter(k => pr[k] != null && String(pr[k]).trim() !== '' && !/^(gid|fid|objectid|id|shape|geom)/i.test(k)).slice(0, 10).map(k => '<tr><th>' + E(tr(k.replace(/_/g, ' '))) + '</th><td>' + E(tr(String(pr[k]).slice(0, 140))) + '</td></tr>').join('') + '</table>'; }).join('<hr>')).join('');
     L.popup({ maxWidth: 360, maxHeight: 320 }).setLatLng(e.latlng).setContent('<div class="catpop">' + html + '<p class="mut small">Fonte: serviço oficial da camada.</p></div>').openOn(map);
   });
   async function montar() {
