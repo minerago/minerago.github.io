@@ -110,5 +110,10 @@ Pedido do usuário (21/12): anotar aqui, a cada etapa, o que foi concluído, o q
 ### Plano de negócios (chefe do usuário)
 - A chefe fez um rascunho de plano de negócios e pitch ("MINERA IA"), para uso daqui a ~1 mês. Antes de usar, atualizar com o que estiver valendo: o rascunho dizia que o detector é "operacional" com 88%/75% (número de amostra, não do país real) e punha como "planejado" muita coisa que já existe no IntegraGeo (CFEM, favorabilidade, áreas livres, licenças, remineralizadores, dossiê, alertas). Pontos levantados: nome (MINERA IA × IntegraGeo), parecer sobre conflito de interesses antes de vender a governo, servidor próprio para login/API, licenças de uso das fontes.
 
+### Rotina da IA até ser aprovada (21/12)
+- Rodada diária automática (seg a sáb, 01:07 UTC = 22:07 em Brasília): treina com 20 quadrículas novas (40% nos lugares onde errou), aplica nos 27 estados e confere com o MapBiomas. Domingo continua o treino semanal. O job `checa` lê `brasil/ia/modelo.json`: quando `publicar` virar true, a rodada diária para sozinha e volta o ritmo normal (treino semanal, aplicação no dia 12).
+- Uma rodada por vez (`concurrency: ia-modelo`), porque duas juntas sobrescreveriam as amostras.
+- Acompanhar pela razão mediana em `modelo.json > checagem` (regra: mediana ≤ 3 e nenhum estado > 10). 1ª checagem (21/12): 48,9. Se depois de ~5 rodadas não cair perto de 3, mudar o método (ex.: máscara de lavoura/água do MapBiomas, limiar mais alto, modelo por bioma).
+
 ### Ideias soltas (não decididas)
 - Pacotes por cliente sobre o mesmo núcleo; validação independente por amostras conferidas por alguém de fora; login e áreas privadas quando houver servidor.
