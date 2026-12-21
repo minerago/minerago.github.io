@@ -75,6 +75,7 @@ def main(uf):
     env = rasterio.Env(GDAL_HTTP_MAX_RETRY='6', GDAL_HTTP_RETRY_DELAY='4', GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR', CPL_VSIL_CURL_ALLOWED_EXTENSIONS='.tif')
     feats = []
     t0 = time.time()
+    cont = {'antes': 0, 'alvo': 0, 'pequenos': 0}
     global URL
     if 'storage.googleapis' not in URL:
         URL = escolhe_fonte(URL)
@@ -107,6 +108,7 @@ def main(uf):
                     print('  bloco', round(x, 1), round(y, 1), 'falhou:', e, flush=True)
                     continue
                 alvo = (antes == 1) & (atual != 30)
+                cont['antes'] += int(antes.sum()); cont['alvo'] += int(alvo.sum())
                 if not alvo.any():
                     continue
                 tr = tr_from_bounds(W, S, E, N, atual.shape[1], atual.shape[0])
@@ -122,6 +124,7 @@ def main(uf):
                         a2 += anel[i][0] * anel[i + 1][1] - anel[i + 1][0] * anel[i][1]
                     ha = abs(a2) / 2 / (PASSO * PASSO) * px_ha
                     if ha < 3:
+                        cont['pequenos'] += 1
                         continue
                     # o que há hoje e desde quando era mineração: amostra os pixels dentro do retângulo do polígono
                     xs = [p[0] for p in anel]; ys = [p[1] for p in anel]
@@ -144,6 +147,7 @@ def main(uf):
             'regra': 'foi mineração (classe 30) em algum ano de referência e não é mineração no ano atual; polígonos de 3 ha ou mais',
             'gerado': time.strftime('%Y-%m-%d'), 'poligonos': len(feats), 'ha_total': round(sum(f['properties']['ha'] for f in feats))}
     (out / f'{uf}.json.gz').write_bytes(gzip.compress(json.dumps({'type': 'FeatureCollection', 'meta': meta, 'features': feats}, ensure_ascii=False, separators=(',', ':')).encode(), 6, mtime=0))
+    print(uf, 'pixels já mineração:', cont['antes'], '; deixaram de ser:', cont['alvo'], '; manchas < 3 ha:', cont['pequenos'], flush=True)
     print(uf, len(feats), 'polígonos,', meta['ha_total'], 'ha,', f'{time.time() - t0:.0f}s', flush=True)
 
 
