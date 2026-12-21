@@ -474,6 +474,19 @@ def inferir(uf, parte="1/1"):
             r[1] += int(P[a] >= .5)
             r[2] += 1
             n_t += 1
+        # quadrados com mineração provável fora de qualquer poligonal: guarda o processo mais próximo (até ~1 km)
+        fora = [a for a in perto if P[a] >= .7 and a not in dentro_de]
+        if fora:
+            pf, gf = arv.query(shapely.buffer(pts[fora], .01), predicate="intersects")
+            for a2, b2 in zip(pf, gf):
+                a = fora[a2]
+                if a in dentro_de:
+                    continue
+                dentro_de[a] = "~" + geoms[b2][0]
+                r = res.setdefault(geoms[b2][0], {}).setdefault(t, [0, 0, 0])
+                while len(r) < 4:
+                    r.append(0)
+                r[3] += 1
         for a in perto:
             if P[a] >= .5:
                 i, j = idx[a]
@@ -502,8 +515,8 @@ def inferir(uf, parte="1/1"):
         print("sem área do MapBiomas para comparar:", e)
     print(f"{uf}: área ≥90% pelo detector {area_ia:.0f} ha; mineração MapBiomas ~{area_mb or 0:.0f} ha", flush=True)
     dados = {"uf": uf, "area_ia_ha": round(area_ia), "area_mapbiomas_ha": round(area_mb) if area_mb else None, "gerado": dt.date.today().isoformat(), "versao": pub.get("versao"), "ano": a1,
-             "campos_proc": ["prob_max_%", "quadrados_com_mineracao", "quadrados_avaliados"], "proc": res,
-             "campos_pontos": ["lat", "lon", "prob_%", "processo"], "pontos": pontos}
+             "campos_proc": ["prob_max_%", "quadrados_com_mineracao", "quadrados_avaliados", "quadrados_fora_do_limite_ate_1km"], "proc": res,
+             "campos_pontos": ["lat", "lon", "prob_%", "processo (com ~ = fora do limite, processo mais próximo)"], "pontos": pontos}
     nome = f"{uf}.json.gz" if pn_ == 1 else f"{uf}.parte{pi_}.json.gz"
     (OUT / "modelo" / nome).write_bytes(gzip.compress(json.dumps(dados, separators=(",", ":")).encode(), 6, mtime=0))
     print(uf, len(res), "processos avaliados;", sum(1 for v in res.values() if v[1]), "com mineração provável", flush=True)

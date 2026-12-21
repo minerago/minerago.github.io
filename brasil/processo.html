@@ -12,8 +12,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<script src="i18n-paginas.js?v=115"></script><script src="i18n.js?v=115"></script>
-<link rel="stylesheet" href="interface.css?v=115">
+<script src="i18n-paginas.js?v=116"></script><script src="i18n.js?v=116"></script>
+<link rel="stylesheet" href="interface.css?v=116">
 <style>
 body{overflow:auto;height:auto;min-height:100%}
 .pp{max-width:1080px;width:100%;box-sizing:border-box;margin:0 auto;padding:22px 20px 60px}
@@ -77,8 +77,8 @@ body{overflow:auto;height:auto;min-height:100%}
  <div id="ppCorpo"></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="risco.js?v=115"></script><script src="manual.js?v=115"></script>
-<script src="copernicus.js?v=115"></script>
+<script src="risco.js?v=116"></script><script src="manual.js?v=116"></script>
+<script src="copernicus.js?v=116"></script>
 <script>
 (function(){
 'use strict';
@@ -124,6 +124,7 @@ async function main(){
   '<section class="ppsec" id="ppLog"><h2>Logística e energia</h2><p class="mut">Medindo distâncias…</p></section>'+
   '<section class="ppsec" id="ppGeo"><h2>Geologia de detalhe</h2><p class="mut">Consultando o Serviço Geológico do Brasil…</p></section>'+
   '<section class="ppsec" id="ppAero"></section>'+
+  '<section class="ppsec" id="ppAnos"></section>'+
   '<section class="ppsec" id="ppFav"></section>'+
   '<section class="ppsec" id="ppAgua"><h2>Água: outorgas por perto</h2><p class="mut">Consultando a ANA…</p></section>'+
   '<section class="ppsec" id="ppSat"></section>'+
@@ -152,6 +153,14 @@ async function main(){
  get('indicadores/cfem-proc-'+n[0]+'.json.gz').then(d=>{const l=d.filter(x=>x[0]===n).sort((a,b)=>a[1].localeCompare(b[1]));const box=$('ppCfem');
   box.innerHTML='<h2>Arrecadação de CFEM do processo</h2>'+(l.length?'<table class="pptab"><tr><th>Ano</th><td><b>Valor recolhido</b></td></tr>'+l.map(x=>'<tr><th>'+x[1]+'</th><td>'+brl(x[2])+'</td></tr>').join('')+'</table><p class="mut small">Valores nominais informados pela ANM (desde 2017).</p>':'<p class="mut">Sem CFEM registrada para este processo desde 2017.</p>')}).catch(()=>{$('ppCfem').innerHTML='<h2>Arrecadação de CFEM do processo</h2><p class="mut">Dados de CFEM indisponíveis agora.</p>'});
  // Ambiente
+
+ // mineração ano a ano pelo MapBiomas: quando começou e como cresceu
+ get('mapbiomas/lavra_anos/'+uf+'.json.gz').then(L_=>{const box=$('ppAnos'),v=L_?.proc?.[n];if(!box)return;if(!v){box.remove();return}
+  const an=L_.anos,mx=Math.max(...v,1),ini=an[v.findIndex(x=>x>=1)],ult=v.at(-1);
+  box.innerHTML='<h2>Mineração ano a ano (satélite)</h2><p>O MapBiomas vê mineração nesta área desde <b>'+ini+'</b>; em '+an.at(-1)+' eram <b>'+ult.toLocaleString('pt-BR')+' ha</b>'+(ult<mx*.5?' (menos da metade do máximo de '+mx.toLocaleString('pt-BR')+' ha: atividade diminuiu ou área foi recuperada)':'')+'.</p>'+
+   '<div style="display:flex;align-items:flex-end;gap:3px;height:90px;margin:6px 0">'+v.map((x,i)=>'<div title="'+an[i]+': '+x.toLocaleString('pt-BR')+' ha" style="flex:1;background:#9c0027;opacity:'+(x?1:.15)+';height:'+Math.max(2,x/mx*86)+'px;border-radius:2px 2px 0 0"></div>').join('')+'</div>'+
+   '<div class="mut small" style="display:flex;justify-content:space-between"><span>'+an[0]+'</span><span>'+an.at(-1)+'</span></div>'+
+   '<p class="mut small">Área classificada como “Mineração” pelo MapBiomas (Coleção 10) dentro da poligonal, lida a cerca de 60 m. Mostra quando a lavra apareceu na imagem, não a data do título. Lavras pequenas (menos de 1 ha) podem não aparecer.</p>'}).catch(()=>$('ppAnos')?.remove());
 
  // aerolevantamentos do SGB que cobrem a área, com link para baixar os dados brutos
  (async()=>{const box=$('ppAero');try{const meu=fs.find(f=>f.geometry);if(!meu){box.remove();return}const bb=L.geoJSON(meu).getBounds();
@@ -372,12 +381,14 @@ function ia(uf,n,maps){
 function ia2(uf,n,maps){
  Promise.all([get('ia/modelo/'+uf+'.json.gz'),get('ia/modelo.json')]).then(([D,M])=>{const box=$('satIA');if(!box||!D||!M||!M.publicar||D.versao!==M.versao)return;
   const v=D.proc[n],met=M.metricas||{},pc=x=>x==null?'—':Math.round(x*100)+'%';
-  const pts=D.pontos.filter(x=>x[3]===n),h=.00218,grp=maps.map(m=>L.layerGroup().addTo(m));
-  pts.forEach(d=>maps.forEach((m,k)=>L.rectangle([[d[0]-h,d[1]-h],[d[0]+h,d[1]+h]],{color:'#ffd166',weight:2,dashArray:'2 3',fill:false}).bindTooltip('Detector IntegraGeo: '+d[2]+'% de chance de mineração').addTo(grp[k])));
+  const pts=D.pontos.filter(x=>x[3]===n||x[3]==='~'+n),h=.00218,grp=maps.map(m=>L.layerGroup().addTo(m));
+  pts.forEach(d=>{const fora=d[3]==='~'+n;maps.forEach((m,k)=>L.rectangle([[d[0]-h,d[1]-h],[d[0]+h,d[1]+h]],{color:fora?'#ff4d6d':'#ffd166',weight:2,dashArray:'2 3',fill:false}).bindTooltip('Detector IntegraGeo: '+d[2]+'% de chance de mineração'+(fora?' · FORA do limite deste processo':'')).addTo(grp[k]))});
+  const nFora=pts.filter(d=>d[3]==='~'+n).length;
   const nivel=p=>p>=80?'alta':p>=50?'média':p>=30?'baixa':'muito baixa';
   const div=document.createElement('div');
   div.innerHTML='<h3 style="font-size:15px;margin:14px 0 4px">Detector próprio do IntegraGeo (todo o Brasil)</h3>'+
    (v?'<p style="margin:4px 0">Chance de mineração a céu aberto visível na imagem de '+D.ano+': <b>'+nivel(v[0])+'</b> (maior quadrado: '+v[0]+'%). '+(v[1]?'<b>'+v[1]+'</b> de '+v[2]+' quadrado(s) de 480 m com 50% ou mais (amarelo nos mapas).':'Nenhum dos '+v[2]+' quadrado(s) avaliados passou de 50%.')+'</p>':'<p class="mut small">Área sem quadrado avaliado (nuvem ou fora da cena).</p>')+
+   (nFora?'<p class="notice small" style="margin:6px 0"><b>Possível lavra fora do limite:</b> '+nFora+' quadrado(s) com 70% ou mais de chance de mineração a até 1 km da poligonal, fora dela e de qualquer outro processo (contorno vermelho nos mapas). Pode ser estrada, pátio, área de outro uso ou lavra irregular: confira na imagem.</p>':'')+
    '<p class="mut small">Modelo treinado pelo próprio IntegraGeo (versão '+E(M.versao||'')+', '+E(String(M.treinado||'').split('-').reverse().join('/'))+') com '+nf(M.treino?.amostras||0)+' quadrados rotulados pelo MapBiomas e pelo Amazon Mining Watch em '+nf(M.treino?.quadriculas||0)+' cenas. Teste em cenas que ele não viu: acerta '+pc(met.precisao_70)+' das vezes em que diz 70% ou mais e encontra '+pc(met.revocacao_70)+' das minas (AUC '+(met.auc??'—')+'). Aprende toda semana com cenas novas; <a href="status.html#ia">ver evolução</a>. É triagem, não prova.</p>';
   box.append(div)}).catch(()=>{});
 }
