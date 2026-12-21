@@ -12,8 +12,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<script src="i18n-paginas.js?v=85"></script><script src="i18n.js?v=85"></script>
-<link rel="stylesheet" href="interface.css?v=85">
+<script src="i18n-paginas.js?v=86"></script><script src="i18n.js?v=86"></script>
+<link rel="stylesheet" href="interface.css?v=86">
 <style>
 body{overflow:auto;height:auto;min-height:100%}
 .pp{max-width:1080px;width:100%;box-sizing:border-box;margin:0 auto;padding:22px 20px 60px}
@@ -74,8 +74,8 @@ body{overflow:auto;height:auto;min-height:100%}
  <div id="ppCorpo"></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="risco.js?v=85"></script>
-<script src="copernicus.js?v=85"></script>
+<script src="risco.js?v=86"></script>
+<script src="copernicus.js?v=86"></script>
 <script>
 (function(){
 'use strict';
@@ -290,7 +290,9 @@ function satelite(fs,uf,n){
    m._estado('Carregando a imagem de satélite…');if(nova)lay.setUrl('');lay.setUrl(url);
    tm=setTimeout(()=>{if(!ok)m._estado('A imagem está demorando: o servidor de imagens pode estar lento.',true,true)},20000)};
   lay.on('tileload',()=>{ok++;ov.hidden=true;clearTimeout(tm)});
-  lay.on('tileerror',()=>{err++;if(!ok&&err>=4){clearTimeout(tm);m._estado('Não foi possível carregar a imagem agora.',false,true)}});
+  // o servidor recusa parte dos pedidos quando chegam muitos juntos: cada ladrilho tenta de novo até 3 vezes, espaçado
+  lay.on('tileerror',e=>{const t=e.tile,n=(t._tent||0)+1;if(n<=3&&m._url){t._tent=n;setTimeout(()=>{if(t.isConnected)t.src=lay.getTileUrl(e.coords)+'&r='+n},1200*n+Math.random()*800);return}
+   err++;if(!ok&&err>=6){clearTimeout(tm);m._estado('Não foi possível carregar a imagem agora.',false,true)}});
   return [m,g]};
  const [ma,ga]=mk('satMapA'),[mb]=mk('satMapB');
  const por=a=>a==='recente'?S2.recente(bb):S2.seca(bb,a);
@@ -302,7 +304,7 @@ function satelite(fs,uf,n){
    const id=a==='recente'||+a<2018?'s2cloudless-2025_3857':a>='2025'?'s2cloudless-2025_3857':a>='2023'?'s2cloudless-2023_3857':a>='2019'?'s2cloudless-2019_3857':'s2cloudless-2018_3857';
    m._carrega('https://tiles.maps.eox.at/wmts/1.0.0/'+id+'/default/g/{z}/{y}/{x}.jpg');$(lbl).textContent=id.slice(12,16)+' · mosaico EOX';
    $('satNota').textContent='O catálogo do Copernicus não respondeu agora; mostrando o mosaico anual EOX (licença não comercial) no lugar.'})};
- mostra(ma,'satA','satLA');mostra(mb,'satB','satLB');
+ mostra(ma,'satA','satLA');setTimeout(()=>mostra(mb,'satB','satLB'),700);
  $('satA').onchange=()=>mostra(ma,'satA','satLA');$('satB').onchange=()=>mostra(mb,'satB','satLB');
  try{const b=ga.getBounds();ma.fitBounds(b.pad(.15),{maxZoom:15});mb.fitBounds(b.pad(.15),{maxZoom:15})}catch{}
  let sync=false;const link=(x,y)=>x.on('move',()=>{if(sync)return;sync=true;y.setView(x.getCenter(),x.getZoom(),{animate:false});sync=false});link(ma,mb);link(mb,ma);
