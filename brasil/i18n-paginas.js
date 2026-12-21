@@ -714,5 +714,6 @@ window.IG_EXTRA=[
 ["Monitoramento das atualizações", "Update monitoring", "Monitoreo de las actualizaciones"],
 ["Programada", "Scheduled", "Programada"],
 ["Atualizando", "Updating", "Actualizando"],
-["Divergências geram aviso imediato à equipe.", "Discrepancies trigger an immediate alert to the team.", "Las divergencias generan un aviso inmediato al equipo."]
+["Divergências geram aviso imediato à equipe.", "Discrepancies trigger an immediate alert to the team.", "Las divergencias generan un aviso inmediato al equipo."],
+["Remineralizadores registrados no MAPA", "Rock dust products registered with MAPA", "Remineralizadores registrados en el MAPA"]
 ];

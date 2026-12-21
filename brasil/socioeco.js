@@ -72,3 +72,35 @@
   });
   window.IntegraAgro = { Camada };
 })();
+/* Remineralizadores registrados no MAPA (SIPEAGRO) com a posição das lavras da ANM do mesmo CNPJ. */
+(function () {
+  'use strict';
+  const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const COR = { conferido: '#1b7a43', lavra_anm: '#3d8a5f', municipio: '#9fb8a5' };
+  const TXT = { conferido: 'local da mina conferido', lavra_anm: 'lavra da ANM do mesmo CNPJ', municipio: 'aproximado: centro do município' };
+  let dados = null;
+  const Camada = L.LayerGroup.extend({
+    options: { opacity: .95 },
+    onAdd(m) {
+      L.LayerGroup.prototype.onAdd.call(this, m); this.clearLayers();
+      const uf = typeof current !== 'undefined' ? current : '';
+      (dados ? Promise.resolve(dados) : fetch('/brasil/agro/remineralizadores.json').then(r => { if (!r.ok) throw 0; return r.json() }).then(d => dados = d)).then(d => {
+        const ren = L.canvas({ pane: 'catalogo' }), its = d.itens.filter(i => !uf || i.uf === uf);
+        this._n = its.length; this._d = d;
+        its.forEach(i => (i.pts || []).forEach(([x, y, p, fase, subs]) => L.circleMarker([y, x], { renderer: ren, radius: i.local === 'municipio' ? 5 : 7, color: '#fff', weight: 1.4, fillColor: COR[i.local] || '#999', fillOpacity: this.options.opacity })
+          .bindPopup('<b>' + E(i.fantasia || i.razao) + '</b>' + (i.fantasia && i.razao !== i.fantasia ? '<br><span class="mut">' + E(i.razao) + '</span>' : '') +
+            '<br>Registro MAPA ' + E(i.reg) + ' · ' + E(i.status) + '<br>' + E(i.mun) + ' (' + E(i.uf) + ')' + (i.cnpj ? '<br>CNPJ ' + E(i.cnpj.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5')) : '') +
+            (i.bases_pct != null ? '<br>Soma de bases: ' + String(i.bases_pct).replace('.', ',') + '%' : '') +
+            (p ? '<br>Lavra ANM: <a href="processo.html?n=' + encodeURIComponent(p) + '" target="_blank">' + E(p) + '</a> · ' + E(subs) : '') +
+            '<br><small class="mut">Posição: ' + TXT[i.local] + '</small>').addTo(this)));
+        window.igToast?.(its.length.toLocaleString('pt-BR') + ' remineralizadores registrados no MAPA' + (uf ? ' neste estado.' : ' no Brasil.'));
+        this.fire('pronto');
+      }).catch(() => window.igToast?.('A lista de remineralizadores do MAPA ainda não foi carregada no IntegraGeo.'));
+    },
+    setOpacity(o) { this.options.opacity = o; this.eachLayer(l => l.setStyle({ fillOpacity: o })); return this; },
+    legenda() { const c = this._d?.localizacao || {};
+      return Object.keys(COR).map(k => '<span class="mbit"><i style="background:' + COR[k] + ';border-radius:50%"></i>' + TXT[k][0].toUpperCase() + TXT[k].slice(1) + (c[k] ? ' (' + c[k] + ' no Brasil)' : '') + '</span>').join('') +
+        '<p class="mut small" style="margin:4px 0 0">Estabelecimentos com registro de remineralizador no MAPA (SIPEAGRO, dados abertos' + (this._d ? ', ' + this._d.gerado.split('-').reverse().join('/') : '') + '), conforme a IN MAPA nº 5/2016. Pessoas físicas aparecem sem nome.</p>'; }
+  });
+  window.IntegraRemin = { Camada };
+})();
