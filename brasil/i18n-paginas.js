@@ -602,5 +602,6 @@ window.IG_EXTRA=[
 ["Preencha ao menos a data de publicação do alvará.", "Fill in at least the permit publication date.", "Complete al menos la fecha de publicación del permiso."],
 ["Mineração detectada por inteligência artificial", "Mining detected by artificial intelligence", "Minería detectada por inteligencia artificial"],
 ["Nos mapas acima: quadrado rosa = dentro do processo, roxo = até 1 km; tracejado = detecção provisória.", "On the maps above: pink square = inside the claim, purple = within 1 km; dashed = provisional detection.", "En los mapas: cuadrado rosa = dentro del proceso, morado = hasta 1 km; discontinuo = detección provisional."],
-["Nenhuma detecção dentro do limite nem até 1 km dele.", "No detection inside the boundary or within 1 km of it.", "Ninguna detección dentro del límite ni a 1 km de él."]
+["Nenhuma detecção dentro do limite nem até 1 km dele.", "No detection inside the boundary or within 1 km of it.", "Ninguna detección dentro del límite ni a 1 km de él."],
+["Mostrar detecções da IA nos mapas", "Show AI detections on the maps", "Mostrar detecciones de la IA en los mapas"]
 ];
