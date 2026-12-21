@@ -297,3 +297,4 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 - v112 (21/12/2026): MapBiomas desenhado só dentro do estado escolhido (mais leve); legendas das camadas do catálogo também no quadro Legenda do mapa; camadas por estado se refazem ao trocar de estado.
 - v113 (21/12/2026): página de corretivos (calcário) do MAPA; área livre por unidade geológica na favorabilidade; ordenamento do território no município; aerolevantamentos do SGB com download na ficha; rota da mina ao uso final na página da substância.
 - v116 (21/12/2026): mineração ano a ano na ficha (MapBiomas, quando a lavra começou e como cresceu, `scripts/lavra_anos.py`); detector marca possível lavra fora do limite (até 1 km) em vermelho.
+- v117 (21/12/2026): detector próprio também procura mineração longe de qualquer processo (sem título, ≥90%); camada do detector IntegraGeo com dentro/fora do limite/sem título (aparece depois de aprovado).

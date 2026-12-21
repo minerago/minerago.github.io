@@ -211,3 +211,32 @@
   });
   window.IntegraAntiga = { Camada };
 })();
+/* Detector próprio do IntegraGeo: quadrados de 480 m com mineração provável, separados em dentro de processo,
+   fora do limite (até 1 km) e sem título (mais de 1 km de qualquer processo). Só aparece depois de aprovado. */
+(function () {
+  'use strict';
+  const COR = { dentro: '#f2b134', fora: '#e8590c', sem: '#c1121f' };
+  const NOME = { dentro: 'Dentro de processo da ANM', fora: 'Fora do limite (até 1 km de um processo)', sem: 'Sem título (mais de 1 km de qualquer processo)' };
+  const gz = async u => { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw Error(r.status); let b = new Uint8Array(await r.arrayBuffer()); if (b[0] === 31 && b[1] === 139) b = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); return JSON.parse(new TextDecoder().decode(b)); };
+  const Camada = L.LayerGroup.extend({
+    options: { opacity: .85 },
+    onAdd(m) {
+      L.LayerGroup.prototype.onAdd.call(this, m);
+      const uf = typeof current !== 'undefined' ? current : '';
+      if (!uf) { window.igToast?.('Escolha um estado para ver o detector de mineração do IntegraGeo.'); return; }
+      if (this._uf === uf) return; this._uf = uf; this.clearLayers();
+      Promise.all([gz('ia/modelo.json'), gz('ia/modelo/' + uf + '.json.gz')]).then(([M, D]) => {
+        if (!M.publicar || D.versao !== M.versao) { this._msg = 'O detector ainda está em conferência com o MapBiomas; aparece aqui quando for aprovado.'; this.fire('pronto'); window.igToast?.(this._msg); return; }
+        const cont = { dentro: 0, fora: 0, sem: 0 }, h = .00218, ren = L.canvas({ pane: 'catalogo' });
+        D.pontos.forEach(([la, lo, p, n]) => { const k = n === '!' ? 'sem' : String(n).startsWith('~') ? 'fora' : 'dentro'; if (k !== 'dentro' && p < 70) return; cont[k]++;
+          L.rectangle([[la - h, lo - h], [la + h, lo + h]], { renderer: ren, color: COR[k], weight: 1.5, fillColor: COR[k], fillOpacity: this.options.opacity * .5 })
+            .bindPopup('<b>Detector IntegraGeo</b><br>' + p + '% de chance de mineração · ' + NOME[k] + (n && n !== '!' ? '<br>Processo: <a href="processo.html?n=' + encodeURIComponent(String(n).replace('~', '')) + '" target="_blank">' + String(n).replace('~', '') + '</a>' : '') + '<br><span class="small mut">Imagem Sentinel-2 de ' + D.ano + '. Triagem automática: confira na imagem antes de concluir.</span>').addTo(this); });
+        this._cont = cont; this._ano = D.ano; this.fire('pronto');
+      }).catch(() => window.igToast?.('O detector ainda não foi aplicado neste estado.'));
+    },
+    setOpacity(o) { this.options.opacity = o; this.eachLayer(l => l.setStyle?.({ fillOpacity: o * .5 })); return this; },
+    legenda() { if (this._msg) return '<p class="mut small">' + this._msg + '</p>'; const c = this._cont; if (!c) return '<span class="mut">Carregando…</span>';
+      return Object.keys(COR).map(k => '<span class="mbit"><i style="background:' + COR[k] + '"></i>' + NOME[k] + ' · ' + c[k] + '</span>').join('') + '<p class="mut small" style="margin:4px 0 0">Quadrados de 480 m. Fora do limite: 70% ou mais de chance; sem título: 90% ou mais. Pode ser estrada, cidade ou área de outro uso: confira na imagem.</p>'; }
+  });
+  window.IntegraIAProprio = { Camada };
+})();

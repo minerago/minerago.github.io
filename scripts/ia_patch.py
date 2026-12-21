@@ -459,6 +459,16 @@ def inferir(uf, parte="1/1"):
         import shapely
         pts = shapely.points(lon[idx[:, 0], idx[:, 1]], lat[idx[:, 0], idx[:, 1]])
         perto = np.unique(arv.query(shapely.buffer(pts, .01), predicate="intersects")[0])
+        # longe de qualquer processo (mais de ~1 km): só guarda o que o detector tem quase certeza (≥90%), como possível lavra sem título
+        longe = np.setdiff1d(np.arange(len(idx)), perto)
+        if len(longe):
+            PL = modelo.predict_proba(X[idx[longe, 0], idx[longe, 1]])[:, 1]
+            for a, pv in zip(longe[PL >= .9], PL[PL >= .9]):
+                i, j = idx[a]
+                ch = (round(float(lat[i, j]) / .004), round(float(lon[i, j]) / .004))
+                if ch not in vistos:
+                    vistos.add(ch)
+                    pontos.append([round(float(lat[i, j]), 5), round(float(lon[i, j]), 5), int(round(pv * 100)), "!"])
         if not len(perto):
             continue
         P = np.zeros(len(idx))
@@ -516,7 +526,7 @@ def inferir(uf, parte="1/1"):
     print(f"{uf}: área ≥90% pelo detector {area_ia:.0f} ha; mineração MapBiomas ~{area_mb or 0:.0f} ha", flush=True)
     dados = {"uf": uf, "area_ia_ha": round(area_ia), "area_mapbiomas_ha": round(area_mb) if area_mb else None, "gerado": dt.date.today().isoformat(), "versao": pub.get("versao"), "ano": a1,
              "campos_proc": ["prob_max_%", "quadrados_com_mineracao", "quadrados_avaliados", "quadrados_fora_do_limite_ate_1km"], "proc": res,
-             "campos_pontos": ["lat", "lon", "prob_%", "processo (com ~ = fora do limite, processo mais próximo)"], "pontos": pontos}
+             "campos_pontos": ["lat", "lon", "prob_%", "processo (~ = fora do limite, processo mais próximo; ! = a mais de 1 km de qualquer processo)"], "pontos": pontos}
     nome = f"{uf}.json.gz" if pn_ == 1 else f"{uf}.parte{pi_}.json.gz"
     (OUT / "modelo" / nome).write_bytes(gzip.compress(json.dumps(dados, separators=(",", ":")).encode(), 6, mtime=0))
     print(uf, len(res), "processos avaliados;", sum(1 for v in res.values() if v[1]), "com mineração provável", flush=True)

@@ -40,7 +40,8 @@
     },
     setOpacity(o) { this.options.opacity = o; this.eachLayer(l => l.setStyle({ opacity: o, fillOpacity: .35 * o })); return this; }
   });
-  const IA_GRUPO = { c: 'Inteligência artificial', t: 'Mineração detectada por satélite (Amazon Mining Watch)', s: '', l: [
+  const IA_GRUPO = { c: 'Inteligência artificial', t: 'Mineração detectada por satélite (detector IntegraGeo e Amazon Mining Watch)', s: '', l: [
+    ['Detector IntegraGeo (todo o Brasil): dentro, fora do limite e sem título', 'iap:todos', 'iap', 'iap'],
     ['Mineração detectada fora de processos da ANM', 'ia:fora', 'ia', 'ia'],
     ['Mineração detectada dentro de processos da ANM', 'ia:dentro', 'ia', 'ia']] };
 
@@ -66,6 +67,7 @@
   function criar(it) {
     const [titulo, nome, url, tipo] = it;
     if (tipo === 'agro') return new window.IntegraAgro.Camada();
+    if (tipo === 'iap') { const c = new window.IntegraIAProprio.Camada(); c.on('pronto', () => desenhaAtivos()); return c; }
     if (tipo === 'antiga') { const c = new window.IntegraAntiga.Camada(); c.on('pronto', () => desenhaAtivos()); return c; }
     if (tipo === 'calor') { const c = new window.IntegraCalor.Camada(String(nome).split(':')[1]); c.on('pronto', () => desenhaAtivos()); return c; }
     if (tipo === 'agrogeo') { const c = new window.IntegraAgroGeo.Camada(); c.on('pronto', () => desenhaAtivos()); return c; }
@@ -101,12 +103,12 @@
   }
   function legenda(it) {
     const [, nome, url, tipo] = it;
-    if (tipo === 'remin' || tipo === 'agro' || tipo === 'agrogeo' || tipo === 'calor' || tipo === 'antiga' || tipo === 'soc' || tipo === 'mb' || tipo === 'ia' || tipo === 'arcgis' || /MapServer/i.test(url)) return '';
+    if (tipo === 'remin' || tipo === 'iap' || tipo === 'agro' || tipo === 'agrogeo' || tipo === 'calor' || tipo === 'antiga' || tipo === 'soc' || tipo === 'mb' || tipo === 'ia' || tipo === 'arcgis' || /MapServer/i.test(url)) return '';
     return url + '?' + new URLSearchParams({ service: 'WMS', request: 'GetLegendGraphic', version: '1.1.1', format: 'image/png', layer: nome });
   }
   function legendaHTML(a) {
     const t = a.it[3], lg = legenda(a.it);
-    if (['remin', 'antiga', 'calor', 'agrogeo', 'agro', 'soc'].includes(t)) return a.layer.legenda?.() || '';
+    if (['remin', 'iap', 'antiga', 'calor', 'agrogeo', 'agro', 'soc'].includes(t)) return a.layer.legenda?.() || '';
     if (t === 'mb') return window.IntegraMapBiomas.legenda(String(a.it[1]).split(':')[2] ? MB_SO[String(a.it[1]).split(':')[2]] : null);
     return lg ? '<img loading="lazy" alt="Legenda de ' + E(a.it[0]) + '" src="' + E(lg) + '" style="max-width:100%">' : '';
   }
@@ -124,7 +126,7 @@
   }
   /* Camadas que dependem do estado escolhido são refeitas quando o estado muda */
   document.addEventListener('ig:uf', () => {
-    ativos.forEach(a => { if (['soc', 'agro', 'agrogeo', 'antiga', 'calor', 'mb', 'remin'].includes(a.it[3]) && map.hasLayer(a.layer)) { a.layer._uf = null; a.layer._g = false; a.layer.clearLayers?.(); map.removeLayer(a.layer); map.addLayer(a.layer); } });
+    ativos.forEach(a => { if (['soc', 'agro', 'agrogeo', 'antiga', 'calor', 'mb', 'remin', 'iap'].includes(a.it[3]) && map.hasLayer(a.layer)) { a.layer._uf = null; a.layer._g = false; a.layer.clearLayers?.(); map.removeLayer(a.layer); map.addLayer(a.layer); } });
     desenhaAtivos();
   });
   function desenhaAtivos() {
@@ -135,6 +137,7 @@
       return '<div class="catativo" data-k="' + E(k) + '"><div class="catlinha"><span>' + E(a.it[0]) + '</span>' + (a.it[4] ? '<button type="button" class="iconbtn" data-z title="Enquadrar a camada" aria-label="Enquadrar ' + E(a.it[0]) + '">⤢</button>' : '') + '<button type="button" class="iconbtn" data-x aria-label="Desligar ' + E(a.it[0]) + '">×</button></div>' +
         '<label class="small mut">Transparência <input type="range" min="10" max="100" value="' + Math.round(a.layer.options.opacity * 100) + '" data-op aria-label="Opacidade de ' + E(a.it[0]) + '"></label>' +
         (a.it[3] === 'remin' ? '<div class="socleg">' + a.layer.legenda() + '</div>' : '') +
+        (a.it[3] === 'iap' ? '<div class="socleg">' + a.layer.legenda() + '</div>' : '') +
         (a.it[3] === 'antiga' ? '<div class="socleg">' + a.layer.legenda() + '</div>' : '') +
         (a.it[3] === 'calor' ? '<div class="socleg">' + a.layer.legenda() + '</div>' : '') +
         (a.it[3] === 'agrogeo' ? '<div class="socleg">' + a.layer.legenda() + '</div>' : '') +
