@@ -81,3 +81,7 @@ Conferir: resultado do workflow `mineracao-antiga.yml` e do novo `satelite.yml` 
 - Workflow: `always()` trocado por `!cancelled()` em inferir e validar, para que cancelar funcione.
 - Disparada rodada `etapa=tudo`, `quadriculas=30` (treino + aplicação + checagem). Conferir a nova razão mediana; se ainda passar de 3, repetir o treino (cada rodada corrige os erros da anterior).
 - A cópia pública `scripts/ia_patch.py` e o ramo `ia-treino` continuam, por ora, como reserva; apagar depois que o detector for aprovado.
+
+### MapBiomas desde 1985 — 21/12/2026 (Claude)
+- Descoberto: a cópia aberta do MapBiomas (source.coop) só tem 2019–2024. Por isso `lavra_anos` só tinha 2019–2024 e `mineracao_antiga` saiu vazia (0 polígonos) em todos os estados.
+- `scripts/lavra_anos.py` e `scripts/mineracao_antiga.py` agora tentam primeiro o arquivo oficial do MapBiomas no Google Cloud (`storage.googleapis.com/mapbiomas-public/...brasil_coverage_{ano}.tif`, várias variantes de caminho) e só caem na cópia aberta se ele não responder. Rodadas disparadas; conferir no log "MapBiomas oficial:" e se os anos 1985+ apareceram.

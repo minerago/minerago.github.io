@@ -18,6 +18,25 @@ from shapely.geometry import shape, box
 RAIZ = Path(__file__).resolve().parents[1]
 URL = '/vsicurl/https://data.source.coop/tristangruppwri/mapbiomas/mapbiomas-brazil/mapbiomas_brazil_{a}/mapbiomas_brazil_{a}.tif'
 CANDIDATOS = [1985, 1990, 1995, 2000, 2005, 2008, 2010, 2012, 2014, 2016, 2018, 2019, 2020, 2021, 2022, 2023, 2024]
+
+# fonte: o arquivo oficial do MapBiomas (todos os anos desde 1985) quando responde; senão a cópia aberta (só 2019–2024)
+OFICIAIS = ['https://storage.googleapis.com/mapbiomas-public/initiatives/brasil/collection_10/lulc/coverage/brasil_coverage_{a}.tif',
+            'https://storage.googleapis.com/mapbiomas-public/initiatives/brasil/collection_10/lclu/coverage/brasil_coverage_{a}.tif',
+            'https://storage.googleapis.com/mapbiomas-public/initiatives/brasil/collection_9/lclu/coverage/brasil_coverage_{a}.tif']
+
+
+def escolhe_fonte(copia):
+    import rasterio
+    with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR', CPL_VSIL_CURL_ALLOWED_EXTENSIONS='.tif'):
+        for u in OFICIAIS:
+            try:
+                rasterio.open('/vsicurl/' + u.format(a=1985)).close()
+                print('MapBiomas oficial:', u, flush=True)
+                return u
+            except Exception as e:
+                print('  sem', u.format(a=1985), str(e)[:80], flush=True)
+    print('usando a cópia aberta (só anos recentes)', flush=True)
+    return copia
 PASSO = 0.00054  # ~60 m
 
 
@@ -36,6 +55,9 @@ def main(uf):
     b = np.array([g.bounds for g in geoms])
     W0, S0, E0, N0 = b[:, 0].min(), b[:, 1].min(), b[:, 2].max(), b[:, 3].max()
     env = rasterio.Env(GDAL_HTTP_MAX_RETRY='6', GDAL_HTTP_RETRY_DELAY='4', GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR', CPL_VSIL_CURL_ALLOWED_EXTENSIONS='.tif')
+    global URL
+    if 'storage.googleapis' not in URL:
+        URL = '/vsicurl/' + escolhe_fonte(URL.replace('/vsicurl/', ''))
     anos, srcs = [], {}
     with env:
         for a in CANDIDATOS:
