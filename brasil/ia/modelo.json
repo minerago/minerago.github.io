@@ -4,92 +4,117 @@
  "treinado": "2026-12-21",
  "algoritmo": "Gradient boosting (scikit-learn) sobre quadrados de 480 m, 50 medidas espectrais, de textura, de vizinhança e de mudança desde 2019",
  "rotulos": "MapBiomas (classe Mineração) em todo o Brasil + detecções confirmadas do Amazon Mining Watch",
- "mapbiomas": null,
+ "mapbiomas": "https://data.source.coop/tristangruppwri/mapbiomas/mapbiomas-brazil/mapbiomas_brazil_2024/mapbiomas_brazil_2024.tif",
  "validacao": "quadrículas Sentinel-2 inteiras fora do treino (GroupKFold)",
- "metricas": {},
+ "metricas": {
+  "auc": 0.971,
+  "precisao_media": 0.918,
+  "precisao_50": 0.804,
+  "revocacao_50": 0.868,
+  "precisao_70": 0.867,
+  "revocacao_70": 0.814,
+  "precisao_90": 0.938,
+  "revocacao_90": 0.698
+ },
  "treino": {
-  "amostras": 27635,
-  "positivas": 5347,
-  "quadriculas": 4,
+  "amostras": 141905,
+  "positivas": 27885,
+  "quadriculas": 20,
   "novas_hoje": [
    "23KLU",
    "24KTB",
+   "23KPV",
    "21MWN",
-   "23KNB"
+   "21MWP",
+   "21KWT",
+   "22KCU",
+   "22MDT",
+   "21MVP",
+   "22KGU",
+   "24KTE",
+   "23KLS",
+   "22MES",
+   "21KYP",
+   "21LYJ",
+   "21MWM",
+   "23KNB",
+   "24MVU",
+   "21MXN",
+   "24MWA"
   ]
  },
  "importancia": [
   [
-   "NDVI variação",
-   0.0095
-  ],
-  [
-   "mudança solo exposto desde 2019",
-   0.0065
-  ],
-  [
    "vizinhança solo exposto",
-   0.0063
-  ],
-  [
-   "textura SWIR",
-   0.0043
-  ],
-  [
-   "água (MNDWI) variação",
-   0.0031
-  ],
-  [
-   "B02 mediana",
-   0.0025
-  ],
-  [
-   "solo exposto (BSI) variação",
-   0.0024
-  ],
-  [
-   "mudança BSI desde 2019",
-   0.002
+   0.0432
   ],
   [
    "vizinhança NDVI",
-   0.0018
+   0.0146
   ],
   [
-   "B08 variação",
-   0.0017
+   "NDVI variação",
+   0.0133
   ],
   [
-   "solo exposto (BSI) p10",
-   0.0017
+   "mudança solo exposto desde 2019",
+   0.0123
   ],
   [
-   "mudança NDVI desde 2019",
-   0.0013
+   "solo exposto (BSI) variação",
+   0.0103
+  ],
+  [
+   "água (MNDWI) variação",
+   0.0097
   ],
   [
    "vizinhança água",
-   0.0007
-  ],
-  [
-   "B12 mediana",
-   0.0006
+   0.0085
   ],
   [
    "B03 variação",
-   0.0005
+   0.006
+  ],
+  [
+   "textura SWIR",
+   0.0029
+  ],
+  [
+   "mudança BSI desde 2019",
+   0.0029
+  ],
+  [
+   "solo exposto (BSI) p10",
+   0.0028
+  ],
+  [
+   "mudança NDVI desde 2019",
+   0.0022
+  ],
+  [
+   "B02 mediana",
+   0.0021
+  ],
+  [
+   "B08 variação",
+   0.0019
+  ],
+  [
+   "água (MNDWI) média",
+   0.0018
   ]
  ],
  "historico": [
   {
    "data": "2026-12-21",
-   "amostras": 27635,
-   "positivas": 5347,
-   "quadriculas": 4,
-   "auc": null,
-   "precisao_media": null,
-   "precisao_70": null,
-   "revocacao_70": null
+   "amostras": 141905,
+   "positivas": 27885,
+   "quadriculas": 20,
+   "auc": 0.971,
+   "precisao_media": 0.918,
+   "precisao_70": 0.867,
+   "revocacao_70": 0.814
   }
  ]
 }
