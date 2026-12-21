@@ -16,6 +16,34 @@ from shapely.geometry import shape, Point
 from shapely.strtree import STRtree
 from shapely.ops import transform
 import math
+import numpy as np
+try:
+    from rasterio.features import rasterize
+    from rasterio.transform import from_origin
+except Exception:  # sem rasterio: segue sem a área livre
+    rasterize = None
+
+PASSO_LIVRE = 0.0025  # ~275 m
+
+
+def area_livre(polis, ids, dados):
+    """km² de cada unidade geológica sem nenhum processo minerário ativo por cima (grade de ~275 m)."""
+    if rasterize is None:
+        return {}
+    xs = [b for g in polis for b in (g.bounds[0], g.bounds[2])]
+    ys = [b for g in polis for b in (g.bounds[1], g.bounds[3])]
+    W, E, S, N = min(xs), max(xs), min(ys), max(ys)
+    nx, ny = int((E - W) / PASSO_LIVRE) + 1, int((N - S) / PASSO_LIVRE) + 1
+    tr = from_origin(W, N, PASSO_LIVRE, PASSO_LIVRE)
+    uid_n = {u: i + 1 for i, u in enumerate(sorted(set(ids)))}
+    und = rasterize(((g, uid_n[u]) for g, u in zip(polis, ids)), out_shape=(ny, nx), transform=tr, fill=0, dtype="int32")
+    pg = [shape(f["geometry"]) for f in dados["features"] if f.get("geometry")]
+    ocup = rasterize(((g, 1) for g in pg), out_shape=(ny, nx), transform=tr, fill=0, dtype="uint8") if pg else np.zeros((ny, nx), "uint8")
+    lat = N - (np.arange(ny) + .5) * PASSO_LIVRE
+    px = (PASSO_LIVRE * 111.32) ** 2 * np.cos(np.radians(lat))[:, None] * np.ones((1, nx))
+    livre = np.bincount(und[ocup == 0].ravel(), weights=px[ocup == 0].ravel(), minlength=len(uid_n) + 1)
+    total = np.bincount(und.ravel(), weights=px.ravel(), minlength=len(uid_n) + 1)
+    return {u: [round(float(livre[i]), 1), round(100 * float(livre[i]) / float(total[i])) if total[i] else None] for u, i in uid_n.items()}
 
 ROOT = Path(__file__).resolve().parents[1]
 GEO, DADOS, OUT = ROOT / "brasil/geologia", ROOT / "brasil/dados", ROOT / "brasil/favorabilidade"
@@ -87,6 +115,11 @@ def main():
             proc[p["p"]] = hit
             if LAVRA.search((p.get("fase") or "").upper()):
                 lav[grupo(p.get("subs"))][hit] += 1
+        try:
+            livre = area_livre(polis, ids, dados)
+        except Exception as e:
+            print(uf, "área livre falhou:", e, flush=True)
+            livre = {}
         area_total = sum(u[2] for u in unidades.values()) or 1
         subs = {}
         for s, c in lav.items():
@@ -97,7 +130,7 @@ def main():
             subs[s] = {"total": tot, "u": {uid: [n, round((n / max(unidades[uid][2], 1)) / dens_media, 2)] for uid, n in c.items()}}
         with gzip.open(OUT / f"{uf}.json.gz", "wt", encoding="utf-8") as fh:
             json.dump({"uf": uf, "gerado": dt.date.today().isoformat(),
-                       "unidades": {k: [v[0], v[1], round(v[2], 1)] for k, v in unidades.items()},
+                       "unidades": {k: [v[0], v[1], round(v[2], 1)] + (livre.get(k) or []) for k, v in unidades.items()},
                        "area_total_km2": round(area_total), "subs": subs, "proc": proc}, fh, ensure_ascii=False, separators=(",", ":"))
         resumo[uf] = {"unidades": len(unidades), "substancias": len(subs), "processos": len(proc)}
         print(uf, resumo[uf], flush=True)

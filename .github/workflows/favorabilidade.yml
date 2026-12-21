@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install shapely
+      - run: pip install shapely rasterio numpy
       - run: python scripts/favorabilidade_brasil.py
       - name: Publicar
         run: |
