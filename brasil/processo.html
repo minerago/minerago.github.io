@@ -12,8 +12,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<script src="i18n-paginas.js?v=87"></script><script src="i18n.js?v=87"></script>
-<link rel="stylesheet" href="interface.css?v=87">
+<script src="i18n-paginas.js?v=88"></script><script src="i18n.js?v=88"></script>
+<link rel="stylesheet" href="interface.css?v=88">
 <style>
 body{overflow:auto;height:auto;min-height:100%}
 .pp{max-width:1080px;width:100%;box-sizing:border-box;margin:0 auto;padding:22px 20px 60px}
@@ -74,8 +74,8 @@ body{overflow:auto;height:auto;min-height:100%}
  <div id="ppCorpo"></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="risco.js?v=87"></script>
-<script src="copernicus.js?v=87"></script>
+<script src="risco.js?v=88"></script>
+<script src="copernicus.js?v=88"></script>
 <script>
 (function(){
 'use strict';
@@ -279,7 +279,7 @@ function satelite(fs,uf,n){
  $('ppSat').innerHTML='<h2>Imagens de satélite: antes e depois</h2><div class="satctl"><label>Antes <select id="satA">'+opt('2019')+'</select></label><label>Depois <select id="satB">'+opt(String(ult))+'</select></label><span class="mut small">Os dois mapas andam juntos. Contorno laranja = limite do processo.</span></div>'+
   '<div class="satgrid"><div><span class="satlbl" id="satLA"></span><div class="satmap" id="satMapA"></div></div><div><span class="satlbl" id="satLB"></span><div class="satmap" id="satMapB"></div></div></div>'+
   '<div id="satIA"></div><p class="mut small" id="satNota">Cenas Sentinel-2 L2A em cor natural, a melhor (menos nuvem) da estação seca de cada ano, cerca de 10 m. '+S2.ATRIB+'. Dados Copernicus livres, inclusive para uso comercial.</p><div id="satIdx"></div>';
- const mk=id=>{const m=L.map(id,{scrollWheelZoom:false,zoomSnap:.5});m.attributionControl.setPrefix(false);const lay=L.tileLayer('',{maxZoom:17,maxNativeZoom:15,attribution:'Copernicus Sentinel-2'}).addTo(m);
+ const mk=id=>{const m=L.map(id,{scrollWheelZoom:false,zoomSnap:.5});m.attributionControl.setPrefix(false);const lay=L.tileLayer('',{maxZoom:17,maxNativeZoom:15,attribution:'Copernicus Sentinel-2'}); // só entra no mapa quando houver endereço
   const g=L.geoJSON({type:'FeatureCollection',features:fs.filter(x=>x.geometry)},{style:{color:'#ffb347',weight:2.5,fill:false}}).addTo(m);m._lay=lay;
   // aviso de carregamento sobre o mapa (cinza vazio parecia erro)
   const ov=document.createElement('div');ov.className='satload';ov.innerHTML='<span class="satspin" aria-hidden="true"></span><span class="satmsg">Buscando a imagem de satélite…</span>';$(id).append(ov);
@@ -287,22 +287,22 @@ function satelite(fs,uf,n){
   m._estado=(txt,spin=true,retry=false)=>{ov.hidden=false;ov.querySelector('.satspin').hidden=!spin;ov.querySelector('.satmsg').innerHTML=E(txt)+(retry?' <button type="button" class="button satretry">Tentar de novo</button>':'');
    const b=ov.querySelector('.satretry');if(b)b.onclick=()=>{m._carrega(m._url,true)}};
   m._carrega=(url,nova)=>{m._url=url;ok=0;err=0;clearTimeout(tm);if(!url){return}
-   m._estado('Carregando a imagem de satélite…');if(nova)lay.setUrl('');lay.setUrl(url);
+   m._estado('Carregando a imagem de satélite…');if(nova&&m.hasLayer(lay))m.removeLayer(lay);lay.setUrl(url,true);if(!m.hasLayer(lay))lay.addTo(m);else lay.redraw();
    tm=setTimeout(()=>{if(!ok)m._estado('A imagem está demorando: o servidor de imagens pode estar lento.',true,true)},20000)};
   lay.on('tileload',()=>{ok++;ov.hidden=true;clearTimeout(tm)});
   // o servidor recusa parte dos pedidos quando chegam muitos juntos: cada ladrilho tenta de novo até 3 vezes, espaçado
-  lay.on('tileerror',e=>{const t=e.tile,n=(t._tent||0)+1;if(n<=2&&m._url){t._tent=n;setTimeout(()=>{if(t.isConnected)t.src=lay.getTileUrl(e.coords)+'&r='+n},1200*n+Math.random()*800);return}
+  lay.on('tileerror',e=>{if(!m._url)return;const t=e.tile,n=(t._tent||0)+1;if(n<=2&&m._url){t._tent=n;setTimeout(()=>{if(t.isConnected){const u=lay.getTileUrl(e.coords);t.src=u+(u.includes('?')?'&r='+n:'#'+n)}},1200*n+Math.random()*800);return}
    err++;if(!ok&&err>=6){clearTimeout(tm);
-    if(m._reserva&&m._url!==m._reserva){const r=m._reserva;m._estado('O servidor do Copernicus limitou os pedidos; mostrando o mosaico anual do Sentinel-2…');m._carrega(r);m._aoReserva&&m._aoReserva();return}
+    if(m._reserva&&m._url!==m._reserva){const r=m._reserva;m._caiu=true;m._estado('O servidor do Copernicus limitou os pedidos; mostrando o mosaico anual do Sentinel-2…');m._carrega(r);m._aoReserva&&m._aoReserva();return}
     m._estado('Não foi possível carregar a imagem agora.',false,true)}});
   return [m,g]};
  const [ma,ga]=mk('satMapA'),[mb]=mk('satMapB');
  const por=a=>a==='recente'?S2.recente(bb):S2.seca(bb,a);
  const eox=a=>{const id=a==='recente'||+a>=2025?'s2cloudless-2025_3857':+a>=2023?'s2cloudless-2023_3857':+a>=2019?'s2cloudless-2019_3857':'s2cloudless-2018_3857';return['https://tiles.maps.eox.at/wmts/1.0.0/'+id+'/default/g/{z}/{y}/{x}.jpg',id.slice(12,16)]};
- const mostra=(m,sel,lbl)=>{const a=$(sel).value;const [ru,ra]=eox(a);m._reserva=ru;m._aoReserva=()=>{$(lbl).textContent=ra+' · mosaico anual EOX';$('satNota').textContent='O servidor de imagens do Copernicus (Microsoft Planetary Computer) limitou os pedidos agora; os mapas mostram o mosaico anual Sentinel-2 sem nuvens da EOX (s2cloudless, licença CC BY-NC-SA, uso não comercial). Recarregue a página mais tarde para ver a cena exata.'};$(lbl).textContent=(a==='recente'?'Mais recente':a)+' · buscando cena…';
+ const mostra=(m,sel,lbl)=>{const a=$(sel).value;m._caiu=false;const [ru,ra]=eox(a);m._reserva=ru;m._aoReserva=()=>{$(lbl).textContent=ra+' · mosaico anual EOX';$('satNota').textContent='O servidor de imagens do Copernicus (Microsoft Planetary Computer) limitou os pedidos agora; os mapas mostram o mosaico anual Sentinel-2 sem nuvens da EOX (s2cloudless, licença CC BY-NC-SA, uso não comercial). Recarregue a página mais tarde para ver a cena exata.'};$(lbl).textContent=(a==='recente'?'Mais recente':a)+' · buscando cena…';
   m._estado('Buscando a cena com menos nuvem…');
-  por(a).then(r=>{if($(sel).value!==a)return;if(!r){m._lay.setUrl('');m._estado('Não há cena sem nuvem nesse período. Escolha outro ano acima.',false);$(lbl).textContent=(a==='recente'?'Mais recente':a)+' · sem cena limpa';return}
-   m._carrega(S2.tiles(r.id));$(lbl).textContent=(a==='recente'?'Mais recente':a)+' · '+brdate(r.data)}).catch(()=>{
+  por(a).then(r=>{if($(sel).value!==a)return;if(!r){m._url='';if(m.hasLayer(m._lay))m.removeLayer(m._lay);m._estado('Não há cena sem nuvem nesse período. Escolha outro ano acima.',false);$(lbl).textContent=(a==='recente'?'Mais recente':a)+' · sem cena limpa';return}
+   if(m._caiu)return;m._carrega(S2.tiles(r.id));$(lbl).textContent=(a==='recente'?'Mais recente':a)+' · '+brdate(r.data)}).catch(()=>{
    // catálogo fora do ar: cai no mosaico EOX (uso não comercial), avisando
    const id=a==='recente'||+a<2018?'s2cloudless-2025_3857':a>='2025'?'s2cloudless-2025_3857':a>='2023'?'s2cloudless-2023_3857':a>='2019'?'s2cloudless-2019_3857':'s2cloudless-2018_3857';
    m._carrega('https://tiles.maps.eox.at/wmts/1.0.0/'+id+'/default/g/{z}/{y}/{x}.jpg');$(lbl).textContent=id.slice(12,16)+' · mosaico EOX';
