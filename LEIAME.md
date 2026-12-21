@@ -293,3 +293,4 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 - v108 (21/12/2026): índices de satélite pela mediana de até 3 cenas por ano, nos mesmos meses; antes e depois em tela cheia e maior no celular.
 - v109 (21/12/2026): mapa de calor da corrida mineral (pedidos de pesquisa recentes, segue os filtros); dossiê em PDF da empresa (25 processos mais avançados).
 - v110 (21/12/2026): mineração antiga e o que existe hoje no lugar (MapBiomas, possíveis passivos); busca por coordenada centraliza no ponto.
+- v111 (21/12/2026): risco geológico do SGB na página do município (setores, pessoas, tipo); link para laboratórios credenciados do MAPA.
