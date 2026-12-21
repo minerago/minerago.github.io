@@ -1,0 +1,176 @@
+/* IntegraGeo Brasil · catálogo completo de camadas (SGB/P3M e ANM) e "Adicionar dados".
+   As camadas vêm direto dos servidores oficiais: WMS do SGB (opendata.sgb.gov.br) e ArcGIS da ANM.
+   O índice é copiado todo mês pelo robô catalogo_camadas.py para brasil/camadas/catalogo.json. */
+(function () {
+  'use strict';
+  if (typeof map === 'undefined') return;
+  const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const sem = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const ativos = new Map(); // chave → {layer, item, opac}
+  let cat = null;
+  if (!map.getPane('catalogo')) { map.createPane('catalogo'); map.getPane('catalogo').style.zIndex = 390; }
+
+  /* camada ArcGIS MapServer desenhada por blocos (export) */
+  const ArcTiles = L.TileLayer.extend({
+    initialize(url, layers, opt) { this._u = url.replace(/\/$/, ''); this._ls = layers; L.TileLayer.prototype.initialize.call(this, '', opt); },
+    getTileUrl(c) {
+      const t = this.options.tileSize, nw = map.options.crs.project(map.unproject([c.x * t, c.y * t], c.z)), se = map.options.crs.project(map.unproject([(c.x + 1) * t, (c.y + 1) * t], c.z));
+      return this._u + '/export?' + new URLSearchParams({ bbox: [nw.x, se.y, se.x, nw.y].join(','), bboxSR: 3857, imageSR: 3857, size: t + ',' + t, format: 'png32', transparent: 'true', f: 'image', ...(this._ls ? { layers: 'show:' + this._ls } : {}) });
+    }
+  });
+
+  function criar(it) {
+    const [titulo, nome, url, tipo] = it;
+    if (tipo === 'arcgis' || /MapServer\/?$/i.test(url)) {
+      const id = String(nome).split(':').pop();
+      return new ArcTiles(url, /^\d+(,\d+)*$/.test(id) ? id : '', { pane: 'catalogo', opacity: .8, attribution: 'ANM/serviço oficial' });
+    }
+    return L.tileLayer.wms(url, { layers: nome, format: 'image/png', transparent: true, version: '1.1.1', pane: 'catalogo', opacity: .8, attribution: url.includes('sgb.gov.br') ? 'SGB · P3M' : 'WMS externo' });
+  }
+  function chave(it) { return it[2] + '|' + it[1]; }
+  function liga(it, on) {
+    const k = chave(it);
+    if (on && !ativos.has(k)) { const layer = criar(it).addTo(map); ativos.set(k, { layer, it }); }
+    if (!on && ativos.has(k)) { map.removeLayer(ativos.get(k).layer); ativos.delete(k); }
+    desenhaAtivos(); conta();
+  }
+  function conta() {
+    const b = document.getElementById('catCount'); if (b) b.textContent = ativos.size ? '(' + ativos.size + ' ligada' + (ativos.size > 1 ? 's' : '') + ')' : '';
+    try { window.MineraExtra?.updateLayerCount?.(); } catch (e) { }
+  }
+  function legenda(it) {
+    const [, nome, url, tipo] = it;
+    if (tipo === 'arcgis' || /MapServer/i.test(url)) return '';
+    return url + '?' + new URLSearchParams({ service: 'WMS', request: 'GetLegendGraphic', version: '1.1.1', format: 'image/png', layer: nome });
+  }
+  function desenhaAtivos() {
+    const box = document.getElementById('catAtivos'); if (!box) return;
+    if (!ativos.size) { box.innerHTML = ''; return; }
+    box.innerHTML = '<p class="small"><b>Ligadas do catálogo</b></p>' + [...ativos].map(([k, a]) => {
+      const lg = legenda(a.it);
+      return '<div class="catativo" data-k="' + E(k) + '"><div class="catlinha"><span>' + E(a.it[0]) + '</span><button type="button" class="iconbtn" data-x aria-label="Desligar ' + E(a.it[0]) + '">×</button></div>' +
+        '<label class="small mut">Transparência <input type="range" min="10" max="100" value="' + Math.round(a.layer.options.opacity * 100) + '" data-op aria-label="Opacidade de ' + E(a.it[0]) + '"></label>' +
+        (lg ? '<details class="small"><summary>Legenda</summary><img loading="lazy" alt="Legenda de ' + E(a.it[0]) + '" src="' + E(lg) + '" style="max-width:100%"></details>' : '') + '</div>';
+    }).join('');
+    box.querySelectorAll('.catativo').forEach(d => {
+      const a = ativos.get(d.dataset.k);
+      d.querySelector('[data-x]').onclick = () => { liga(a.it, false); document.querySelectorAll('#catArvore input[data-k="' + CSS.escape(d.dataset.k) + '"]').forEach(i => i.checked = false); };
+      d.querySelector('[data-op]').oninput = e => a.layer.setOpacity(e.target.value / 100);
+    });
+  }
+  function linhaItem(it) {
+    const k = chave(it);
+    return '<label class="layerrow catitem"><input type="checkbox" data-k="' + E(k) + '"' + (ativos.has(k) ? ' checked' : '') + '><span>' + E(it[0]) + '</span></label>';
+  }
+  function arvore(filtro) {
+    const box = document.getElementById('catArvore'); if (!box || !cat) return;
+    const f = sem(filtro).trim();
+    const itens = new Map();
+    let h = '';
+    if (f) {
+      const achados = [];
+      for (const g of cat.grupos) for (const it of g.l) if (sem(it[0] + ' ' + g.c + ' ' + g.t + ' ' + g.s).includes(f)) achados.push([it, g]);
+      h = achados.length ? achados.slice(0, 80).map(([it, g]) => { itens.set(chave(it), it); return linhaItem(it).replace('</span></label>', ' <small>' + E([g.t, g.s].filter(Boolean).join(' › ')) + '</small></span></label>'); }).join('') : '<p class="mut small">Nenhuma camada com esse nome.</p>';
+    } else {
+      const porCat = new Map();
+      for (const g of cat.grupos) { if (!porCat.has(g.c)) porCat.set(g.c, []); porCat.get(g.c).push(g); }
+      for (const [c, gs] of porCat) {
+        const n = gs.reduce((s, g) => s + g.l.length, 0);
+        h += '<details class="catcat"><summary>' + E(c) + ' <small class="mut">' + n + '</small></summary>';
+        const porTema = new Map(); for (const g of gs) { if (!porTema.has(g.t)) porTema.set(g.t, []); porTema.get(g.t).push(g); }
+        for (const [t, gt] of porTema) {
+          h += '<details class="cattema"><summary>' + E(t) + '</summary>';
+          for (const g of gt) { if (g.s) h += '<p class="catsub">' + E(g.s) + '</p>'; for (const it of g.l) { itens.set(chave(it), it); h += linhaItem(it); } }
+          h += '</details>';
+        }
+        h += '</details>';
+      }
+    }
+    box.innerHTML = h;
+    box.querySelectorAll('input[data-k]').forEach(i => i.onchange = () => liga(itens.get(i.dataset.k), i.checked));
+  }
+  function adicionarServico() {
+    const url = (document.getElementById('catUrl').value || '').trim(), nome = (document.getElementById('catNome').value || '').trim(), msg = document.getElementById('catMsg');
+    if (!/^https:\/\//i.test(url)) { msg.textContent = 'Use um endereço https de um serviço WMS ou ArcGIS MapServer.'; return; }
+    const arc = /MapServer/i.test(url);
+    if (!arc && !nome) { msg.textContent = 'Para WMS, informe também o nome da camada (por exemplo, p3m:vw_cprm_ocorr_min).'; return; }
+    const base = arc ? url.replace(/\/MapServer.*$/i, '/MapServer') : url.split('?')[0];
+    const it = [nome ? nome : 'Serviço externo', arc ? 'x:' + (nome || '') : nome, base, arc ? 'arcgis' : 'wms'];
+    liga(it, true); msg.textContent = 'Camada adicionada. Ela some quando você recarregar a página.';
+  }
+  function abrirArquivo(file) {
+    const msg = document.getElementById('catMsg');
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        let gj;
+        if (/\.(geo)?json$/i.test(file.name)) gj = JSON.parse(r.result);
+        else if (/\.kml$/i.test(file.name)) gj = kml(r.result);
+        else { msg.textContent = 'Formatos aceitos aqui: GeoJSON e KML. Shapefile e KMZ: use “Buscar por área”.'; return; }
+        const it = [file.name, 'arquivo:' + file.name + ':' + Date.now(), 'arquivo', 'arquivo'];
+        const layer = L.geoJSON(gj, { pane: 'catalogo', style: { color: '#d14d1f', weight: 2, fillOpacity: .15 }, pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 6, color: '#d14d1f', pane: 'catalogo' }), onEachFeature: (f, l) => { const p = f.properties || {}; const ks = Object.keys(p).slice(0, 8); if (ks.length) l.bindPopup(ks.map(k => '<b>' + E(k) + ':</b> ' + E(p[k])).join('<br>')); } }).addTo(map);
+        ativos.set(chave(it), { layer, it }); desenhaAtivos(); conta();
+        try { map.fitBounds(layer.getBounds(), { padding: [20, 20] }); } catch (e) { }
+        msg.textContent = 'Arquivo aberto só no seu navegador; nada é enviado.';
+      } catch (e) { msg.textContent = 'Não consegui ler o arquivo: ' + e.message; }
+    };
+    r.readAsText(file);
+  }
+  function kml(txt) {
+    const d = new DOMParser().parseFromString(txt, 'text/xml'), feats = [];
+    const pts = s => s.trim().split(/\s+/).map(p => p.split(',').map(Number)).filter(p => p.length >= 2 && !isNaN(p[0])).map(p => [p[0], p[1]]);
+    d.querySelectorAll('Placemark').forEach(pm => {
+      const nome = pm.querySelector('name')?.textContent || '';
+      pm.querySelectorAll('Point coordinates').forEach(c => feats.push({ type: 'Feature', properties: { nome }, geometry: { type: 'Point', coordinates: pts(c.textContent)[0] } }));
+      pm.querySelectorAll('LineString coordinates').forEach(c => feats.push({ type: 'Feature', properties: { nome }, geometry: { type: 'LineString', coordinates: pts(c.textContent) } }));
+      pm.querySelectorAll('Polygon').forEach(pg => { const outer = pg.querySelector('outerBoundaryIs coordinates'); if (outer) feats.push({ type: 'Feature', properties: { nome }, geometry: { type: 'Polygon', coordinates: [pts(outer.textContent), ...[...pg.querySelectorAll('innerBoundaryIs coordinates')].map(c => pts(c.textContent))] } }); });
+    });
+    return { type: 'FeatureCollection', features: feats };
+  }
+  /* clique no mapa: dados das camadas WMS ligadas */
+  map.on('click', async e => {
+    if (!ativos.size || !document.getElementById('catIdent')?.checked) return;
+    if ((typeof measuring !== 'undefined' && measuring) || (typeof areaMode !== 'undefined' && areaMode)) return;
+    const wms = [...ativos.values()].filter(a => a.layer instanceof L.TileLayer.WMS).slice(-3); if (!wms.length) return;
+    const sz = map.getSize(), b = map.getBounds(), p = map.latLngToContainerPoint(e.latlng);
+    const res = await Promise.all(wms.map(async a => {
+      const q = new URLSearchParams({ SERVICE: 'WMS', VERSION: '1.1.1', REQUEST: 'GetFeatureInfo', LAYERS: a.it[1], QUERY_LAYERS: a.it[1], STYLES: '', BBOX: [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].join(','), WIDTH: sz.x, HEIGHT: sz.y, SRS: 'EPSG:4326', X: Math.round(p.x), Y: Math.round(p.y), INFO_FORMAT: 'application/json', FEATURE_COUNT: 3 });
+      try { const j = await fetch(a.it[2] + '?' + q, { signal: AbortSignal.timeout(12000) }).then(r => r.json()); return [a.it[0], j.features || []]; } catch (err) { return [a.it[0], []]; }
+    }));
+    const com = res.filter(([, fs]) => fs.length); if (!com.length) return;
+    const html = com.map(([t, fs]) => '<p><b>' + E(t) + '</b></p>' + fs.map(f => { const pr = f.properties || {}; return '<table class="small">' + Object.keys(pr).filter(k => pr[k] != null && String(pr[k]).trim() !== '' && !/^(gid|fid|objectid|id|shape|geom)/i.test(k)).slice(0, 10).map(k => '<tr><th>' + E(k.replace(/_/g, ' ')) + '</th><td>' + E(String(pr[k]).slice(0, 140)) + '</td></tr>').join('') + '</table>'; }).join('<hr>')).join('');
+    L.popup({ maxWidth: 360, maxHeight: 320 }).setLatLng(e.latlng).setContent('<div class="catpop">' + html + '<p class="mut small">Fonte: serviço oficial da camada.</p></div>').openOn(map);
+  });
+  async function montar() {
+    const body = document.querySelector('#layerPanel .floatbody'); if (!body || document.getElementById('catBox')) return;
+    const sec = document.createElement('div'); sec.id = 'catBox';
+    sec.innerHTML = '<div class="layergroup">Catálogo completo · SGB/P3M e ANM <span id="catCount" class="mut small"></span></div>' +
+      '<p class="mut small">Mais de 340 camadas oficiais: geologia por estado, geoquímica, geofísica, hidrogeologia, fundiário (SIGEF), socioeconomia, energia, petróleo e gás, logística e outras.</p>' +
+      '<input id="catBusca" class="input" type="search" placeholder="Buscar nas camadas (ex.: kimberlito, SIGEF, aeródromo)" aria-label="Buscar nas camadas do catálogo" style="width:100%">' +
+      '<div id="catAtivos"></div><div id="catArvore" class="catarvore"><p class="mut small">Carregando o catálogo…</p></div>' +
+      '<label class="layerrow small"><input type="checkbox" id="catIdent" checked><span>Clique no mapa mostra os dados das camadas do catálogo</span></label>' +
+      '<details class="small catadd"><summary><b>Adicionar dados</b> (serviço WMS/ArcGIS ou arquivo)</summary>' +
+      '<label class="small">Endereço do serviço<input id="catUrl" class="input" placeholder="https://…/geoserver/wms ou …/MapServer" style="width:100%"></label>' +
+      '<label class="small">Nome da camada (WMS) ou número (ArcGIS, opcional)<input id="catNome" class="input" style="width:100%"></label>' +
+      '<button type="button" class="button" id="catAdd">Adicionar ao mapa</button> ' +
+      '<label class="button" style="display:inline-block">Abrir GeoJSON ou KML<input type="file" id="catArq" accept=".geojson,.json,.kml" hidden></label>' +
+      '<p class="mut small" id="catMsg" role="status"></p></details>';
+    const ref = body.querySelector('#layerMessage');
+    body.insertBefore(sec, ref || null);
+    document.getElementById('catBusca').oninput = e => arvore(e.target.value);
+    document.getElementById('catAdd').onclick = adicionarServico;
+    document.getElementById('catArq').onchange = e => { if (e.target.files[0]) abrirArquivo(e.target.files[0]); e.target.value = ''; };
+    try {
+      for (const base of ['/brasil/', 'https://raw.githubusercontent.com/minerago/minerago.github.io/main/brasil/']) {
+        try { const r = await fetch(base + 'camadas/catalogo.json', { cache: 'no-cache' }); if (r.ok) { cat = await r.json(); break; } } catch (e) { }
+      }
+      if (!cat) throw Error('sem catálogo');
+      arvore('');
+    } catch (e) { document.getElementById('catArvore').innerHTML = '<p class="mut small">Catálogo indisponível agora.</p>'; }
+  }
+  const st = document.createElement('style');
+  st.textContent = '#catBox{margin-top:10px}#catBox .input{margin:6px 0}.catarvore{max-height:340px;overflow:auto;border:1px solid var(--line,#e3ded3);border-radius:10px;padding:4px 8px;margin:6px 0}.catarvore summary{cursor:pointer;font-weight:600;padding:5px 0;font-size:13px}.cattema{margin-left:10px}.cattema summary{font-weight:500}.catsub{margin:6px 0 2px 14px;font-size:11.5px;color:var(--mut,#5b665f);text-transform:uppercase;letter-spacing:.04em}.catitem{margin-left:14px;font-size:13px}.catitem small{display:block;color:var(--mut,#5b665f)}.catativo{border:1px solid var(--line,#e3ded3);border-radius:10px;padding:6px 8px;margin:6px 0}.catlinha{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;font-weight:600}.catativo input[type=range]{width:100%}.catadd{margin:8px 0}.catadd label{display:block;margin:6px 0}.catpop table{border-collapse:collapse}.catpop th{text-align:left;padding:2px 6px 2px 0;color:#5b665f;font-weight:600;vertical-align:top}.catpop td{padding:2px 0}';
+  document.head.appendChild(st);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montar); else montar();
+  window.IntegraCatalogo = { ativos, liga };
+})();
