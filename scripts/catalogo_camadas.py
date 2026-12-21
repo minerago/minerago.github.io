@@ -67,14 +67,14 @@ def main():
                 nm = it[1]
                 bb = cp.get(nm) if nm in cp else cp.get(nm.split(":")[-1], "falta") if nm.split(":")[-1] in cp else "falta"
                 if bb == "falta":
-                    removidas += 1
-                    continue
+                    removidas += 1  # não está no GetCapabilities: mantém, mas conta (o XML do SGB às vezes vem incompleto)
+                    bb = None
                 if bb:
                     it = it + [None, bb]
             novos.append(it)
         grupos[k] = novos
     grupos = {k: v for k, v in grupos.items() if v}
-    print("camadas fora do GetCapabilities (removidas):", removidas)
+    print("camadas sem caixa no GetCapabilities:", removidas)
     if len(vistos) < 100:
         print("Catálogo muito pequeno (", len(vistos), "), mantendo o anterior")
         return 0
@@ -92,10 +92,22 @@ def capacidades(host):
     import xml.etree.ElementTree as ET
     try:
         url = host + ("&" if "?" in host else "?") + "service=WMS&version=1.1.1&request=GetCapabilities"
-        x = ET.fromstring(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "IntegraGeo"}), timeout=120).read())
+        txt = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "IntegraGeo"}), timeout=180).read().decode("utf-8", "replace")
     except Exception as e:
         print("  sem GetCapabilities de", host, e)
         return None
+    try:
+        x = ET.fromstring(txt.strip())
+    except Exception:
+        # XML do GeoServer às vezes vem com caracteres inválidos: lê por expressão regular
+        out = {}
+        for bloco in re.split(r"<Layer[\s>]", txt)[1:]:
+            n = re.search(r"<Name>([^<]+)</Name>", bloco)
+            b = re.search(r'<LatLonBoundingBox minx="([-\d.]+)" miny="([-\d.]+)" maxx="([-\d.]+)" maxy="([-\d.]+)"', bloco)
+            if n:
+                out[n.group(1)] = [round(float(v), 3) for v in b.groups()] if b else None
+        print("  ", host, "lido por expressão regular:", len(out), "camadas")
+        return out if len(out) > 50 else None
     out = {}
     for lay in x.iter("Layer"):
         n = lay.find("Name")

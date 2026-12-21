@@ -96,7 +96,7 @@ let satIdx=null;
 async function satBusca(box,q){
  const d=String(q||'').replace(/\D/g,'');
  if(!/^\d{5,10}$/.test(d)){box.innerHTML='<div class="notice">Digite o número e o ano do processo, por exemplo 861.336/2004.</div>';return}
- const pid=d.slice(0,-4).padStart(6,'0')+'/'+d.slice(-4);box.innerHTML='<p class="mut">Procurando '+safe(pid)+'…</p>';
+ const pid=d.slice(0,-4).padStart(6,'0').replace(/^(\d{3})(\d{3})$/,'$1.$2')+'/'+d.slice(-4);box.nextElementSibling?.classList.contains('notice')&&(box.nextElementSibling.hidden=true);box.innerHTML='<p class="mut">Procurando '+safe(pid)+'…</p>';
  try{satIdx=satIdx||await getJSON(manifest.indice,true)}catch{box.innerHTML='<div class="notice">Não foi possível consultar o índice nacional agora. Tente de novo em instantes.</div>';return}
  const m=satIdx.find(([p])=>p.replace(/\D/g,'')===pid.replace(/\D/g,''));
  if(!m){box.innerHTML='<div class="notice"><b>'+safe(pid)+'</b> não está na base do SIGMINE publicada pela ANM. Confira o número; processos arquivados ou sem poligonal não aparecem.</div>';return}
