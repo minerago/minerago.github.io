@@ -25,6 +25,11 @@ Atualizado a cada versão publicada. Leia tudo antes de mexer.
 - Detector de IA próprio (`ia-modelo.yml`, `scripts/ia_patch.py`): treina aos domingos (30 recortes Sentinel-2 novos por semana, amostras acumuladas no branch `ia-treino`; desde 21/12 inclui radar Sentinel-1), aplica nos 27 estados todo mês (dia 12) e só aparece nas fichas quando passa na conferência automática com o MapBiomas (`brasil/ia/modelo.json`, campo `publicar`). Versão 2.1: AUC 0,941, acerta 88%/encontra 75% com ≥70%. Status em `brasil/status.html`.
 - Remineralizadores (`remineralizadores.yml`): roda quando `fontes/sipeagrofertilizante.csv` muda. O site do MAPA recusa conexões de fora do Brasil, então o usuário baixa a planilha (dados.agricultura.gov.br, SIPEAGRO > Fertilizantes) e manda; ela vai para `fontes/`.
 
+## Código da IA (repositório privado)
+- O detector fica em `minerago/integrageo-ia` (privado): `ia_patch.py` no ramo `main` e as amostras de treino no ramo `treino`.
+- O workflow público `ia-modelo.yml` baixa o código de lá com o segredo `IA_TOKEN` (token do GitHub com acesso só a esse repositório) e roda como `scripts/ia_privado.py` (ignorado pelo git). Sem o segredo, usa a cópia antiga `scripts/ia_patch.py` e o ramo `ia-treino`, que serão apagados do público quando o segredo estiver funcionando.
+- Mudanças no detector: editar no repositório privado, não no público.
+
 ## Principais arquivos de `brasil/`
 - `index.html` + `app.js` (mapa e abas), `catalogo.js` (catálogo de camadas; grupos IA, Culturas, MapBiomas, Agrominerais, Socioeconomia), `dados-extra.js` (camadas temáticas e legendas), `mapbiomas.js` (COG do MapBiomas no navegador), `socioeco.js` (IBGE por município, agrominerais, remineralizadores), `selecao.js` (seleção por ponto/linha/polígono/círculo e tabela de atributos), `ferramentas-mapa.js`, `risco.js` (nota de risco, versão 1.4), `copernicus.js` (Sentinel-2 e Landsat via Planetary Computer), `inicio.js` (página inicial), `topo.js` (cabeçalho das páginas avulsas).
 - Páginas: `processo.html` (ficha), `dossie.html`, `remineralizadores.html`, `favorabilidade.html`, `status.html`, `municipio.html`, `substancia.html`, `barragens.html`, `viabilidade.html`, `busca.html`, `boletim.html`, `guia.html`.
