@@ -19,24 +19,28 @@ RAIZ = Path(__file__).resolve().parents[1]
 URL = '/vsicurl/https://data.source.coop/tristangruppwri/mapbiomas/mapbiomas-brazil/mapbiomas_brazil_{a}/mapbiomas_brazil_{a}.tif'
 CANDIDATOS = [1985, 1990, 1995, 2000, 2005, 2008, 2010, 2012, 2014, 2016, 2018, 2019, 2020, 2021, 2022, 2023, 2024]
 
-# fonte: o arquivo oficial do MapBiomas (todos os anos desde 1985) quando responde; senão a cópia aberta (só 2019–2024)
+# fonte por ano: arquivos oficiais do MapBiomas (vários caminhos já usados pelo projeto) e, por último, a cópia aberta (só 2019–2024)
 OFICIAIS = ['https://storage.googleapis.com/mapbiomas-public/initiatives/brasil/collection_10/lulc/coverage/brasil_coverage_{a}.tif',
             'https://storage.googleapis.com/mapbiomas-public/initiatives/brasil/collection_10/lclu/coverage/brasil_coverage_{a}.tif',
-            'https://storage.googleapis.com/mapbiomas-public/initiatives/brasil/collection_9/lclu/coverage/brasil_coverage_{a}.tif']
+            'https://storage.googleapis.com/mapbiomas-public/initiatives/brasil/collection_10_1/lulc/coverage/brasil_coverage_{a}.tif',
+            'https://storage.googleapis.com/mapbiomas-public/initiatives/brasil/collection_9/lclu/coverage/brasil_coverage_{a}.tif',
+            'https://storage.googleapis.com/mapbiomas-public/brasil/collection-9/lclu/coverage/brasil_coverage_{a}.tif',
+            'https://storage.googleapis.com/mapbiomas-public/brasil/collection-8/lclu/coverage/brasil_coverage_{a}.tif',
+            'https://storage.googleapis.com/mapbiomas-public/brasil/collection-7/lclu/coverage/brasil_coverage_{a}.tif']
+FONTE_ANO = {}
 
 
-def escolhe_fonte(copia):
+def abre(a, copia):
+    """Abre o mapa do ano a: tenta os arquivos oficiais e depois a cópia aberta. Guarda de onde veio em FONTE_ANO."""
     import rasterio
-    with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR', CPL_VSIL_CURL_ALLOWED_EXTENSIONS='.tif'):
-        for u in OFICIAIS:
-            try:
-                rasterio.open('/vsicurl/' + u.format(a=1985)).close()
-                print('MapBiomas oficial:', u, flush=True)
-                return u
-            except Exception as e:
-                print('  sem', u.format(a=1985), str(e)[:80], flush=True)
-    print('usando a cópia aberta (só anos recentes)', flush=True)
-    return copia
+    for u in OFICIAIS + [copia.replace('/vsicurl/', '')]:
+        try:
+            s = rasterio.open('/vsicurl/' + u.format(a=a))
+            FONTE_ANO[a] = u.format(a=a)
+            return s
+        except Exception:
+            pass
+    raise IOError(f'ano {a} sem arquivo')
 PASSO = 0.00054  # ~60 m
 
 
@@ -55,17 +59,15 @@ def main(uf):
     b = np.array([g.bounds for g in geoms])
     W0, S0, E0, N0 = b[:, 0].min(), b[:, 1].min(), b[:, 2].max(), b[:, 3].max()
     env = rasterio.Env(GDAL_HTTP_MAX_RETRY='6', GDAL_HTTP_RETRY_DELAY='4', GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR', CPL_VSIL_CURL_ALLOWED_EXTENSIONS='.tif')
-    global URL
-    if 'storage.googleapis' not in URL:
-        URL = '/vsicurl/' + escolhe_fonte(URL.replace('/vsicurl/', ''))
     anos, srcs = [], {}
     with env:
         for a in CANDIDATOS:
             try:
-                srcs[a] = rasterio.open(URL.format(a=a)); anos.append(a)
+                srcs[a] = abre(a, URL); anos.append(a)
             except Exception:
                 pass
         print(uf, len(geoms), 'processos; anos disponíveis:', anos, flush=True)
+        print('  fontes:', FONTE_ANO, flush=True)
         if not anos:
             raise SystemExit('nenhum ano disponível')
         tot = np.zeros((len(geoms) + 1, len(anos)), dtype='float64')
@@ -100,7 +102,7 @@ def main(uf):
     proc = {nomes[i - 1]: [round(v, 1) for v in tot[i]] for i in range(1, len(geoms) + 1) if tot[i].max() >= 1}
     out = RAIZ / 'brasil' / 'mapbiomas' / 'lavra_anos'
     out.mkdir(parents=True, exist_ok=True)
-    (out / f'{uf}.json.gz').write_bytes(gzip.compress(json.dumps({'uf': uf, 'fonte': 'MapBiomas Coleção 10, classe Mineração, lido a ~60 m', 'gerado': time.strftime('%Y-%m-%d'),
+    (out / f'{uf}.json.gz').write_bytes(gzip.compress(json.dumps({'uf': uf, 'fonte': 'MapBiomas, classe Mineração, lido a ~60 m', 'fontes': FONTE_ANO, 'gerado': time.strftime('%Y-%m-%d'),
                                                                    'anos': anos, 'proc': proc}, separators=(',', ':')).encode(), 6, mtime=0))
     print(uf, len(proc), 'processos com mineração vista em algum ano', flush=True)
 

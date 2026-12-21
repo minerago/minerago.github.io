@@ -18,24 +18,28 @@ RAIZ = Path(__file__).resolve().parents[1]
 URL = 'https://data.source.coop/tristangruppwri/mapbiomas/mapbiomas-brazil/mapbiomas_brazil_{a}/mapbiomas_brazil_{a}.tif'
 CANDIDATOS = [1985, 1990, 1995, 2000, 2005, 2010, 2015, 2018, 2019, 2020, 2021]  # usa os que existirem na cópia aberta
 
-# fonte: o arquivo oficial do MapBiomas (todos os anos desde 1985) quando responde; senão a cópia aberta (só 2019–2024)
+# fonte por ano: arquivos oficiais do MapBiomas (vários caminhos já usados pelo projeto) e, por último, a cópia aberta (só 2019–2024)
 OFICIAIS = ['https://storage.googleapis.com/mapbiomas-public/initiatives/brasil/collection_10/lulc/coverage/brasil_coverage_{a}.tif',
             'https://storage.googleapis.com/mapbiomas-public/initiatives/brasil/collection_10/lclu/coverage/brasil_coverage_{a}.tif',
-            'https://storage.googleapis.com/mapbiomas-public/initiatives/brasil/collection_9/lclu/coverage/brasil_coverage_{a}.tif']
+            'https://storage.googleapis.com/mapbiomas-public/initiatives/brasil/collection_10_1/lulc/coverage/brasil_coverage_{a}.tif',
+            'https://storage.googleapis.com/mapbiomas-public/initiatives/brasil/collection_9/lclu/coverage/brasil_coverage_{a}.tif',
+            'https://storage.googleapis.com/mapbiomas-public/brasil/collection-9/lclu/coverage/brasil_coverage_{a}.tif',
+            'https://storage.googleapis.com/mapbiomas-public/brasil/collection-8/lclu/coverage/brasil_coverage_{a}.tif',
+            'https://storage.googleapis.com/mapbiomas-public/brasil/collection-7/lclu/coverage/brasil_coverage_{a}.tif']
+FONTE_ANO = {}
 
 
-def escolhe_fonte(copia):
+def abre(a, copia):
+    """Abre o mapa do ano a: tenta os arquivos oficiais e depois a cópia aberta. Guarda de onde veio em FONTE_ANO."""
     import rasterio
-    with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR', CPL_VSIL_CURL_ALLOWED_EXTENSIONS='.tif'):
-        for u in OFICIAIS:
-            try:
-                rasterio.open('/vsicurl/' + u.format(a=1985)).close()
-                print('MapBiomas oficial:', u, flush=True)
-                return u
-            except Exception as e:
-                print('  sem', u.format(a=1985), str(e)[:80], flush=True)
-    print('usando a cópia aberta (só anos recentes)', flush=True)
-    return copia
+    for u in OFICIAIS + [copia.replace('/vsicurl/', '')]:
+        try:
+            s = rasterio.open('/vsicurl/' + u.format(a=a))
+            FONTE_ANO[a] = u.format(a=a)
+            return s
+        except Exception:
+            pass
+    raise IOError(f'ano {a} sem arquivo')
 ANOS = []
 ATUAL = 2024
 PASSO = 0.00054  # ~60 m
@@ -76,21 +80,19 @@ def main(uf):
     feats = []
     t0 = time.time()
     cont = {'antes': 0, 'alvo': 0, 'pequenos': 0}
-    global URL
-    if 'storage.googleapis' not in URL:
-        URL = escolhe_fonte(URL)
     with env:
-        srcs = {ATUAL: rasterio.open('/vsicurl/' + URL.format(a=ATUAL))}
+        srcs = {ATUAL: abre(ATUAL, URL)}
         ANOS.clear()
         for a in CANDIDATOS:
             try:
-                srcs[a] = rasterio.open('/vsicurl/' + URL.format(a=a))
+                srcs[a] = abre(a, URL)
                 ANOS.append(a)
             except Exception:
                 print('  ano', a, 'indisponível', flush=True)
         if not ANOS:
             raise SystemExit('nenhum ano de referência disponível')
         print('  anos de referência:', ANOS, flush=True)
+        print('  fontes:', FONTE_ANO, flush=True)
         b = srcs[ATUAL].bounds
         W0, S0, E0, N0 = max(W0, b.left), max(S0, b.bottom), min(E0, b.right), min(N0, b.top)
         for y in np.arange(S0, N0, 1.0):
@@ -145,7 +147,7 @@ def main(uf):
     out.mkdir(parents=True, exist_ok=True)
     meta = {'fonte': 'MapBiomas Coleção 10', 'anos_referencia': ANOS, 'ano_atual': ATUAL, 'resolucao_m': 60,
             'regra': 'foi mineração (classe 30) em algum ano de referência e não é mineração no ano atual; polígonos de 3 ha ou mais',
-            'gerado': time.strftime('%Y-%m-%d'), 'poligonos': len(feats), 'ha_total': round(sum(f['properties']['ha'] for f in feats))}
+            'gerado': time.strftime('%Y-%m-%d'), 'fontes': FONTE_ANO, 'poligonos': len(feats), 'ha_total': round(sum(f['properties']['ha'] for f in feats))}
     (out / f'{uf}.json.gz').write_bytes(gzip.compress(json.dumps({'type': 'FeatureCollection', 'meta': meta, 'features': feats}, ensure_ascii=False, separators=(',', ':')).encode(), 6, mtime=0))
     print(uf, 'pixels já mineração:', cont['antes'], '; deixaram de ser:', cont['alvo'], '; manchas < 3 ha:', cont['pequenos'], flush=True)
     print(uf, len(feats), 'polígonos,', meta['ha_total'], 'ha,', f'{time.time() - t0:.0f}s', flush=True)

@@ -84,4 +84,4 @@ Conferir: resultado do workflow `mineracao-antiga.yml` e do novo `satelite.yml` 
 
 ### MapBiomas desde 1985 — 21/12/2026 (Claude)
 - Descoberto: a cópia aberta do MapBiomas (source.coop) só tem 2019–2024. Por isso `lavra_anos` só tinha 2019–2024 e `mineracao_antiga` saiu vazia (0 polígonos) em todos os estados.
-- `scripts/lavra_anos.py` e `scripts/mineracao_antiga.py` agora tentam primeiro o arquivo oficial do MapBiomas no Google Cloud (`storage.googleapis.com/mapbiomas-public/...brasil_coverage_{ano}.tif`, várias variantes de caminho) e só caem na cópia aberta se ele não responder. Rodadas disparadas; conferir no log "MapBiomas oficial:" e se os anos 1985+ apareceram.
+- `scripts/lavra_anos.py` e `scripts/mineracao_antiga.py` agora abrem cada ano tentando vários caminhos oficiais do MapBiomas no Google Cloud (coleções 10, 9, 8 e 7; o primeiro teste deu 403 nos caminhos da coleção 10) e por último a cópia aberta; a fonte de cada ano fica em `fontes` no arquivo gerado e no log. `mineracao_antiga` também conta no log os pixels de mineração antiga, para entender o resultado vazio.
