@@ -5,168 +5,168 @@
    "feicoes": 208,
    "bytes": 140485,
    "tolerancia_graus": 0.0015,
-   "data": "2026-12-20"
+   "data": "2026-12-21"
   },
   "AL": {
    "arquivo": "AL.json.gz",
    "feicoes": 887,
    "bytes": 118848,
    "tolerancia_graus": 0.0015,
-   "data": "2026-12-20"
+   "data": "2026-12-21"
   },
   "AP": {
    "arquivo": "AP.json.gz",
    "feicoes": 516,
    "bytes": 163508,
    "tolerancia_graus": 0.0015,
-   "data": "2026-12-20"
+   "data": "2026-12-21"
   },
   "AM": {
    "arquivo": "AM.json.gz",
    "feicoes": 3140,
    "bytes": 1382993,
    "tolerancia_graus": 0.0015,
-   "data": "2026-12-20"
+   "data": "2026-12-21"
   },
   "CE": {
    "arquivo": "CE.json.gz",
    "feicoes": 150,
    "bytes": 345593,
    "tolerancia_graus": 0.0015,
-   "data": "2026-12-20"
+   "data": "2026-12-21"
   },
   "ES": {
    "arquivo": "ES.json.gz",
    "feicoes": 2144,
    "bytes": 305741,
    "tolerancia_graus": 0.0015,
-   "data": "2026-12-20"
+   "data": "2026-12-21"
   },
   "GO": {
    "arquivo": "GO.json.gz",
-   "feicoes": 6658,
-   "bytes": 1445186,
+   "feicoes": 6657,
+   "bytes": 1445151,
    "tolerancia_graus": 0.0015,
-   "data": "2026-12-20"
+   "data": "2026-12-21"
   },
   "MA": {
    "arquivo": "MA.json.gz",
    "feicoes": 2487,
    "bytes": 994990,
    "tolerancia_graus": 0.0015,
-   "data": "2026-12-20"
+   "data": "2026-12-21"
   },
   "MT": {
    "arquivo": "MT.json.gz",
    "feicoes": 2551,
    "bytes": 1164907,
    "tolerancia_graus": 0.0015,
-   "data": "2026-12-20"
+   "data": "2026-12-21"
   },
   "MS": {
    "arquivo": "MS.json.gz",
    "feicoes": 870,
    "bytes": 381822,
    "tolerancia_graus": 0.0015,
-   "data": "2026-12-20"
+   "data": "2026-12-21"
   },
   "MG": {
    "arquivo": "MG.json.gz",
    "feicoes": 8893,
    "bytes": 3147068,
    "tolerancia_graus": 0.0015,
-   "data": "2026-12-20"
+   "data": "2026-12-21"
   },
   "PA": {
    "arquivo": "PA.json.gz",
    "feicoes": 7692,
    "bytes": 1400048,
    "tolerancia_graus": 0.0015,
-   "data": "2026-12-20"
+   "data": "2026-12-21"
   },
   "PR": {
    "arquivo": "PR.json.gz",
    "feicoes": 3190,
    "bytes": 1330425,
    "tolerancia_graus": 0.0015,
-   "data": "2026-12-20"
+   "data": "2026-12-21"
   },
   "PE": {
    "arquivo": "PE.json.gz",
    "feicoes": 1410,
    "bytes": 324149,
    "tolerancia_graus": 0.0015,
-   "data": "2026-12-20"
+   "data": "2026-12-21"
   },
   "PI": {
    "arquivo": "PI.json.gz",
    "feicoes": 981,
    "bytes": 478293,
    "tolerancia_graus": 0.0015,
-   "data": "2026-12-20"
+   "data": "2026-12-21"
   },
   "RJ": {
    "arquivo": "RJ.json.gz",
    "feicoes": 4165,
    "bytes": 476990,
    "tolerancia_graus": 0.0015,
-   "data": "2026-12-20"
+   "data": "2026-12-21"
   },
   "RN": {
    "arquivo": "RN.json.gz",
-   "feicoes": 2002,
-   "bytes": 293506,
+   "feicoes": 2001,
+   "bytes": 293439,
    "tolerancia_graus": 0.0015,
-   "data": "2026-12-20"
+   "data": "2026-12-21"
   },
   "RS": {
    "arquivo": "RS.json.gz",
    "feicoes": 3359,
    "bytes": 1083150,
    "tolerancia_graus": 0.0015,
-   "data": "2026-12-20"
+   "data": "2026-12-21"
   },
   "RO": {
    "arquivo": "RO.json.gz",
    "feicoes": 1830,
    "bytes": 593472,
    "tolerancia_graus": 0.0015,
-   "data": "2026-12-20"
+   "data": "2026-12-21"
   },
   "RR": {
    "arquivo": "RR.json.gz",
    "feicoes": 678,
    "bytes": 203709,
    "tolerancia_graus": 0.0015,
-   "data": "2026-12-20"
+   "data": "2026-12-21"
   },
   "SC": {
    "arquivo": "SC.json.gz",
    "feicoes": 2879,
    "bytes": 627943,
    "tolerancia_graus": 0.0015,
-   "data": "2026-12-20"
+   "data": "2026-12-21"
   },
   "SP": {
    "arquivo": "SP.json.gz",
    "feicoes": 2032,
    "bytes": 641922,
    "tolerancia_graus": 0.0015,
-   "data": "2026-12-20"
+   "data": "2026-12-21"
   },
   "SE": {
    "arquivo": "SE.json.gz",
    "feicoes": 363,
    "bytes": 73791,
    "tolerancia_graus": 0.0015,
-   "data": "2026-12-20"
+   "data": "2026-12-21"
   },
   "TO": {
    "arquivo": "TO.json.gz",
    "feicoes": 3658,
    "bytes": 995734,
    "tolerancia_graus": 0.0015,
-   "data": "2026-12-20"
+   "data": "2026-12-21"
   },
   "BA": {
    "arquivo": "BA.json.gz",
@@ -192,6 +192,10 @@
  },
  "fonte": "SGB · litoestratigrafia_estados",
  "url": "https://geoportal.sgb.gov.br/server/rest/services/geologia/litoestratigrafia_estados/MapServer/",
- "execucao": "2026-12-20T17:09:02+00:00",
- "falhas": []
+ "execucao": "2026-12-21T12:05:45+00:00",
+ "falhas": [
+  "BA",
+  "DF",
+  "PB"
+ ]
 }
