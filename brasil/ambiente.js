@@ -12,7 +12,7 @@ const TIPO={uc:'Unidades de conservação',ti:'Terras indígenas',quil:'Territó
 const TIPO1={uc:'Unidade de conservação',ti:'Terra indígena',quil:'Território quilombola',assent:'Assentamento rural'};
 const DETER_CL={DESMATAMENTO_CR:'Desmatamento corte raso',DESMATAMENTO_VEG:'Desmatamento com vegetação',CICATRIZ_DE_QUEIMADA:'Cicatriz de queimada',DEGRADACAO:'Degradação',MINERACAO:'Mineração',CS_DESORDENADO:'Corte seletivo desordenado',CS_GEOMETRICO:'Corte seletivo geométrico',desmatamento:'Desmatamento',supressao:'Supressão de vegetação'};
 const clName=c=>DETER_CL[c]||DETER_CL[String(c).toUpperCase()]||String(c).replace(/_/g,' ').toLowerCase().replace(/^./,x=>x.toUpperCase());
-let resumo=null,sob=null,aba='protegidas',ufSel=null;
+let resumo=null,sob=null,aba=(()=>{const a=new URLSearchParams(location.search).get('aba');return ['protegidas','deter','queimadas','licenca','satelite'].includes(a)?a:'protegidas'})(),ufSel=null;
 
 async function json(nome,gz=false){
  const v=encodeURIComponent(manifest?.execucao||Date.now());let erro;
