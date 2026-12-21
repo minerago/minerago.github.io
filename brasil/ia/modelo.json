@@ -127,5 +127,133 @@
    "precisao_70": 0.883,
    "revocacao_70": 0.747
   }
- ]
+ ],
+ "checagem": {
+  "data": "2026-12-21",
+  "estados": {
+   "AM": {
+    "area_ia_ha": 6816476,
+    "area_mapbiomas_ha": 132906,
+    "razao": 51.29
+   },
+   "AP": {
+    "area_ia_ha": 2187164,
+    "area_mapbiomas_ha": 6808,
+    "razao": 321.26
+   },
+   "BA": {
+    "area_ia_ha": 722719,
+    "area_mapbiomas_ha": 14077,
+    "razao": 51.34
+   },
+   "CE": {
+    "area_ia_ha": 309842,
+    "area_mapbiomas_ha": 3370,
+    "razao": 91.94
+   },
+   "DF": {
+    "area_ia_ha": 10092,
+    "area_mapbiomas_ha": 1365,
+    "razao": 7.39
+   },
+   "GO": {
+    "area_ia_ha": 194550,
+    "area_mapbiomas_ha": 22343,
+    "razao": 8.71
+   },
+   "MA": {
+    "area_ia_ha": 809349,
+    "area_mapbiomas_ha": 32100,
+    "razao": 25.21
+   },
+   "MG": {
+    "area_ia_ha": 577567,
+    "area_mapbiomas_ha": 103357,
+    "razao": 5.59
+   },
+   "MS": {
+    "area_ia_ha": 130821,
+    "area_mapbiomas_ha": 2367,
+    "razao": 55.27
+   },
+   "MT": {
+    "area_ia_ha": 781862,
+    "area_mapbiomas_ha": 105362,
+    "razao": 7.42
+   },
+   "PA": {
+    "area_ia_ha": 5230656,
+    "area_mapbiomas_ha": 234518,
+    "razao": 22.3
+   },
+   "PB": {
+    "area_ia_ha": 170150,
+    "area_mapbiomas_ha": 1561,
+    "razao": 109.0
+   },
+   "PE": {
+    "area_ia_ha": 201462,
+    "area_mapbiomas_ha": 2339,
+    "razao": 86.13
+   },
+   "PI": {
+    "area_ia_ha": 139945,
+    "area_mapbiomas_ha": 8237,
+    "razao": 16.99
+   },
+   "PR": {
+    "area_ia_ha": 374193,
+    "area_mapbiomas_ha": 8052,
+    "razao": 46.47
+   },
+   "RJ": {
+    "area_ia_ha": 141604,
+    "area_mapbiomas_ha": 7926,
+    "razao": 17.87
+   },
+   "RN": {
+    "area_ia_ha": 177615,
+    "area_mapbiomas_ha": 812,
+    "razao": 218.74
+   },
+   "RO": {
+    "area_ia_ha": 594732,
+    "area_mapbiomas_ha": 20471,
+    "razao": 29.05
+   },
+   "RR": {
+    "area_ia_ha": 1507046,
+    "area_mapbiomas_ha": 9228,
+    "razao": 163.31
+   },
+   "RS": {
+    "area_ia_ha": 718180,
+    "area_mapbiomas_ha": 6417,
+    "razao": 111.92
+   },
+   "SC": {
+    "area_ia_ha": 377004,
+    "area_mapbiomas_ha": 4798,
+    "razao": 78.58
+   },
+   "SE": {
+    "area_ia_ha": 127665,
+    "area_mapbiomas_ha": 1290,
+    "razao": 98.97
+   },
+   "SP": {
+    "area_ia_ha": 330094,
+    "area_mapbiomas_ha": 25759,
+    "razao": 12.81
+   },
+   "TO": {
+    "area_ia_ha": 228165,
+    "area_mapbiomas_ha": 24572,
+    "razao": 9.29
+   }
+  },
+  "razao_mediana": 48.88,
+  "regra": "publica se a mediana (área ≥90% pelo detector ÷ mineração do MapBiomas) ≤ 3 e nenhum estado > 10",
+  "aprovado": false
+ }
 }
