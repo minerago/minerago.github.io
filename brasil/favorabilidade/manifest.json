@@ -1,5 +1,5 @@
 {
- "gerado": "2026-12-20T13:14:21+00:00",
+ "gerado": "2026-12-21T10:40:28+00:00",
  "metodo": "densidade de títulos de lavra da substância na unidade geológica ÷ densidade média no estado",
  "fonte_geologia": "SGB · litoestratigrafia_estados",
  "ufs": {
@@ -26,7 +26,7 @@
   "BA": {
    "unidades": 363,
    "substancias": 43,
-   "processos": 31358
+   "processos": 31360
   },
   "CE": {
    "unidades": 150,
@@ -46,7 +46,7 @@
   "GO": {
    "unidades": 353,
    "substancias": 44,
-   "processos": 16074
+   "processos": 16077
   },
   "MA": {
    "unidades": 53,
@@ -56,7 +56,7 @@
   "MG": {
    "unidades": 399,
    "substancias": 76,
-   "processos": 50490
+   "processos": 50495
   },
   "MS": {
    "unidades": 67,
@@ -76,12 +76,12 @@
   "PB": {
    "unidades": 98,
    "substancias": 23,
-   "processos": 4686
+   "processos": 4689
   },
   "PE": {
    "unidades": 201,
    "substancias": 17,
-   "processos": 4829
+   "processos": 4831
   },
   "PI": {
    "unidades": 89,
@@ -101,12 +101,12 @@
   "RN": {
    "unidades": 90,
    "substancias": 28,
-   "processos": 4779
+   "processos": 4786
   },
   "RO": {
    "unidades": 134,
    "substancias": 12,
-   "processos": 5817
+   "processos": 5818
   },
   "RR": {
    "unidades": 76,
@@ -121,7 +121,7 @@
   "SC": {
    "unidades": 128,
    "substancias": 37,
-   "processos": 12272
+   "processos": 12273
   },
   "SE": {
    "unidades": 76,
@@ -131,7 +131,7 @@
   "SP": {
    "unidades": 302,
    "substancias": 37,
-   "processos": 14171
+   "processos": 14172
   },
   "TO": {
    "unidades": 182,
