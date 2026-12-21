@@ -16,7 +16,8 @@ from rasterio.transform import from_bounds as tr_from_bounds
 
 RAIZ = Path(__file__).resolve().parents[1]
 URL = 'https://data.source.coop/tristangruppwri/mapbiomas/mapbiomas-brazil/mapbiomas_brazil_{a}/mapbiomas_brazil_{a}.tif'
-ANOS = [1990, 2000, 2010, 2018]
+CANDIDATOS = [1990, 1995, 2000, 2005, 2010, 2015, 2018, 2019, 2020, 2021]  # usa os que existirem na cópia aberta
+ANOS = []
 ATUAL = 2024
 PASSO = 0.00054  # ~60 m
 HOJE = {3: 'vegetação nativa', 4: 'vegetação nativa', 5: 'vegetação nativa', 6: 'vegetação nativa', 11: 'vegetação nativa', 12: 'vegetação nativa',
@@ -56,7 +57,17 @@ def main(uf):
     feats = []
     t0 = time.time()
     with env:
-        srcs = {a: rasterio.open('/vsicurl/' + URL.format(a=a)) for a in ANOS + [ATUAL]}
+        srcs = {ATUAL: rasterio.open('/vsicurl/' + URL.format(a=ATUAL))}
+        ANOS.clear()
+        for a in CANDIDATOS:
+            try:
+                srcs[a] = rasterio.open('/vsicurl/' + URL.format(a=a))
+                ANOS.append(a)
+            except Exception:
+                print('  ano', a, 'indisponível', flush=True)
+        if not ANOS:
+            raise SystemExit('nenhum ano de referência disponível')
+        print('  anos de referência:', ANOS, flush=True)
         b = srcs[ATUAL].bounds
         W0, S0, E0, N0 = max(W0, b.left), max(S0, b.bottom), min(E0, b.right), min(N0, b.top)
         for y in np.arange(S0, N0, 1.0):
