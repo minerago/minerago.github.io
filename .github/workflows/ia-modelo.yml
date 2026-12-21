@@ -1,0 +1,87 @@
+name: IA · treinar e aplicar o detector de mineração
+# Treino toda semana (soma quadrículas novas às amostras do ramo ia-treino) e aplicação por estado todo mês.
+on:
+  workflow_dispatch:
+    inputs:
+      etapa:
+        description: treinar, inferir ou tudo
+        default: treinar
+      quadriculas:
+        description: quadrículas novas no treino
+        default: '12'
+      uf:
+        description: estado para inferir (sigla) ou "todos"
+        default: todos
+  schedule:
+    - cron: '41 4 * * 0'   # domingo: treino
+    - cron: '23 7 12 * *'  # dia 12: aplicação em todos os estados
+permissions:
+  contents: write
+concurrency:
+  group: ia-modelo-${{ github.event.inputs.etapa || github.event.schedule }}
+  cancel-in-progress: false
+jobs:
+  treinar:
+    if: github.event.inputs.etapa == 'treinar' || github.event.inputs.etapa == 'tudo' || github.event.schedule == '41 4 * * 0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - name: Amostras anteriores (ramo ia-treino)
+        run: git clone --depth 1 -b ia-treino "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" _ia_treino || mkdir -p _ia_treino
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy rasterio pystac-client planetary-computer shapely pyproj scikit-learn
+      - run: python scripts/ia_patch.py treinar "${{ github.event.inputs.quadriculas || '12' }}"
+      - name: Guardar amostras no ramo ia-treino
+        run: |
+          cd _ia_treino
+          rm -rf .git; git init -q -b ia-treino
+          git config user.name "minera-go-bot"; git config user.email "bot@users.noreply.github.com"
+          git add -A; git commit -qm "Amostras de treino $(date +%F)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ia-treino
+      - name: Publicar métricas
+        run: |
+          git config user.name "minera-go-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add brasil/ia/modelo.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "IA: modelo treinado $(date +%F)"
+          for i in 1 2 3 4 5 6; do { git pull --rebase -X theirs origin main || { git rebase --abort; false; }; } && git push origin HEAD:main && exit 0; sleep $((i*20)); done; exit 1
+  inferir:
+    needs: [treinar]
+    if: always() && (github.event.inputs.etapa == 'inferir' || github.event.inputs.etapa == 'tudo' || github.event.schedule == '23 7 12 * *')
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        uf: [GO, MG, BA, PA, MT, TO, MS, SP, PR, RS, SC, RJ, ES, DF, MA, PI, CE, RN, PB, PE, AL, SE, AM, RO, AC, RR, AP]
+    env:
+      PEDIDO: ${{ github.event.inputs.uf || 'todos' }}
+    steps:
+      - id: vez
+        run: if [ "$PEDIDO" = todos ] || [ "$PEDIDO" = "${{ matrix.uf }}" ]; then echo roda=1 >> "$GITHUB_OUTPUT"; fi
+      - if: steps.vez.outputs.roda
+        uses: actions/checkout@v4
+      - if: steps.vez.outputs.roda
+        run: git clone --depth 1 -b ia-treino "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" _ia_treino
+      - if: steps.vez.outputs.roda
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: steps.vez.outputs.roda
+        run: pip install numpy rasterio pystac-client planetary-computer shapely pyproj scikit-learn
+      - if: steps.vez.outputs.roda
+        run: python scripts/ia_patch.py inferir "${{ matrix.uf }}"
+      - name: Publicar
+        if: steps.vez.outputs.roda
+        run: |
+          git config user.name "minera-go-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add brasil/ia/modelo/
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "IA: detector aplicado em ${{ matrix.uf }} $(date +%F)"
+          for i in 1 2 3 4 5 6 7 8; do { git pull --rebase -X theirs origin main || { git rebase --abort; false; }; } && git push origin HEAD:main && exit 0; sleep $((i*20)); done; exit 1
