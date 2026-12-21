@@ -1,0 +1,30 @@
+name: IA · mineração detectada por satélite
+# Confere todo dia se o Amazon Mining Watch publicou novas detecções e cruza com os processos da ANM.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '13 12 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: ia-mineracao
+  cancel-in-progress: false
+jobs:
+  cruzar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install shapely
+      - run: python scripts/ia_amw.py
+      - name: Publicar
+        run: |
+          git config user.name "minera-go-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add brasil/ia/
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "IA mineração $(date +%F)"
+          for i in 1 2 3 4 5; do { git pull --rebase -X theirs origin main || { git rebase --abort; false; }; } && git push origin HEAD:main && exit 0; sleep $((i*15)); done; exit 1
