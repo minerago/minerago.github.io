@@ -26,6 +26,7 @@ ROBOS = {
     "atualizar.yml": ("Minera GO (Goiás)", 3),
     "pmtiles-brasil.yml": ("Mapa nacional em blocos", 3),
     "ia-mineracao.yml": ("Mineração detectada por IA", 3),
+    "ia-modelo.yml": ("Detector de mineração por IA (treino)", 10),
     "atualizar-ambiental.yml": ("Panorama ambiental e licenças", 10),
     "economia-brasil.yml": ("Comércio exterior e emprego", 10),
     "sancoes.yml": ("Sanções (CEIS, CNEP, lista suja)", 10),

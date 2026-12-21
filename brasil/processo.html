@@ -12,8 +12,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<script src="i18n.js?v=78"></script>
-<link rel="stylesheet" href="interface.css?v=78">
+<script src="i18n.js?v=79"></script>
+<link rel="stylesheet" href="interface.css?v=79">
 <style>
 body{overflow:auto;height:auto;min-height:100%}
 .pp{max-width:1080px;width:100%;box-sizing:border-box;margin:0 auto;padding:22px 20px 60px}
@@ -74,8 +74,8 @@ body{overflow:auto;height:auto;min-height:100%}
  <div id="ppCorpo"></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="risco.js?v=78"></script>
-<script src="copernicus.js?v=78"></script>
+<script src="risco.js?v=79"></script>
+<script src="copernicus.js?v=79"></script>
 <script>
 (function(){
 'use strict';
@@ -322,7 +322,19 @@ function ia(uf,n,maps){
    (dets.length?'<label class="small"><input type="checkbox" id="satIAon" checked> Mostrar detecções da IA nos mapas</label><p class="mut small" style="margin:2px 0">Nos mapas acima: quadrado rosa = dentro do processo, roxo = até 1 km; tracejado = detecção provisória.</p>':'')+
    '<p class="mut small">Modelo de redes neurais do <a href="https://amazonminingwatch.org" target="_blank" rel="noopener">Amazon Mining Watch</a> (Earth Genome, licença CC BY 4.0), treinado com cerca de 20 mil locais rotulados e aplicado a imagens Sentinel-2 desde 2018; cobre a bacia amazônica. Detecta cicatrizes de mineração a céu aberto, legal ou não, e pode errar. O robô do IntegraGeo confere todo dia se há dados novos.</p>';
   const cb=$('satIAon');if(cb)cb.onchange=()=>grp.forEach((g,k)=>cb.checked?g.addTo(maps[k]):maps[k].removeLayer(g));
- }).catch(()=>{const b=$('satIA');if(b)b.innerHTML=''});
+ }).catch(()=>{const b=$('satIA');if(b)b.innerHTML=''}).finally(()=>ia2(uf,n,maps));
+}
+function ia2(uf,n,maps){
+ Promise.all([get('ia/modelo/'+uf+'.json.gz'),get('ia/modelo.json')]).then(([D,M])=>{const box=$('satIA');if(!box||!D||!M)return;
+  const v=D.proc[n],met=M.metricas||{},pc=x=>x==null?'—':Math.round(x*100)+'%';
+  const pts=D.pontos.filter(x=>x[3]===n),h=.00218,grp=maps.map(m=>L.layerGroup().addTo(m));
+  pts.forEach(d=>maps.forEach((m,k)=>L.rectangle([[d[0]-h,d[1]-h],[d[0]+h,d[1]+h]],{color:'#ffd166',weight:2,dashArray:'2 3',fill:false}).bindTooltip('Detector IntegraGeo: '+d[2]+'% de chance de mineração').addTo(grp[k])));
+  const nivel=p=>p>=80?'alta':p>=50?'média':p>=30?'baixa':'muito baixa';
+  const div=document.createElement('div');
+  div.innerHTML='<h3 style="font-size:15px;margin:14px 0 4px">Detector próprio do IntegraGeo (todo o Brasil)</h3>'+
+   (v?'<p style="margin:4px 0">Chance de mineração a céu aberto visível na imagem de '+D.ano+': <b>'+nivel(v[0])+'</b> (maior quadrado: '+v[0]+'%). '+(v[1]?'<b>'+v[1]+'</b> de '+v[2]+' quadrado(s) de 480 m com 50% ou mais (amarelo nos mapas).':'Nenhum dos '+v[2]+' quadrado(s) avaliados passou de 50%.')+'</p>':'<p class="mut small">Área sem quadrado avaliado (nuvem ou fora da cena).</p>')+
+   '<p class="mut small">Modelo treinado pelo próprio IntegraGeo (versão '+E(M.versao||'')+', '+E(String(M.treinado||'').split('-').reverse().join('/'))+') com '+nf(M.treino?.amostras||0)+' quadrados rotulados pelo MapBiomas e pelo Amazon Mining Watch em '+nf(M.treino?.quadriculas||0)+' cenas. Teste em cenas que ele não viu: acerta '+pc(met.precisao_70)+' das vezes em que diz 70% ou mais e encontra '+pc(met.revocacao_70)+' das minas (AUC '+(met.auc??'—')+'). Aprende toda semana com cenas novas; <a href="status.html#ia">ver evolução</a>. É triagem, não prova.</p>';
+  box.append(div)}).catch(()=>{});
 }
 main().catch(e=>{$('ppSub').textContent='Não foi possível carregar o processo agora ('+e.message+'). Tente de novo em instantes.'});
 })();

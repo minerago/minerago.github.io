@@ -13,8 +13,8 @@ main{max-width:1100px;width:100%;box-sizing:border-box;margin:0 auto;padding:20p
 table{width:100%;border-collapse:collapse;margin-top:8px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--borda);vertical-align:top}th{background:var(--bg);font-size:12px;text-transform:uppercase;letter-spacing:.03em}
 .pill{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700;color:#fff}.ok{background:var(--ok)}.av{background:var(--av)}.er{background:var(--er)}.cz{background:#8a948e}
 @media(max-width:700px){td:nth-child(4),th:nth-child(4){display:none}}
-</style><script src="i18n-paginas.js?v=78"></script><script src="i18n.js?v=78"></script>
-<script src="topo.js?v=78" defer></script>
+</style><script src="i18n-paginas.js?v=79"></script><script src="i18n.js?v=79"></script>
+<script src="topo.js?v=79" defer></script>
 </head><body>
 <header><a href="./">← IntegraGeo Brasil</a></header>
 <main>
@@ -26,6 +26,9 @@ table{width:100%;border-collapse:collapse;margin-top:8px}th,td{text-align:left;p
 <h2 id="conferencia" style="margin-top:34px">Conferência dos números</h2>
 <p class="mut">Todo dia um robô compara os números principais do site com fontes independentes (serviço geográfico da ANM, totais oficiais da CFEM) e confere se os arquivos do site batem entre si. Se algo divergir, o responsável recebe um e-mail.</p>
 <div id="conf"><p class="mut">Carregando…</p></div>
+<h2 id="ia" style="margin-top:34px">Inteligência artificial: o detector de mineração aprendendo</h2>
+<p class="mut">O detector próprio do IntegraGeo olha quadrados de 480 m das imagens Sentinel-2 e estima a chance de haver mineração a céu aberto. Toda semana ele estuda cenas que ainda não tinha visto (rotuladas pelo MapBiomas e pelo Amazon Mining Watch), refaz o modelo e é testado em cenas que ficaram de fora. A tabela mostra a evolução.</p>
+<div id="iaBox"><p class="mut">Carregando…</p></div>
 </main>
 <script>
 (function(){
@@ -36,6 +39,7 @@ const ROBOS={
  'prazos-brasil.yml':['Prazos, eventos, titulares, leilões e pesquisa (SCM e SOPLE/ANM)','diária',2],
  'indicadores-brasil.yml':['CFEM e Anuário Mineral (ANM)','diária',2],
  'pmtiles-brasil.yml':['Mapa nacional em blocos','diária',2],
+ 'ia-modelo.yml':['Detector de mineração por IA (treino e aplicação)','semanal',9],
  'ia-mineracao.yml':['Mineração detectada por IA (Amazon Mining Watch)','diária',2],
  'atualizar-ambiental.yml':['Panorama ambiental e licenças','semanal',9],
  'economia-brasil.yml':['Comércio exterior e emprego (Comex Stat, CAGED)','semanal',9],
@@ -75,6 +79,13 @@ fetch('conferencia.json?'+Date.now()).then(r=>r.ok?r.json():Promise.reject(Error
  document.getElementById('conf').innerHTML='<p><b>'+c.resumo.ok+'</b> conferem · <b>'+c.resumo.divergente+'</b> divergem · <b>'+c.resumo.sem_dado+'</b> sem dado hoje. Conferido em '+fmt(c.gerado)+'.</p><table><thead><tr><th>O que foi conferido</th><th>Situação</th><th>No site</th><th>Referência</th><th>Fonte</th></tr></thead><tbody>'+
  c.checagens.map(x=>{const[s,t]=sit[x.situacao]||sit.sem_dado;return '<tr><td>'+E(x.nome)+(x.obs?'<br><small class="mut">'+E(x.obs)+'</small>':'')+'</td><td><span class="pill '+s+'">'+t+(x.diferenca_pct!=null?' · '+x.diferenca_pct.toLocaleString('pt-BR')+'%':'')+'</span></td><td>'+num(x.site,/^cfem/.test(x.id))+'</td><td>'+num(x.referencia,/^cfem/.test(x.id))+'</td><td>'+(x.link?'<a href="'+E(x.link)+'" target="_blank" rel="noopener">'+E(x.fonte)+'</a>':E(x.fonte))+'</td></tr>'}).join('')+'</tbody></table>';
 }).catch(()=>{document.getElementById('conf').innerHTML='<p class="mut">A primeira conferência ainda não rodou.</p>'});
+fetch('ia/modelo.json?'+Date.now()).then(r=>r.ok?r.json():Promise.reject()).then(M=>{
+ const pc=x=>x==null?'—':Math.round(x*100)+'%',nfm=x=>Number(x||0).toLocaleString('pt-BR'),bd=d=>String(d||'').split('-').reverse().join('/'),m=M.metricas||{};
+ document.getElementById('iaBox').innerHTML='<p>Versão <b>'+M.versao+'</b>, treinada em '+bd(M.treinado)+' com <b>'+nfm(M.treino.amostras)+'</b> quadrados ('+nfm(M.treino.positivas)+' com mineração) de '+nfm(M.treino.quadriculas)+' cenas. AUC <b>'+(m.auc??'—')+'</b>; quando diz 70% ou mais, acerta <b>'+pc(m.precisao_70)+'</b> e encontra '+pc(m.revocacao_70)+' das minas.</p>'+
+  '<table><thead><tr><th>Treino</th><th>Quadrados</th><th>Com mineração</th><th>Cenas</th><th>AUC</th><th>Acerto (≥70%)</th><th>Encontra (≥70%)</th></tr></thead><tbody>'+
+  M.historico.slice().reverse().slice(0,20).map(h=>'<tr><td>'+bd(h.data)+'</td><td>'+nfm(h.amostras)+'</td><td>'+nfm(h.positivas)+'</td><td>'+nfm(h.quadriculas)+'</td><td>'+(h.auc??'—')+'</td><td>'+pc(h.precisao_70)+'</td><td>'+pc(h.revocacao_70)+'</td></tr>').join('')+'</tbody></table>'+
+  '<p class="mut small">O que mais pesa na decisão: '+(M.importancia||[]).slice(0,5).map(x=>x[0]).join(', ')+'. Rótulos: '+M.rotulos+'. Validação: '+M.validacao+'.</p>'
+}).catch(()=>{document.getElementById('iaBox').innerHTML='<p class="mut">O primeiro treino ainda não terminou.</p>'});
 })();
 </script>
 </body></html>

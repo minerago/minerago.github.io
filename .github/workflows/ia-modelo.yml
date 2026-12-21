@@ -12,6 +12,9 @@ on:
       uf:
         description: estado para inferir (sigla) ou "todos"
         default: todos
+      recomecar:
+        description: apagar as amostras e recomeçar o treino (sim/não)
+        default: 'não'
   schedule:
     - cron: '41 4 * * 0'   # domingo: treino
     - cron: '23 7 12 * *'  # dia 12: aplicação em todos os estados
@@ -28,7 +31,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Amostras anteriores (ramo ia-treino)
-        run: git clone --depth 1 -b ia-treino "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" _ia_treino || mkdir -p _ia_treino
+        run: |
+          if [ "${{ github.event.inputs.recomecar }}" = sim ]; then mkdir -p _ia_treino; rm -f brasil/ia/modelo.json; exit 0; fi
+          git clone --depth 1 -b ia-treino "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" _ia_treino || mkdir -p _ia_treino
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

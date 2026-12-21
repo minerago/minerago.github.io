@@ -43,9 +43,8 @@ NUVEM = {0, 1, 3, 8, 9, 10}
 BANDAS10 = ["B02", "B03", "B04", "B08"]
 BANDAS20 = ["B11", "B12"]
 MINERACAO = 30  # classe Mineração do MapBiomas
-MAPBIOMAS = [f"https://storage.googleapis.com/mapbiomas-public/initiatives/brasil/collection_{c}/{p}/coverage/brasil_coverage_{a}.tif"
-             for c, p, anos in (("10", "lulc", (2024, 2023)), ("10", "lclu", (2024,)), ("9", "lulc", (2023,)), ("9", "lclu", (2023,)), ("8", "lclu", (2022,)))
-             for a in anos]
+MAPBIOMAS = ["https://data.source.coop/tristangruppwri/mapbiomas/mapbiomas-brazil/mapbiomas_brazil_%d/mapbiomas_brazil_%d.tif" % (a, a) for a in (2024, 2023)] + \
+            [f"https://storage.googleapis.com/mapbiomas-public/initiatives/brasil/collection_10/lulc/coverage/brasil_coverage_{a}.tif" for a in (2024, 2023)]
 PAR = dict(max_iter=400, learning_rate=.05, max_leaf_nodes=31, l2_regularization=1.0, class_weight="balanced", random_state=7)
 
 
@@ -244,6 +243,8 @@ def treinar(n_quad):
     else:
         X0, y0, g0 = np.zeros((0, len(NOMES)), "float32"), np.zeros(0, "int8"), np.zeros(0, "U5")
     url = mapbiomas_url()
+    if not url:
+        sys.exit("MapBiomas indisponível: sem rótulos fora da Amazônia, treino adiado")
     amw, amw_conf = amw_pontos()
     from shapely.strtree import STRtree
     from shapely.geometry import Point
