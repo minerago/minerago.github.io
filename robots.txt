@@ -1,4 +1,14 @@
+# Permite a geração de prévias de links por WhatsApp e Meta.
+User-agent: WhatsApp
+User-agent: facebookexternalhit
+User-agent: Facebot
+User-agent: meta-externalfetcher
+Allow: /
+
+# Mantém o restante do IntegraGeo fora do rastreamento geral.
+# A página inicial nacional permite a leitura da prévia, mas mantém noindex.
 User-agent: *
 Allow: /
-# IntegraGeo Brasil ainda não foi lançado: fora dos buscadores até o lançamento.
+Allow: /brasil/$
+Allow: /brasil/og-whatsapp.jpg
 Disallow: /brasil/
