@@ -25,12 +25,17 @@
     onAdd(m) {
       L.LayerGroup.prototype.onAdd.call(this, m);
       if (this._g) return;
-      this._g = true;
-      window.igToast?.('Carregando o MapBiomas ' + this._ano + '… a primeira vez leva alguns segundos.');
+      const uf = typeof current !== 'undefined' ? current : '';
+      const est = uf && typeof stateLayer !== 'undefined' && stateLayer ? stateLayer.getLayers().find(l => l.feature?.properties?.uf === uf) : null;
+      if (!est) { window.igToast?.('Escolha um estado para ligar o MapBiomas: a camada é desenhada só dentro do estado, para ficar leve.'); return; }
+      this._g = true; this.clearLayers();
+      
+      window.igToast?.('Carregando o MapBiomas ' + this._ano + ' em ' + (est.feature.properties.nome || uf) + '… a primeira vez leva alguns segundos.');
       carregaLibs().then(() => rasters[this._ano] || (rasters[this._ano] = window.parseGeoraster(URL_(this._ano)))).then(gr => {
         const so = this._so;
         this._lay = new window.GeoRasterLayer({
           georaster: gr, opacity: this.options.opacity, resolution: 128, pane: 'catalogo',
+          mask: est.toGeoJSON(), mask_strategy: 'inside',
           pixelValuesToColorFn: v => { const c = v[0]; if (so) return so.includes(c) ? RGB[c] : null; return RGB[c] || null; }
         });
         this.addLayer(this._lay);

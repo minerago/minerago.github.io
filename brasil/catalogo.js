@@ -104,8 +104,31 @@
     if (tipo === 'remin' || tipo === 'agro' || tipo === 'agrogeo' || tipo === 'calor' || tipo === 'antiga' || tipo === 'soc' || tipo === 'mb' || tipo === 'ia' || tipo === 'arcgis' || /MapServer/i.test(url)) return '';
     return url + '?' + new URLSearchParams({ service: 'WMS', request: 'GetLegendGraphic', version: '1.1.1', format: 'image/png', layer: nome });
   }
+  function legendaHTML(a) {
+    const t = a.it[3], lg = legenda(a.it);
+    if (['remin', 'antiga', 'calor', 'agrogeo', 'agro', 'soc'].includes(t)) return a.layer.legenda?.() || '';
+    if (t === 'mb') return window.IntegraMapBiomas.legenda(String(a.it[1]).split(':')[2] ? MB_SO[String(a.it[1]).split(':')[2]] : null);
+    return lg ? '<img loading="lazy" alt="Legenda de ' + E(a.it[0]) + '" src="' + E(lg) + '" style="max-width:100%">' : '';
+  }
+  /* Repete a legenda de cada camada ligada do catálogo no quadro "Legenda" do mapa */
+  function legendaDock() {
+    const dock = document.getElementById('themeLegends'), S = window.IntegraLegend?.section; if (!dock || !S) return;
+    dock.querySelectorAll('[data-theme^="cat:"]').forEach(x => { if (!ativos.has(x.dataset.theme.slice(4))) x.remove(); });
+    ativos.forEach((a, k) => {
+      const html = legendaHTML(a) || '<p class="mut small">Sem legenda publicada pela fonte.</p>';
+      let sec = dock.querySelector('[data-theme="cat:' + CSS.escape(k) + '"]');
+      if (!sec) { const s2 = S({ key: 'cat:' + k, title: a.it[0], subtitle: 'Catálogo de camadas', onClose: () => { liga(a.it, false); document.querySelectorAll('#catArvore input[data-k="' + CSS.escape(k) + '"]').forEach(i => i.checked = false); } }); sec = s2.sec; s2.body.classList.add('catlegdock'); dock.append(sec); window.IntegraLegend.collapseProcesses?.(); }
+      const body = sec.querySelector('.catlegdock'); if (body && body.innerHTML !== html) body.innerHTML = html;
+    });
+    window.IntegraLegend.sync?.();
+  }
+  /* Camadas que dependem do estado escolhido são refeitas quando o estado muda */
+  document.addEventListener('ig:uf', () => {
+    ativos.forEach(a => { if (['soc', 'agro', 'agrogeo', 'antiga', 'calor', 'mb', 'remin'].includes(a.it[3]) && map.hasLayer(a.layer)) { a.layer._uf = null; a.layer._g = false; a.layer.clearLayers?.(); map.removeLayer(a.layer); map.addLayer(a.layer); } });
+    desenhaAtivos();
+  });
   function desenhaAtivos() {
-    const box = document.getElementById('catAtivos'); if (!box) return;
+    const box = document.getElementById('catAtivos'); legendaDock(); if (!box) return;
     if (!ativos.size) { box.innerHTML = ''; return; }
     box.innerHTML = '<p class="small"><b>Ligadas do catálogo</b></p>' + [...ativos].map(([k, a]) => {
       const lg = legenda(a.it);
