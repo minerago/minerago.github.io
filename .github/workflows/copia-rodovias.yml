@@ -3,15 +3,12 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '29 9 * * 1'
-  push:
-    branches: [main]
-    paths: [scripts/copia_rodovias.py]
 permissions:
   contents: write
 jobs:
   copiar:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

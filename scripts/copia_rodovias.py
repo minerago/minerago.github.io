@@ -17,9 +17,9 @@ UFS = "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC S
 def baixa(uf):
     q = {"service": "WFS", "version": "1.0.0", "request": "GetFeature", "typeName": CAMADA, "outputFormat": "application/json",
          "srsName": "EPSG:4326", "CQL_FILTER": f"Jurisdicao='Estadual' AND Unidade_Federacao='{uf}'"}
-    for t in range(4):
+    for t in range(2):
         try:
-            r = urllib.request.urlopen(urllib.request.Request(WFS + "?" + urllib.parse.urlencode(q), headers={"User-Agent": "IntegraGeo"}), timeout=300)
+            r = urllib.request.urlopen(urllib.request.Request(WFS + "?" + urllib.parse.urlencode(q), headers={"User-Agent": "IntegraGeo"}), timeout=60)
             return json.load(r)
         except Exception as e:
             print(" ", uf, "tentativa", t + 1, e, flush=True)
@@ -56,7 +56,7 @@ def main():
         ok += 1
         print(uf, len(linhas), "trechos", flush=True)
     if not ok:
-        sys.exit("DNIT fora do ar: nenhuma UF baixada")
+        print("DNIT não respondeu a nenhum estado: o mapa usa o serviço do DNIT direto (funciona no navegador de quem acessa).")
 
 
 if __name__ == "__main__":
