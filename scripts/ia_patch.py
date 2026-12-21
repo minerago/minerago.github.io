@@ -408,7 +408,8 @@ def treinar(n_quad):
 
 
 # ------------------------------------------------------------------ inferência por estado
-def inferir(uf):
+def inferir(uf, parte="1/1"):
+    pi_, pn_ = (int(x) for x in parte.split("/"))
     import pystac_client
     from pyproj import Transformer
     from shapely.geometry import shape, Point
@@ -437,7 +438,8 @@ def inferir(uf):
     a1 = ano_depois()
     c1, c0 = cena(cat, bbox, a1), cena(cat, bbox, 2019)
     res, pontos, vistos = {}, [], set()
-    tiles = sorted(c1)
+    tiles = sorted(c1)[pi_ - 1::pn_]  # estado grande: divide as quadrículas em partes que rodam em paralelo
+    print("parte", parte, ":", len(tiles), "quadrículas", flush=True)
     for k, t in enumerate(tiles):
         t0 = time.time()
         try:
@@ -502,8 +504,34 @@ def inferir(uf):
     dados = {"uf": uf, "area_ia_ha": round(area_ia), "area_mapbiomas_ha": round(area_mb) if area_mb else None, "gerado": dt.date.today().isoformat(), "versao": pub.get("versao"), "ano": a1,
              "campos_proc": ["prob_max_%", "quadrados_com_mineracao", "quadrados_avaliados"], "proc": res,
              "campos_pontos": ["lat", "lon", "prob_%", "processo"], "pontos": pontos}
-    (OUT / "modelo" / f"{uf}.json.gz").write_bytes(gzip.compress(json.dumps(dados, separators=(",", ":")).encode(), 6, mtime=0))
+    nome = f"{uf}.json.gz" if pn_ == 1 else f"{uf}.parte{pi_}.json.gz"
+    (OUT / "modelo" / nome).write_bytes(gzip.compress(json.dumps(dados, separators=(",", ":")).encode(), 6, mtime=0))
     print(uf, len(res), "processos avaliados;", sum(1 for v in res.values() if v[1]), "com mineração provável", flush=True)
+
+
+def juntar(uf):
+    """Junta as partes de um estado grande (UF.parteN.json.gz) num só arquivo UF.json.gz."""
+    partes = sorted((OUT / "modelo").glob(f"{uf}.parte*.json.gz"))
+    if not partes:
+        return
+    ds = [json.loads(gzip.decompress(a.read_bytes())) for a in partes]
+    proc, pontos, vistos = {}, [], set()
+    for d in ds:
+        for n, r in d["proc"].items():
+            if n not in proc or r[2] > proc[n][2]:
+                proc[n] = r
+        for p_ in d["pontos"]:
+            ch = (round(p_[0] / .004), round(p_[1] / .004))
+            if ch not in vistos:
+                vistos.add(ch)
+                pontos.append(p_)
+    base = dict(ds[0])
+    base.update(proc=proc, pontos=pontos, area_ia_ha=round(sum(1 for p_ in pontos if p_[2] >= 90) * 23.04),
+                area_mapbiomas_ha=next((d["area_mapbiomas_ha"] for d in ds if d.get("area_mapbiomas_ha")), None), partes=len(ds))
+    (OUT / "modelo" / f"{uf}.json.gz").write_bytes(gzip.compress(json.dumps(base, separators=(",", ":")).encode(), 6, mtime=0))
+    for a in partes:
+        a.unlink()
+    print(uf, "juntado de", len(ds), "partes:", len(proc), "processos", flush=True)
 
 
 def validar():
@@ -532,8 +560,11 @@ def validar():
 
 if __name__ == "__main__":
     if sys.argv[1] == "validar":
+        for u in sorted({a.name[:2] for a in (OUT / "modelo").glob("*.parte*.json.gz")}):
+            juntar(u)
         validar()
     elif sys.argv[1] == "treinar":
         treinar(int(sys.argv[2]) if len(sys.argv) > 2 else 10)
     else:
-        inferir(sys.argv[2])
+        u, _, parte = sys.argv[2].partition(":")
+        inferir(u, parte or "1/1")

@@ -63,12 +63,12 @@ jobs:
       fail-fast: false
       max-parallel: 6
       matrix:
-        uf: [GO, MG, BA, PA, MT, TO, MS, SP, PR, RS, SC, RJ, ES, DF, MA, PI, CE, RN, PB, PE, AL, SE, AM, RO, AC, RR, AP]
+        uf: ['GO', 'MG', 'BA', 'PA:1/3', 'PA:2/3', 'PA:3/3', 'MT', 'TO', 'MS', 'SP', 'PR', 'RS', 'SC', 'RJ', 'ES', 'DF', 'MA', 'PI', 'CE', 'RN', 'PB', 'PE', 'AL', 'SE', 'AM:1/2', 'AM:2/2', 'RO', 'AC', 'RR', 'AP']
     env:
       PEDIDO: ${{ github.event.inputs.uf || 'todos' }}
     steps:
       - id: vez
-        run: if [ "$PEDIDO" = todos ] || [ "$PEDIDO" = "${{ matrix.uf }}" ]; then echo roda=1 >> "$GITHUB_OUTPUT"; fi
+        run: M="${{ matrix.uf }}"; if [ "$PEDIDO" = todos ] || [ "$PEDIDO" = "$M" ] || [ "$PEDIDO" = "${M%%:*}" ]; then echo roda=1 >> "$GITHUB_OUTPUT"; fi
       - if: steps.vez.outputs.roda
         uses: actions/checkout@v4
       - if: steps.vez.outputs.roda
