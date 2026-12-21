@@ -1,0 +1,34 @@
+name: Encerrar execução antiga da IA (#5)
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cancelar-ia-5-temporario.yml'
+permissions: {}
+jobs:
+  encerrar:
+    if: github.repository == 'minerago/minerago.github.io'
+    permissions:
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Cancelar exclusivamente a execução 50846482657
+        shell: bash
+        run: |
+          set -euo pipefail
+          alvo="repos/minerago/minerago.github.io/actions/runs/50846482657"
+          status="$(gh api "$alvo" --jq .status)"
+          echo "Estado inicial: $status"
+          if [ "$status" = completed ]; then exit 0; fi
+          gh api --method POST "$alvo/force-cancel" --silent
+          echo "Pedido de cancelamento forçado aceito."
+          for i in {1..12}; do
+            status="$(gh api "$alvo" --jq .status)"
+            echo "Estado: $status"
+            if [ "$status" = completed ]; then exit 0; fi
+            sleep 5
+          done
+          echo "Cancelamento solicitado; estado final ainda pendente."
