@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Cada substância mineral no Brasil: processos da ANM, títulos de lavra, estados e municípios, maiores titulares, CFEM e preço internacional.">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<meta name="robots" content="noindex, nofollow">
+<title>Substâncias minerais · IntegraGeo Brasil</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="IntegraGeo Brasil"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="Substâncias minerais · IntegraGeo Brasil"><meta property="og:description" content="Processos, CFEM, estados, titulares e preço de cada substância mineral no Brasil."><meta property="og:url" content="https://minerago.github.io/brasil/substancia.html"><meta property="og:image" content="https://minerago.github.io/brasil/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<script src="topo.js?v=69" defer></script>
+<script src="paginas.js?v=69"></script>
+</head><body>
+<header><a href="./">← IntegraGeo Brasil</a></header>
+<main id="m"><p class="carregando">Carregando…</p></main>
+<script>
+(async function(){
+'use strict';
+const {get,E,nf,brl,semAcento,titular,nice,barras,colunas,linha}=IG;
+const $m=document.getElementById('m');
+const q=new URLSearchParams(location.search).get('c')||'';
+let D,man,precos;
+try{[D,man,precos]=await Promise.all([get('dados/commodities.json'),get('dados/manifest.json'),get('economia/precos.json').catch(()=>null)])}catch(e){$m.innerHTML='<p>Não foi possível carregar os dados agora. Tente de novo em instantes.</p>';return}
+const C=D.commodities,anoAtual=String(new Date().getFullYear());
+const ultFechado=x=>(x.cfem||[]).filter(([a])=>a<anoAtual).at(-1);
+const nome=Object.keys(C).find(k=>semAcento(k)===semAcento(q))||Object.keys(C).find(k=>C[k].subs.some(([s])=>semAcento(s)===semAcento(q)));
+if(!nome){
+ document.title='Substâncias minerais · IntegraGeo Brasil';
+ $m.innerHTML='<span class="eyebrow">Substâncias minerais</span><h1>Escolha a substância</h1><p class="mut">As '+nf(Object.values(C).reduce((s,x)=>s+x.subs.length,0))+' substâncias da ANM agrupadas em '+Object.keys(C).length+' commodities. Cada uma tem uma página com processos, estados, titulares, CFEM e preço.</p>'+
+ D.classes.map(cl=>{const it=Object.entries(C).filter(([,x])=>x.classe===cl.id).sort((a,b)=>b[1].total-a[1].total);if(!it.length)return'';return '<h2>'+E(cl.nome)+'</h2><div class="grade">'+it.map(([n,x])=>'<a href="substancia.html?c='+encodeURIComponent(n)+'"><b>'+E(n)+(x.critico?' <span class="eyebrow" style="font-size:9px;padding:2px 6px">crítico</span>':'')+'</b><small>'+nf(x.total)+' processos · '+nf(x.titulos)+' títulos</small></a>').join('')+'</div>'}).join('');
+ return}
+const x=C[nome],cl=D.classes.find(c=>c.id===x.classe);
+document.title=nome+' · Substâncias minerais · IntegraGeo Brasil';
+const uc=ultFechado(x),kpi=(v,t)=>'<div class="kpi"><b>'+v+'</b><span>'+t+'</span></div>';
+const ufNome=u=>man.ufs[u]?.nome||u;
+const ufs=Object.entries(x.ufs).sort((a,b)=>b[1]-a[1]).map(([u,n])=>[ufNome(u),n]);
+const cfemUf=uc&&x.cfem_uf?.[uc[0]]?Object.entries(x.cfem_uf[uc[0]]).filter(([u])=>man.ufs[u]).sort((a,b)=>b[1]-a[1]).map(([u,v])=>[ufNome(u),v/100]):[];
+const pr=precos?.series?.[nome];
+const sub=semAcento(nome).split(' ')[0];
+let h='<span class="eyebrow">'+E(cl?.nome||'Substância mineral')+'</span><h1>'+E(nome)+(x.critico?' <span class="eyebrow" style="background:#fff1e4;color:#9a4b12">mineral crítico</span>':'')+'</h1>'+
+ '<p class="mut">Inclui: '+x.subs.slice(0,8).map(([s,n])=>E(nice(s))+' ('+nf(n)+')').join(', ')+(x.subs.length>8?' e mais '+(x.subs.length-8):'')+'. Base SIGMINE de '+man.base_anm.split('-').reverse().join('/')+'.</p>'+
+ '<div class="acoes"><a class="btn pri" href="./?view=commodities">Perfil no mapa</a><a class="btn" href="favorabilidade.html?sub='+encodeURIComponent(sub)+'">Favorabilidade geológica</a><a class="btn" href="viabilidade.html?sub='+encodeURIComponent(nome)+'">Calcular viabilidade</a><a class="btn" href="busca.html?q='+encodeURIComponent(nome.toLowerCase()+' em lavra')+'">Buscar processos</a><a class="btn" href="substancia.html">Outras substâncias</a></div>'+
+ '<div class="kpis">'+kpi(nf(x.total),'processos minerários ativos')+kpi(nf(x.titulos),'títulos de lavra')+kpi(nf(x.area,0)+' ha','área dos processos')+kpi(uc?brl(uc[1]/100):'—','CFEM recolhida em '+(uc?uc[0]:'—'))+kpi(nf(Object.keys(x.ufs).length),'estados com processos')+'</div>';
+h+='<div class="duas"><section class="card"><h2>CFEM recolhida por ano</h2>'+colunas((x.cfem||[]).slice(-15).map(([a,v])=>[a,v/100]),brl,'CFEM por ano')+'<p class="mut small">ANM, arrecadação da CFEM das substâncias do grupo.'+((x.cfem||[]).at(-1)?.[0]===anoAtual?' O último ano está em curso.':'')+'</p></section>'+
+ '<section class="card"><h2>'+(pr?'Preço internacional':'Processos por estado')+'</h2>'+(pr?linha(pr.dados.slice(-120).map(([m,v])=>[m.slice(5)+'/'+m.slice(2,4),v]),v=>nf(v,v<10?2:0),'Preço')+'<p class="mut small">'+E(pr.serie)+' '+E(pr.unid)+', média mensal, últimos 10 anos. '+E(precos.origem)+'.</p>':barras(ufs,nf,12))+'</section></div>';
+h+='<div class="duas">'+(pr?'<section class="card"><h2>Processos por estado</h2>'+barras(ufs,nf,12)+'</section>':'')+'<section class="card"><h2>CFEM por estado em '+(uc?uc[0]:'—')+'</h2>'+barras(cfemUf,brl,12)+'</section>'+(pr?'':'<section class="card"><h2>Fases</h2>'+barras(Object.entries(x.fases).sort((a,b)=>b[1]-a[1]).map(([f,n])=>[nice(f),n]))+'</section>')+'</div>';
+const tit=new Map();(x.titulares||[]).forEach(([t,n])=>{const k=titular(t);tit.set(k,(tit.get(k)||0)+n)});
+h+='<div class="duas"><section class="card"><h2>Municípios com mais processos</h2>'+barras((x.municipios||[]).map(([m,n])=>[m,n,'municipio.html?m='+encodeURIComponent(m)]),nf,10)+'</section>'+
+ '<section class="card"><h2>Maiores titulares</h2>'+barras([...tit].sort((a,b)=>b[1]-a[1]),nf,10)+'<p class="mut small">Entre os maiores titulares; pessoas físicas aparecem somadas, sem nome.</p></section></div>';
+if(pr)h+='<section class="card" style="margin-top:18px"><h2>Fases</h2>'+barras(Object.entries(x.fases).sort((a,b)=>b[1]-a[1]).map(([f,n])=>[nice(f),n]))+'</section>';
+const anos=Object.entries(x.anos||{}).filter(([a])=>a>='1990').sort();
+if(anos.length)h+='<section class="card" style="margin-top:18px"><h2>Ano de protocolo dos processos ativos</h2>'+colunas(anos,nf,'Processos por ano de protocolo')+'</section>';
+h+='<p class="mut small" style="margin-top:24px">Fontes: ANM (SIGMINE e CFEM) e Banco Mundial (preços). O agrupamento das substâncias em commodities é do IntegraGeo. Um processo minerário não é necessariamente uma mina em operação.</p>';
+$m.innerHTML=h;
+})();
+</script>
+</body></html>

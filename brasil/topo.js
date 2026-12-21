@@ -6,6 +6,8 @@
     ['./', 'Mapa'],
     ['busca.html', 'Busca'],
     ['dossie.html', 'Dossiê'],
+    ['municipio.html', 'Municípios'],
+    ['substancia.html', 'Substâncias'],
     ['boletim.html', 'Boletim'],
     ['barragens.html', 'Barragens'],
     ['favorabilidade.html', 'Favorabilidade'],

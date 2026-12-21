@@ -31,7 +31,22 @@ def main():
         xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + corpo + "</urlset>"
         (pasta / nome).write_bytes(gzip.compress(xml.encode(), 9, mtime=0))
         arquivos.append(nome)
-    paginas = ["", "?view=profile", "?view=indicators", "?view=commodities", "?view=empresas", "?view=environment", "?view=alertas"]
+    paginas = ["", "?view=profile", "?view=indicators", "?view=commodities", "?view=empresas", "?view=environment", "?view=alertas",
+               "busca.html", "boletim.html", "barragens.html", "favorabilidade.html", "viabilidade.html", "guia.html", "dossie.html",
+               "municipio.html", "substancia.html", "termos.html", "privacidade.html"]
+    try:  # uma página por substância e por município
+        com = json.loads((BR / "dados" / "commodities.json").read_text())["commodities"]
+        paginas += ["substancia.html?c=" + quote(c, safe="") for c in sorted(com)]
+    except Exception as e:
+        print("Sitemap sem substâncias:", e)
+    muns = set()
+    for h in sorted((BR / "historico").glob("??.json.gz")):
+        try:
+            meses = json.loads(gzip.decompress(h.read_bytes()))["meses"]
+            muns.update(meses[max(meses)]["mun"])
+        except Exception:
+            pass
+    paginas += ["municipio.html?m=" + quote(m, safe="") for m in sorted(muns)]
     corpo = "".join(f"<url><loc>{escape(SITE + p)}</loc><lastmod>{base}</lastmod></url>" for p in paginas)
     (pasta / "paginas.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + corpo + "</urlset>")
     itens = ["paginas.xml"] + arquivos

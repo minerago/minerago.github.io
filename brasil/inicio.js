@@ -6,7 +6,7 @@ const money=c=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',no
 const compact=n=>new Intl.NumberFormat('pt-BR',{notation:'compact',maximumFractionDigits:1}).format(n);
 let comm=null;
 async function commodities(){if(comm)return comm;const v=encodeURIComponent(manifest?.execucao||'');for(const base of [typeof dataBase!=='undefined'?dataBase:'','/brasil/dados/']){try{const r=await fetch(base+'commodities.json?v='+v);if(r.ok)return comm=await r.json()}catch{}}return null}
-const ICO={mapa:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',comm:'<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/>',ind:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',nov:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="4"/>',area:'<rect x="4" y="5" width="16" height="14" rx="1" stroke-dasharray="3 2.5"/><path d="M12 9v6M9 12h6"/>',cam:'<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>',busca:'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>',barr:'<path d="M3 20h18M5 20V9l7-4 7 4v11"/><path d="M9 20v-6h6v6"/>',doc:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',cart:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5h8v2M3 12h18"/>',calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2"/>',geo:'<path d="M3 18c3-2 5-2 9 0s6 2 9 0M3 13c3-2 5-2 9 0s6 2 9 0M3 8c3-2 5-2 9 0s6 2 9 0"/>',praz:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',bol:'<path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/>',guia:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',gps:'<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>'};
+const ICO={mapa:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',comm:'<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/>',ind:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',nov:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="4"/>',area:'<rect x="4" y="5" width="16" height="14" rx="1" stroke-dasharray="3 2.5"/><path d="M12 9v6M9 12h6"/>',cam:'<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>',busca:'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>',barr:'<path d="M3 20h18M5 20V9l7-4 7 4v11"/><path d="M9 20v-6h6v6"/>',doc:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',cart:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5h8v2M3 12h18"/>',calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2"/>',geo:'<path d="M3 18c3-2 5-2 9 0s6 2 9 0M3 13c3-2 5-2 9 0s6 2 9 0M3 8c3-2 5-2 9 0s6 2 9 0"/>',praz:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',bol:'<path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/>',guia:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',pin:'<path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M10 21v-5h4v5"/>',gps:'<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>'};
 function grupo(t,sub,itens){return '<section class="hgrupo"><h4>'+safe(t)+'</h4><p>'+safe(sub)+'</p>'+itens.map(([id,ic,n,d])=>{const ext=/\.html/.test(id);return (ext?'<a class="hitem" href="'+id+'"':'<button class="hitem" data-go="'+id+'"')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ICO[ic]+'</svg><b>'+safe(n)+'</b><span>'+safe(d)+'</span>'+(ext?'</a>':'</button>')}).join('')+'</section>'}
 function atalho(id,ic,t,d){return '<button class="hcard" data-go="'+id+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICO[ic]+'</svg><b>'+safe(t)+'</b><span>'+safe(d)+'</span></button>'}
 async function render(){try{return await draw()}catch(e){console.error(e);$('homeContent').innerHTML='<p class="mut">Não foi possível montar a página inicial agora. <button class="button" onclick="IntegraHome.render()">Tentar de novo</button></p>'}}
@@ -30,17 +30,19 @@ async function draw(){
    ['explore','mapa','Mapa de processos','Número, estado, município, fase, substância ou titular'],
    ['busca.html','busca','Busca em linguagem comum','Ex.: “ouro no MT a 50 km de ferrovia, sem terra indígena”'],
    ['area','area','Buscar por área','Desenhe ou envie KML, KMZ ou shapefile'],
-   ['barragens.html','barr','Barragens de mineração','Nível de emergência, risco e mancha de inundação'],
+   ['municipio.html','pin','Página do município','Processos, titulares e CFEM de cada cidade'],
+   ['substancia.html','comm','Página da substância','Processos, estados, CFEM e preço de cada minério'],
    ['layers','cam','Camadas oficiais','Geologia, áreas protegidas, energia, logística e SGB']])+
   grupo('Analisar','Decidir sobre uma área ou empresa',[
    ['dossie.html','doc','Dossiê de diligência','Relatório em PDF de um ou vários processos, com nota de risco'],
    ['carteira.html','cart','Carteira de processos','Painel de risco de uma lista de processos'],
    ['viabilidade.html','calc','Calculadora de viabilidade','Receita, CFEM, frete, VPL e TIR de um depósito'],
    ['favorabilidade.html','geo','Favorabilidade geológica','Onde a geologia parece com a das minas que já existem'],
-   ['commodities','comm','Commodities e indicadores','CFEM, produção, exportação e maiores titulares']])+
+   ['indicators','ind','Indicadores','CFEM, produção, exportação e empregos']])+
   grupo('Acompanhar e aprender','Ficar em dia com a ANM',[
    ['news','nov','Novidades do dia','O que mudou no SIGMINE de um dia para o outro'],
    ['prazos','praz','Prazos e leilões','Alvarás que vencem e áreas que vão a leilão'],
+   ['barragens.html','barr','Barragens de mineração','Nível de emergência, risco e mancha de inundação'],
    ['boletim.html','bol','Boletim mensal','Resumo do mês, com PDF e planilha'],
    ['guia.html','guia','Guia do regime minerário','Regimes, fases, obrigações, CFEM e glossário'],
    ['campo.html','gps','App de campo','Pelo GPS, em qual processo você está, sem internet']])+
