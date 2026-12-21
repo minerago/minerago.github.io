@@ -29,10 +29,10 @@ window.IG = (function () {
   /* colunas verticais em SVG: [[rótulo, valor], ...] */
   function colunas(itens, fmt = nf, titulo = '') {
     if (!itens.length) return '<p class="mut">Sem dados.</p>';
-    const W = 720, H = 220, pad = 34, n = itens.length, m = Math.max(...itens.map(x => x[1]), 1), bw = (W - pad) / n;
+    const W = 720, H = 220, pad = 34, n = itens.length, m = Math.max(...itens.map(x => x[1]), 1), bw = (W - pad - 4) / n;
     const passo = Math.ceil(n / 12);
     return '<svg class="cols" viewBox="0 0 ' + W + ' ' + (H + 24) + '" role="img" aria-label="' + E(titulo) + '">' +
-      itens.map(([r, v], i) => { const h = v / m * (H - 20), x = pad + i * bw; return '<rect x="' + (x + 2).toFixed(1) + '" y="' + (H - h).toFixed(1) + '" width="' + Math.max(1, bw - 4).toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2"><title>' + E(r) + ': ' + E(fmt(v)) + '</title></rect>' + (i % passo === 0 || i === n - 1 ? '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H + 16) + '" text-anchor="middle">' + E(r) + '</text>' : ''); }).join('') +
+      itens.map(([r, v], i) => { const h = v / m * (H - 20), x = pad + i * bw; return '<rect x="' + (x + 2).toFixed(1) + '" y="' + (H - h).toFixed(1) + '" width="' + Math.max(1, bw - 4).toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2"><title>' + E(r) + ': ' + E(fmt(v)) + '</title></rect>' + ((i % passo === 0 && (n - 1 - i >= passo / 2 || i === n - 1)) || i === n - 1 ? '<text x="' + (i === n - 1 ? x + bw : x + bw / 2).toFixed(1) + '" y="' + (H + 16) + '" text-anchor="' + (i === n - 1 ? 'end' : 'middle') + '">' + E(r) + '</text>' : ''); }).join('') +
       '<text x="0" y="12" class="max">' + E(fmt(m)) + '</text><line x1="' + pad + '" y1="' + H + '" x2="' + W + '" y2="' + H + '"/></svg>';
   }
   function linha(pontos, fmt = nf, titulo = '') {
