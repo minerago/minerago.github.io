@@ -151,10 +151,51 @@ def atributos(r0, r1):
     return X, ok
 
 
+def radar(cat, r1, gh, gw, ano):
+    """Sentinel-1 RTC (radar, enxerga através de nuvens): retroespalhamento VV e VH médios em dB por quadrado.
+    Cava, pilha de estéril e solo revolvido têm assinatura de radar diferente da lavoura arada, o que ajuda a separar os dois.
+    Se não houver cena ou a leitura falhar, devolve NaN (o modelo aceita valores faltando)."""
+    vazio = np.full((gh, gw, 4), np.nan, "float32")
+    try:
+        import planetary_computer, rasterio
+        from rasterio.vrt import WarpedVRT
+        from rasterio.enums import Resampling
+        from rasterio.warp import transform_bounds
+        H, W = gh * PX, gw * PX
+        tr = r1["tr"]
+        b = transform_bounds(r1["crs"], "EPSG:4326", tr.c, tr.f + tr.e * H, tr.c + tr.a * W, tr.f)
+        its = list(cat.search(collections=["sentinel-1-rtc"], bbox=list(b), datetime=f"{ano}-07-01/{ano}-09-30", limit=20).items())
+        if not its:
+            return vazio
+        it = planetary_computer.sign(its[0])
+        cam = {}
+        for pol in ("vv", "vh"):
+            with rasterio.open(it.assets[pol].href) as src, WarpedVRT(src, crs=r1["crs"], transform=tr, width=W, height=H, resampling=Resampling.average, nodata=0) as v:
+                a = v.read(1, out_shape=(H, W)).astype("float32")
+            a[a <= 0] = np.nan
+            with np.errstate(all="ignore"):
+                cam[pol] = 10 * np.log10(a)
+        cort = lambda a: a.reshape(gh, PX, gw, PX).swapaxes(1, 2).reshape(gh, gw, PX * PX)
+        with np.errstate(all="ignore"):
+            vv, vh = cort(cam["vv"]), cort(cam["vh"])
+            return np.stack([np.nanmean(vv, -1), np.nanmean(vh, -1), np.nanmean(vv - vh, -1), np.nanstd(vv, -1)], -1).astype("float32")
+    except Exception as e:
+        print("   radar indisponível:", str(e)[:120], flush=True)
+        return vazio
+
+
+def completa(X):
+    """Amostras antigas (sem as colunas de radar) ganham colunas vazias, para treinar tudo junto."""
+    if X.shape[1] < len(NOMES):
+        X = np.concatenate([X, np.full((X.shape[0], len(NOMES) - X.shape[1]), np.nan, "float32")], 1)
+    return X
+
+
 NOMES = [f"{k} {s}" for k in BANDAS10 + BANDAS20 for s in ("mediana", "variação")] + \
         [f"{i} {s}" for i in ("NDVI", "solo exposto (BSI)", "água (MNDWI)") for s in ("média", "p10", "p90", "variação")] + \
         ["NDWI média", "fração solo exposto", "fração água", "fração vegetação", "fração não vegetado", "textura SWIR",
-         "vizinhança solo exposto", "vizinhança água", "vizinhança NDVI", "mudança NDVI desde 2019", "mudança BSI desde 2019", "mudança solo exposto desde 2019"]
+         "vizinhança solo exposto", "vizinhança água", "vizinhança NDVI", "mudança NDVI desde 2019", "mudança BSI desde 2019", "mudança solo exposto desde 2019",
+         "radar VV (dB)", "radar VH (dB)", "radar VV−VH", "radar VV variação"]
 
 
 def centros(r1, gh, gw):
@@ -241,7 +282,7 @@ def treinar(n_quad):
     meta = json.loads(meta_p.read_text()) if meta_p.exists() else {"quadriculas": {}}
     if arq_am.exists():
         z = np.load(arq_am)
-        X0, y0, g0 = z["X"].astype("float32"), z["y"], z["g"]
+        X0, y0, g0 = completa(z["X"].astype("float32")), z["y"], z["g"]
     else:
         X0, y0, g0 = np.zeros((0, len(NOMES)), "float32"), np.zeros(0, "int8"), np.zeros(0, "U5")
     url = mapbiomas_url()
@@ -281,6 +322,7 @@ def treinar(n_quad):
             r0 = ler(c0[t]) if t in c0 else None
             X, ok = atributos(r0, r1)
             gh, gw = ok.shape
+            X = np.concatenate([X, radar(cat, r1, gh, gw, a1)], -1)
             lon, lat = centros(r1, gh, gw)
             fm, fc = mineracao_mapbiomas(url, r1, gh, gw)
         except Exception as e:
@@ -356,7 +398,7 @@ def treinar(n_quad):
         imp.append([nome, round(float(base - roc_auc_score(y0[amostra], fin.predict_proba(Xp)[:, 1])), 4)])
     imp.sort(key=lambda x: -x[1])
     pub["publicar"] = False  # versão nova só aparece na ficha depois de aplicada e aprovada na checagem
-    pub.update({"nome": "IntegraGeo · detector de mineração em imagens Sentinel-2", "versao": "2." + str(len(hist)), "treinado": hoje,
+    pub.update({"nome": "IntegraGeo · detector de mineração em imagens Sentinel-2 e radar Sentinel-1", "versao": "2." + str(len(hist)), "treinado": hoje,
                 "algoritmo": "Gradient boosting (scikit-learn) sobre quadrados de 480 m, 50 medidas espectrais, de textura, de vizinhança e de mudança desde 2019",
                 "rotulos": "MapBiomas (classe Mineração) em todo o Brasil + detecções confirmadas do Amazon Mining Watch",
                 "mapbiomas": url, "validacao": "quadrículas Sentinel-2 inteiras fora do treino (GroupKFold)", "metricas": met,
@@ -374,7 +416,7 @@ def inferir(uf):
     from shapely.strtree import STRtree
     from sklearn.ensemble import HistGradientBoostingClassifier
     z = np.load(TREINO / "amostras.npz")
-    X0, y0 = z["X"].astype("float32"), z["y"]
+    X0, y0 = completa(z["X"].astype("float32")), z["y"]
     modelo = HistGradientBoostingClassifier(**PAR).fit(X0, y0)
     print("modelo refeito com", len(y0), "amostras", flush=True)
     fs = json.loads(gzip.decompress((DADOS / f"{uf}.json.gz").read_bytes()))["features"]
@@ -406,6 +448,7 @@ def inferir(uf):
             print(" ", t, "falhou", e, flush=True)
             continue
         gh, gw = ok.shape
+        X = np.concatenate([X, radar(cat, r1, gh, gw, a1)], -1)
         lon, lat = centros(r1, gh, gw)
         idx = np.argwhere(ok)
         if not len(idx):
