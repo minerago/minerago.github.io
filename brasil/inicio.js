@@ -28,7 +28,7 @@ async function draw(){
  '<h3 class="hsec">Comece pelo seu perfil</h3><div class="hpub">'+
   [['Investidor ou minerador','emp',[['dossie.html','Dossiê de diligência de um processo'],['favorabilidade.html','Onde a geologia favorece cada minério'],['viabilidade.html','Calculadora de viabilidade e frete'],['busca.html','Busca em linguagem comum']]],
    ['Prefeitura ou órgão público','pin',[['municipio.html','Página do município: processos e CFEM'],['barragens.html','Barragens de mineração e risco'],['boletim.html','Boletim de novidades'],['layers','Camadas de território e meio ambiente']]],
-   ['Produtor rural','folha',[['remineralizadores.html','Remineralizadores perto de você e frete'],['layers','Culturas e produção agrícola no mapa'],['substancia.html?c=CALC%C3%81RIO','Calcário: processos e preço']]],
+   ['Produtor rural','folha',[['remineralizadores.html','Remineralizadores perto de você e frete'],['layers','Culturas e produção agrícola no mapa'],['corretivos.html','Calcário e corretivos registrados no MAPA']]],
    ['Pesquisador ou estudante','geo',[['layers','Geologia, geofísica e geoquímica do SGB'],['guia.html','Guia: fases e termos da mineração'],['coordenadas.html','Conversor de coordenadas'],['status.html','Fontes e atualização dos dados']]]]
   .map(([t,ic,l])=>'<div class="hpubc"><h4><svg viewBox="0 0 24 24" aria-hidden="true">'+ICO[ic]+'</svg>'+safe(t)+'</h4><ul>'+l.map(([h,n])=>'<li>'+(/\.html/.test(h)?'<a href="'+h+'">'+safe(n)+'</a>':'<button class="lnk" data-go="'+h+'">'+safe(n)+'</button>')+'</li>').join('')+'</ul></div>').join('')+'</div>'+
  '<h3 class="hsec">O que você pode fazer</h3><div class="hgrupos">'+
@@ -57,6 +57,7 @@ async function draw(){
    ['prazos','praz','Prazos e leilões','Alvarás que vencem e áreas que vão a leilão'],
    ['barragens.html','barr','Barragens de mineração','Nível de emergência, risco e mancha de inundação'],
    ['remineralizadores.html','folha','Remineralizadores (pó de rocha)','Registros do MAPA no Brasil, rochas e lavras da ANM'],
+   ['corretivos.html','folha','Corretivos de solo (calcário)','Produtores registrados no MAPA, lavras, mercado e frete'],
    ['boletim.html','bol','Boletim mensal','Resumo do mês, com PDF e planilha'],
    ['guia.html','guia','Guia do regime minerário','Regimes, fases, obrigações, CFEM e glossário'],
    ['campo.html','gps','App de campo','Pelo GPS, em qual processo você está, sem internet']])+

@@ -45,8 +45,8 @@ def mede(src, lon, lat):
     return out
 
 
-def main():
-    base = json.load(open('brasil/agro/remineralizadores.json'))
+def main(entrada='brasil/agro/remineralizadores.json', saida='brasil/agro/remin_mercado.json'):
+    base = json.load(open(entrada))
     res, feitos = {}, {}
     t0 = time.time()
     with rasterio.Env(GDAL_HTTP_MAX_RETRY='5', GDAL_HTTP_RETRY_DELAY='3', GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR', CPL_VSIL_CURL_ALLOWED_EXTENSIONS='.tif'):
@@ -66,9 +66,10 @@ def main():
                 print(it['reg'], it['uf'], feitos[k]['100'], f'{time.time() - t0:.0f}s', flush=True)
     json.dump({'fonte': f'MapBiomas Coleção 10, ano {ANO}, lido em ~300 m', 'gerado': time.strftime('%Y-%m-%d'),
                'raios_km': RAIOS, 'grupos': list(GRUPOS), 'itens': res},
-              open('brasil/agro/remin_mercado.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+              open(saida, 'w'), ensure_ascii=False, separators=(',', ':'))
     print(len(res), 'remineralizadores medidos')
 
 
 if __name__ == '__main__':
     main()
+    main('brasil/agro/corretivos.json', 'brasil/agro/corretivos_mercado.json')

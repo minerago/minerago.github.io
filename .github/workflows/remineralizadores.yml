@@ -15,6 +15,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python scripts/remineralizadores_brasil.py
+      - run: python scripts/remineralizadores_brasil.py corretivo
       - run: pip install -q rasterio numpy
       - name: Mercado agrícola em volta (MapBiomas)
         run: python scripts/remin_mercado.py

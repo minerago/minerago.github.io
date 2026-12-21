@@ -84,9 +84,17 @@ def ler_csv(p):
     return list(csv.DictReader(io.StringIO(txt), delimiter=";"))
 
 
-def main(arq=RAIZ / "fontes" / "sipeagrofertilizante.csv"):
-    linhas = [r for r in ler_csv(arq) if "REMINERALIZ" in norm(r.get("CLASSIFICACAO"))]
-    print(len(linhas), "linhas de remineralizador", flush=True)
+SO_CORRETIVO = re.compile(r"CALC|DOLOM|MARGA|CONCHA|GIPSITA|GESSO|SERPENTIN|MAGNESITA")
+TIPOS = {
+    "remin": dict(classe="REMINERALIZ", nome="Remineralizador", saida="remineralizadores.json", aceita=lambda s: not NAO_ROCHA.search(s), manual=True),
+    "corretivo": dict(classe="CORRETIVO", nome="Corretivo", saida="corretivos.json", aceita=lambda s: bool(SO_CORRETIVO.search(s)), manual=False),
+}
+
+
+def main(arq=RAIZ / "fontes" / "sipeagrofertilizante.csv", tipo="remin"):
+    T = TIPOS[tipo]
+    linhas = [r for r in ler_csv(arq) if T["classe"] in norm(r.get("CLASSIFICACAO"))]
+    print(len(linhas), "linhas de", T["nome"], flush=True)
     # CNPJ -> nomes de titular (base de CNPJ do IntegraGeo)
     cnpj_nome = {}
     for f in sorted((B / "empresas").glob("cnpj-*.json.gz")):
@@ -112,7 +120,7 @@ def main(arq=RAIZ / "fontes" / "sipeagrofertilizante.csv"):
     # pontos conferidos à mão (Goiás)
     manual = {}
     mp = RAIZ / "data" / "remineralizadores.json"
-    if mp.exists():
+    if T["manual"] and mp.exists():
         for f in json.load(open(mp))["features"]:
             q = f["properties"]
             if q.get("reg_mapa"):
@@ -134,7 +142,7 @@ def main(arq=RAIZ / "fontes" / "sipeagrofertilizante.csv"):
                 "cnpj": doc if pj else "", "razao": r.get("RAZAO_SOCIAL", "").strip() if pj else "Pessoa física",
                 "fantasia": r.get("NOME_FANTASIA", "").strip() if pj else "", "atividade": r.get("ATIVIDADE", "").strip().capitalize()}
         nomes = (cnpj_nome.get(doc, set()) | {chave(item["razao"]), chave(item["fantasia"])}) - {""} if pj else set()
-        lav = [q for nome in nomes for q in proc_tit.get((uf, nome), []) if not NAO_ROCHA.search(norm(q[4]))]
+        lav = [q for nome in nomes for q in proc_tit.get((uf, nome), []) if T["aceita"](norm(q[4]))]
         rochas = {}
         for q in lav:
             k = q[4].replace(" P/ BRITA", "").replace(" INDUSTRIAL", "").strip().capitalize()
@@ -152,7 +160,7 @@ def main(arq=RAIZ / "fontes" / "sipeagrofertilizante.csv"):
             for nome in nomes:
                 pts += proc_tit.get((uf, nome), [])
             # só rochas que podem virar pó de rocha; areia, água, argila e minérios metálicos ficam de fora
-            pts = [q for q in pts if not NAO_ROCHA.search(norm(q[4]))]
+            pts = [q for q in pts if T["aceita"](norm(q[4]))]
             no_mun = [q for q in pts if norm(f"{mun} ({uf})") in q[5]]
             pts = (no_mun or pts)
             if pts:
@@ -176,10 +184,13 @@ def main(arq=RAIZ / "fontes" / "sipeagrofertilizante.csv"):
                 print("geologia", uf, e, file=sys.stderr)
         out.append(item)
     (B / "agro").mkdir(exist_ok=True)
-    (B / "agro" / "remineralizadores.json").write_text(json.dumps({"fonte": "MAPA · SIPEAGRO (dados abertos), estabelecimentos com classificação Remineralizador; posição pelas lavras da ANM do mesmo CNPJ",
+    (B / "agro" / T["saida"]).write_text(json.dumps({"fonte": "MAPA · SIPEAGRO (dados abertos), estabelecimentos com classificação " + T["nome"] + "; posição pelas lavras da ANM do mesmo CNPJ",
         "gerado": dt.date.today().isoformat(), "total": len(out), "localizacao": cont, "itens": out}, ensure_ascii=False, separators=(",", ":")))
     print(cont, flush=True)
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    if len(sys.argv) > 1 and sys.argv[1] in TIPOS:
+        main(tipo=sys.argv[1])
+    else:
+        main(*sys.argv[1:])
