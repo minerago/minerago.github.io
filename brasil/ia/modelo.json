@@ -1,0 +1,95 @@
+{
+ "nome": "IntegraGeo · detector de mineração em imagens Sentinel-2",
+ "versao": "2.1",
+ "treinado": "2026-12-21",
+ "algoritmo": "Gradient boosting (scikit-learn) sobre quadrados de 480 m, 50 medidas espectrais, de textura, de vizinhança e de mudança desde 2019",
+ "rotulos": "MapBiomas (classe Mineração) em todo o Brasil + detecções confirmadas do Amazon Mining Watch",
+ "mapbiomas": null,
+ "validacao": "quadrículas Sentinel-2 inteiras fora do treino (GroupKFold)",
+ "metricas": {},
+ "treino": {
+  "amostras": 27635,
+  "positivas": 5347,
+  "quadriculas": 4,
+  "novas_hoje": [
+   "23KLU",
+   "24KTB",
+   "21MWN",
+   "23KNB"
+  ]
+ },
+ "importancia": [
+  [
+   "NDVI variação",
+   0.0095
+  ],
+  [
+   "mudança solo exposto desde 2019",
+   0.0065
+  ],
+  [
+   "vizinhança solo exposto",
+   0.0063
+  ],
+  [
+   "textura SWIR",
+   0.0043
+  ],
+  [
+   "água (MNDWI) variação",
+   0.0031
+  ],
+  [
+   "B02 mediana",
+   0.0025
+  ],
+  [
+   "solo exposto (BSI) variação",
+   0.0024
+  ],
+  [
+   "mudança BSI desde 2019",
+   0.002
+  ],
+  [
+   "vizinhança NDVI",
+   0.0018
+  ],
+  [
+   "B08 variação",
+   0.0017
+  ],
+  [
+   "solo exposto (BSI) p10",
+   0.0017
+  ],
+  [
+   "mudança NDVI desde 2019",
+   0.0013
+  ],
+  [
+   "vizinhança água",
+   0.0007
+  ],
+  [
+   "B12 mediana",
+   0.0006
+  ],
+  [
+   "B03 variação",
+   0.0005
+  ]
+ ],
+ "historico": [
+  {
+   "data": "2026-12-21",
+   "amostras": 27635,
+   "positivas": 5347,
+   "quadriculas": 4,
+   "auc": null,
+   "precisao_media": null,
+   "precisao_70": null,
+   "revocacao_70": null
+  }
+ ]
+}
