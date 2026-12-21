@@ -15,6 +15,7 @@
     ['substancia.html', 'Substâncias'],
     ['boletim.html', 'Boletim'],
     ['barragens.html', 'Barragens'],
+    ['remineralizadores.html', 'Remineralizadores'],
     ['favorabilidade.html', 'Favorabilidade'],
     ['viabilidade.html', 'Viabilidade'],
     ['guia.html', 'Guia']

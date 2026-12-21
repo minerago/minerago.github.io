@@ -715,5 +715,13 @@ window.IG_EXTRA=[
 ["Programada", "Scheduled", "Programada"],
 ["Atualizando", "Updating", "Actualizando"],
 ["Divergências geram aviso imediato à equipe.", "Discrepancies trigger an immediate alert to the team.", "Las divergencias generan un aviso inmediato al equipo."],
-["Remineralizadores registrados no MAPA", "Rock dust products registered with MAPA", "Remineralizadores registrados en el MAPA"]
+["Remineralizadores registrados no MAPA", "Rock dust products registered with MAPA", "Remineralizadores registrados en el MAPA"],
+["Remineralizadores no Brasil", "Rock dust (remineralizers) in Brazil", "Remineralizadores en Brasil"],
+["Remineralizadores (pó de rocha)", "Rock dust (remineralizers)", "Remineralizadores (polvo de roca)"],
+["Registros do MAPA no Brasil, rochas e lavras da ANM", "MAPA registrations in Brazil, rocks and ANM mines", "Registros del MAPA en Brasil, rocas y minas de la ANM"],
+["Remineralizadores", "Remineralizers", "Remineralizadores"],
+["Rocha das lavras ligadas", "Rock of linked mines", "Roca de las minas vinculadas"],
+["O que a lei exige de um remineralizador", "What the law requires of a remineralizer", "Lo que la ley exige de un remineralizador"],
+["Como esta página foi montada", "How this page was built", "Cómo se armó esta página"],
+["Só registros ativos", "Active registrations only", "Solo registros activos"]
 ];

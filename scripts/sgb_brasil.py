@@ -62,6 +62,12 @@ def cores(layer):
     return out
 
 
+def no_brasil(g):
+    def tudo(c):
+        return all(tudo(x) for x in c) if c and isinstance(c[0], list) else (-75 < c[0] < -28 and -35 < c[1] < 6)
+    return bool(g and g.get("coordinates")) and tudo(g["coordinates"])
+
+
 def arred(coords, nd):
     if isinstance(coords[0], (int, float)):
         return [round(coords[0], nd), round(coords[1], nd)]
@@ -170,6 +176,7 @@ def main():
                     print("  sem cores:", e, flush=True)
             for tol in (0.0015, 0.003, 0.006):
                 feats = baixar(uf, layer, tol) if layer != "N" else baixar_nacional(uf, UF_NACIONAL[uf], tol)
+                feats = [f for f in feats if no_brasil(f["geometry"])]  # o SGB às vezes devolve vértices fora do lugar
                 if len(feats) < 5:
                     raise RuntimeError("poucas feições (%d)" % len(feats))
                 dados = gzip.compress(json.dumps({"type": "FeatureCollection", "campos": ["id", "sigla", "nome", "litotipos", "era"],

@@ -91,6 +91,14 @@ def main(arq=RAIZ / "fontes" / "sipeagrofertilizante.csv"):
         item = {"reg": reg, "status": r.get("STATUS_DO_REGISTRO", "").strip().capitalize(), "uf": uf, "mun": mun.title(),
                 "cnpj": doc if pj else "", "razao": r.get("RAZAO_SOCIAL", "").strip() if pj else "Pessoa física",
                 "fantasia": r.get("NOME_FANTASIA", "").strip() if pj else "", "atividade": r.get("ATIVIDADE", "").strip().capitalize()}
+        nomes = (cnpj_nome.get(doc, set()) | {chave(item["razao"]), chave(item["fantasia"])}) - {""} if pj else set()
+        lav = [q for nome in nomes for q in proc_tit.get((uf, nome), []) if not NAO_ROCHA.search(norm(q[4]))]
+        rochas = {}
+        for q in lav:
+            k = q[4].replace(" P/ BRITA", "").replace(" INDUSTRIAL", "").strip().capitalize()
+            rochas[k] = rochas.get(k, 0) + 1
+        if rochas:
+            item["rochas"] = [k for k, _ in sorted(rochas.items(), key=lambda kv: -kv[1])]
         if reg in manual:
             (x, y), tipo, bases = manual[reg]
             item.update(local="conferido", pts=[[x, y, "", tipo, ""]])
@@ -99,7 +107,6 @@ def main(arq=RAIZ / "fontes" / "sipeagrofertilizante.csv"):
             cont["conferido"] += 1
         else:
             pts = []
-            nomes = (cnpj_nome.get(doc, set()) | {chave(item["razao"]), chave(item["fantasia"])}) - {""} if pj else set()
             for nome in nomes:
                 pts += proc_tit.get((uf, nome), [])
             # só rochas que podem virar pó de rocha; areia, água, argila e minérios metálicos ficam de fora

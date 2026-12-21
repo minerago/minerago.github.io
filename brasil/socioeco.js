@@ -100,7 +100,7 @@
     setOpacity(o) { this.options.opacity = o; this.eachLayer(l => l.setStyle({ fillOpacity: o })); return this; },
     legenda() { const c = this._d?.localizacao || {};
       return Object.keys(COR).map(k => '<span class="mbit"><i style="background:' + COR[k] + ';border-radius:50%"></i>' + TXT[k][0].toUpperCase() + TXT[k].slice(1) + (c[k] ? ' (' + c[k] + ' no Brasil)' : '') + '</span>').join('') +
-        '<p class="mut small" style="margin:4px 0 0">Estabelecimentos com registro de remineralizador no MAPA (SIPEAGRO, dados abertos' + (this._d ? ', ' + this._d.gerado.split('-').reverse().join('/') : '') + '), conforme a IN MAPA nº 5/2016. Pessoas físicas aparecem sem nome.</p>'; }
+        '<p class="mut small" style="margin:4px 0 0">Estabelecimentos com registro de remineralizador no MAPA (SIPEAGRO, dados abertos' + (this._d ? ', ' + this._d.gerado.split('-').reverse().join('/') : '') + '), conforme a IN MAPA nº 5/2016. Pessoas físicas aparecem sem nome. <a href="remineralizadores.html" target="_blank">Página completa dos remineralizadores ↗</a></p>'; }
   });
   window.IntegraRemin = { Camada };
 })();

@@ -50,6 +50,7 @@ async function draw(){
    ['news','nov','Novidades do dia','O que mudou no SIGMINE de um dia para o outro'],
    ['prazos','praz','Prazos e leilões','Alvarás que vencem e áreas que vão a leilão'],
    ['barragens.html','barr','Barragens de mineração','Nível de emergência, risco e mancha de inundação'],
+   ['remineralizadores.html','folha','Remineralizadores (pó de rocha)','Registros do MAPA no Brasil, rochas e lavras da ANM'],
    ['boletim.html','bol','Boletim mensal','Resumo do mês, com PDF e planilha'],
    ['guia.html','guia','Guia do regime minerário','Regimes, fases, obrigações, CFEM e glossário'],
    ['campo.html','gps','App de campo','Pelo GPS, em qual processo você está, sem internet']])+
