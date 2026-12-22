@@ -179,7 +179,7 @@ const frase=t=>t.split(/\.\s/)[0].replace(/\.$/,'').replace(/^./,c=>c.toLowerCas
 function resumo(p,nota,cl,cats,bons,imp){
  const top=cats.flatMap(c=>c.itens.map(i=>({...i,c:c.nome}))).sort((a,b)=>b.pts-a.pts).slice(0,3);
  const fase=String(p.fase||'').toLowerCase();
- let t='Processo '+p.p+', '+fase+' de '+String(p.subs||'').toLowerCase()+' em nome de '+p.tit+'. Nota de risco '+nota+' de 100 ('+cl.toLowerCase()+').';
+ let t='Processo '+p.p+', '+fase+' de '+String(p.subs||'').toLowerCase()+' em nome de '+String(p.tit||'').replace(/\.+$/,'')+'. Nota de risco '+nota+' de 100 ('+cl.toLowerCase()+').';
  if(imp)t+=' Há fator impeditivo, por isso a nota parte de 70.';
  t+=top.length?' Os pontos que mais pesam: '+top.map(i=>frase(i.txt)).join('; ')+'.':' Nenhum dos critérios verificados acendeu alerta.';
  if(bons.length)t+=' A favor: '+bons.slice(0,2).map(frase).join('; ')+'.';

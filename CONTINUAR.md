@@ -131,7 +131,7 @@ Pedido do usuário (21/12): anotar aqui, a cada etapa, o que foi concluído, o q
 
 **Fase 4 — novos usos combinando IA + MapBiomas**
 8. Mineração nova este ano (a IA vê antes do MapBiomas anual) — o mais recomendado para vender.
-9. Nota de risco por processo (fora do limite + garimpo perto + UC + terra indígena + embargo IBAMA).
+9. Nota de risco por processo: JÁ EXISTE (risco.js, regras v1.4, categorias Titularidade/Território/Operação…). Quando a IA for aprovada, os sinais dela entram na categoria Operação (lavra fora do limite, garimpo sem título a menos de 1 km, mineração vista sem título de lavra), no lugar do Amazon Mining Watch, que só cobre a Amazônia; e a mineração antiga (solo exposto/água) entra como possível passivo.
 10. Barragem/bacia nova perto de mina (radar + água).
 
 **Fase 5 — produto para vender: monitoramento de carteira**
