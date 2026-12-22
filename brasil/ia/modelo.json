@@ -1,5 +1,5 @@
 {
- "publicar": true,
+ "publicar": false,
  "nome": "IntegraGeo · detector de mineração em imagens Sentinel-2 e radar Sentinel-1",
  "versao": "2.1",
  "treinado": "2026-12-21",
@@ -131,6 +131,16 @@
  "checagem": {
   "data": "2026-12-22",
   "estados": {
+   "AC": {
+    "area_ia_ha": 75203,
+    "area_mapbiomas_ha": null,
+    "razao": 376.01
+   },
+   "AL": {
+    "area_ia_ha": 392,
+    "area_mapbiomas_ha": 144,
+    "razao": 1.96
+   },
    "AM": {
     "area_ia_ha": 197937,
     "area_mapbiomas_ha": 132906,
@@ -155,6 +165,11 @@
     "area_ia_ha": 323,
     "area_mapbiomas_ha": 1365,
     "razao": 0.24
+   },
+   "ES": {
+    "area_ia_ha": 5230,
+    "area_mapbiomas_ha": 52,
+    "razao": 26.15
    },
    "GO": {
     "area_ia_ha": 3640,
@@ -252,8 +267,9 @@
     "razao": 0.12
    }
   },
-  "razao_mediana": 0.34,
-  "regra": "publica se a mediana (área ≥90% pelo detector ÷ mineração do MapBiomas) ≤ 3 e nenhum estado > 10",
-  "aprovado": true
+  "razao_mediana": 0.41,
+  "regra": "publica se a mediana (área ≥90% pelo detector ÷ mineração do MapBiomas, mínimo 200 ha) ≤ 3 e nenhum estado > 10, contando todos os estados",
+  "aprovado": false,
+  "nota": "refeita à mão em 22/12: a regra antiga ignorava estados com menos de 200 ha no MapBiomas (AC tinha 75 mil ha marcados)"
  }
 }

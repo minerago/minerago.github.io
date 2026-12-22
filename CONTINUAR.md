@@ -97,7 +97,7 @@ Pedido do usuário (21/12): anotar aqui, a cada etapa, o que foi concluído, o q
 ### Situação dos usos da IA (21/12)
 | Uso | Situação |
 |---|---|
-| Detectar mineração no Brasil | Em validação: reprovou na 1ª checagem (49× a área do MapBiomas); retreino com falsos alarmes rodando |
+| Detectar mineração no Brasil | Em validação. 2ª rodada (22/12): mediana caiu de 48,9 para 0,4 e 25 dos 27 estados ficaram abaixo de 3×; reprovado por AC (75 mil ha marcados, MapBiomas ~0) e ES (26×). Rodadas diárias seguem |
 | Lavra fora da área autorizada | Código pronto; depende do detector aprovado |
 | Garimpo sem título | Código pronto; depende do detector aprovado |
 | Mineração ano a ano / desde quando | `lavra_anos` funcionando com 2019–2024; procurando fonte oficial do MapBiomas para 1985+ |
@@ -117,3 +117,9 @@ Pedido do usuário (21/12): anotar aqui, a cada etapa, o que foi concluído, o q
 
 ### Ideias soltas (não decididas)
 - Pacotes por cliente sobre o mesmo núcleo; validação independente por amostras conferidas por alguém de fora; login e áreas privadas quando houver servidor.
+
+### Checagem da IA — 22/12/2026 (Claude)
+- Rodada 50914338833 (treino com falsos alarmes + aplicação + checagem) terminou com sucesso. Métricas do modelo: AUC 0,909; com ≥90%: precisão 97,8%, encontra 34,6%; com ≥70%: 93% / 52%. Ficou mais conservador (antes 88%/75% com ≥70%).
+- A checagem marcou `publicar=true` (mediana 0,34), mas a regra tinha um furo: estados com menos de 200 ha de mineração no MapBiomas eram ignorados. O Acre tinha 75 mil ha marcados (3 mil pontos "sem título") e o ES 5 mil ha contra 52 ha. Corrigido no privado (denominador mínimo de 200 ha, todos os estados contam) e `brasil/ia/modelo.json` refeito à mão com a regra nova: **reprovado** (mediana 0,41; AC 376×, ES 26×). `publicar=false` de novo, então o detector continua escondido no site e a rodada diária volta a rodar à noite.
+- Os pontos errados do AC e do ES entram como "erro" no próximo treino.
+- Observação: a área do MapBiomas na checagem é lida a 240 m com moda, o que subestima minas pequenas. Se a mediana ficar muito abaixo de 1 depois de corrigir AC/ES, ler a 60–120 m.
