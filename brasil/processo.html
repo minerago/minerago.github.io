@@ -12,8 +12,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<script src="i18n-paginas.js?v=120"></script><script src="i18n.js?v=120"></script>
-<link rel="stylesheet" href="interface.css?v=120">
+<script src="i18n-paginas.js?v=121"></script><script src="i18n.js?v=121"></script>
+<link rel="stylesheet" href="interface.css?v=121">
 <style>
 body{overflow:auto;height:auto;min-height:100%}
 .pp{max-width:1080px;width:100%;box-sizing:border-box;margin:0 auto;padding:22px 20px 60px}
@@ -77,8 +77,8 @@ body{overflow:auto;height:auto;min-height:100%}
  <div id="ppCorpo"></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="risco.js?v=120"></script><script src="manual.js?v=120"></script>
-<script src="copernicus.js?v=120"></script>
+<script src="risco.js?v=121"></script><script src="manual.js?v=121"></script>
+<script src="copernicus.js?v=121"></script>
 <script>
 (function(){
 'use strict';
@@ -245,6 +245,7 @@ async function main(){
   const PZ={alv:'Alvará de pesquisa vence',exig:'Prazo para cumprir exigência da ANM',lavra:'Prazo para requerer a lavra'};
   const SI={alv_vencido:'Alvará vencido sem relatório final nem pedido de prorrogação',rfp_nao:'Relatório final de pesquisa não aprovado',lavra_vencido:'Prazo para requerer lavra vencido sem requerimento',tah:'Taxa anual por hectare (TAH) em cobrança, sem pagamento registrado depois',disp:'Área em disponibilidade: pode entrar em edital de leilão da ANM'};
   let h='<h2>Prazos e linha do tempo na ANM</h2>';
+  {const av=(r.pz||[]).find(x=>x[0]==='alv'),g=$('ppGuia');if(av&&dd(av[1])<0&&g&&/pesquisa/i.test(p.fase||'')&&!/requerimento/i.test(p.fase||''))g.insertAdjacentHTML('afterbegin','<p class="ppaviso"><b>Atenção:</b> o alvará de pesquisa desta área venceu em '+bd(av[1])+'. Os passos abaixo valem para alvará vigente; confira no Cadastro Mineiro se há prorrogação, recurso ou relatório pendente.</p>')}
   const it=(r.pz||[]).map(([k,v,orig,x])=>'<li><b>'+E(PZ[k]||k)+':</b> '+quando(v)+(k==='alv'?' · alvará publicado em '+bd(orig)+(x==='prorrogacao'?' · <b>prorrogação já pedida</b>, aguardando a ANM':''):k==='exig'?' · exigência publicada em '+bd(orig)+(x?'':' · prazo estimado em 60 dias (a ANM não informou no evento)'):' · relatório aprovado em '+bd(orig))+'</li>');
   h+=it.length?'<ul class="pplist">'+it.join('')+'</ul>':'<p class="mut">Nenhum prazo em aberto identificado nos eventos do Cadastro Mineiro.</p>';
   if(r.s?.length)h+='<p><b>Sinais de que a área pode voltar à disponibilidade:</b></p><ul class="pplist">'+r.s.map(([k,v])=>'<li>'+E(SI[k]||k)+(v?' · desde '+bd(v):'')+'</li>').join('')+'</ul>';

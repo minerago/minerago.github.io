@@ -6,7 +6,7 @@
 'use strict';
 const RAW='https://raw.githubusercontent.com/minerago/minerago.github.io/main/brasil/',LOCAL='/brasil/';
 const ANM='https://geo.anm.gov.br/arcgis/rest/services/';
-const VERSAO='1.4 (dez/2026)';
+const VERSAO='1.5 (dez/2026)';
 const h32=t=>{let x=0;for(const ch of t)x=(Math.imul(x,31)+ch.codePointAt(0))>>>0;return x};
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=n=>Number(n||0).toLocaleString('pt-BR');
@@ -53,7 +53,7 @@ const FONTES={amw:['Amazon Mining Watch · detecção por IA (Earth Genome, CC B
 async function avaliar(f,o={}){
  const p=f.properties,n=p.p,base=o.base||new Date().toISOString().slice(0,10),anoBase=+base.slice(0,4),uf=o.uf||(p.uf||[])[0];
  const itens=[],bons=[],faltou=[];
- const add=(cat,pts,txt,fonte,imp)=>itens.push({cat,pts,txt,fonte,imp:!!imp});
+ const add=(cat,pts,txt,fonte,imp,perda)=>itens.push({cat,pts,txt,fonte,imp:!!imp,perda:!!perda});
  const sat=await get('satelite/'+uf+'.json.gz').catch(()=>null);
  const [sob,lic,cf,nov,barr]=await Promise.all([
   get('ambiental/sobreposicoes.json.gz').catch(()=>{faltou.push('checagem de áreas protegidas');return null}),
@@ -161,9 +161,9 @@ async function avaliar(f,o={}){
  if(!pzd)faltou.push('prazos, exigências e multas do Cadastro Mineiro (arquivo indisponível agora)');
  else if(pr){const hoje=+base.replace(/-/g,''),bd=x=>{x=String(x);return x.slice(6,8)+'/'+x.slice(4,6)+'/'+x.slice(0,4)},ja=t=>itens.some(i=>i.txt.includes(t));
   for(const [tipo,d] of pr.s||[]){
-   if(tipo==='alv_vencido')add('tit',10,'O alvará de pesquisa venceu em '+bd(d)+' sem relatório final registrado: a área pode ser declarada disponível.','scm');
-   if(tipo==='lavra_vencido')add('tit',8,'O prazo de 1 ano para requerer a lavra após a aprovação do relatório venceu em '+bd(d)+'.','scm');
-   if(tipo==='rfp_nao')add('tit',6,'A ANM não aprovou o relatório final de pesquisa (publicado em '+bd(d)+'). Sem relatório aprovado, o titular não pode requerer a lavra e a área tende a ir para disponibilidade.','scm');
+   if(tipo==='alv_vencido')add('tit',10,'O alvará de pesquisa venceu em '+bd(d)+' sem relatório final registrado: a área pode ser declarada disponível.','scm',0,1);
+   if(tipo==='lavra_vencido')add('tit',8,'O prazo de 1 ano para requerer a lavra após a aprovação do relatório venceu em '+bd(d)+'.','scm',0,1);
+   if(tipo==='rfp_nao'){const av=(pr.pz||[]).find(x=>x[0]==='alv'&&x[1]<hoje);add('tit',10,'A ANM não aprovou o relatório final de pesquisa (publicado em '+bd(d)+')'+(av?' e o alvará venceu em '+bd(av[1])+', sem evento posterior que reabra a pesquisa':'')+'. Sem relatório aprovado, o titular não pode requerer a lavra e a área tende a ir para disponibilidade.','scm',0,1)}
    if(tipo==='tah')add('gov',6,'Débito de TAH (taxa anual por hectare) registrado em '+bd(d)+', sem pagamento posterior.','scm')}
   const ex=(pr.pz||[]).find(x=>x[0]==='exig');
   if(ex&&!ja('exigência da ANM publicada'))ex[1]<hoje?add('tit',8,'Exigência da ANM publicada em '+bd(ex[2])+' com prazo vencido em '+bd(ex[1])+' e sem resposta registrada.','scm'):add('tit',4,'Exigência da ANM em aberto: publicada em '+bd(ex[2])+', prazo até '+bd(ex[1])+(ex[3]?'':' (prazo estimado em 60 dias)')+'.','scm');
@@ -172,15 +172,16 @@ async function avaliar(f,o={}){
  faltou.push('processos judiciais: o CNJ (DataJud) não permite buscar processos pelo CNPJ ou nome das partes, e não há consulta aberta unificada dos tribunais. Consulte o titular nos sites dos tribunais.');
  /* ---- Nota ---- */
  const cats=CATS.map(([id,nome,max,perg])=>{const its=itens.filter(i=>i.cat===id).sort((a,b)=>b.pts-a.pts);const bruto=its.reduce((s,i)=>s+i.pts,0);return {id,nome,max,perg,pts:Math.min(max,bruto),bruto,itens:its}});
- const soma=cats.reduce((s,c)=>s+c.pts,0),imp=itens.filter(i=>i.imp),nota=imp.length?Math.max(soma,70):soma,cl=classe(nota);
- return {processo:n,nota,soma,impeditivos:imp.map(i=>i.txt),classe:cl[1],cor:cl[2],cats,bons,faltou:[...new Set(faltou)],base,versao:VERSAO,resumo:resumo(p,nota,cl[1],cats,bons,imp.length)};
+ const soma=cats.reduce((s,c)=>s+c.pts,0),imp=itens.filter(i=>i.imp),perda=itens.some(i=>i.perda),nota=imp.length?Math.max(soma,70):perda?Math.max(soma,40):soma,cl=classe(nota);
+ return {processo:n,nota,soma,impeditivos:imp.map(i=>i.txt),classe:cl[1],cor:cl[2],cats,bons,faltou:[...new Set(faltou)],base,versao:VERSAO,resumo:resumo(p,nota,cl[1],cats,bons,imp.length,perda&&!imp.length&&soma<40)};
 }
 const frase=t=>t.split(/\.\s/)[0].replace(/\.$/,'').replace(/^./,c=>c.toLowerCase());
-function resumo(p,nota,cl,cats,bons,imp){
+function resumo(p,nota,cl,cats,bons,imp,perda){
  const top=cats.flatMap(c=>c.itens.map(i=>({...i,c:c.nome}))).sort((a,b)=>b.pts-a.pts).slice(0,3);
  const fase=String(p.fase||'').toLowerCase();
  let t='Processo '+p.p+', '+fase+' de '+String(p.subs||'').toLowerCase()+' em nome de '+String(p.tit||'').replace(/\.+$/,'')+'. Nota de risco '+nota+' de 100 ('+cl.toLowerCase()+').';
  if(imp)t+=' Há fator impeditivo, por isso a nota parte de 70.';
+ if(perda)t+=' Há sinal forte de que o direito minerário pode ter terminado ou estar perto de terminar, por isso a nota parte de 40.';
  t+=top.length?' Os pontos que mais pesam: '+top.map(i=>frase(i.txt)).join('; ')+'.':' Nenhum dos critérios verificados acendeu alerta.';
  if(bons.length)t+=' A favor: '+bons.slice(0,2).map(frase).join('; ')+'.';
  return t}

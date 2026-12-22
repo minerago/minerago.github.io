@@ -301,3 +301,4 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 - v118 (22/12/2026): mineração ano a ano desde 1985 e camada "Mineração antiga" com dados de 1985–2015 (área recuperada, cava alagada) em todos os estados.
 - v119 (22/12/2026): nota de risco — texto do relatório final não aprovado corrigido e explicado.
 - v120 (22/12/2026): resumo da nota de risco sem ponto duplo quando o nome do titular termina em ponto (LTDA.).
+- v121 (22/12/2026): nota de risco 1.5 — sinais de perda do direito (relatório não aprovado, alvará vencido, prazo de lavra vencido) levam a nota a no mínimo 40 (elevado); aviso de alvará vencido nos próximos passos da ficha.
