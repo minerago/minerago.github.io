@@ -17,7 +17,7 @@ from shapely.geometry import shape, box
 
 RAIZ = Path(__file__).resolve().parents[1]
 URL = '/vsicurl/https://data.source.coop/tristangruppwri/mapbiomas/mapbiomas-brazil/mapbiomas_brazil_{a}/mapbiomas_brazil_{a}.tif'
-CANDIDATOS = [1985, 1990, 1995, 2000, 2005, 2008, 2010, 2012, 2014, 2016, 2018, 2019, 2020, 2021, 2022, 2023, 2024]
+CANDIDATOS = [1985, 1990, 1995, 2000, 2005, 2010, 2015, 2019, 2020, 2021, 2022, 2023, 2024]
 
 # fonte por ano: arquivos oficiais do MapBiomas (vários caminhos já usados pelo projeto) e, por último, a cópia aberta (só 2019–2024)
 OFICIAIS = ['https://storage.googleapis.com/mapbiomas-public/initiatives/brasil/collection_10/lulc/coverage/brazil_coverage_{a}.tif',

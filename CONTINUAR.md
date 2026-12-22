@@ -100,8 +100,8 @@ Pedido do usuário (21/12): anotar aqui, a cada etapa, o que foi concluído, o q
 | Detectar mineração no Brasil | Em validação. 2ª rodada (22/12): mediana caiu de 48,9 para 0,4 e 25 dos 27 estados ficaram abaixo de 3×; reprovado por AC (75 mil ha marcados, MapBiomas ~0) e ES (26×). Rodadas diárias seguem |
 | Lavra fora da área autorizada | Código pronto; depende do detector aprovado |
 | Garimpo sem título | Código pronto; depende do detector aprovado |
-| Mineração ano a ano / desde quando | `lavra_anos` funcionando com 2019–2024; procurando fonte oficial do MapBiomas para 1985+ |
-| Área recuperada / cava alagada | Lógica pronta em `mineracao_antiga` (campo `hoje`); camada vazia até os anos antigos do MapBiomas funcionarem |
+| Mineração ano a ano / desde quando | Funcionando desde 1985 (1985, 1990, …, 2015 do Drive + 2019–2024 da cópia aberta) |
+| Área recuperada / cava alagada | Funcionando: camada `mineracao_antiga` (campo `hoje`: vegetação nativa = recuperada; água = cava alagada). GO: 41 áreas, 755 ha |
 | Radar Sentinel-1 | No treino desde 21/12 |
 | Cava mês a mês × produção/CFEM | Adiado: área não mede produção, risco de suspeita errada |
 | Rio assoreado | Adiado: muito sujeito a erro (chuva/cheia) |
@@ -130,3 +130,4 @@ Pedido do usuário (21/12): anotar aqui, a cada etapa, o que foi concluído, o q
 - Teste de 22/12 11h16 UTC: os dois caminhos oficiais certos respondem **HTTP 403** (acesso negado) para 1985 e 1990, mesmo sendo os links que o MapBiomas e artigos publicam. O bucket público parece ter deixado de servir os arquivos diretos (o site do MapBiomas agora manda baixar pelo Drive compartilhado ou pelo Google Earth Engine). Com isso, **mineração antiga, área recuperada, cava alagada e "desde 1985" ficam parados** até termos outra fonte.
 - Opções: (a) conta gratuita do Google Earth Engine com conta de serviço, chave guardada como segredo `GEE_KEY` (o usuário cria; nunca colar no chat), e o robô lê o asset `projects/mapbiomas-public/assets/brazil/lulc/collection10_1/...` ou `.../collection11/...`; (b) baixar à mão alguns anos (1985, 1995, 2005, 2015) do Drive do MapBiomas e subir recortados; (c) esperar a cópia aberta ganhar anos antigos. A (a) é a melhor; atenção: o Earth Engine gratuito é para uso não comercial.
 - 22/12: o usuário baixou da plataforma MapBiomas (Cobertura 30m, Brasil) os anos 1985, 1995, 2005 e 2015 e pôs numa pasta pública do Google Drive dele: https://drive.google.com/drive/folders/1jP7QO52QDdBu1C1FuuTqg8BlbqRESwAT . Novo workflow `mapbiomas-antigos.yml` baixa a pasta com `gdown` uma vez e roda `lavra_anos.py` e `mineracao_antiga.py` para os estados no mesmo job (`MB_LOCAL` aponta para a pasta; `abre()` procura o ano no nome do arquivo antes dos caminhos oficiais).
+- 22/12: os arquivos do Drive vieram em .zip (um por ano: 1985, 1990, 1995, 2000, 2005, 2010, 2015), cada um com um GeoTIFF de ~1 GB (EPSG:4326, 30 m, blocos 512). O workflow descompacta em `ano_AAAA/`. Teste em GO funcionou: lavra ano a ano com 12 anos e mineração antiga com 41 áreas (755 ha; 381 ha viraram vegetação nativa, 301 ha área urbana, 6 ha água). Rodada para todos os estados disparada.
