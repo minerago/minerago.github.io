@@ -27,7 +27,7 @@ jobs:
       - name: Baixar mapas do Drive
         run: |
           df -h . | tail -1
-          gdown --folder "${{ github.event.inputs.pasta }}" -O "$RUNNER_TEMP/mb" --remaining-ok
+          gdown --folder "${{ github.event.inputs.pasta }}" -O "$RUNNER_TEMP/mb"
           ls -laR "$RUNNER_TEMP/mb"
           python - <<'PY'
           import glob, os, rasterio
