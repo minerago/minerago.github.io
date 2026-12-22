@@ -163,7 +163,7 @@ async function avaliar(f,o={}){
   for(const [tipo,d] of pr.s||[]){
    if(tipo==='alv_vencido')add('tit',10,'O alvará de pesquisa venceu em '+bd(d)+' sem relatório final registrado: a área pode ser declarada disponível.','scm');
    if(tipo==='lavra_vencido')add('tit',8,'O prazo de 1 ano para requerer a lavra após a aprovação do relatório venceu em '+bd(d)+'.','scm');
-   if(tipo==='rfp_nao')add('tit',6,'O relatório final de pesquisa foi não aprovado em '+bd(d)+'.','scm');
+   if(tipo==='rfp_nao')add('tit',6,'A ANM não aprovou o relatório final de pesquisa (publicado em '+bd(d)+'). Sem relatório aprovado, o titular não pode requerer a lavra e a área tende a ir para disponibilidade.','scm');
    if(tipo==='tah')add('gov',6,'Débito de TAH (taxa anual por hectare) registrado em '+bd(d)+', sem pagamento posterior.','scm')}
   const ex=(pr.pz||[]).find(x=>x[0]==='exig');
   if(ex&&!ja('exigência da ANM publicada'))ex[1]<hoje?add('tit',8,'Exigência da ANM publicada em '+bd(ex[2])+' com prazo vencido em '+bd(ex[1])+' e sem resposta registrada.','scm'):add('tit',4,'Exigência da ANM em aberto: publicada em '+bd(ex[2])+', prazo até '+bd(ex[1])+(ex[3]?'':' (prazo estimado em 60 dias)')+'.','scm');
