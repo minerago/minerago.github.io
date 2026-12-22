@@ -28,7 +28,10 @@ jobs:
         run: |
           df -h . | tail -1
           gdown --folder "${{ github.event.inputs.pasta }}" -O "$RUNNER_TEMP/mb"
-          ls -laR "$RUNNER_TEMP/mb"
+          cd "$RUNNER_TEMP/mb"
+          for z in *.zip; do a=${z:0:4}; mkdir -p "ano_$a"; unzip -q -o "$z" -d "ano_$a" && rm "$z"; done
+          ls -laR "$RUNNER_TEMP/mb" | grep -v "^total"
+          cd "$GITHUB_WORKSPACE"
           python - <<'PY'
           import glob, os, rasterio
           for f in sorted(glob.glob(os.environ['RUNNER_TEMP'] + '/mb/**/*.tif', recursive=True)):

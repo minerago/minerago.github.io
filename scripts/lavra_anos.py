@@ -30,9 +30,9 @@ def abre(a, copia):
     import rasterio, os, glob
     pasta = os.environ.get('MB_LOCAL')
     if pasta:  # mapas baixados à mão da plataforma MapBiomas (Drive do usuário)
-        achados = [f for f in glob.glob(os.path.join(pasta, '**', '*.tif'), recursive=True) if str(a) in os.path.basename(f)]
+        achados = [f for f in glob.glob(os.path.join(pasta, '**', '*.tif'), recursive=True) if 'ano_%d' % a in f or str(a) in os.path.basename(f)]
         if achados:
-            FONTE_ANO[a] = 'MapBiomas (plataforma, arquivo ' + os.path.basename(achados[0]) + ')'
+            FONTE_ANO[a] = 'MapBiomas Coleção (plataforma), ano %d' % a
             return rasterio.open(achados[0])
     for u in OFICIAIS + [copia.replace('/vsicurl/', '')]:
         try:
