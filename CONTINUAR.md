@@ -167,3 +167,174 @@ Pedido do usuário (21/12): anotar aqui, a cada etapa, o que foi concluído, o q
 - 22/12 (tarde): rodada "todos" terminou. Mineração antiga: 7.804 áreas no Brasil (vegetação nativa 38,5 mil ha = recuperada; pastagem 30,2 mil; água 3,4 mil = cava alagada; aquicultura 3,4 mil; urbana 3,0 mil). PA 2.402 áreas, AM 1.427, MT 1.200, MG 890. Lavra ano a ano com 13 anos (1985…2024) em todos os estados. Testado no navegador: ficha 000.376/1963 mostra barras 1985–2024; camada "Mineração antiga" em MG mostra 890 áreas com legenda. Rótulos trocados de "Coleção 10" para refletir as duas fontes.
 - 22/12: risco.js — frase "foi não aprovado" trocada por "A ANM não aprovou o relatório final de pesquisa…" com a consequência (v119).
 - 22/12: o usuário comparou a ficha 861.266/2016 com uma análise do Gemini (pelo botão "Analisar com IA"). O Gemini estava certo que a nota 18 (baixo) subestimava: relatório final não aprovado em 2019 e alvará vencido em 11/10/2021. Corrigido na nota de risco v1.5: itens com sinal de perda do direito (`rfp_nao`, `alv_vencido`, `lavra_vencido`) têm `perda:true` e levam a nota a no mínimo 40 (elevado); `rfp_nao` passou de 6 para 10 pontos e cita o alvará vencido. Na ficha, "Próximos passos" ganha aviso quando o alvará de pesquisa já venceu (antes dizia "alvará vigente"). Pendente: a seção "Geologia de detalhe" depende do servidor do SGB, que às vezes demora e fica em "Consultando…"; a pergunta para a IA vai sem ela nesse caso.
+# Como continuar o projeto (para outro Claude ou outra pessoa)
+
+Atualizado a cada versão publicada. Leia tudo antes de mexer.
+
+## O que é
+- Repositório `minerago/minerago.github.io` (GitHub Pages). Dono: Francisco (login `francisco-azeved0`), fala português, fuso America/Sao_Paulo.
+- **Minera GO** = raiz do site (Goiás). **Não mexer.**
+- **IntegraGeo Brasil** = `/brasil/`, https://minerago.github.io/brasil/ — é onde todo o trabalho acontece.
+- **Não publicar ainda:** manter `noindex`, não enviar sitemap, pular domínio/hospedagem.
+- O usuário deixa decidir design e próximos passos e quer que o trabalho siga sem pedir permissão a cada passo. Ele gosta de listas curtas para aprovar e de saber o que é certeza e o que não é.
+- Privacidade: sem CPF, sem endereço, sem nome de pessoa física (mostrar "Pessoa física"); sem nome de titular de embargo do IBAMA.
+
+## Como publicar uma versão
+1. Mudar arquivos em `brasil/`.
+2. Subir a versão em todos os HTML: `sed -i 's/?v=NN/?v=MM/g' brasil/*.html` (versão atual: ver o `?v=` em `brasil/index.html`).
+3. Linha nova em `LEIAME.md`.
+4. `git add -A && git commit -m "..." && git pull --rebase && git push`.
+5. Esperar o `pages-build-deployment` (~1,5 min) e testar no navegador.
+- Textos novos de interface: traduzir em `brasil/i18n-paginas.js` (lista `[pt, en, es]` no fim do arquivo).
+- O site não fala em "robô" para o público: "atualizado automaticamente".
+
+## Robôs (GitHub Actions, `.github/workflows/`)
+- Diários: SIGMINE, prazos/Cadastro Mineiro, mapa nacional, Amazon Mining Watch (`ia-mineracao.yml`), conferência dos números (`conferencia_brasil.py`, inclui checagem de coordenadas fora do Brasil), vigia (avisa por e-mail se um robô falha 2 dias).
+- Semanais: ambiente/licenças, sanções, mapas geológicos do SGB (`sgb_brasil.py`), pontos do SGB (`copia-sgb-pontos.yml`), rodovias estaduais do DNIT (o DNIT recusa conexões do GitHub; a camada usa o serviço direto).
+- Detector de IA próprio (`ia-modelo.yml`, `scripts/ia_patch.py`): treina aos domingos (30 recortes Sentinel-2 novos por semana, amostras acumuladas no branch `ia-treino`; desde 21/12 inclui radar Sentinel-1), aplica nos 27 estados todo mês (dia 12) e só aparece nas fichas quando passa na conferência automática com o MapBiomas (`brasil/ia/modelo.json`, campo `publicar`). Versão 2.1: AUC 0,941, acerta 88%/encontra 75% com ≥70%. Status em `brasil/status.html`.
+- Remineralizadores (`remineralizadores.yml`): roda quando `fontes/sipeagrofertilizante.csv` muda. O site do MAPA recusa conexões de fora do Brasil, então o usuário baixa a planilha (dados.agricultura.gov.br, SIPEAGRO > Fertilizantes) e manda; ela vai para `fontes/`.
+
+## Código da IA (repositório privado)
+- O detector fica em `minerago/integrageo-ia` (privado): `ia_patch.py` no ramo `main` e as amostras de treino no ramo `treino`.
+- O workflow público `ia-modelo.yml` baixa o código de lá com o segredo `IA_TOKEN` (token do GitHub com acesso só a esse repositório) e roda como `scripts/ia_privado.py` (ignorado pelo git). Sem o segredo, o workflow para com erro (não há mais cópia pública: `scripts/ia_patch.py` foi removido em 21/12). O ramo público antigo `ia-treino` foi apagado pelo usuário em 21/12. O histórico do git público ainda contém versões antigas do código (até o commit de 21/12); apagar isso exigiria reescrever o histórico do repositório do site.
+- Mudanças no detector: editar no repositório privado, não no público (copiar o código privado para o público é bloqueado de propósito).
+- 21/12: correção só no privado: caixa do estado pelos processos típicos (RJ tinha processos em Roraima e buscava 685 quadrículas), só quadrículas com processo e timeout nas leituras (RJ e RR travaram horas). As rodadas antigas foram canceladas. Falta o usuário criar o segredo IA_TOKEN (o primeiro token foi colado no chat e deve ser apagado e refeito); depois disparar ia-modelo.yml com etapa=inferir e uf=todos e conferir no log "código da IA vindo do repositório privado".
+
+## Principais arquivos de `brasil/`
+- `index.html` + `app.js` (mapa e abas), `catalogo.js` (catálogo de camadas; grupos IA, Culturas, MapBiomas, Agrominerais, Socioeconomia), `dados-extra.js` (camadas temáticas e legendas), `mapbiomas.js` (COG do MapBiomas no navegador), `socioeco.js` (IBGE por município, agrominerais, remineralizadores), `selecao.js` (seleção por ponto/linha/polígono/círculo e tabela de atributos), `ferramentas-mapa.js`, `risco.js` (nota de risco, versão 1.4), `copernicus.js` (Sentinel-2 e Landsat via Planetary Computer), `inicio.js` (página inicial), `topo.js` (cabeçalho das páginas avulsas).
+- Páginas: `processo.html` (ficha), `dossie.html`, `remineralizadores.html`, `favorabilidade.html`, `status.html`, `municipio.html`, `substancia.html`, `barragens.html`, `viabilidade.html`, `busca.html`, `boletim.html`, `guia.html`.
+
+## Feito até agora (resumo)
+Ver `LEIAME.md` (uma linha por versão) e o Whiteboard do projeto (colunas 1 a 7 = feito, coluna 8 = próximo).
+
+## Próximo (atualizado em 21/12/2026, versão 111)
+Feito hoje (v104–v111): produção agrícola por município (IBGE PAM), mercado em volta dos remineralizadores (`scripts/remin_mercado.py`), potencial agrogeológico e geologia de cada remineralizador, coprodutos (pilhas do RAL), manual do minerador na ficha (`brasil/manual.js`), entradas por perfil na página inicial, energia na ficha, busca por coordenada (`?ponto=lat,lon`), índices de satélite pela mediana de 3 cenas, tela cheia no antes/depois, mapa de calor, dossiê da empresa, mineração antiga (`scripts/mineracao_antiga.py`, workflow `mineracao-antiga.yml`), risco geológico do SGB na página do município.
+Feito depois (v112–v114): MapBiomas recortado no contorno do estado (clip-path no painel `mbclip`, em `mapbiomas.js`); legendas do catálogo repetidas no quadro Legenda (`legendaDock` em `catalogo.js`); evento `ig:uf` refaz camadas por estado; corretivos (`brasil/corretivos.html`, `remineralizadores_brasil.py corretivo`); área livre por unidade na favorabilidade; ordenamento e risco geológico no município; aerolevantamentos do SGB na ficha; rota da mina ao uso final (`brasil/rota.js`).
+Falta: conferir o resultado de `mineracao-antiga.yml` (o arquivo aberto do MapBiomas não tem todos os anos antigos; o script usa os que existirem).
+IA (21/12, v116–v117): `ia_patch.py inferir` agora marca pontos fora do limite (processo com "~") e sem título ("!", ≥90%, a mais de 1 km); PA e AM rodam em partes ("PA:1/3") e `validar` junta antes. Camada "Detector IntegraGeo" (`iap` em `socioeco.js`) e contorno vermelho na ficha só aparecem com `publicar=true`. Depois da rodada atual, rodar a aplicação inteira de novo com o código novo (etapa=inferir). Lavra ano a ano: `scripts/lavra_anos.py`, workflow `lavra-anos.yml`, seção `ppAnos` na ficha. Lista de usos da IA na coluna 9 do Whiteboard.
+Pendente de conferir com o usuário: pontos de Goiás da Stracta (Vila Propício) e Neofertil (Mundo Novo), que caem em área de outra empresa.
+Conferir: resultado do workflow `mineracao-antiga.yml` e do novo `satelite.yml` (3 cenas por ano, mais lento).
+
+## Cuidados aprendidos
+- Dados oficiais vêm com defeitos (vértices no oceano, nomes em maiúsculas, CNPJ mascarado): conferir sempre e olhar as telas.
+- Índices de satélite: mudança igual à do entorno = lavoura/colheita, não mineração.
+- Planetary Computer limita muitos pedidos: Landsat é carregado como recorte único.
+- O ambiente de trabalho não tem internet no terminal; downloads rodam no GitHub Actions ou no navegador.
+
+## Continuidade ChatGPT ↔ Claude (21/12/2026)
+- O usuário confirmou que já criou o segredo `IA_TOKEN` em GitHub Secrets. Não solicitar nem registrar o valor do token. Confirmar acesso por meio do log da próxima execução; a criação do segredo ainda não é prova de acesso ao privado.
+- O ChatGPT conferiu o workflow `ia-modelo.yml` e a execução [#5](https://github.com/minerago/minerago.github.io/actions/runs/50846482657), iniciada às 13h29 (horário de Brasília). É uma inferência nacional (30 jobs, PA e AM em partes), ainda em andamento na conferência. Os jobs GO, PA:2/3 e PA:3/3 falharam e registraram `segredo IA_TOKEN ausente; usando a cópia local`. O log de GO também confirmou `pystac_client.exceptions.APIError: Service is unavailable.` no serviço de imagens. A rodada antiga não valida a migração para o privado.
+- Próximo passo: cancelar a rodada #5 se ainda estiver ativa e disparar uma NOVA execução no ramo main, `etapa=inferir`, `uf=todos`, `recomecar=não`. Conferir no log o clone privado de `_ia_codigo` e `_ia_treino`, e uso de `scripts/ia_privado.py`. A conexão do ChatGPT permite consultar jobs e logs, mas não oferece dispatch/cancel; o navegador não estava autenticado. Nenhuma nova execução foi disparada pelo ChatGPT nesta etapa.
+- Não apagar ainda a cópia pública nem o ramo de treino antigo: primeiro confirmar o acesso ao privado, a integridade das amostras e a execução/validação nacional, mantendo `publicar=false` enquanto não estiver validada. Nenhuma alteração no detector, no workflow ou na interface nesta etapa.
+- A partir de agora, ChatGPT e Claude devem reler e atualizar este arquivo a cada etapa relevante, registrando verificações, decisões, resultados e pendências; não apenas mudanças de versão do portal.
+
+### Execução #6 — 21/12/2026
+- O ChatGPT solicitou o cancelamento da execução #5 pelo GitHub Actions; o GitHub confirmou o recebimento do pedido. O estado final do cancelamento ainda não estava atualizado no painel.
+- Nova execução [#6](https://github.com/minerago/minerago.github.io/actions/runs/50851363471) disparada com sucesso pela interface do GitHub, em `main`, `etapa=inferir`, `uf=todos`, `quadriculas=12`, `recomecar=não`. Estava na fila, sem jobs disponíveis para leitura na primeira consulta. Não houve novo treinamento nem limpeza de amostras.
+- Pendente: confirmar nos logs dessa execução que `IA_TOKEN` permite clonar os repositórios/ramo privados, sem fallback local; verificar o resultado de inferência e validação. Preservar a cópia pública e `publicar=false` até essa verificação. Nenhuma alteração no detector ou nos dados nesta etapa.
+
+### Cancelamento pendente da #5 — 21/12/2026
+- Cerca de 40 minutos após a criação da #6, a #5 continuava ativa (3 erros, 3 inferências concluídas, 6 em andamento e 17 em fila; treino pulado). #6 continuava em espera por concorrência. O ChatGPT reenviou o cancelamento normal pelo GitHub, que aceitou o pedido, mas não confirmou o encerramento.
+- O workflow usa condições `always()` em inferir e validar, possível causa de resistência ao cancelamento comum. A API oficial do GitHub oferece `force-cancel` para esta situação. A conexão disponível não expõe a ação direta e a interface não mostrou opção de cancelamento forçado. A publicação de um workflow temporário com `actions: write` foi bloqueada pela revisão de segurança; não foi alterado o ramo main com esse workflow. Nenhuma mudança no detector ou na #6.
+- Pendente: usar cancelamento forçado autorizado ou aguardar o encerramento da #5; manter a #6 e conferir o `IA_TOKEN` quando seus jobs começarem.
+
+### Cancelamento forçado concluído — 21/12/2026
+- Com autorização expressa do usuário, foi criado um workflow de uso único, com permissão `actions: write` limitada ao job e alvo fixo #5 (50846482657). A execução auxiliar [50860058096](https://github.com/minerago/minerago.github.io/actions/runs/50860058096) terminou com sucesso: log confirmou pedido forçado aceito e estado `completed` às 14h38 (Brasília). Na #5, 22 jobs cancelados, 3 falhas anteriores, 4 sucessos e treino pulado.
+- A execução [#6](https://github.com/minerago/minerago.github.io/actions/runs/50851363471) saiu da espera e iniciou a inferência nacional, preservando o treinamento. Na primeira consulta, vários jobs passaram a etapa de código/amostras, mas é necessário verificar o log para excluir fallback local e confirmar o uso do privado.
+- Workflow temporário removido neste commit. Nenhum segredo exposto, nenhuma mudança no detector, nenhuma limpeza de amostras. Manter `publicar=false` e preservar cópia pública e ramo de treino antigo até a validação nacional. Próxima manutenção: rever `always()` para respeitar cancelamentos sem impedir validação de falhas parciais.
+
+### Resultado da #6 e correção do detector — 21/12/2026 (Claude)
+- A #6 terminou com sucesso em todos os 30 jobs. O log confirma que o código veio do repositório privado (`scripts/ia_privado.py`), então o `IA_TOKEN` funciona.
+- A checagem reprovou o detector (`publicar=false`, como deve ser): a área marcada com ≥90% ficou, na mediana, 49 vezes maior que a mineração do MapBiomas (GO 8,7×, MG 5,6×, AP 321×, RN 219×). A maior parte são pontos "sem título" longe de processos (ex.: AM 254 mil de 296 mil; GO 4,8 mil de 8,4 mil, muitos em área de soja no sudoeste goiano). Causa: no país inteiro a mineração é rara, então mesmo um erro pequeno vira área enorme; o `class_weight="balanced"` ainda inflava as probabilidades.
+- Correção no privado (commit 734e6db): sem balanceamento; 40% das quadrículas novas de treino saem dos pontos onde a última aplicação errou ("erro"); em cada quadrícula, os negativos que o modelo anterior ainda dava ≥50% entram como negativos (até 3.000, "falsos_alarmes_corrigidos" no meta).
+- Workflow: `always()` trocado por `!cancelled()` em inferir e validar, para que cancelar funcione.
+- Disparada rodada `etapa=tudo`, `quadriculas=30` (treino + aplicação + checagem). Conferir a nova razão mediana; se ainda passar de 3, repetir o treino (cada rodada corrige os erros da anterior).
+- 21/12 à noite: `scripts/ia_patch.py` removido do público e o workflow não usa mais nenhuma reserva pública (o token já foi confirmado na #6; as amostras do privado são mais novas que as do ramo público).
+
+### MapBiomas desde 1985 — 21/12/2026 (Claude)
+- Descoberto: a cópia aberta do MapBiomas (source.coop) só tem 2019–2024. Por isso `lavra_anos` só tinha 2019–2024 e `mineracao_antiga` saiu vazia (0 polígonos) em todos os estados.
+- `scripts/lavra_anos.py` e `scripts/mineracao_antiga.py` agora abrem cada ano tentando vários caminhos oficiais do MapBiomas no Google Cloud (coleções 10, 9, 8 e 7; o primeiro teste deu 403 nos caminhos da coleção 10) e por último a cópia aberta; a fonte de cada ano fica em `fontes` no arquivo gerado e no log. `mineracao_antiga` também conta no log os pixels de mineração antiga, para entender o resultado vazio.
+
+## Ideias, decisões e situação (manter sempre atualizado)
+Pedido do usuário (21/12): anotar aqui, a cada etapa, o que foi concluído, o que está em andamento e as ideias novas, mesmo as não decididas.
+
+### Decisões
+- **IA: um núcleo só.** Aperfeiçoar o detector atual e construir os usos em cima dele, em vez de criar IAs separadas para vender. Os pacotes comerciais (governo, empresa, banco etc.) usam o mesmo núcleo. IA separada só para algo de outro tipo (rocha alterada para pesquisa mineral), e bem mais tarde.
+- **Código da IA só no privado** (`minerago/integrageo-ia`). Repositório do site continua público (Pages e Actions grátis).
+- **Não publicar ainda** (noindex, sem sitemap, sem domínio).
+
+### Situação dos usos da IA (21/12)
+| Uso | Situação |
+|---|---|
+| Detectar mineração no Brasil | Em validação. 2ª rodada (22/12): mediana caiu de 48,9 para 0,4 e 25 dos 27 estados ficaram abaixo de 3×; reprovado por AC (75 mil ha marcados, MapBiomas ~0) e ES (26×). Rodadas diárias seguem |
+| Lavra fora da área autorizada | Código pronto; depende do detector aprovado |
+| Garimpo sem título | Código pronto; depende do detector aprovado |
+| Mineração ano a ano / desde quando | Funcionando desde 1985 (1985, 1990, …, 2015 do Drive + 2019–2024 da cópia aberta) |
+| Área recuperada / cava alagada | Funcionando: camada `mineracao_antiga` (campo `hoje`: vegetação nativa = recuperada; água = cava alagada). GO: 41 áreas, 755 ha |
+| Radar Sentinel-1 | No treino desde 21/12 |
+| Cava mês a mês × produção/CFEM | Adiado: área não mede produção, risco de suspeita errada |
+| Rio assoreado | Adiado: muito sujeito a erro (chuva/cheia) |
+| Rochas alteradas | Adiado: teste de pesquisa, não produto |
+
+### Plano de negócios (chefe do usuário)
+- A chefe fez um rascunho de plano de negócios e pitch ("MINERA IA"), para uso daqui a ~1 mês. Antes de usar, atualizar com o que estiver valendo: o rascunho dizia que o detector é "operacional" com 88%/75% (número de amostra, não do país real) e punha como "planejado" muita coisa que já existe no IntegraGeo (CFEM, favorabilidade, áreas livres, licenças, remineralizadores, dossiê, alertas). Pontos levantados: nome (MINERA IA × IntegraGeo), parecer sobre conflito de interesses antes de vender a governo, servidor próprio para login/API, licenças de uso das fontes.
+
+### Rotina da IA até ser aprovada (21/12)
+- Rodada diária automática (seg a sáb, 01:07 UTC = 22:07 em Brasília): treina com 20 quadrículas novas (40% nos lugares onde errou), aplica nos 27 estados e confere com o MapBiomas. Domingo continua o treino semanal. O job `checa` lê `brasil/ia/modelo.json`: quando `publicar` virar true, a rodada diária para sozinha e volta o ritmo normal (treino semanal, aplicação no dia 12).
+- Uma rodada por vez (`concurrency: ia-modelo`), porque duas juntas sobrescreveriam as amostras.
+- Acompanhar pela razão mediana em `modelo.json > checagem` (regra: mediana ≤ 3 e nenhum estado > 10). 1ª checagem (21/12): 48,9. Se depois de ~5 rodadas não cair perto de 3, mudar o método (ex.: máscara de lavoura/água do MapBiomas, limiar mais alto, modelo por bioma).
+
+### Roteiro combinado com o usuário (22/12) — não esquecer
+**Fase 1 — fazer a IA passar (em andamento)**
+1. Rodada diária automática até a checagem aprovar (mediana ≤ 3, nenhum estado > 10, todos os estados contam). Conferência às 8h todo dia.
+2. Se não melhorar em ~5 rodadas: mudar o método (máscara de lavoura/água do MapBiomas, limiar mais alto, modelo por bioma).
+
+**Fase 2 — usos que já funcionam com o MapBiomas (sem depender da IA)**
+3. Área recuperada (mina que voltou a ser mata) — camada `mineracao_antiga`.
+4. Cava alagada (mina que virou água) — mesma camada.
+5. Desde quando cada mina existe e como cresceu (1985→hoje) — `lavra_anos` + seção na ficha.
+
+**Fase 3 — usos da IA depois de aprovada (código pronto)**
+6. Lavra fora da área autorizada da ANM.
+7. Garimpo sem título (a mais de 1 km de processo).
+
+**Fase 4 — novos usos combinando IA + MapBiomas**
+8. Mineração nova este ano (a IA vê antes do MapBiomas anual) — o mais recomendado para vender.
+9. Nota de risco por processo: JÁ EXISTE (risco.js, regras v1.4, categorias Titularidade/Território/Operação…). Quando a IA for aprovada, os sinais dela entram na categoria Operação (lavra fora do limite, garimpo sem título a menos de 1 km, mineração vista sem título de lavra), no lugar do Amazon Mining Watch, que só cobre a Amazônia; e a mineração antiga (solo exposto/água) entra como possível passivo.
+10. Barragem/bacia nova perto de mina (radar + água).
+
+**Fase 5 — produto para vender: monitoramento de carteira**
+11. Cliente envia a lista de processos e recebe relatório mensal: mudanças na ANM + satélite (cava cresceu, mineração nova dentro/ao lado, garimpo vizinho, recuperação) + ambiental; alerta imediato quando for grave. Base já existe (carteira, alertas RSS/e-mail, dossiê PDF).
+12. Clientes-alvo: mineradoras (vigiar áreas próprias e concorrentes), bancos/fundos/seguradoras (due diligence e acompanhamento), consultorias, compradores de minério/tradings, donos de terra.
+13. Requisitos antes de vender: IA aprovada e validada por amostra independente; servidor próprio com login (cada cliente vê só a sua carteira); parte jurídica.
+
+**Fase 6 — parte jurídica e empresa (com advogado e contador)**
+14. Licenças: MapBiomas CC-BY-SA (uso comercial ok; atenção ao "compartilha igual" nos dados derivados; marca MapBiomas não pode ser usada comercialmente). Mapas antigos baixados da plataforma (Drive do usuário), sem Earth Engine.
+15. Conflito de interesses e titularidade do código (se houver vínculo com órgão público) — parecer escrito antes de qualquer venda.
+16. CNPJ, marca no INPI (decidir MINERA IA × IntegraGeo), contrato e termos para cliente pagante, LGPD.
+17. Atualizar o plano de negócios e o pitch da chefe com a situação real perto da data de uso (~1 mês), com "monitoramento de carteira" como produto principal.
+
+**Para depois (adiado)**
+- Cava mês a mês × produção/CFEM; rio assoreado; rochas alteradas (provavelmente IA separada de pesquisa mineral).
+
+### Ideias soltas (não decididas)
+- Pacotes por cliente sobre o mesmo núcleo; validação independente por amostras conferidas por alguém de fora; login e áreas privadas quando houver servidor.
+
+### Checagem da IA — 22/12/2026 (Claude)
+- Rodada 50914338833 (treino com falsos alarmes + aplicação + checagem) terminou com sucesso. Métricas do modelo: AUC 0,909; com ≥90%: precisão 97,8%, encontra 34,6%; com ≥70%: 93% / 52%. Ficou mais conservador (antes 88%/75% com ≥70%).
+- A checagem marcou `publicar=true` (mediana 0,34), mas a regra tinha um furo: estados com menos de 200 ha de mineração no MapBiomas eram ignorados. O Acre tinha 75 mil ha marcados (3 mil pontos "sem título") e o ES 5 mil ha contra 52 ha. Corrigido no privado (denominador mínimo de 200 ha, todos os estados contam) e `brasil/ia/modelo.json` refeito à mão com a regra nova: **reprovado** (mediana 0,41; AC 376×, ES 26×). `publicar=false` de novo, então o detector continua escondido no site e a rodada diária volta a rodar à noite.
+- Os pontos errados do AC e do ES entram como "erro" no próximo treino.
+- Observação: a área do MapBiomas na checagem é lida a 240 m com moda, o que subestima minas pequenas. Se a mediana ficar muito abaixo de 1 depois de corrigir AC/ES, ler a 60–120 m.
+
+### MapBiomas desde 1985 — 22/12/2026 (Claude)
+- A 1ª tentativa falhou: os caminhos testados estavam errados (nome do arquivo é `brazil_coverage_`, não `brasil_coverage_`). Rodadas de 21/12 usaram só a cópia aberta (2019–2024). Em GO, só 143 pixels deixaram de ser mineração entre 2019–21 e 2024, por isso a camada "mineração antiga" saiu vazia: com anos tão recentes quase nada parou.
+- Caminhos corretos, achados em referências e na página do MapBiomas: Coleção 10 `initiatives/brasil/collection_10/lulc/coverage/brazil_coverage_{ano}.tif` (1985–2024) e Coleção 11 `initiatives/brasil/collection11/lulc/coverage/brazil_coverage/brazil_coverage-col11_{ano}.tif` (1985–2025). Os scripts tentam a 10, depois a 11, depois a cópia aberta. Rodadas disparadas de novo.
+- Teste de 22/12 11h16 UTC: os dois caminhos oficiais certos respondem **HTTP 403** (acesso negado) para 1985 e 1990, mesmo sendo os links que o MapBiomas e artigos publicam. O bucket público parece ter deixado de servir os arquivos diretos (o site do MapBiomas agora manda baixar pelo Drive compartilhado ou pelo Google Earth Engine). Com isso, **mineração antiga, área recuperada, cava alagada e "desde 1985" ficam parados** até termos outra fonte.
+- Opções: (a) conta gratuita do Google Earth Engine com conta de serviço, chave guardada como segredo `GEE_KEY` (o usuário cria; nunca colar no chat), e o robô lê o asset `projects/mapbiomas-public/assets/brazil/lulc/collection10_1/...` ou `.../collection11/...`; (b) baixar à mão alguns anos (1985, 1995, 2005, 2015) do Drive do MapBiomas e subir recortados; (c) esperar a cópia aberta ganhar anos antigos. A (a) é a melhor; atenção: o Earth Engine gratuito é para uso não comercial.
+- 22/12: o usuário baixou da plataforma MapBiomas (Cobertura 30m, Brasil) os anos 1985, 1995, 2005 e 2015 e pôs numa pasta pública do Google Drive dele: https://drive.google.com/drive/folders/1jP7QO52QDdBu1C1FuuTqg8BlbqRESwAT . Novo workflow `mapbiomas-antigos.yml` baixa a pasta com `gdown` uma vez e roda `lavra_anos.py` e `mineracao_antiga.py` para os estados no mesmo job (`MB_LOCAL` aponta para a pasta; `abre()` procura o ano no nome do arquivo antes dos caminhos oficiais).
+- 22/12: os arquivos do Drive vieram em .zip (um por ano: 1985, 1990, 1995, 2000, 2005, 2010, 2015), cada um com um GeoTIFF de ~1 GB (EPSG:4326, 30 m, blocos 512). O workflow descompacta em `ano_AAAA/`. Teste em GO funcionou: lavra ano a ano com 12 anos e mineração antiga com 41 áreas (755 ha; 381 ha viraram vegetação nativa, 301 ha área urbana, 6 ha água). Rodada para todos os estados disparada.
+- 22/12 (tarde): rodada "todos" terminou. Mineração antiga: 7.804 áreas no Brasil (vegetação nativa 38,5 mil ha = recuperada; pastagem 30,2 mil; água 3,4 mil = cava alagada; aquicultura 3,4 mil; urbana 3,0 mil). PA 2.402 áreas, AM 1.427, MT 1.200, MG 890. Lavra ano a ano com 13 anos (1985…2024) em todos os estados. Testado no navegador: ficha 000.376/1963 mostra barras 1985–2024; camada "Mineração antiga" em MG mostra 890 áreas com legenda. Rótulos trocados de "Coleção 10" para refletir as duas fontes.
+- 22/12: risco.js — frase "foi não aprovado" trocada por "A ANM não aprovou o relatório final de pesquisa…" com a consequência (v119).
+- 22/12: o usuário comparou a ficha 861.266/2016 com uma análise do Gemini (pelo botão "Analisar com IA"). O Gemini estava certo que a nota 18 (baixo) subestimava: relatório final não aprovado em 2019 e alvará vencido em 11/10/2021. Corrigido na nota de risco v1.5: itens com sinal de perda do direito (`rfp_nao`, `alv_vencido`, `lavra_vencido`) têm `perda:true` e levam a nota a no mínimo 40 (elevado); `rfp_nao` passou de 6 para 10 pontos e cita o alvará vencido. Na ficha, "Próximos passos" ganha aviso quando o alvará de pesquisa já venceu (antes dizia "alvará vigente"). Pendente: a seção "Geologia de detalhe" depende do servidor do SGB, que às vezes demora e fica em "Consultando…"; a pergunta para a IA vai sem ela nesse caso.
+- 22/12: auditoria da nota de risco (`node tests/auditar_risco.mjs 150` roda risco.js em Node com os arquivos do repo, 150 processos por estado, e procura textos quebrados e notas incoerentes). Achou processos em disponibilidade com risco "baixo" (~9% da amostra) e espaços duplos vindos das bases. Corrigido (v122): disponibilidade conta como perda do direito (nota ≥ 40). Rodada final: 4.050 processos, 0 problemas. Rodar de novo depois de mudar regras.
+- 22/12: **ACHADO DE PRIVACIDADE, pendente de decisão do usuário**: a página de privacidade promete mostrar só "Pessoa física" sem nome, mas ~79,7 mil dos 268 mil processos em `brasil/dados/*.json.gz` têm nome de pessoa no campo `tit` (vem do SIGMINE) e aparecem no mapa, na ficha, na nota de risco, no perfil de empresas, em `prazos/resumo.json.gz` e `historico/tit-*.json.gz`. Proposta: mascarar no `atualizar_brasil.py` (só Brasil; Minera GO intocado) usando a regex PJ de paginas.js + a ligação com CNPJ, e limpar os arquivos já publicados.

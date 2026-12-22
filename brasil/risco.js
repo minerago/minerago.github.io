@@ -53,7 +53,7 @@ const FONTES={amw:['Amazon Mining Watch · detecção por IA (Earth Genome, CC B
 async function avaliar(f,o={}){
  const p=f.properties,n=p.p,base=o.base||new Date().toISOString().slice(0,10),anoBase=+base.slice(0,4),uf=o.uf||(p.uf||[])[0];
  const itens=[],bons=[],faltou=[];
- const add=(cat,pts,txt,fonte,imp,perda)=>itens.push({cat,pts,txt,fonte,imp:!!imp,perda:!!perda});
+ const add=(cat,pts,txt,fonte,imp,perda)=>itens.push({cat,pts,txt:String(txt).replace(/\s{2,}/g,' ').replace(/\s+,/g,','),fonte,imp:!!imp,perda:!!perda});
  const sat=await get('satelite/'+uf+'.json.gz').catch(()=>null);
  const [sob,lic,cf,nov,barr]=await Promise.all([
   get('ambiental/sobreposicoes.json.gz').catch(()=>{faltou.push('checagem de áreas protegidas');return null}),
@@ -69,7 +69,7 @@ async function avaliar(f,o={}){
  if(/CUMPRIMENTO.{0,4}EXIG/.test(ev))bons.push('A última exigência da ANM foi respondida ('+(dEv?brd(dEv):'data não informada')+').');
  else if(/PRORROGA.{0,20}EXIG/.test(ev))add('tit',4,'O titular pediu mais prazo para cumprir uma exigência da ANM ('+(dEv?brd(dEv):'data não informada')+'). Confira se foi atendida.','scm');
  else if(/EXIG[EÊ]NCIA PUBL/.test(ev))add('tit',8,'Há exigência da ANM publicada e ainda sem resposta registrada'+(dEv?' (publicada em '+brd(dEv)+')':'')+'. Confira o prazo no Cadastro Mineiro.','scm');
- if(/DISPONIBILIDADE/.test(fase))add('tit',10,'A área está em disponibilidade: o direito anterior caiu e a área pode ser oferecida a terceiros.','sigmine');
+ if(/DISPONIBILIDADE/.test(fase))add('tit',10,'A área está em disponibilidade: o direito anterior caiu e a área pode ser oferecida a terceiros.','sigmine',0,1);
  if(fase==='REQUERIMENTO DE PESQUISA')add('tit',4,'Ainda é um requerimento: o direito de pesquisa não foi outorgado.','sigmine');
  if(fase==='AUTORIZAÇÃO DE PESQUISA'&&p.ano&&anoBase-p.ano>=6)add('tit',6,'Autorização de pesquisa de '+p.ano+' ('+(anoBase-p.ano)+' anos). O alvará costuma valer de 1 a 3 anos, prorrogáveis: confirme a vigência e o relatório final.','scm');
  if(anosEv!=null&&anosEv>=6)add('tit',10,'Sem movimentação na ANM há '+dec(anosEv,0)+' anos (último evento em '+brd(dEv)+').','sigmine');
@@ -164,6 +164,7 @@ async function avaliar(f,o={}){
    if(tipo==='alv_vencido')add('tit',10,'O alvará de pesquisa venceu em '+bd(d)+' sem relatório final registrado: a área pode ser declarada disponível.','scm',0,1);
    if(tipo==='lavra_vencido')add('tit',8,'O prazo de 1 ano para requerer a lavra após a aprovação do relatório venceu em '+bd(d)+'.','scm',0,1);
    if(tipo==='rfp_nao'){const av=(pr.pz||[]).find(x=>x[0]==='alv'&&x[1]<hoje);add('tit',10,'A ANM não aprovou o relatório final de pesquisa (publicado em '+bd(d)+')'+(av?' e o alvará venceu em '+bd(av[1])+', sem evento posterior que reabra a pesquisa':'')+'. Sem relatório aprovado, o titular não pode requerer a lavra e a área tende a ir para disponibilidade.','scm',0,1)}
+   if(tipo==='disp'&&!ja('em disponibilidade'))add('tit',12,'A área está em disponibilidade'+(+d?' desde '+bd(d):'')+': o titular original perdeu o direito e a área pode ser oferecida em edital (leilão) da ANM.','scm',0,1);
    if(tipo==='tah')add('gov',6,'Débito de TAH (taxa anual por hectare) registrado em '+bd(d)+', sem pagamento posterior.','scm')}
   const ex=(pr.pz||[]).find(x=>x[0]==='exig');
   if(ex&&!ja('exigência da ANM publicada'))ex[1]<hoje?add('tit',8,'Exigência da ANM publicada em '+bd(ex[2])+' com prazo vencido em '+bd(ex[1])+' e sem resposta registrada.','scm'):add('tit',4,'Exigência da ANM em aberto: publicada em '+bd(ex[2])+', prazo até '+bd(ex[1])+(ex[3]?'':' (prazo estimado em 60 dias)')+'.','scm');
@@ -179,7 +180,7 @@ const frase=t=>t.split(/\.\s/)[0].replace(/\.$/,'').replace(/^./,c=>c.toLowerCas
 function resumo(p,nota,cl,cats,bons,imp,perda){
  const top=cats.flatMap(c=>c.itens.map(i=>({...i,c:c.nome}))).sort((a,b)=>b.pts-a.pts).slice(0,3);
  const fase=String(p.fase||'').toLowerCase();
- let t='Processo '+p.p+', '+fase+' de '+String(p.subs||'').toLowerCase()+' em nome de '+String(p.tit||'').replace(/\.+$/,'')+'. Nota de risco '+nota+' de 100 ('+cl.toLowerCase()+').';
+ let t='Processo '+p.p+', '+fase+' de '+String(p.subs||'').toLowerCase()+' em nome de '+String(p.tit||'').replace(/\s+/g,' ').replace(/\s+,/g,',').replace(/\.+$/,'')+'. Nota de risco '+nota+' de 100 ('+cl.toLowerCase()+').';
  if(imp)t+=' Há fator impeditivo, por isso a nota parte de 70.';
  if(perda)t+=' Há sinal forte de que o direito minerário pode ter terminado ou estar perto de terminar, por isso a nota parte de 40.';
  t+=top.length?' Os pontos que mais pesam: '+top.map(i=>frase(i.txt)).join('; ')+'.':' Nenhum dos critérios verificados acendeu alerta.';

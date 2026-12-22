@@ -302,3 +302,4 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 - v119 (22/12/2026): nota de risco — texto do relatório final não aprovado corrigido e explicado.
 - v120 (22/12/2026): resumo da nota de risco sem ponto duplo quando o nome do titular termina em ponto (LTDA.).
 - v121 (22/12/2026): nota de risco 1.5 — sinais de perda do direito (relatório não aprovado, alvará vencido, prazo de lavra vencido) levam a nota a no mínimo 40 (elevado); aviso de alvará vencido nos próximos passos da ficha.
+- v122 (22/12/2026): nota de risco — área em disponibilidade conta como perda do direito (nota mínima 40); espaços duplos nos textos; auditoria automática tests/auditar_risco.mjs.
