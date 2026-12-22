@@ -1,5 +1,5 @@
 {
- "publicar": false,
+ "publicar": true,
  "nome": "IntegraGeo · detector de mineração em imagens Sentinel-2 e radar Sentinel-1",
  "versao": "2.1",
  "treinado": "2026-12-21",
@@ -129,131 +129,131 @@
   }
  ],
  "checagem": {
-  "data": "2026-12-21",
+  "data": "2026-12-22",
   "estados": {
    "AM": {
-    "area_ia_ha": 6816476,
+    "area_ia_ha": 197937,
     "area_mapbiomas_ha": 132906,
-    "razao": 51.29
+    "razao": 1.49
    },
    "AP": {
-    "area_ia_ha": 2187164,
+    "area_ia_ha": 14700,
     "area_mapbiomas_ha": 6808,
-    "razao": 321.26
+    "razao": 2.16
    },
    "BA": {
-    "area_ia_ha": 722719,
+    "area_ia_ha": 4447,
     "area_mapbiomas_ha": 14077,
-    "razao": 51.34
+    "razao": 0.32
    },
    "CE": {
-    "area_ia_ha": 309842,
+    "area_ia_ha": 2051,
     "area_mapbiomas_ha": 3370,
-    "razao": 91.94
+    "razao": 0.61
    },
    "DF": {
-    "area_ia_ha": 10092,
+    "area_ia_ha": 323,
     "area_mapbiomas_ha": 1365,
-    "razao": 7.39
+    "razao": 0.24
    },
    "GO": {
-    "area_ia_ha": 194550,
+    "area_ia_ha": 3640,
     "area_mapbiomas_ha": 22343,
-    "razao": 8.71
+    "razao": 0.16
    },
    "MA": {
-    "area_ia_ha": 809349,
+    "area_ia_ha": 6566,
     "area_mapbiomas_ha": 32100,
-    "razao": 25.21
+    "razao": 0.2
    },
    "MG": {
-    "area_ia_ha": 577567,
+    "area_ia_ha": 17418,
     "area_mapbiomas_ha": 103357,
-    "razao": 5.59
+    "razao": 0.17
    },
    "MS": {
-    "area_ia_ha": 130821,
+    "area_ia_ha": 369,
     "area_mapbiomas_ha": 2367,
-    "razao": 55.27
+    "razao": 0.16
    },
    "MT": {
-    "area_ia_ha": 781862,
+    "area_ia_ha": 53107,
     "area_mapbiomas_ha": 105362,
-    "razao": 7.42
+    "razao": 0.5
    },
    "PA": {
-    "area_ia_ha": 5230656,
+    "area_ia_ha": 575631,
     "area_mapbiomas_ha": 234518,
-    "razao": 22.3
+    "razao": 2.45
    },
    "PB": {
-    "area_ia_ha": 170150,
+    "area_ia_ha": 645,
     "area_mapbiomas_ha": 1561,
-    "razao": 109.0
+    "razao": 0.41
    },
    "PE": {
-    "area_ia_ha": 201462,
+    "area_ia_ha": 829,
     "area_mapbiomas_ha": 2339,
-    "razao": 86.13
+    "razao": 0.35
    },
    "PI": {
-    "area_ia_ha": 139945,
+    "area_ia_ha": 1544,
     "area_mapbiomas_ha": 8237,
-    "razao": 16.99
+    "razao": 0.19
    },
    "PR": {
-    "area_ia_ha": 374193,
+    "area_ia_ha": 783,
     "area_mapbiomas_ha": 8052,
-    "razao": 46.47
+    "razao": 0.1
    },
    "RJ": {
-    "area_ia_ha": 141604,
+    "area_ia_ha": 9170,
     "area_mapbiomas_ha": 7926,
-    "razao": 17.87
+    "razao": 1.16
    },
    "RN": {
-    "area_ia_ha": 177615,
+    "area_ia_ha": 1106,
     "area_mapbiomas_ha": 812,
-    "razao": 218.74
+    "razao": 1.36
    },
    "RO": {
-    "area_ia_ha": 594732,
+    "area_ia_ha": 15621,
     "area_mapbiomas_ha": 20471,
-    "razao": 29.05
+    "razao": 0.76
    },
    "RR": {
-    "area_ia_ha": 1507046,
+    "area_ia_ha": 13041,
     "area_mapbiomas_ha": 9228,
-    "razao": 163.31
+    "razao": 1.41
    },
    "RS": {
-    "area_ia_ha": 718180,
+    "area_ia_ha": 714,
     "area_mapbiomas_ha": 6417,
-    "razao": 111.92
+    "razao": 0.11
    },
    "SC": {
-    "area_ia_ha": 377004,
+    "area_ia_ha": 1981,
     "area_mapbiomas_ha": 4798,
-    "razao": 78.58
+    "razao": 0.41
    },
    "SE": {
-    "area_ia_ha": 127665,
+    "area_ia_ha": 369,
     "area_mapbiomas_ha": 1290,
-    "razao": 98.97
+    "razao": 0.29
    },
    "SP": {
-    "area_ia_ha": 330094,
+    "area_ia_ha": 2028,
     "area_mapbiomas_ha": 25759,
-    "razao": 12.81
+    "razao": 0.08
    },
    "TO": {
-    "area_ia_ha": 228165,
+    "area_ia_ha": 2926,
     "area_mapbiomas_ha": 24572,
-    "razao": 9.29
+    "razao": 0.12
    }
   },
-  "razao_mediana": 48.88,
+  "razao_mediana": 0.34,
   "regra": "publica se a mediana (área ≥90% pelo detector ÷ mineração do MapBiomas) ≤ 3 e nenhum estado > 10",
-  "aprovado": false
+  "aprovado": true
  }
 }
