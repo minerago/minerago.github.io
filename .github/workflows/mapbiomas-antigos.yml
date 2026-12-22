@@ -1,0 +1,55 @@
+name: MapBiomas anos antigos (mapas do Drive)
+# Baixa uma vez os mapas de cobertura (1985, 1995, 2005, 2015) que o usuário pôs no Google Drive
+# e roda lavra_anos + mineracao_antiga para todos os estados no mesmo job.
+on:
+  workflow_dispatch:
+    inputs:
+      pasta:
+        description: link da pasta compartilhada no Google Drive
+        default: https://drive.google.com/drive/folders/1jP7QO52QDdBu1C1FuuTqg8BlbqRESwAT
+      ufs:
+        description: estados (separados por espaço) ou "todos"
+        default: todos
+concurrency:
+  group: mapbiomas-antigos
+permissions:
+  contents: write
+jobs:
+  rodar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q numpy rasterio shapely gdown
+      - name: Baixar mapas do Drive
+        run: |
+          df -h . | tail -1
+          gdown --folder "${{ github.event.inputs.pasta }}" -O "$RUNNER_TEMP/mb" --remaining-ok
+          ls -laR "$RUNNER_TEMP/mb"
+          python - <<'PY'
+          import glob, os, rasterio
+          for f in sorted(glob.glob(os.environ['RUNNER_TEMP'] + '/mb/**/*.tif', recursive=True)):
+              with rasterio.open(f) as s:
+                  print(os.path.basename(f), s.width, 'x', s.height, s.count, 'banda(s)', s.crs, s.res, s.dtypes[0], 'tiles', s.block_shapes[0])
+          PY
+      - name: Processar estados
+        env:
+          MB_LOCAL: ${{ runner.temp }}/mb
+        run: |
+          U="${{ github.event.inputs.ufs }}"
+          [ "$U" = todos ] && U="GO MG PA BA MT SP RS SC PR MS TO RO AM AP RR AC MA PI CE RN PB PE AL SE ES RJ DF"
+          for uf in $U; do
+            python scripts/lavra_anos.py $uf || echo "::warning::lavra_anos $uf falhou"
+            python scripts/mineracao_antiga.py $uf || echo "::warning::mineracao_antiga $uf falhou"
+          done
+      - name: Publicar
+        run: |
+          git config user.name "minera-go-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add brasil/mapbiomas/lavra_anos/ brasil/mapbiomas/mineracao_antiga/
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "MapBiomas desde 1985: lavra ano a ano e mineração antiga $(date +%F)"
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && exit 0; sleep 20; done; exit 1

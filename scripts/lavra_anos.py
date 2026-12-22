@@ -27,7 +27,13 @@ FONTE_ANO = {}
 
 def abre(a, copia):
     """Abre o mapa do ano a: tenta os arquivos oficiais e depois a cópia aberta. Guarda de onde veio em FONTE_ANO."""
-    import rasterio
+    import rasterio, os, glob
+    pasta = os.environ.get('MB_LOCAL')
+    if pasta:  # mapas baixados à mão da plataforma MapBiomas (Drive do usuário)
+        achados = [f for f in glob.glob(os.path.join(pasta, '**', '*.tif'), recursive=True) if str(a) in os.path.basename(f)]
+        if achados:
+            FONTE_ANO[a] = 'MapBiomas (plataforma, arquivo ' + os.path.basename(achados[0]) + ')'
+            return rasterio.open(achados[0])
     for u in OFICIAIS + [copia.replace('/vsicurl/', '')]:
         try:
             s = rasterio.open('/vsicurl/' + u.format(a=a))
