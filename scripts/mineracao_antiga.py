@@ -32,8 +32,9 @@ def abre(a, copia):
             s = rasterio.open('/vsicurl/' + u.format(a=a))
             FONTE_ANO[a] = u.format(a=a)
             return s
-        except Exception:
-            pass
+        except Exception as e:
+            if a in (1985, 1990) or 'storage.googleapis' not in u:
+                print('  falhou', u.format(a=a), '->', str(e)[:160], flush=True)
     raise IOError(f'ano {a} sem arquivo')
 ANOS = []
 ATUAL = 2024
