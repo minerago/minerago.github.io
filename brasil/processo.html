@@ -12,8 +12,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<script src="i18n-paginas.js?v=117"></script><script src="i18n.js?v=117"></script>
-<link rel="stylesheet" href="interface.css?v=117">
+<script src="i18n-paginas.js?v=118"></script><script src="i18n.js?v=118"></script>
+<link rel="stylesheet" href="interface.css?v=118">
 <style>
 body{overflow:auto;height:auto;min-height:100%}
 .pp{max-width:1080px;width:100%;box-sizing:border-box;margin:0 auto;padding:22px 20px 60px}
@@ -77,8 +77,8 @@ body{overflow:auto;height:auto;min-height:100%}
  <div id="ppCorpo"></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="risco.js?v=117"></script><script src="manual.js?v=117"></script>
-<script src="copernicus.js?v=117"></script>
+<script src="risco.js?v=118"></script><script src="manual.js?v=118"></script>
+<script src="copernicus.js?v=118"></script>
 <script>
 (function(){
 'use strict';
@@ -160,7 +160,7 @@ async function main(){
   box.innerHTML='<h2>Mineração ano a ano (satélite)</h2><p>O MapBiomas vê mineração nesta área desde <b>'+ini+'</b>; em '+an.at(-1)+' eram <b>'+ult.toLocaleString('pt-BR')+' ha</b>'+(ult<mx*.5?' (menos da metade do máximo de '+mx.toLocaleString('pt-BR')+' ha: atividade diminuiu ou área foi recuperada)':'')+'.</p>'+
    '<div style="display:flex;align-items:flex-end;gap:3px;height:90px;margin:6px 0">'+v.map((x,i)=>'<div title="'+an[i]+': '+x.toLocaleString('pt-BR')+' ha" style="flex:1;background:#9c0027;opacity:'+(x?1:.15)+';height:'+Math.max(2,x/mx*86)+'px;border-radius:2px 2px 0 0"></div>').join('')+'</div>'+
    '<div class="mut small" style="display:flex;justify-content:space-between"><span>'+an[0]+'</span><span>'+an.at(-1)+'</span></div>'+
-   '<p class="mut small">Área classificada como “Mineração” pelo MapBiomas (Coleção 10) dentro da poligonal, lida a cerca de 60 m. Mostra quando a lavra apareceu na imagem, não a data do título. Lavras pequenas (menos de 1 ha) podem não aparecer.</p>'}).catch(()=>$('ppAnos')?.remove());
+   '<p class="mut small">Área classificada como “Mineração” pelo MapBiomas dentro da poligonal (1985–2015 pela plataforma MapBiomas; 2019–2024 pela Coleção 10), lida a cerca de 60 m. Mostra quando a lavra apareceu na imagem, não a data do título. Lavras pequenas (menos de 1 ha) podem não aparecer.</p>'}).catch(()=>$('ppAnos')?.remove());
 
  // aerolevantamentos do SGB que cobrem a área, com link para baixar os dados brutos
  (async()=>{const box=$('ppAero');try{const meu=fs.find(f=>f.geometry);if(!meu){box.remove();return}const bb=L.geoJSON(meu).getBounds();
