@@ -115,6 +115,39 @@ Pedido do usuário (21/12): anotar aqui, a cada etapa, o que foi concluído, o q
 - Uma rodada por vez (`concurrency: ia-modelo`), porque duas juntas sobrescreveriam as amostras.
 - Acompanhar pela razão mediana em `modelo.json > checagem` (regra: mediana ≤ 3 e nenhum estado > 10). 1ª checagem (21/12): 48,9. Se depois de ~5 rodadas não cair perto de 3, mudar o método (ex.: máscara de lavoura/água do MapBiomas, limiar mais alto, modelo por bioma).
 
+### Roteiro combinado com o usuário (22/12) — não esquecer
+**Fase 1 — fazer a IA passar (em andamento)**
+1. Rodada diária automática até a checagem aprovar (mediana ≤ 3, nenhum estado > 10, todos os estados contam). Conferência às 8h todo dia.
+2. Se não melhorar em ~5 rodadas: mudar o método (máscara de lavoura/água do MapBiomas, limiar mais alto, modelo por bioma).
+
+**Fase 2 — usos que já funcionam com o MapBiomas (sem depender da IA)**
+3. Área recuperada (mina que voltou a ser mata) — camada `mineracao_antiga`.
+4. Cava alagada (mina que virou água) — mesma camada.
+5. Desde quando cada mina existe e como cresceu (1985→hoje) — `lavra_anos` + seção na ficha.
+
+**Fase 3 — usos da IA depois de aprovada (código pronto)**
+6. Lavra fora da área autorizada da ANM.
+7. Garimpo sem título (a mais de 1 km de processo).
+
+**Fase 4 — novos usos combinando IA + MapBiomas**
+8. Mineração nova este ano (a IA vê antes do MapBiomas anual) — o mais recomendado para vender.
+9. Nota de risco por processo (fora do limite + garimpo perto + UC + terra indígena + embargo IBAMA).
+10. Barragem/bacia nova perto de mina (radar + água).
+
+**Fase 5 — produto para vender: monitoramento de carteira**
+11. Cliente envia a lista de processos e recebe relatório mensal: mudanças na ANM + satélite (cava cresceu, mineração nova dentro/ao lado, garimpo vizinho, recuperação) + ambiental; alerta imediato quando for grave. Base já existe (carteira, alertas RSS/e-mail, dossiê PDF).
+12. Clientes-alvo: mineradoras (vigiar áreas próprias e concorrentes), bancos/fundos/seguradoras (due diligence e acompanhamento), consultorias, compradores de minério/tradings, donos de terra.
+13. Requisitos antes de vender: IA aprovada e validada por amostra independente; servidor próprio com login (cada cliente vê só a sua carteira); parte jurídica.
+
+**Fase 6 — parte jurídica e empresa (com advogado e contador)**
+14. Licenças: MapBiomas CC-BY-SA (uso comercial ok; atenção ao "compartilha igual" nos dados derivados; marca MapBiomas não pode ser usada comercialmente). Mapas antigos baixados da plataforma (Drive do usuário), sem Earth Engine.
+15. Conflito de interesses e titularidade do código (se houver vínculo com órgão público) — parecer escrito antes de qualquer venda.
+16. CNPJ, marca no INPI (decidir MINERA IA × IntegraGeo), contrato e termos para cliente pagante, LGPD.
+17. Atualizar o plano de negócios e o pitch da chefe com a situação real perto da data de uso (~1 mês), com "monitoramento de carteira" como produto principal.
+
+**Para depois (adiado)**
+- Cava mês a mês × produção/CFEM; rio assoreado; rochas alteradas (provavelmente IA separada de pesquisa mineral).
+
 ### Ideias soltas (não decididas)
 - Pacotes por cliente sobre o mesmo núcleo; validação independente por amostras conferidas por alguém de fora; login e áreas privadas quando houver servidor.
 
