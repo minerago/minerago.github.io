@@ -123,7 +123,7 @@ BR.lineChart=function(data,{fmt=String,fmtAxis=fmt,height=230,color=CH.blue,high
  const X=i=>l+(n===1?(W-l-r)/2:i*(W-l-r)/(n-1)),Y=v=>t+(H-t-b)*(1-(v||0)/max);
  const id='g'+Math.random().toString(36).slice(2,8);
  let g='';for(let k=0;k<=4;k++){const v=max*k/4,y=Y(v);g+='<line x1="'+l+'" x2="'+(W-r)+'" y1="'+y+'" y2="'+y+'" stroke="'+CH.grid+'"'+(k?' stroke-dasharray="3 4"':'')+'/><text x="'+(l-8)+'" y="'+(y+4)+'" text-anchor="end" class="ax">'+esc(fmtAxis(v))+'</text>'}
- const step=Math.ceil(n/10);let xl='';data.forEach((d,i)=>{if(i%step===0||i===n-1)xl+='<text x="'+X(i)+'" y="'+(H-8)+'" text-anchor="middle" class="ax">'+esc(d[0])+'</text>'});
+ const step=Math.ceil(n/10);let xl='';data.forEach((d,i)=>{const ult=i===n-1;if((i%step===0&&(ult||n-1-i>=step*.7))||ult)xl+='<text x="'+X(i)+'" y="'+(H-8)+'" text-anchor="'+(ult&&n>1?'end':i===0&&n>1?'start':'middle')+'" class="ax">'+esc(d[0])+'</text>'});
  const pts=data.map((d,i)=>X(i).toFixed(1)+','+Y(d[1]).toFixed(1));
  const area='M'+X(0)+','+Y(0)+'L'+pts.join('L')+'L'+X(n-1)+','+Y(0)+'Z';
  const dots=data.map((d,i)=>{const hl=highlight!=null&&String(d[0])===String(highlight);return '<g class="pt"><circle cx="'+X(i)+'" cy="'+Y(d[1])+'" r="'+(hl?6:3.5)+'" fill="'+(hl?CH.yellow:'#fff')+'" stroke="'+(hl?'#fff':color)+'" stroke-width="2"/><circle cx="'+X(i)+'" cy="'+Y(d[1])+'" r="14" fill="transparent"><title>'+esc(d[0]+': '+fmt(d[1]))+'</title></circle></g>'}).join('');
