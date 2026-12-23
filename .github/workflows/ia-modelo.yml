@@ -95,6 +95,8 @@ jobs:
         run: M="${{ matrix.uf }}"; if [ "$PEDIDO" = todos ] || [ "$PEDIDO" = "$M" ] || [ "$PEDIDO" = "${M%%:*}" ]; then echo roda=1 >> "$GITHUB_OUTPUT"; fi
       - if: steps.vez.outputs.roda
         uses: actions/checkout@v4
+        with:
+          ref: main  # pega o modelo.json que o treino acabou de publicar (senão a versão fica a antiga e a checagem descarta tudo)
       - if: steps.vez.outputs.roda
         name: Código e amostras da IA (repositório privado)
         env:

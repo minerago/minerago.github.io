@@ -97,7 +97,7 @@ Pedido do usuário (21/12): anotar aqui, a cada etapa, o que foi concluído, o q
 ### Situação dos usos da IA (21/12)
 | Uso | Situação |
 |---|---|
-| Detectar mineração no Brasil | Em validação. 2ª rodada (22/12): mediana caiu de 48,9 para 0,4 e 25 dos 27 estados ficaram abaixo de 3×; reprovado por AC (75 mil ha marcados, MapBiomas ~0) e ES (26×). Rodadas diárias seguem |
+| Detectar mineração no Brasil | Em validação. 21/12: mediana 48,9. 22/12: 0,41, reprovado por AC 376× e ES 26×. 23/12 (v2.2): mediana 0,16, AC 44×, ES 5×, todos os outros ≤ 1,7×; reprovado só pelo AC (> 10). Rodadas diárias seguem |
 | Lavra fora da área autorizada | Código pronto; depende do detector aprovado |
 | Garimpo sem título | Código pronto; depende do detector aprovado |
 | Mineração ano a ano / desde quando | Funcionando desde 1985 (1985, 1990, …, 2015 do Drive + 2019–2024 da cópia aberta) |
@@ -266,7 +266,7 @@ Pedido do usuário (21/12): anotar aqui, a cada etapa, o que foi concluído, o q
 ### Situação dos usos da IA (21/12)
 | Uso | Situação |
 |---|---|
-| Detectar mineração no Brasil | Em validação. 2ª rodada (22/12): mediana caiu de 48,9 para 0,4 e 25 dos 27 estados ficaram abaixo de 3×; reprovado por AC (75 mil ha marcados, MapBiomas ~0) e ES (26×). Rodadas diárias seguem |
+| Detectar mineração no Brasil | Em validação. 21/12: mediana 48,9. 22/12: 0,41, reprovado por AC 376× e ES 26×. 23/12 (v2.2): mediana 0,16, AC 44×, ES 5×, todos os outros ≤ 1,7×; reprovado só pelo AC (> 10). Rodadas diárias seguem |
 | Lavra fora da área autorizada | Código pronto; depende do detector aprovado |
 | Garimpo sem título | Código pronto; depende do detector aprovado |
 | Mineração ano a ano / desde quando | Funcionando desde 1985 (1985, 1990, …, 2015 do Drive + 2019–2024 da cópia aberta) |
@@ -338,3 +338,4 @@ Pedido do usuário (21/12): anotar aqui, a cada etapa, o que foi concluído, o q
 - 22/12: o usuário comparou a ficha 861.266/2016 com uma análise do Gemini (pelo botão "Analisar com IA"). O Gemini estava certo que a nota 18 (baixo) subestimava: relatório final não aprovado em 2019 e alvará vencido em 11/10/2021. Corrigido na nota de risco v1.5: itens com sinal de perda do direito (`rfp_nao`, `alv_vencido`, `lavra_vencido`) têm `perda:true` e levam a nota a no mínimo 40 (elevado); `rfp_nao` passou de 6 para 10 pontos e cita o alvará vencido. Na ficha, "Próximos passos" ganha aviso quando o alvará de pesquisa já venceu (antes dizia "alvará vigente"). Pendente: a seção "Geologia de detalhe" depende do servidor do SGB, que às vezes demora e fica em "Consultando…"; a pergunta para a IA vai sem ela nesse caso.
 - 22/12: auditoria da nota de risco (`node tests/auditar_risco.mjs 150` roda risco.js em Node com os arquivos do repo, 150 processos por estado, e procura textos quebrados e notas incoerentes). Achou processos em disponibilidade com risco "baixo" (~9% da amostra) e espaços duplos vindos das bases. Corrigido (v122): disponibilidade conta como perda do direito (nota ≥ 40). Rodada final: 4.050 processos, 0 problemas. Rodar de novo depois de mudar regras.
 - 22/12: **ACHADO DE PRIVACIDADE, pendente de decisão do usuário**: a página de privacidade promete mostrar só "Pessoa física" sem nome, mas ~79,7 mil dos 268 mil processos em `brasil/dados/*.json.gz` têm nome de pessoa no campo `tit` (vem do SIGMINE) e aparecem no mapa, na ficha, na nota de risco, no perfil de empresas, em `prazos/resumo.json.gz` e `historico/tit-*.json.gz`. Proposta: mascarar no `atualizar_brasil.py` (só Brasil; Minera GO intocado) usando a regex PJ de paginas.js + a ligação com CNPJ, e limpar os arquivos já publicados.
+- 23/12: a rodada diária (51224069828) rodou inteira, mas a checagem não comparou nada: o job `inferir` fazia checkout do commit do disparo e lia o `modelo.json` antigo (v2.1), enquanto o treino tinha acabado de publicar a v2.2; a checagem descartou todos os estados por versão diferente. Corrigido no workflow (`ref: main` no checkout do inferir). Checagem refeita à mão com os arquivos de 23/12: mediana 0,16; AC 44× (antes 376×), ES 5× (antes 26×). Ainda reprovado por causa do AC. Métricas v2.2: AUC 0,898; ≥90%: precisão 95%, encontra 25%; ≥70%: 87% / 45%. Atenção: a cada rodada o detector fica mais cauteloso (encontra menos minas); se o AC passar e a revocação continuar caindo, rever o peso dos negativos difíceis.
