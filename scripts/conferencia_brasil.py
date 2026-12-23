@@ -44,10 +44,15 @@ def arcgis(url, **params):
         try:
             j = json.load(urllib.request.urlopen(req, timeout=90))
             if "error" in j:
-                raise RuntimeError(j["error"].get("message"))
+                msg = j["error"].get("message") or ""
+                if "token" in msg.lower():  # serviço fechado ao público: não adianta tentar de novo
+                    raise RuntimeError("a ANM fechou este serviço ao público (passou a pedir senha); conferência suspensa até reabrir")
+                raise RuntimeError(msg)
             return j
         except Exception as e:
             erro = e
+            if "senha" in str(e):
+                raise
     raise RuntimeError(f"serviço da ANM não respondeu: {erro}")
 
 

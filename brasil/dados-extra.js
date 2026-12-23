@@ -210,7 +210,7 @@ $('layerRecolher').onclick=()=>{$('layerPanel').querySelectorAll('.layerset:not(
 async function arcJSON(url,params={}){
  const u=new URL(url);for(const [k,v] of Object.entries({f:'json',...params}))u.searchParams.set(k,v);
  const r=await IntegraBR.fetchRetry(u,{signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error('Serviço indisponível');
- const data=await r.json();if(data.error)throw Error(data.error.message||'Consulta recusada');return data;
+ const data=await r.json();if(data.error)throw Error(/token/i.test(data.error.message||'')?'A ANM fechou este serviço ao público (passou a pedir senha). A camada volta quando a ANM reabrir':(data.error.message||'Consulta recusada'));return data;
 }
 function legendData(c){
  const key=c[0];if(themeCache.has(key))return themeCache.get(key);
@@ -289,7 +289,7 @@ async function themeQuery(c,params){
  const url=urlFor(c)+'/'+c[3]+'/query',body=new URLSearchParams({f:'json',where:'1=1',returnGeometry:'false',...params});
  if(body.toString().length<1800)return arcJSON(url,Object.fromEntries(body));
  const r=await IntegraBR.fetchRetry(url,{method:'POST',body,signal:AbortSignal.timeout(30000)});
- if(!r.ok)throw Error('Serviço indisponível');const d=await r.json();if(d.error)throw Error(d.error.message||'Consulta recusada');return d;
+ if(!r.ok)throw Error('Serviço indisponível');const d=await r.json();if(d.error)throw Error(/token/i.test(d.error.message||'')?'A ANM fechou este serviço ao público (passou a pedir senha). A camada volta quando a ANM reabrir':(d.error.message||'Consulta recusada'));return d;
 }
 function classValues(item,renderer){
  return [...(item.values||[]),...(renderer?.uniqueValueInfos||[]).filter(x=>String(x.label)===String(item.label)).map(x=>x.value)].map(String);

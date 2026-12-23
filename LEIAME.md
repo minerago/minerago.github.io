@@ -304,3 +304,4 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 - v121 (22/12/2026): nota de risco 1.5 — sinais de perda do direito (relatório não aprovado, alvará vencido, prazo de lavra vencido) levam a nota a no mínimo 40 (elevado); aviso de alvará vencido nos próximos passos da ficha.
 - v122 (22/12/2026): nota de risco — área em disponibilidade conta como perda do direito (nota mínima 40); espaços duplos nos textos; auditoria automática tests/auditar_risco.mjs.
 - v123 (23/12/2026): gráficos de linha — o último rótulo de data não fica mais em cima do penúltimo.
+- v124 (23/12/2026): aviso claro quando a ANM fecha um serviço ao público (RAL: minas, usinas, pilhas e coprodutos).
