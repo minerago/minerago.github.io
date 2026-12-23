@@ -305,3 +305,4 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 - v122 (22/12/2026): nota de risco — área em disponibilidade conta como perda do direito (nota mínima 40); espaços duplos nos textos; auditoria automática tests/auditar_risco.mjs.
 - v123 (23/12/2026): gráficos de linha — o último rótulo de data não fica mais em cima do penúltimo.
 - v124 (23/12/2026): aviso claro quando a ANM fecha um serviço ao público (RAL: minas, usinas, pilhas e coprodutos).
+- v125 (23/12/2026): página de conferência mostra só "Sem dado hoje" quando uma fonte não responde.
