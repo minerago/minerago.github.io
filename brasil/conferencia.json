@@ -1,18 +1,18 @@
 {
- "gerado": "2026-12-22T11:15:22+00:00",
- "base_sigmine": "2026-12-21",
+ "gerado": "2026-12-23T11:15:16+00:00",
+ "base_sigmine": "2026-12-22",
  "resumo": {
-  "ok": 14,
+  "ok": 13,
   "divergente": 0,
-  "sem_dado": 0
+  "sem_dado": 1
  },
  "checagens": [
   {
    "id": "sigmine_poligonos",
    "nome": "Polígonos do SIGMINE: site × serviço geográfico da ANM",
    "situacao": "ok",
-   "site": 272263,
-   "referencia": 272263,
+   "site": 272312,
+   "referencia": 272312,
    "diferenca_pct": 0.0,
    "tolerancia_pct": 0.5,
    "fonte": "ANM · SIGMINE/dados_anm (ArcGIS)",
@@ -23,8 +23,8 @@
    "id": "indice_total",
    "nome": "Processos no índice de busca × total do site",
    "situacao": "ok",
-   "site": 262995,
-   "referencia": 262995,
+   "site": 263043,
+   "referencia": 263043,
    "diferenca_pct": 0.0,
    "tolerancia_pct": 0,
    "fonte": "Arquivos do site (dados/indice e manifesto)",
@@ -35,9 +35,9 @@
    "id": "mapa_nacional",
    "nome": "Processos no mapa nacional × base do dia",
    "situacao": "ok",
-   "site": 262914,
-   "referencia": 262995,
-   "diferenca_pct": 0.031,
+   "site": 262974,
+   "referencia": 263043,
+   "diferenca_pct": 0.026,
    "tolerancia_pct": 1.0,
    "fonte": "Arquivos do site (nacional.json)",
    "link": null,
@@ -47,9 +47,9 @@
    "id": "prazos_scm",
    "nome": "Processos com prazos (Cadastro Mineiro) × SIGMINE",
    "situacao": "ok",
-   "site": 262826,
-   "referencia": 262995,
-   "diferenca_pct": 0.064,
+   "site": 262902,
+   "referencia": 263043,
+   "diferenca_pct": 0.054,
    "tolerancia_pct": 2.0,
    "fonte": "Microdados do Cadastro Mineiro (ANM)",
    "link": "https://dadosabertos.anm.gov.br/SCM/microdados/",
@@ -152,16 +152,11 @@
    "obs": null
   },
   {
-   "id": "ral_minas",
-   "nome": "Minas declaradas no RAL: soma dos estados × Brasil (ANM)",
-   "situacao": "ok",
-   "site": 16313,
-   "referencia": 16313,
-   "diferenca_pct": 0.0,
-   "tolerancia_pct": 2.0,
-   "fonte": "ANM · Producao/Empreendimentos (ArcGIS)",
-   "link": "https://geo.anm.gov.br/arcgis/rest/services/Producao/Empreendimentos/MapServer/0",
-   "obs": "Mina com área em dois estados conta em cada um."
+   "id": "ral",
+   "nome": "Minas declaradas no RAL (referência para o mapa)",
+   "situacao": "sem_dado",
+   "fonte": "",
+   "obs": "serviço da ANM não respondeu: Token Required"
   },
   {
    "id": "geometrias",
@@ -176,36 +171,5 @@
    "obs": "54 arquivos conferidos."
   }
  ],
- "referencias": {
-  "ral_minas_por_uf": {
-   "AC": 44,
-   "AL": 168,
-   "AM": 41,
-   "AP": 46,
-   "BA": 1152,
-   "CE": 639,
-   "DF": 19,
-   "ES": 870,
-   "GO": 884,
-   "MA": 202,
-   "MG": 3114,
-   "MS": 300,
-   "MT": 689,
-   "PA": 632,
-   "PB": 364,
-   "PE": 295,
-   "PI": 215,
-   "PR": 1111,
-   "RJ": 475,
-   "RN": 341,
-   "RO": 274,
-   "RR": 45,
-   "RS": 1705,
-   "SC": 1021,
-   "SE": 202,
-   "SP": 1213,
-   "TO": 252
-  },
-  "ral_minas_brasil": 16313
- }
+ "referencias": {}
 }
