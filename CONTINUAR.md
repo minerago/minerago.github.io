@@ -97,7 +97,7 @@ Pedido do usuário (21/12): anotar aqui, a cada etapa, o que foi concluído, o q
 ### Situação dos usos da IA (21/12)
 | Uso | Situação |
 |---|---|
-| Detectar mineração no Brasil | Em validação. 21/12: mediana 48,9. 22/12: 0,41, reprovado por AC 376× e ES 26×. 23/12 (v2.2): mediana 0,16, AC 44×, ES 5×, todos os outros ≤ 1,7×; reprovado só pelo AC (> 10). Rodadas diárias seguem |
+| Detectar mineração no Brasil | **Aprovado na checagem automática em 24/12 (v2.3)**: mediana 0,08; maior estado AC 6,7×. Mas muito cauteloso: com ≥90% encontra só ~18% das minas (precisão 93%). Próximo passo: validação ponto a ponto e recuperar revocação |
 | Lavra fora da área autorizada | Código pronto; depende do detector aprovado |
 | Garimpo sem título | Código pronto; depende do detector aprovado |
 | Mineração ano a ano / desde quando | Funcionando desde 1985 (1985, 1990, …, 2015 do Drive + 2019–2024 da cópia aberta) |
@@ -267,7 +267,7 @@ Pedido do usuário (21/12): anotar aqui, a cada etapa, o que foi concluído, o q
 ### Situação dos usos da IA (21/12)
 | Uso | Situação |
 |---|---|
-| Detectar mineração no Brasil | Em validação. 21/12: mediana 48,9. 22/12: 0,41, reprovado por AC 376× e ES 26×. 23/12 (v2.2): mediana 0,16, AC 44×, ES 5×, todos os outros ≤ 1,7×; reprovado só pelo AC (> 10). Rodadas diárias seguem |
+| Detectar mineração no Brasil | **Aprovado na checagem automática em 24/12 (v2.3)**: mediana 0,08; maior estado AC 6,7×. Mas muito cauteloso: com ≥90% encontra só ~18% das minas (precisão 93%). Próximo passo: validação ponto a ponto e recuperar revocação |
 | Lavra fora da área autorizada | Código pronto; depende do detector aprovado |
 | Garimpo sem título | Código pronto; depende do detector aprovado |
 | Mineração ano a ano / desde quando | Funcionando desde 1985 (1985, 1990, …, 2015 do Drive + 2019–2024 da cópia aberta) |
@@ -345,3 +345,4 @@ Pedido do usuário (21/12): anotar aqui, a cada etapa, o que foi concluído, o q
 - 23/12: ferramentas-br.js lineChart — rótulo do eixo X perto do último é pulado; último alinhado à direita e primeiro à esquerda (v123).
 - 23/12: a ANM fechou ao público o serviço `Producao/Empreendimentos` (RAL: minas, usinas, pilhas, coprodutos): responde "Token Required" (código 499), no MapServer e no FeatureServer. Os outros serviços da ANM (barragens etc.) continuam abertos. As 4 camadas do RAL, a vizinhança de minas na geociência e a conferência `ral_minas` ficam sem dado; mensagens trocadas para explicar isso (v124). Não há cópia local do RAL. Se a ANM não reabrir, alternativa: baixar o RAL dos dados abertos da ANM (planilhas, sem coordenadas) ou pedir acesso. Checar de tempos em tempos: https://geo.anm.gov.br/arcgis/rest/services/Producao/Empreendimentos/MapServer/0?f=json
 - 23/12: pedido do usuário: quando o RAL voltar, guardar cópia. Feito: `scripts/ral_copia.py` + workflow `ral-copia.yml` (todo dia 06:17 BRT) tenta o serviço; se abrir, baixa minas, usinas e pilhas inteiras para `brasil/anm/ral/{minas,usinas,pilhas}.json.gz` + manifest. PENDENTE quando a cópia existir: fazer as 4 camadas do RAL e a vizinhança usarem a cópia quando o serviço ao vivo falhar. Página status.html: quando a checagem fica "Sem dado hoje", não mostra mais o motivo técnico (v125).
+- 24/12: rodada diária 51487976185 (v2.3) passou na checagem: 27 estados comparados, mediana 0,08, AC 6,7×, ES 2,4×, AP 1,9×; `publicar=true`, então a camada do detector e o bloco da ficha passam a aparecer (site ainda noindex). Rodada diária para sozinha. Métricas v2.3: AUC 0,889; ≥90% precisão 92,6% e revocação 17,6%; ≥70% 81,6% / 38,3%. A AUC e a revocação vêm caindo a cada rodada (0,941 → 0,909 → 0,898 → 0,889), efeito dos negativos difíceis. Pontos "sem título" ≥90% ainda suspeitos: AC 56 (perto de Cruzeiro do Sul, provável banco de areia do Juruá), GO 40 (região de soja de Rio Verde/Jataí). O arquivo do ES inclui pontos de MG (processos com área fora do estado). Workflow: o treino de domingo agora também roda aplicação + checagem (senão a versão do modelo mudava e a camada sumia até o dia 12). PRÓXIMO: validação ponto a ponto (amostra de pontos com imagem para o usuário/geólogo marcar) e ajustar o treino para encontrar mais minas sem perder precisão; só então tirar "em validação" dos materiais de venda.
