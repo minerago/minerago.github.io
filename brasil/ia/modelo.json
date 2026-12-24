@@ -1,5 +1,5 @@
 {
- "publicar": true,
+ "publicar": false,
  "nome": "IntegraGeo · detector de mineração em imagens Sentinel-2 e radar Sentinel-1",
  "versao": "2.3",
  "treinado": "2026-12-24",
@@ -280,5 +280,7 @@
   "razao_mediana": 0.08,
   "regra": "publica se a mediana (área ≥90% pelo detector ÷ mineração do MapBiomas, mínimo 200 ha) ≤ 3 e nenhum estado > 10, contando todos os estados",
   "aprovado": true
- }
+ },
+ "segurar": true,
+ "aprovado_checagem": true
 }
