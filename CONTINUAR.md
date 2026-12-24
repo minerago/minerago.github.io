@@ -348,3 +348,17 @@ Pedido do usuário (21/12): anotar aqui, a cada etapa, o que foi concluído, o q
 - 24/12: rodada diária 51487976185 (v2.3) passou na checagem: 27 estados comparados, mediana 0,08, AC 6,7×, ES 2,4×, AP 1,9×; `publicar=true`, então a camada do detector e o bloco da ficha passam a aparecer (site ainda noindex). Rodada diária para sozinha. Métricas v2.3: AUC 0,889; ≥90% precisão 92,6% e revocação 17,6%; ≥70% 81,6% / 38,3%. A AUC e a revocação vêm caindo a cada rodada (0,941 → 0,909 → 0,898 → 0,889), efeito dos negativos difíceis. Pontos "sem título" ≥90% ainda suspeitos: AC 56 (perto de Cruzeiro do Sul, provável banco de areia do Juruá), GO 40 (região de soja de Rio Verde/Jataí). O arquivo do ES inclui pontos de MG (processos com área fora do estado). Workflow: o treino de domingo agora também roda aplicação + checagem (senão a versão do modelo mudava e a camada sumia até o dia 12). PRÓXIMO: validação ponto a ponto (amostra de pontos com imagem para o usuário/geólogo marcar) e ajustar o treino para encontrar mais minas sem perder precisão; só então tirar "em validação" dos materiais de venda.
 - 24/12: **usuário pediu para NÃO mostrar a IA no site ainda.** `modelo.json` ganhou `"segurar": true`; a checagem agora grava `aprovado_checagem` e só põe `publicar=true` se `segurar` for falso. Para liberar depois: tirar `segurar` (ou pôr false) e rodar a checagem. Com `publicar=false`, a rodada diária das 22h volta a rodar (job `checa`).
 - 24/12: treino ajustado para recuperar revocação: "erro" de 40% para 20% das quadrículas novas; negativos difíceis só com P ≥ 0,7 (antes 0,5) e no máximo 1.200 por quadrícula (antes 3.000). Acompanhar: revocação ≥90% (24/12: 17,6%) deve subir sem a checagem voltar a reprovar (AC era o limite).
+
+### Plano combinado para a IA até publicar (24/12/2026)
+Decisão do usuário: continuar treinando até o Claude achar que não dá mais para melhorar; só então publicar (tirar `segurar`) e depois fazer a validação ponto a ponto. Ordem acordada:
+1. Treinar mais algumas rodadas (diárias, 22h) com melhorias, nesta ordem:
+   a. Treino equilibrado (feito 24/12: erro 20%, negativos difíceis P ≥ 0,7, máx 1.200).
+   b. Mais exemplos de minas reais, sobretudo pequenas e de areia/cascalho/brita (maioria em GO e MG).
+   c. Usar o MapBiomas para descartar alarmes óbvios (ponto em lavoura ou rio).
+   d. Modelo por bioma (Amazônia × Cerrado etc.).
+   e. Série temporal: solo exposto o ano inteiro (mina) × muda com a safra (lavoura).
+2. Validação ponto a ponto: amostra de pontos com imagem de satélite para o usuário ou um geólogo marcar acerto/erro. Ela mostra onde a IA erra e também ajuda a decidir se chegou no limite.
+3. Corrigir o que a validação mostrar.
+4. Publicar quando os números se estabilizarem e não houver mais o que melhorar.
+- Acompanhar todo dia: revocação e precisão com ≥90% e ≥70% (24/12: 17,6%/92,6% e 38,3%/81,6%) e a checagem com o MapBiomas. Se a precisão cair muito, voltar um passo.
+- Limite honesto: Sentinel-2 tem 10 m; garimpo muito pequeno ou lavra sob vegetação não aparece bem. Quando parar de melhorar, avisar o usuário claramente.
