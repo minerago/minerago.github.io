@@ -1,19 +1,19 @@
 {
- "gerado": "2026-12-23T11:59:55+00:00",
- "base_scm": "Wed, 23 Dec 2026 07:52:30 GMT",
+ "gerado": "2026-12-24T12:00:47+00:00",
+ "base_scm": "Thu, 24 Dec 2026 07:53:02 GMT",
  "fonte": "https://dadosabertos.anm.gov.br/SCM/microdados/microdados-scm.zip",
- "processos": 262950,
+ "processos": 263004,
  "prazos": {
-  "alv": 4368,
-  "exig": 2142,
-  "lavra": 199
+  "exig": 2085,
+  "alv": 4326,
+  "lavra": 202
  },
  "sinais": {
   "disp": 28046,
   "rfp_nao": 19044,
-  "alv_vencido": 12649,
-  "tah": 7726,
-  "lavra_vencido": 1673
+  "alv_vencido": 12563,
+  "tah": 7858,
+  "lavra_vencido": 1672
  },
  "ufs": [
   "AC",
