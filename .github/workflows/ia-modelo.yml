@@ -70,9 +70,28 @@ jobs:
           python-version: '3.12'
       - name: Fixar bibliotecas Python
         id: deps
+        env:
+          IA_TOKEN: ${{ secrets.IA_TOKEN }}
+          SAMPLE_SHA: ${{ steps.pins.outputs.sample_sha }}
+          WILL_TRAIN: ${{ github.event.inputs.etapa == 'treinar' || github.event.inputs.etapa == 'tudo' || github.event.schedule == '41 4 * * 0' || (github.event.schedule == '7 1 * * 1-6' && steps.v.outputs.validando == '1') }}
         run: |
-          python -m pip install numpy rasterio pystac-client planetary-computer shapely pyproj scikit-learn
-          python -m pip freeze --all > "$RUNNER_TEMP/ia-deps.txt"
+          lock="$RUNNER_TEMP/ia-deps.txt"
+          if [ "$WILL_TRAIN" != true ]; then
+            # Inferência sem novo treino reutiliza o lock salvo com as amostras.
+            git init -q "$RUNNER_TEMP/ia-lock-repo"
+            git -C "$RUNNER_TEMP/ia-lock-repo" fetch -q --depth=1 "https://x-access-token:${IA_TOKEN}@github.com/minerago/integrageo-ia.git" "$SAMPLE_SHA"
+            if git -C "$RUNNER_TEMP/ia-lock-repo" show "$SAMPLE_SHA:requirements-lock.txt" > "$lock" 2>/dev/null && [ -s "$lock" ]; then
+              echo "Lock do treinamento anterior encontrado."
+            else
+              rm -f "$lock"
+            fi
+          fi
+          if [ ! -s "$lock" ]; then
+            python -m pip install numpy rasterio pystac-client planetary-computer shapely pyproj scikit-learn
+            python -m pip freeze --all > "$lock"
+          fi
+          # Não transportar caminhos locais, URLs ou referências de instalação.
+          if grep -Eq '(^-e | @ |://)' "$lock"; then exit 1; fi
           echo "lock=ia-deps-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
           echo "lock_sha=$(sha256sum "$RUNNER_TEMP/ia-deps.txt" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
@@ -149,7 +168,8 @@ jobs:
         run: |
           cd _ia_treino
           git config user.name "minera-go-bot"; git config user.email "bot@users.noreply.github.com"
-          git add amostras.npz meta.json
+          cp "$RUNNER_TEMP/ia-deps/ia-deps.txt" requirements-lock.txt
+          git add amostras.npz meta.json requirements-lock.txt
           if ! git diff --cached --quiet; then
             git commit -qm "Amostras de treino $(date +%F)"
             test -n "$IA_TOKEN"
