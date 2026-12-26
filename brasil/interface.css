@@ -1,16 +1,16 @@
 /* IntegraGeo Brasil · interface
    ---------------------------------------------------------------
-   PALETA "Pedra e floresta": para trocar as cores, altere só este bloco.
+   PALETA "Floresta e lima": para trocar as cores, altere só este bloco.
    --brand-*  verdes da marca (900 = cabeçalho, 600 = botões e links)
-   --accent   cobre ("Geo", destaques sobre fundo escuro) · --accent-600 cobre para texto sobre branco
+   --accent   verde lima ("Geo", destaques sobre fundo escuro) · --accent-600 verde escuro para texto sobre branco
    --teal     azul Carolina (água, séries secundárias) · --lime verde-limão de apoio
    --bg       pedra clara (fundo) · --line linhas quentes
    --------------------------------------------------------------- */
 :root{
- --brand-950:#0b2619;--brand-900:#12392a;--brand-800:#174732;--brand-700:#1c5a3d;--brand-600:#1f6b45;--brand-500:#3d8a5f;--brand-300:#a8cbb3;--brand-100:#e2eee5;--brand-50:#f2f7f3;
- --accent:#e0975a;--accent-600:#9a4e1c;--accent-btn:#a4561f;--accent-50:#fbefe4;--teal:#55a6c3;--teal-700:#2f7d9b;--lime:#c0de7b;
- --ink:#1d2a24;--mut:#5b6660;--line:#e4dfd5;--line-strong:#d3cbbd;--surface:#fff;--bg:#f5f2ec;
- --danger:#b3261e;--focus:#b5652b;
+ --brand-950:#032b1c;--brand-900:#063d29;--brand-800:#075039;--brand-700:#086347;--brand-600:#087a52;--brand-500:#32996b;--brand-300:#a5cfb3;--brand-100:#e1f0e4;--brand-50:#f1f7f1;
+ --accent:#a4cf45;--accent-600:#47651a;--accent-btn:#486b1b;--accent-50:#fff6df;--teal:#55a6c3;--teal-700:#2f7d9b;--lime:#a4cf45;
+ --ink:#172921;--mut:#53665a;--line:#dbe5d9;--line-strong:#c5d6c5;--surface:#fff;--bg:#f6f8f4;
+ --danger:#b3261e;--focus:#087a52;
  --radius:10px;--radius-lg:14px;--shadow:0 1px 2px #12392a10,0 4px 16px #12392a14;--shadow-lg:0 10px 40px #12392a33;
  --ui-scale:1;
  --green:var(--brand-900);--g1:var(--brand-600);--g2:var(--brand-100);--soft:var(--bg);--white:var(--surface)
@@ -608,3 +608,4 @@ body.escuro a{color:#8fd3a9}
 .hpubc ul{list-style:none;margin:0;padding:0}.hpubc li{margin:4px 0;font-size:13.5px}.hpubc li a,.hpubc .lnk{color:var(--g1,#1b7a43);text-decoration:none;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-align:left}
 .hpubc li a:hover,.hpubc .lnk:hover{text-decoration:underline}
 @media(max-width:900px){.hpub{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.hpub{grid-template-columns:1fr}}
+

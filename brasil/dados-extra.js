@@ -97,7 +97,7 @@ const SOBRE={
  risco:{t:'Setores de risco geológico alto e muito alto (deslizamento, inundação, erosão) mapeados pelo SGB nos municípios.'},
  provaur:{t:'Províncias auríferas do Brasil: grandes regiões com concentração de depósitos de ouro.'},
  distaur:{t:'Distritos auríferos: áreas menores, dentro das províncias, com garimpos e minas de ouro conhecidos.'},
- solos:{t:'Classes de solo do IBGE (1:250.000). A sigla indica a ordem (ex.: LV = Latossolo Vermelho, PV = Argissolo Vermelho).'},
+ solos:{t:'Mapa IBGE de solos 1:250.000, servido pelo SGB (identificador 20200603). LV = Latossolo Vermelho; PV = Argissolo Vermelho. A classe dominante não determina fertilidade ou pH. <a href="solos.html">Guia de solos, fontes e downloads</a>.'},
  geo:{t:'Geologia do SGB distribuída pela ANM. Clique nas unidades para filtrar o mapa e ler a litologia.'},
  mancha:{t:'Área que pode ser alagada se a barragem se romper (estudo do empreendedor, cadastrado no SIGBM).'},
  front:{t:'Faixa de 150 km ao longo da fronteira terrestre: pesquisa e lavra dependem de assentimento prévio do Conselho de Defesa Nacional.'},
@@ -327,7 +327,8 @@ function scopedLegend(c,uf,entries,meta){
   if(codeFields.some(n=>!/^[A-Za-z_][A-Za-z0-9_]*$/.test(n)))throw Error('Campos de classificação indisponíveis');
   const code=a=>codeFields.map(n=>String(a[n])).join(r.fieldDelimiter||', ');
   const rows=await distinctRows(c,geometry,codeFields,meta),codes=new Set(rows.map(code));
-  const matched=rows.partial?entries:entries.filter(item=>classValues(item,r).some(v=>codes.has(v)));
+  if(rows.partial)throw Error('A fonte não retornou todas as classes do recorte');
+  const matched=entries.filter(item=>classValues(item,r).some(v=>codes.has(v)));
   const attributes=new Map();
   if(['geo','solos'].includes(c[0])&&names.length&&matched.length){
    const fields=[...new Set([nameField(names),lithField(names)].filter(Boolean).map(f=>f.name))];
@@ -512,6 +513,7 @@ function makeThemeLegend(c){
      const rows=d.features.map(f=>f.attributes||{}),preferred=geologyFields(meta,[]),ordered=[...preferred,...fields.filter(f=>!preferred.includes(f))];
      const grouped=new Map();for(const f of ordered){const values=[...new Set(rows.map(a=>fmtValue(a[f.name],f)).filter(Boolean))];if(values.length)grouped.set(f.alias||f.name,values.slice(0,6).join(' · '))}
      details.innerHTML='<h4>'+safe(choice.labels[0]||choice.item.label||c[1])+'</h4>'+(grouped.size?'<dl>'+[...grouped].slice(0,14).map(([k,v])=>'<dt>'+safe(k)+'</dt><dd>'+safe(v)+'</dd>').join('')+'</dl>':'<p class="mut">A fonte não informou atributos descritivos para esta classe.</p>')+'<div class="row"><button class="button" data-a="zoom">Aproximar</button><button class="button" data-a="clear">Mostrar todas</button></div><p class="mut">Fonte: '+safe(c[7])+'</p>';
+     if(key==='solos'){const soil=window.IntegraSolos?.describe(choice.item.label);if(soil){const p=document.createElement('p');p.className='mut';p.textContent=soil[1]+' Referência: SiBCS 2025 (Embrapa).';details.insertBefore(p,details.querySelector('.row'));}}
      details.querySelector('[data-a=clear]').onclick=reset;
      const zb=details.querySelector('[data-a=zoom]');zb.onclick=()=>zoomClass(choice.where,zb);zoomClass(choice.where,null);
     }catch{if(!s.sec.isConnected||token!==detailSeq)return;details.innerHTML='<h4>'+safe(choice.item.label||c[1])+'</h4><p class="mut">Descrição indisponível no serviço. Use Identificar para consultar um ponto no mapa.</p>'}
@@ -683,3 +685,4 @@ $('carCheck').onchange=syncCar;map.on('moveend',syncCar);
 
 window.MineraExtra={licUI,updateLayerCount,setLayer:(k,on)=>{const t=themeUI.get(k);if(t&&t.check.checked!==on){t.check.checked=on;t.check.onchange()}},cfemNac:async()=>{const m=await manifestInd();const x=await file(m.fontes.cfem.resumo);return x.nac},render,detail,closeLayers,renderEnvironment,isIdentifying:()=>identifying,stopIdentify,refreshThemes,configs,urlFor,isActive:k=>!!active[k],setLayerId:(k,id)=>{const c=configs.find(x=>x[0]===k);if(!c||c[3]===id)return;c[3]=id;themeCache.delete(k);metaByKey.delete(k);const t=themeUI.get(k);if(active[k]&&t){t.check.checked=false;t.check.onchange();t.check.checked=true;t.check.onchange()}}};
 })();
+
