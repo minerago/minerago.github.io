@@ -10,7 +10,7 @@ Fontes (todas públicas, consultadas direto do órgão ou do espelho oficial):
           ligados a mineração/garimpo vêm com a geometria e são cruzados com os processos.
 Grava brasil/ambiental/licencas.json.gz. Fonte que falhar mantém o bloco anterior.
 """
-import collections, datetime as dt, gzip, json, re, sys, time, unicodedata
+import hashlib, collections, datetime as dt, gzip, json, re, sys, time, unicodedata
 from pathlib import Path
 
 import requests
@@ -105,6 +105,8 @@ def processos(ufs=None):
                 g = shapely.make_valid(shape(feat["geometry"]))
             except Exception:
                 continue
+            if not shape(feat["geometry"]).is_valid or g.is_empty or g.area <= 0 or g.geom_type not in ("Polygon","MultiPolygon"):
+                continue
             vistos.add(p["p"])
             out.append((p["p"], g))
     return out
@@ -120,7 +122,7 @@ def lic_mg():
         anm = []
         if lon and lat:
             pt = Point(float(lon), float(lat))
-            anm = [procs[i][0] for i in tree.query(pt, predicate="intersects")][:6]
+            anm = [procs[i][0] for i in tree.query(pt, predicate="intersects")]
         out.append({"uf": "MG", "n": a.get("n_processo") or a.get("n_solicit") or "", "emp": limpo(a.get("nome_pf_pj")),
                     "at": limpo(f'{a.get("cod_atvpri") or ""} {a.get("des_atvpri") or ""}'), "tipo": a.get("modl_licen") or "",
                     "fase": a.get("fase_licen") or "", "classe": a.get("classe"), "mun": a.get("mun_solic") or "",
@@ -179,7 +181,7 @@ def embargos():
             pass
         if g is None and a.get("num_long_1") and a.get("num_lati_1"):
             g = Point(float(a["num_long_1"]), float(a["num_lati_1"]))
-        anm = [procs[i][0] for i in tree.query(g, predicate="intersects")][:10] if g is not None else []
+        anm = [procs[i][0] for i in tree.query(g, predicate="intersects")] if g is not None else []
         c = g.centroid if g is not None else None
         regs.append({"tad": a.get("num_tad") or "", "uf": (a.get("uf") or "").upper(), "mun": (a.get("municipio") or "").strip(), "d": (a.get("dat_embarg") or "")[:10],
                      "ha": round(float(a.get("qtd_area_e") or 0), 2), "tipo": a.get("tipo_area") or "", "inf": a.get("des_infrac") or "",
@@ -207,7 +209,16 @@ def resumo_lic(lics):
     return res
 
 
+def verificar_snapshot(manifesto):
+    if json.loads((DADOS / "manifest.json").read_text())["ufs"] != manifesto["ufs"]:
+        raise RuntimeError("Manifesto SIGMINE alterado durante a análise")
+    for uf, meta in manifesto["ufs"].items():
+        if hashlib.sha256((DADOS / meta["arquivo"]).read_bytes()).hexdigest() != meta["sha256"]:
+            raise RuntimeError(f"Arquivo de {uf} não corresponde ao manifesto")
+
 def main():
+    manifesto = json.loads((DADOS / "manifest.json").read_text())
+    verificar_snapshot(manifesto)
     antigo = {}
     if OUT.exists():
         try:
@@ -243,8 +254,10 @@ def main():
     for i, x in enumerate(emb):
         for p in x["anm"]:
             proc[p]["e"].append(i)
-    out = {"schema": 1, "gerado": dt.datetime.now(dt.timezone(dt.timedelta(hours=-3))).isoformat(timespec="seconds"), "status": status, "fontes": fontes,
+    # Licenças de GO são ligadas por número e não constituem cobertura espacial.
+    out = {"base_anm": manifesto["base_anm"], "assinaturas_ufs": {uf:v["sha256"] for uf,v in manifesto["ufs"].items()}, "verificados": sorted(p for p,_ in processos()), "schema": 1, "gerado": dt.datetime.now(dt.timezone(dt.timedelta(hours=-3))).isoformat(timespec="seconds"), "status": status, "fontes": fontes,
            "go_atualizado": go_at, "lic_resumo": resumo_lic(lics), "emb_resumo": emb_res, "lic": lics, "emb": emb, "proc": proc}
+    verificar_snapshot(manifesto)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_bytes(gzip.compress(json.dumps(out, ensure_ascii=False, separators=(",", ":")).encode(), 9, mtime=0))
     log("status:", status, "· licenças:", len(lics), "· embargos de mineração:", len(emb), "· processos ligados:", len(proc))
@@ -254,3 +267,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

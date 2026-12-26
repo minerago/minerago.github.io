@@ -10,6 +10,7 @@ from shapely.geometry import shape, mapping, Polygon
 from shapely import prepare
 from shapely.strtree import STRtree
 from shapely.validation import make_valid
+from geometria import serializar
 from processos import consolidar
 from seguranca import BaseInsegura, numero_canonico, verificar_data, verificar_quantidade
 
@@ -61,14 +62,8 @@ def shp_reader(path, tmp):
                 if r.shapeType not in (5,15,25): raise BaseInsegura("Geometria não poligonal")
                 yield r,date
 
-def rounded(x):
-    if isinstance(x[0], (float,int)): return [round(x[0],4),round(x[1],4)]
-    return [rounded(y) for y in x]
 def geo(g,tol=TOL):
-    s=g.simplify(tol,preserve_topology=True)
-    if s.is_empty or s.geom_type not in ("Polygon","MultiPolygon"): raise BaseInsegura("Geometria não poligonal após processamento")
-    m=mapping(s)
-    return {"type":m["type"],"coordinates":rounded(m["coordinates"])}
+    return serializar(g,tol)
 
 def geom(rec):
     # GeoInterface respeita os anéis interiores do formato SHP.
@@ -247,12 +242,34 @@ def historico_novidades(out, buckets, date, prev_date):
     itens = comparar_processos(antigo, resumo_processos(buckets))
     hist_file = out / "novidades.json.gz"
     dias = json.loads(gzip.decompress(hist_file.read_bytes()))["dias"] if hist_file.exists() else []
-    dias = [d for d in dias if d["data"] != date]
-    contagem = collections.Counter(i["t"] for i in itens)
-    dia = {"data": date, "anterior": prev_date, "resumo": dict(contagem), "total": len(itens),
-           "truncado": len(itens) > NOVIDADES_MAX_ITENS, "itens": itens[:NOVIDADES_MAX_ITENS]}
-    if prev_date != date:
-        dias.insert(0, dia)
+    existente = next((d for d in dias if d["data"] == date), None)
+    if existente is not None:
+        # Repetir o mesmo arquivo não deve apagar o dia já registrado.
+        if itens:
+            chave = lambda i: json.dumps(i, sort_keys=True, ensure_ascii=False)
+            vistos = {chave(i) for i in existente["itens"]}
+            novos = []
+            for i in itens:
+                k = chave(i)
+                if k not in vistos:
+                    novos.append(i)
+                    vistos.add(k)
+            if novos:
+                existente["itens"] = (existente["itens"] + novos)[:NOVIDADES_MAX_ITENS]
+                # Se truncado, não se conhece a identidade das entradas omitidas.
+                # Não fabricar uma contagem exata de mudanças.
+                if existente.get("truncado"):
+                    existente["total_minimo"] = True
+                else:
+                    cont = collections.Counter(existente["resumo"])
+                    cont.update(i["t"] for i in novos)
+                    existente["resumo"] = dict(cont)
+                    existente["total"] += len(novos)
+                existente["truncado"] = existente["total"] > NOVIDADES_MAX_ITENS or existente.get("truncado",False)
+    elif prev_date != date or itens:
+        contagem = collections.Counter(i["t"] for i in itens)
+        dias.insert(0, {"data": date, "anterior": prev_date, "resumo": dict(contagem), "total": len(itens),
+                       "truncado": len(itens) > NOVIDADES_MAX_ITENS, "itens": itens[:NOVIDADES_MAX_ITENS]})
     elif not dias:
         return None
     return {"schema": 1, "dias": dias[:NOVIDADES_DIAS]}
@@ -324,3 +341,4 @@ def main():
         publish(a.out,groups,info,date,n,mgeos,mattrs,uf_features,prev)
 
 if __name__=="__main__":main()
+

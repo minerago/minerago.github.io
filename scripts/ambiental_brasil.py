@@ -12,7 +12,7 @@ Grava em brasil/ambiental/:
   sobreposicoes.json.gz   para cada processo: áreas protegidas e alertas DETER de mineração que o tocam
 Se uma fonte falhar, o bloco anterior válido é mantido e o status registra a falha.
 """
-import collections, csv, datetime as dt, gzip, io, json, math, re, sys, time, unicodedata, zipfile
+import hashlib, collections, csv, datetime as dt, gzip, io, json, math, re, sys, time, unicodedata, zipfile
 from pathlib import Path
 
 import requests
@@ -93,7 +93,7 @@ def carregar_processos():
             if p["p"] in vistos or not feat.get("geometry"):
                 continue
             g = valid(shape(feat["geometry"]))
-            if g is None:
+            if g is None or g.geom_type not in ("Polygon", "MultiPolygon") or g.area <= 0 or not shape(feat["geometry"]).is_valid:
                 continue
             vistos.add(p["p"])
             procs.append({"p": p["p"], "uf": p.get("uf") or [uf], "fase": p.get("fase") or "", "subs": p.get("subs") or "", "g": g})
@@ -196,6 +196,7 @@ KM_GRAU = 111.32
 def urbanas(procs):
     feats = arcgis_todos("sociedade_cultura", 0, ["NMAreaUrbana"])
     geoms = [g for g in (valid(shape(f["geometry"])) for f in feats if f.get("geometry")) if g is not None]
+    if not geoms: raise ValueError("Fonte urbana vazia")
     log("áreas urbanas:", len(geoms))
     tree, out = STRtree(geoms), {}
     for pr in procs:
@@ -208,7 +209,7 @@ def urbanas(procs):
             try:
                 tot += ha(pr["g"].intersection(geoms[i]))
             except Exception:
-                pass
+                raise
         pct = min(100.0, tot / aproc * 100)
         if pct >= 0.01:
             out[pr["p"]] = round(pct, 1)
@@ -223,6 +224,7 @@ def distancias(procs, raio_km=10):
     for svc, lid, campo in camadas:
         feats = arcgis_todos(svc, lid, [campo])
         gs = [g for g in (valid(shape(f["geometry"])) for f in feats if f.get("geometry")) if g is not None]
+        if not gs: raise ValueError(f"Fonte de patrimônio vazia: {svc}/{lid}")
         log(f"{svc}/{lid}:", len(gs))
         pontos.append((gs, STRtree(gs) if gs else None))
     raio = raio_km / KM_GRAU
@@ -470,11 +472,20 @@ def gravar_gz(path, data):
     path.write_bytes(gzip.compress(json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode(), 9, mtime=0))
 
 
+def verificar_snapshot(manifesto):
+    if json.loads((DADOS / "manifest.json").read_text())["ufs"] != manifesto["ufs"]:
+        raise RuntimeError("Manifesto SIGMINE alterado durante a análise")
+    for uf, meta in manifesto["ufs"].items():
+        if hashlib.sha256((DADOS / meta["arquivo"]).read_bytes()).hexdigest() != meta["sha256"]:
+            raise RuntimeError(f"Arquivo de {uf} não corresponde ao manifesto")
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     antigo = json.loads((OUT / "resumo.json").read_text()) if (OUT / "resumo.json").exists() else {}
+    manifesto = json.loads((DADOS / "manifest.json").read_text())
+    verificar_snapshot(manifesto)
     resumo = {"schema": 1, "gerado": dt.datetime.now(dt.timezone(dt.timedelta(hours=-3))).isoformat(timespec="seconds"),
-              "base_anm": json.loads((DADOS / "manifest.json").read_text())["base_anm"], "status": {}, "fontes": {
+              "base_anm": manifesto["base_anm"], "status": {}, "fontes": {
                   "protegidas": "ANM/SIGMINE: UC (ICMBio/MMA/CNUC), TI (FUNAI), territórios quilombolas e assentamentos (INCRA)",
                   "deter": "INPE/TerraBrasilis · DETER Amazônia Legal e Cerrado (alertas, não taxa oficial)",
                   "queimadas": "INPE/Programa Queimadas · focos do satélite de referência"}}
@@ -484,6 +495,7 @@ def main():
     areas = []
     try:
         areas = areas_protegidas(ufs_geo)
+        if not areas: raise ValueError("Fonte de áreas protegidas vazia")
         sob = sobreposicoes(procs, areas)
         resumo["protegidas"] = resumo_protegidas(procs, areas, sob)
         sob_out["areas"] = [[a["t"], a["n"], a["c"], a["s"], a["d"]] for a in areas]
@@ -515,7 +527,7 @@ def main():
         except Exception as e:
             log(f"FALHA {chave}:", repr(e))
             resumo["status"][chave] = "falha"
-            sob_out[chave] = antigo_sob.get(chave, {})
+            sob_out[chave] = {} # não misturar cruzamentos de diferentes versões
     try:
         resumo["queimadas"] = queimadas()
         resumo["status"]["queimadas"] = "ok"
@@ -524,9 +536,10 @@ def main():
         resumo["status"]["queimadas"] = "falha"
         if "queimadas" in antigo:
             resumo["queimadas"] = antigo["queimadas"]
+    verificar_snapshot(manifesto)
     (OUT / "resumo.json").write_text(json.dumps(resumo, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    if sob_out["areas"] or not (OUT / "sobreposicoes.json.gz").exists():
-        gravar_gz(OUT / "sobreposicoes.json.gz", sob_out)
+    sob_out.update({"base_anm": manifesto["base_anm"], "assinaturas_ufs": {uf: v["sha256"] for uf,v in manifesto["ufs"].items()}, "verificados": sorted(p["p"] for p in procs), "status": resumo["status"], "gerado": resumo["gerado"]})
+    gravar_gz(OUT / "sobreposicoes.json.gz", sob_out)
     log("status:", resumo["status"])
     if all(v == "falha" for v in resumo["status"].values()):
         sys.exit(1)
@@ -534,3 +547,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
