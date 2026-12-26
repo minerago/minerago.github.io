@@ -313,6 +313,13 @@ def publish(out,groups,info,date,n,mgeos,mattrs,uf_features,previous):
         except Exception as e:
             print("Novidades não geradas:",e,flush=True)
         manifest={"schema":1,"fonte":"ANM/SIGMINE","base_anm":date,"execucao":dt.datetime.now(ZoneInfo("America/Sao_Paulo")).isoformat(timespec="seconds"),"total":len(idx),"poligonos":n,"areas_indeterminadas":ambiguous,"sem_municipio":missing,"sem_uf":sum(not row[1] for row in idx),"multiplas_ufs":sum(len(row[1])>1 for row in idx),"anomalias_geometria":sum(any("_geo_alerta" in p for p,_ in parts) for parts in groups.values()),"malha_ibge":2024,"ufs":files,"indice":index,"mapa":mapa,**({"novidades":novidades} if novidades else {})}
+        try:
+            from conferir_go_brasil import comparar
+            go=json.loads((ROOT/"data/processos.json").read_text())
+            comparacao=comparar(go,{"features":buckets["GO"]},manifest)
+            manifest["comparacao_go_brasil"]={**dump(d/"comparacao_go_brasil.json",comparacao),"arquivo":"comparacao_go_brasil.json"}
+        except Exception as e:
+            print("Comparação GO x Brasil indisponível:", str(e), flush=True)
         dump(d/"manifest.json",manifest)
         if sum(x.stat().st_size for x in d.iterdir())>LIMIT:raise BaseInsegura("Dados excedem orçamento da hospedagem")
         out.mkdir(parents=True,exist_ok=True)
