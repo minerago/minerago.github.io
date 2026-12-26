@@ -1,109 +1,109 @@
 {
  "publicar": false,
  "nome": "IntegraGeo · detector de mineração em imagens Sentinel-2 e radar Sentinel-1",
- "versao": "2.4",
- "treinado": "2026-12-25",
+ "versao": "2.5",
+ "treinado": "2026-12-26",
  "algoritmo": "Gradient boosting (scikit-learn) sobre quadrados de 480 m, 50 medidas espectrais, de textura, de vizinhança e de mudança desde 2019",
  "rotulos": "MapBiomas (classe Mineração) em todo o Brasil + detecções confirmadas do Amazon Mining Watch",
  "mapbiomas": "https://data.source.coop/tristangruppwri/mapbiomas/mapbiomas-brazil/mapbiomas_brazil_2024/mapbiomas_brazil_2024.tif",
  "validacao": "quadrículas Sentinel-2 inteiras fora do treino (GroupKFold)",
  "metricas": {
-  "auc": 0.893,
-  "precisao_media": 0.683,
-  "precisao_50": 0.687,
-  "revocacao_50": 0.53,
-  "precisao_70": 0.8,
-  "revocacao_70": 0.387,
-  "precisao_90": 0.927,
-  "revocacao_90": 0.166
+  "auc": 0.906,
+  "precisao_media": 0.714,
+  "precisao_50": 0.644,
+  "revocacao_50": 0.652,
+  "precisao_70": 0.763,
+  "revocacao_70": 0.496,
+  "precisao_90": 0.91,
+  "revocacao_90": 0.242
  },
  "treino": {
-  "amostras": 330536,
-  "positivas": 53832,
-  "quadriculas": 120,
+  "amostras": 366611,
+  "positivas": 59236,
+  "quadriculas": 140,
   "novas_hoje": [
-   "23KQB",
-   "19MBM",
-   "21MVM",
-   "22JFP",
-   "23LNE",
-   "23KKP",
-   "21MXQ",
-   "22NDF",
-   "22KDF",
-   "22NCJ",
-   "21LYL",
-   "23KKR",
-   "20LMQ",
-   "23MLU",
-   "24LUM",
-   "22JFS",
-   "23KPA",
-   "22LGJ",
-   "22LFL",
-   "22LFK"
+   "24LUH",
+   "24MUV",
+   "23KRS",
+   "23LLE",
+   "21LTH",
+   "19MFS",
+   "21LXJ",
+   "25MBM",
+   "24LUN",
+   "21MYP",
+   "20LMP",
+   "23KPU",
+   "19MET",
+   "20NPK",
+   "23MRR",
+   "24MYV",
+   "21LVC",
+   "19MER",
+   "24KVG",
+   "23KLU"
   ]
  },
  "importancia": [
   [
    "vizinhança solo exposto",
-   0.0739
+   0.0676
   ],
   [
    "B12 mediana",
-   0.0363
+   0.0615
   ],
   [
    "vizinhança NDVI",
-   0.0264
-  ],
-  [
-   "B02 mediana",
-   0.0242
+   0.0229
   ],
   [
    "B04 variação",
-   0.02
-  ],
-  [
-   "água (MNDWI) variação",
-   0.02
+   0.022
   ],
   [
    "vizinhança água",
-   0.0185
+   0.0216
+  ],
+  [
+   "água (MNDWI) variação",
+   0.019
+  ],
+  [
+   "B02 mediana",
+   0.0186
   ],
   [
    "textura SWIR",
-   0.0167
+   0.0148
   ],
   [
    "B08 variação",
-   0.0165
+   0.0141
   ],
   [
    "B02 variação",
-   0.0137
+   0.0123
   ],
   [
    "mudança solo exposto desde 2019",
-   0.0135
-  ],
-  [
-   "B12 variação",
-   0.0117
+   0.0114
   ],
   [
    "mudança BSI desde 2019",
-   0.0117
+   0.0108
   ],
   [
-   "solo exposto (BSI) p90",
-   0.0098
+   "B12 variação",
+   0.0089
   ],
   [
    "B03 variação",
-   0.008
+   0.0085
+  ],
+  [
+   "solo exposto (BSI) p90",
+   0.0077
   ]
  ],
  "historico": [
@@ -146,6 +146,16 @@
    "precisao_media": 0.683,
    "precisao_70": 0.8,
    "revocacao_70": 0.387
+  },
+  {
+   "data": "2026-12-26",
+   "amostras": 366611,
+   "positivas": 59236,
+   "quadriculas": 140,
+   "auc": 0.906,
+   "precisao_media": 0.714,
+   "precisao_70": 0.763,
+   "revocacao_70": 0.496
   }
  ],
  "checagem": {
