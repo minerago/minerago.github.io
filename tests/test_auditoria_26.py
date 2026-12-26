@@ -34,5 +34,17 @@ class Auditoria26(unittest.TestCase):
             self.assertEqual(r['resumo'],{'novo':2})
             self.assertEqual(len(r['itens']),2)
 
+    def test_recuperar_dia_perdido(self):
+        with tempfile.TemporaryDirectory() as d, patch.object(br,'UFS',{'GO':'Goiás'}), patch.object(br,'resumo_processos',return_value={}), patch.object(br,'comparar_processos',return_value=[]):
+            out=Path(d)
+            (out/'GO.json.gz').write_bytes(gzip.compress(b'{"features":[]}'))
+            (out/'novidades.json.gz').write_bytes(gzip.compress(json.dumps({'dias':[]}).encode()))
+            r=br.historico_novidades(out,{},'2026-12-24','2026-12-24')['dias']
+            self.assertEqual(r[0]['data'],'2026-12-24')
+            self.assertEqual(r[0]['total'],472)
+            self.assertEqual(len(r[0]['itens']),472)
+            (out/'novidades.json.gz').write_bytes(gzip.compress(json.dumps({'dias':r}).encode()))
+            self.assertEqual(br.historico_novidades(out,{},'2026-12-24','2026-12-24')['dias'],r)
+
 if __name__=='__main__':
     unittest.main()

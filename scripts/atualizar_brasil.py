@@ -242,6 +242,15 @@ def historico_novidades(out, buckets, date, prev_date):
     itens = comparar_processos(antigo, resumo_processos(buckets))
     hist_file = out / "novidades.json.gz"
     dias = json.loads(gzip.decompress(hist_file.read_bytes()))["dias"] if hist_file.exists() else []
+    # Arquivo de recuperação obtido do histórico público de 25/12; SHA do
+    # original conferido contra o manifesto. Não substituir dia já existente.
+    restauracao = ROOT / "scripts/recuperacao/novidades_2026-12-24.json.gz"
+    if restauracao.exists():
+        recuperado = json.loads(gzip.decompress(restauracao.read_bytes()))
+        dr = recuperado["data"]
+        if 0 <= (dt.date.fromisoformat(date)-dt.date.fromisoformat(dr)).days <= NOVIDADES_DIAS and not any(d["data"]==dr for d in dias):
+            dias.append(recuperado)
+            dias.sort(key=lambda d:d["data"],reverse=True)
     existente = next((d for d in dias if d["data"] == date), None)
     if existente is not None:
         # Repetir o mesmo arquivo não deve apagar o dia já registrado.
