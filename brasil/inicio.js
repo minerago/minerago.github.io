@@ -24,7 +24,7 @@ async function draw(){
   '<div class="row"><button class="button heroBtn" data-go="explore">Abrir o mapa</button><button class="button heroBtn2" data-go="commodities">Ver commodities</button><button class="button heroBtn2" id="homeTour">Como usar</button></div></div>'+
   '<div class="heroart" aria-hidden="true"><img src="logo.svg" alt=""></div></section>'+
  '<div class="hstats">'+
-  [['Processos ativos',nf(manifest.total),'em 27 estados'],['Títulos de lavra',titulos!=null?nf(titulos):'—','concessões, licenciamentos, PLG e registros'],['CFEM arrecadada · '+(cf?.[0]||''),cf?money(cf[1]):'—','compensação financeira (ANM)'],['Commodities',c?nf(Object.keys(c.commodities).length):'—','agrupando '+(c?nf(Object.values(c.commodities).reduce((s,x)=>s+x.subs.length,0)):'—')+' substâncias'],['Base SIGMINE',brdate(manifest.base_anm),'atualização diária automática']].map(([k,v,n])=>'<div><span>'+safe(k)+'</span><b>'+safe(v)+'</b><small>'+safe(n)+'</small></div>').join('')+'</div>'+
+  [['Processos no SIGMINE',nf(manifest.total),'em 27 estados'],['Títulos de lavra',titulos!=null?nf(titulos):'—','concessões, licenciamentos, PLG e registros'],['CFEM arrecadada · '+(cf?.[0]||''),cf?money(cf[1]):'—','compensação financeira (ANM)'],['Commodities',c?nf(Object.keys(c.commodities).length):'—','agrupando '+(c?nf(Object.values(c.commodities).reduce((s,x)=>s+x.subs.length,0)):'—')+' substâncias'],['Base SIGMINE',brdate(manifest.base_anm),'atualização diária automática']].map(([k,v,n])=>'<div><span>'+safe(k)+'</span><b>'+safe(v)+'</b><small>'+safe(n)+'</small></div>').join('')+'</div>'+
  '<h3 class="hsec">Comece pelo seu perfil</h3><div class="hpub">'+
   [['Investidor ou minerador','emp',[['dossie.html','Dossiê de diligência de um processo'],['favorabilidade.html','Onde a geologia favorece cada minério'],['viabilidade.html','Calculadora de viabilidade e frete'],['busca.html','Busca em linguagem comum']]],
    ['Prefeitura ou órgão público','pin',[['municipio.html','Página do município: processos e CFEM'],['barragens.html','Barragens de mineração e risco'],['boletim.html','Boletim de novidades'],['layers','Camadas de território e meio ambiente']]],
@@ -71,7 +71,7 @@ async function draw(){
   (topC.length?B.card('Commodities que mais arrecadaram CFEM'+(cf?' · '+cf[0]:''),'<div class="htop">'+topC.map(([n,v,x],i)=>'<button class="htopi" data-comm="'+safe(n)+'"><i>'+(i+1)+'</i><b>'+safe(n)+'</b><span>'+money(v)+'</span>'+(x.critico?'<em class="crit">Crítico</em>':'')+'</button>').join('')+'</div>'):'')+
   B.card('Processos minerários por estado',B.ufMap(states,vals,{fmt:x=>nf(x)+' processos'}))+
  '</div>'+
- (nov?'<section class="hnews"><h3 class="hsec">Última atualização · '+brdate(nov.data)+'</h3><div class="hstats small">'+[['novo','Processos novos'],['fase','Mudanças de fase'],['titular','Mudanças de titular'],['evento','Novos eventos'],['saiu','Saíram da base']].map(([k,t])=>'<div><span>'+t+'</span><b>'+nf(nov.resumo?.[k]||0)+'</b></div>').join('')+'</div><button class="button" data-go="news">Ver todas as novidades</button></section>':'')+
+ (nov?'<section class="hnews"><h3 class="hsec">Últimas mudanças registradas · '+brdate(nov.data)+'</h3><div class="hstats small">'+[['novo','Processos novos'],['fase','Mudanças de fase'],['titular','Mudanças de titular'],['evento','Novos eventos'],['saiu','Saíram da base']].map(([k,t])=>'<div><span>'+t+'</span><b>'+nf(nov.resumo?.[k]||0)+'</b></div>').join('')+'</div><button class="button" data-go="news">Ver todas as novidades</button></section>':'')+
  '<p class="hfoot">Fontes: ANM (SIGMINE, CFEM, RAL/AMB, SIGBM e serviços geográficos), SGB/CPRM, IBGE, SICAR, MDIC e MTE. Um processo minerário não é necessariamente uma mina em operação; confirme sempre no Cadastro Mineiro. · <a href="termos.html">Termos de uso</a> · <a href="privacidade.html">Privacidade</a> · <a href="status.html">Atualizações e conferência</a> · <a href="../">Minera GO</a></p>';
  root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  root.querySelectorAll('[data-comm]').forEach(b=>b.onclick=()=>window.IntegraCommodities?.open(b.dataset.comm));
@@ -116,3 +116,4 @@ function endTour(){ov?.remove();ov=null;ti=-1;last?.focus?.()}
 if(!$('view-home').hidden&&manifest)setTimeout(render,0);
 window.IntegraHome={render,startTour,autoTour(){try{if(window.igSkipTour){window.igSkipTour=false;return}if(!localStorage.getItem('integrageo:tour')&&!matchMedia('(max-width:760px)').matches)setTimeout(startTour,1200)}catch{}}};
 })();
+

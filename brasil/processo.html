@@ -77,7 +77,7 @@ body{overflow:auto;height:auto;min-height:100%}
  <div id="ppCorpo"></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="risco.js?v=125"></script><script src="manual.js?v=125"></script>
+<script src="risco.js?v=126"></script><script src="manual.js?v=125"></script>
 <script src="copernicus.js?v=125"></script>
 <script>
 (function(){
@@ -262,7 +262,7 @@ async function main(){
   const ap=()=>box.querySelector('h2')&&!/Carregando/.test(box.textContent)?box.append(div):setTimeout(ap,400);ap()}).catch(()=>{});
  get('ambiental/sobreposicoes.json.gz').then(d=>{const it=[];(d.proc[n]||[]).forEach(([i,pc])=>{const a=d.areas[i];it.push(({uc:'Unidade de conservação',ti:'Terra indígena',quil:'Território quilombola',assent:'Assentamento'}[a[0]]||a[0])+': '+a[1]+(a[2]?' ('+a[2]+')':'')+' · '+String(pc).replace('.',',')+'% da área')});
   if(d.urb?.[n])it.push('Sobre área urbana: '+String(d.urb[n]).replace('.',',')+'% da área');const dt=d.deter?.[n];if(dt)it.push('Alerta DETER de mineração: '+dt[0]+' alerta(s), último em '+brdate(dt[2]));const ds=d.dist?.[n];if(ds){if(ds[0]!=null)it.push('Caverna mais próxima a '+String(ds[0]).replace('.',',')+' km');if(ds[2]!=null)it.push('Sítio arqueológico mais próximo a '+String(ds[2]).replace('.',',')+' km')}
-  $('ppAmb').innerHTML='<h2>Checagem ambiental</h2>'+(it.length?'<ul class="pplist">'+it.map(x=>'<li>'+E(x)+'</li>').join('')+'</ul><p class="mut small">Cruzamento automático com camadas oficiais (ICMBio, FUNAI, INCRA, IBGE, INPE, CECAV, IPHAN). Confirme nos órgãos.</p>':'<p class="mut">Nenhuma sobreposição encontrada com unidades de conservação, terras indígenas, quilombolas, assentamentos ou áreas urbanas.</p>')}).catch(()=>{$('ppAmb').innerHTML='<h2>Checagem ambiental</h2><p class="mut">Checagem indisponível agora.</p>'});
+  $('ppAmb').innerHTML='<h2>Checagem ambiental</h2>'+(it.length?'<ul class="pplist">'+it.map(x=>'<li>'+E(x)+'</li>').join('')+'</ul><p class="mut small">Registros de cruzamento automático (ICMBio, FUNAI, INCRA, IBGE, INPE, CECAV, IPHAN); podem corresponder a uma versão anterior da poligonal. Confirme nos órgãos.</p>':'<p class="mut">Nenhum registro encontrado no cruzamento disponível. A cobertura e a versão da poligonal precisam ser confirmadas; isso não comprova ausência de restrições.</p>')}).catch(()=>{$('ppAmb').innerHTML='<h2>Checagem ambiental</h2><p class="mut">Checagem indisponível agora.</p>'});
 }
 function previsao(todos,p,uf,base){
  const LAV=/^(CONCESSÃO DE LAVRA|LAVRA GARIMPEIRA|LICENCIAMENTO|REGISTRO DE EXTRAÇÃO|MANIFESTO DE MINA)$/,RQ=/^REQUERIMENTO DE (LAVRA|LICENCIAMENTO|REGISTRO)/,DSP=/DISPONIBILIDADE/;
@@ -412,3 +412,4 @@ main().catch(e=>{$('ppSub').textContent='Não foi possível carregar o processo 
 </script>
 </body>
 </html>
+

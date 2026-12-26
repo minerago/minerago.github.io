@@ -261,13 +261,14 @@ function fichaBlock(p){
   const lst=(d.proc[p.p]||[]).map(([i,pc])=>({a:d.areas[i],pc}));const dt=d.deter?.[p.p];
   const lp=L?.proc?.[p.p]||{l:[],e:[]},ls=(lp.l||[]).map(i=>L.lic[i]).filter(x=>x&&x.uf!=='GO'),es=(lp.e||[]).map(i=>L.emb[i]).filter(Boolean);
   const extra=ls.map(x=>'<li class="t-lic"><b>Licença ambiental · '+safe(x.uf)+'</b><span>'+safe(x.tipo)+' nº '+safe(x.n)+' · '+safe(x.emp)+'</span><small>'+safe(x.at)+' · '+(x.val?(vig(x)?'vigente até ':'venceu em ')+brdate(x.val):'sem validade')+(x.link?' · <a href="'+safe(x.link)+'" target="_blank" rel="noopener">ver no órgão ↗</a>':'')+'</small></li>').join('')+(d.urb?.[p.p]?'<li class="t-urb"><b>Área urbana (IBGE)</b><span>'+d.urb[p.p].toLocaleString('pt-BR')+'% da área do processo</span><small>Sobreposição com área urbanizada; exige atenção a uso do solo e licenciamento municipal.</small></li>':'')+(()=>{const v=d.dist?.[p.p];if(!v)return '';const t=(dd,n,nome)=>dd==null?'':'<li class="t-pat"><b>'+nome+'</b><span>'+(dd<0.05?'dentro ou encostado na poligonal':'a '+dd.toLocaleString('pt-BR',{maximumFractionDigits:1})+' km')+'</span><small>'+nf(n)+' num raio de 10 km · distância aproximada</small></li>';return t(v[0],v[1],'Caverna mais próxima (CECAV)')+t(v[2],v[3],'Sítio arqueológico mais próximo (IPHAN)')})()+es.map(x=>'<li class="t-emb"><b>Embargo do IBAMA</b><span>TAD '+safe(x.tad)+(x.d?' · '+brdate(x.d):'')+(x.ha?' · '+nf(x.ha)+' ha':'')+'</span><small>'+safe(x.desc||x.inf)+'</small></li>').join('');
-  if(!lst.length&&!dt&&!extra){out.innerHTML='<p class="okmsg">✓ Não toca UC, terra indígena, território quilombola, assentamento ou área urbana nas camadas oficiais, não há caverna nem sítio arqueológico a até 10 km, e não há alerta de mineração do DETER nem embargo do IBAMA ligado à mineração dentro dela.</p>';return}
+  if(!lst.length&&!dt&&!extra){out.innerHTML='<p class="mut small">Nenhum registro encontrado nos cruzamentos disponíveis. Isso não comprova ausência de restrições: a cobertura, a atualização das fontes e a geometria precisam ser confirmadas.</p>';return}
   lst.sort((x,y)=>['ti','uc','quil','assent'].indexOf(x.a[0])-['ti','uc','quil','assent'].indexOf(y.a[0]));
   out.innerHTML='<ul class="envlist">'+lst.map(({a,pc})=>'<li class="t-'+a[0]+'"><b>'+safe(TIPO1[a[0]])+'</b><span>'+safe(a[1])+'</span><small>'+safe([a[3],a[2],a[4]].filter(Boolean).join(' · '))+(pc!=null?' · '+pc.toLocaleString('pt-BR')+'% da área do processo':'')+'</small></li>').join('')+
    (dt?'<li class="t-deter"><b>Alertas DETER de mineração</b><span>'+nf(dt[0])+' '+(dt[0]>1?'alertas':'alerta')+' · '+km(dt[1])+'</span><small>Último em '+brdate(dt[2])+' · INPE</small></li>':'')+extra+'</ul>'+
-   '<p class="mut small">Cruzamento automático com camadas oficiais (base de '+brdate(resumo?.gerado||'')+'). Confirme com o órgão competente.</p>';
+   '<p class="mut small">Registros de cruzamento automático (processamento de '+brdate(resumo?.gerado||'')+'). Podem ser de uma versão anterior da poligonal ou de fontes parciais. Confirme com o órgão competente.</p>';
  }).catch(()=>{out.innerHTML='<p class="mut small">Checagem ambiental indisponível agora.</p>'});
  return el}
 
 window.IntegraAmbiente={render,fichaBlock,toggleInpe,activeCount:()=>inpeOn.size,sob:loadSob,lic:loadLic,sobSync:()=>sob,licSync:()=>lic};
 })();
+

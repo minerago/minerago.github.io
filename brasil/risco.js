@@ -6,7 +6,7 @@
 'use strict';
 const RAW='https://raw.githubusercontent.com/minerago/minerago.github.io/main/brasil/',LOCAL='/brasil/';
 const ANM='https://geo.anm.gov.br/arcgis/rest/services/';
-const VERSAO='1.5 (dez/2026)';
+const VERSAO='1.6 (dez/2026)';
 const h32=t=>{let x=0;for(const ch of t)x=(Math.imul(x,31)+ch.codePointAt(0))>>>0;return x};
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=n=>Number(n||0).toLocaleString('pt-BR');
@@ -55,17 +55,24 @@ async function avaliar(f,o={}){
  const itens=[],bons=[],faltou=[];
  const add=(cat,pts,txt,fonte,imp,perda)=>itens.push({cat,pts,txt:String(txt).replace(/\s{2,}/g,' ').replace(/\s+,/g,','),fonte,imp:!!imp,perda:!!perda});
  const sat=await get('satelite/'+uf+'.json.gz').catch(()=>null);
- const [sob,lic,cf,nov,barr]=await Promise.all([
+ const [sobRaw,licRaw,cf,nov,barr,manifest]=await Promise.all([
   get('ambiental/sobreposicoes.json.gz').catch(()=>{faltou.push('checagem de áreas protegidas');return null}),
   get('ambiental/licencas.json.gz').catch(()=>{faltou.push('licenças e embargos');return null}),
   get('indicadores/cfem-proc-'+n[0]+'.json.gz').catch(()=>{faltou.push('CFEM do processo');return null}),
   get('dados/novidades.json.gz').catch(()=>null),
-  p.c?anm('Producao/Barragens_Dashboard_Publico/MapServer/0',{geometry:p.c[0]+','+p.c[1],geometryType:'esriGeometryPoint',inSR:'4326',spatialRel:'esriSpatialRelIntersects',distance:'10000',units:'esriSRUnit_Meter',resultRecordCount:'50'}).catch(()=>{faltou.push('barragens do SIGBM (serviço da ANM fora do ar)');return null}):Promise.resolve(null)]);
+  p.c?anm('Producao/Barragens_Dashboard_Publico/MapServer/0',{geometry:p.c[0]+','+p.c[1],geometryType:'esriGeometryPoint',inSR:'4326',spatialRel:'esriSpatialRelIntersects',distance:'10000',units:'esriSRUnit_Meter',resultRecordCount:'50'}).catch(()=>{faltou.push('barragens do SIGBM (serviço da ANM fora do ar)');return null}):Promise.resolve(null),get('dados/manifest.json').catch(()=>null)]);
+ // A data sozinha não comprova que a mesma geometria foi cruzada.
+ const atual=d=>!!(d&&manifest&&d.base_anm===base&&manifest.base_anm===base&&d.assinaturas_ufs?.[uf]&&d.assinaturas_ufs[uf]===manifest.ufs?.[uf]?.sha256);
+ const sob=atual(sobRaw)&&sobRaw.verificados?.includes(n)?sobRaw:null;
+ const lic=atual(licRaw)?licRaw:null;
+ const ok=k=>sob?.status?.[k]==='ok';
+ const coberturaAmb=!!(sob&&ok('protegidas')&&ok('urb')&&ok('dist')&&ok('deter')&&lic?.status?.embargos==='ok'&&lic?.status?.[uf]==='ok');
+ if(!coberturaAmb)faltou.push('checagem ambiental: cobertura parcial ou cruzamento sem comprovação da versão atual da poligonal');
  const fase=String(p.fase||'').toUpperCase(),ev=String(p.ev||'').toUpperCase(),lavra=LAVRA.test(fase);
  /* ---- Titularidade ---- */
  const m=ev.match(/(\d{2})\/(\d{2})\/(\d{4})/),dEv=m?m[3]+'-'+m[2]+'-'+m[1]:null,anosEv=dEv?(new Date(base)-new Date(dEv))/31557600000:null;
- if(/CADUCIDADE|NULIDADE|INDEFER|CANCELAD|EXTIN/.test(ev))add('tit',15,'O último evento registrado na ANM indica caducidade, nulidade, indeferimento ou extinção: o direito pode estar sendo perdido.','sigmine',true);
- if(/RENÚNCIA|RENUNCIA|DESIST/.test(ev))add('tit',8,'O último evento registrado é de renúncia ou desistência.','sigmine');
+ if(/CADUCIDADE|NULIDADE|INDEFER|CANCELAD|EXTIN/.test(ev)&&!/CESS[ÃA]O|TRANSF|PRORROGA|PROTOC|EXIG[ÊE]NCIA/.test(ev))add('tit',15,'O último evento registrado na ANM indica caducidade, nulidade, indeferimento ou extinção: o direito pode estar sendo perdido.','sigmine',true);
+ if(/RENÚNCIA|RENUNCIA|DESIST/.test(ev))add('tit',8,/PROTOC/.test(ev)?'Foi protocolado pedido de renúncia ou desistência; isso não confirma o encerramento.':'O último evento registrado é de renúncia ou desistência; confira a situação no Cadastro Mineiro.','sigmine');
  if(/CUMPRIMENTO.{0,4}EXIG/.test(ev))bons.push('A última exigência da ANM foi respondida ('+(dEv?brd(dEv):'data não informada')+').');
  else if(/PRORROGA.{0,20}EXIG/.test(ev))add('tit',4,'O titular pediu mais prazo para cumprir uma exigência da ANM ('+(dEv?brd(dEv):'data não informada')+'). Confira se foi atendida.','scm');
  else if(/EXIG[EÊ]NCIA PUBL/.test(ev))add('tit',8,'Há exigência da ANM publicada e ainda sem resposta registrada'+(dEv?' (publicada em '+brd(dEv)+')':'')+'. Confira o prazo no Cadastro Mineiro.','scm');
@@ -77,7 +84,7 @@ async function avaliar(f,o={}){
  else if(anosEv!=null&&anosEv<1)bons.push('Processo movimentado no último ano ('+brd(dEv)+').');
  if(!dEv)faltou.push('data do último evento (não informada no SIGMINE)');
  /* ---- Território ---- */
- const sobre=sob?.proc?.[n]||[];
+ const sobre=ok('protegidas')?(sob?.proc?.[n]||[]):[];
  sobre.forEach(([i,pc])=>{const a=sob.areas[i];if(!a)return;const [t,nome,cat]=a,txtP=' ('+dec(pc)+'% da área do processo)';
   if(t==='ti')add('ter',25,'Toca a terra indígena '+nome+(cat?' · '+cat:'')+txtP+'. Mineração em terra indígena não é permitida sem lei específica.','funai',true);
   else if(pc<1)add('ter',2,'Encosta '+({uc:'na unidade de conservação',ti:'na terra indígena',quil:'no território quilombola',assent:'no assentamento'}[t]||'em')+' '+nome+' (menos de 1% da área do processo). Confira o limite.',{uc:'icmbio',ti:'funai',quil:'incra',assent:'incra'}[t]||'sigmine');
@@ -85,16 +92,16 @@ async function avaliar(f,o={}){
   else if(t==='uc')add('ter',pc>=50?10:6,'Toca a unidade de conservação de uso sustentável '+nome+txtP+'. Depende do plano de manejo e de anuência do órgão gestor.','icmbio');
   else if(t==='quil')add('ter',12,'Toca o território quilombola '+nome+txtP+'. Exige consulta prévia às comunidades.','incra');
   else if(t==='assent')add('ter',5,'Toca o assentamento '+nome+txtP+'.','incra')});
- const urb=sob?.urb?.[n];if(urb>=1)add('ter',urb>=20?8:4,'Cerca de '+dec(urb)+'% da área está sobre mancha urbana.','ibge');
- const ds=sob?.dist?.[n];
+ const urb=ok('urb')?sob?.urb?.[n]:null;if(urb>=1)add('ter',urb>=20?8:4,'Cerca de '+dec(urb)+'% da área está sobre mancha urbana.','ibge');
+ const ds=ok('dist')?sob?.dist?.[n]:null;
  if(ds&&ds[0]!=null){if(ds[0]<=0.25)add('ter',10,(ds[0]<0.1?'Caverna dentro da área ou a menos de 100 m':'Caverna a '+dec(ds[0],2)+' km')+': provável área de influência de cavidade, que exige estudo espeleológico.','cecav');else if(ds[0]<=1)add('ter',6,'Caverna a '+dec(ds[0],2)+' km.','cecav')}
  if(ds&&ds[2]!=null&&ds[2]<=1)add('ter',5,ds[2]<0.1?'Sítio arqueológico do IPHAN dentro da área ou a menos de 100 m. Exige avaliação de impacto ao patrimônio.':'Sítio arqueológico a '+dec(ds[2],2)+' km.','iphan');
  if(o.todos&&f.geometry){const viz=o.todos.filter(g=>g!==f&&g.properties.p!==n&&g.geometry).map(g=>[g,sobrepoe(f,g)]).filter(x=>x[1]>=0.05).sort((a,b)=>b[1]-a[1]);if(viz.length)add('ter',5,'Sobreposição de '+dec(viz[0][1]*100,0)+'% ou mais da área com '+nf(viz.length)+' outro(s) processo(s): '+viz.slice(0,4).map(x=>x[0].properties.p+' ('+dec(x[1]*100,0)+'%)').join(', ')+(viz.length>4?'…':'')+'. Confira prioridade e limites (pode ser área em disponibilidade sobre o próprio título).','sigmine')}
- if(sob&&!sobre.length&&!urb)bons.push('Nenhuma sobreposição com terra indígena, unidade de conservação, quilombo, assentamento ou área urbana.');
+ if(ok('protegidas')&&ok('urb')&&!sobre.length&&!urb)bons.push('Nenhum registro nas camadas protegidas e urbanas consultadas.');
  /* ---- Operação ---- */
- const dt=sob?.deter?.[n];
+ const dt=ok('deter')?sob?.deter?.[n]:null;
  if(dt)add('op',lavra?6:15,(lavra?'':'Sem título de lavra, mas ')+nf(dt[0])+' alerta(s) de mineração do INPE dentro da área (último em '+brd(dt[2])+')'+(lavra?'. Confira se a atividade está dentro do licenciado.':'. Pode indicar lavra sem autorização.'),'deter');
- else if(sob)bons.push('Nenhum alerta de mineração do DETER dentro da área.');
+ 
  const sv=sat?.proc?.[n];
  if(sv){const [ha,b0,b1,haA,a0,a1,n0,n1,c0,c1]=sv,A=sat.meta.antes,Bn=sat.meta.depois,ok=c0>=60&&c1>=60;
   const d=b1!=null&&b0!=null?b1-b0:0,dha=d*ha/100,dA=a1!=null&&a0!=null?a1-a0:0,dhaA=dA*(haA||0)/100;
@@ -109,13 +116,13 @@ async function avaliar(f,o={}){
  else faltou.push(sat?'satélite: processo sem cena válida que cubra a área':'satélite: índices ainda não calculados para '+uf+' (os estados ainda estão sendo processados)');
  /* ---- Meio ambiente e barragens ---- */
  const L=lic?.proc?.[n];
- if(L?.e?.length){const es=L.e.map(i=>lic.emb[i]).filter(Boolean);add('amb',15,nf(es.length)+' embargo(s) do IBAMA ligado(s) ao processo'+(es[0]?.d?' (o mais recente em '+brd(es.map(x=>x.d).sort().pop())+')':'')+'.','ibama')}
- const ls=(L?.l||[]).map(i=>lic.lic[i]).filter(Boolean);
- const venc=ls.filter(x=>x.val&&x.val<base),vig=ls.filter(x=>!x.val||x.val>=base);
- if(venc.length&&!vig.length)add('amb',8,nf(venc.length)+' licença(s) ambiental(is) ligada(s) ao processo, todas vencidas (a mais recente venceu em '+brd(venc.map(x=>x.val).sort().pop())+').','lic');
+ if(lic?.status?.embargos==='ok'&&L?.e?.length){const es=L.e.map(i=>lic.emb[i]).filter(Boolean);add('amb',15,nf(es.length)+' embargo(s) do IBAMA ligado(s) ao processo'+(es[0]?.d?' (o mais recente em '+brd(es.map(x=>x.d).sort().pop())+')':'')+'.','ibama')}
+ const ls=(L?.l||[]).map(i=>lic.lic[i]).filter(x=>x&&lic.status?.[x.uf]==='ok');
+ const venc=ls.filter(x=>x.val&&x.val<base),vig=ls.filter(x=>x.val&&x.val>=base);
+ if(venc.length===ls.length&&venc.length&&!vig.length)add('amb',8,nf(venc.length)+' licença(s) ambiental(is) ligada(s) ao processo, todas vencidas (a mais recente venceu em '+brd(venc.map(x=>x.val).sort().pop())+').','lic');
  else if(vig.length)bons.push(nf(vig.length)+' licença(s) ambiental(is) estadual(is) vigente(s) ligada(s) ao processo.');
- if(lavra&&!ls.length&&lic?.status?.[uf]==='ok')add('amb',3,'Nenhuma licença ambiental estadual ligada automaticamente a este título de lavra. A base aberta do estado é parcial e a ligação (por número ou localização) pode falhar: confira no órgão ambiental.','lic');
- if(lic&&!lic.status?.[uf])faltou.push('licenças estaduais de '+uf+' (só MG e GO têm base aberta integrada por enquanto)');
+ if(lavra&&!ls.length&&lic?.status?.[uf]==='ok'&&lic?.verificados?.includes(n))add('amb',3,'Nenhuma licença ambiental estadual ligada automaticamente a este título de lavra. A base aberta do estado é parcial e a ligação (por número ou localização) pode falhar: confira no órgão ambiental.','lic');
+ if(!lic||lic.status?.[uf]!=='ok')faltou.push('licenças estaduais de '+uf+' (só MG e GO têm base aberta integrada por enquanto)');
  if(barr&&p.c){const bs=barr.map(b=>({a:b.attributes,d:b.geometry?km(p.c,[b.geometry.x,b.geometry.y]):null})).filter(b=>b.d!=null).sort((a,b)=>a.d-b.d);
   const alto=b=>/alto/i.test(b.a.DSCategoriaRisco||'')||/alto/i.test(b.a.DSDanoPotencialAssociado||'');
   const perto=bs.filter(b=>b.d<=2),pertoAlto=perto.filter(alto),longeAlto=bs.filter(b=>b.d>2&&alto(b));
@@ -174,7 +181,7 @@ async function avaliar(f,o={}){
  /* ---- Nota ---- */
  const cats=CATS.map(([id,nome,max,perg])=>{const its=itens.filter(i=>i.cat===id).sort((a,b)=>b.pts-a.pts);const bruto=its.reduce((s,i)=>s+i.pts,0);return {id,nome,max,perg,pts:Math.min(max,bruto),bruto,itens:its}});
  const soma=cats.reduce((s,c)=>s+c.pts,0),imp=itens.filter(i=>i.imp),perda=itens.some(i=>i.perda),nota=imp.length?Math.max(soma,70):perda?Math.max(soma,40):soma,cl=classe(nota);
- return {processo:n,nota,soma,impeditivos:imp.map(i=>i.txt),classe:cl[1],cor:cl[2],cats,bons,faltou:[...new Set(faltou)],base,versao:VERSAO,resumo:resumo(p,nota,cl[1],cats,bons,imp.length,perda&&!imp.length&&soma<40)};
+ return {processo:n,nota,soma,impeditivos:imp.map(i=>i.txt),classe:!coberturaAmb&&nota<40?'Inconclusivo':cl[1],cor:!coberturaAmb&&nota<40?'#777':cl[2],parcial:!coberturaAmb,cats,bons,faltou:[...new Set(faltou)],base,versao:VERSAO,resumo:(!coberturaAmb?'Triagem parcial: faltam cruzamentos ambientais atuais ou completos. ':'')+resumo(p,nota,!coberturaAmb&&nota<40?'inconclusivo':cl[1],cats,bons,imp.length,perda&&!imp.length&&soma<40)};
 }
 const frase=t=>t.split(/\.\s/)[0].replace(/\.$/,'').replace(/^./,c=>c.toLowerCase());
 function resumo(p,nota,cl,cats,bons,imp,perda){
@@ -195,3 +202,4 @@ function html(r){
   '<div class="rkfalta"><h3>O que esta nota ainda não cobre</h3><ul>'+r.faltou.map(b=>'<li>'+E(b)+'</li>').join('')+'</ul><p class="mut small">A nota é uma triagem automática feita com dados públicos, para orientar a análise. Não substitui parecer jurídico, laudo geológico, certidões nem consulta aos órgãos. O resumo acima é montado por regras a partir dos itens listados; não há texto inventado.</p></div>'}
 window.IntegraRisco={avaliar,html,FONTES,CATS,VERSAO};
 })();
+
