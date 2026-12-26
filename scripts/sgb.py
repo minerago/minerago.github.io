@@ -12,7 +12,7 @@ Gera, só para Goiás:
 Roda no fim de scripts/atualizar.py. Se o servidor do SGB não responder, mantém os arquivos que já
 existem (essas bases mudam pouco) e só registra erro quando não há arquivo nenhum.
 """
-import json, os, re, sys
+import datetime as dt, json, os, re, sys
 
 import requests
 
@@ -46,6 +46,7 @@ def r5(x):
 
 
 def salvar(nome, obj):
+    obj["atualizado"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     json.dump(obj, open(os.path.join(DADOS, nome), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
 
@@ -148,3 +149,4 @@ if __name__ == "__main__":
     except Exception as e:
         print(e)
         sys.exit(1)
+

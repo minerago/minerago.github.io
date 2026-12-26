@@ -20,6 +20,7 @@ import requests
 import shapefile
 from shapely.geometry import shape, mapping
 from shapely.strtree import STRtree
+from geometria import serializar
 from processos import consolidar, mudanca_metodologica, METODOLOGIA
 from seguranca import BaseInsegura, ler_anterior, agrupar_validado, validar_consolidada, salvar_jsons, proteger_etapa
 
@@ -156,10 +157,9 @@ def main():
         muns = sorted(
             ((mgeo[i].intersection(geom).area, mnome[i]) for i in idx if mgeo[i].intersects(geom)),
             reverse=True)
-        muns = [n for ar, n in muns if ar > 0] or [n for _, n in muns]
-        if not muns:  # na divisa do estado: usa o municipio mais proximo
-            muns = [mnome[arvore.nearest(geom)]]
-        simp = geom.simplify(TOLERANCIA, preserve_topology=True)
+        muns = [n for ar, n in muns if ar > 0]
+        municipio_estimado = not muns
+        municipio_proximo = mnome[arvore.nearest(geom)] if municipio_estimado else None
         c = geom.representative_point()
         itens.append({
             "type": "Feature",
@@ -170,21 +170,20 @@ def main():
                 **cns["campos"],
                 "area": cns["area"],
                 "mun": muns,
+                **({"municipio_estimado": True, "municipio_proximo": municipio_proximo} if municipio_estimado else {}),
                 "c": [round(c.x, 5), round(c.y, 5)],
                 "n": cns["n"],
                 **({"fases_sigmine": cns["fases"]} if len(cns["fases"]) > 1 else {}),
                 **({"alertas_dados": cns["alertas"]} if cns["alertas"] else {}),
             },
-            "geometry": {"type": mapping(simp)["type"], "coordinates": arred(mapping(simp)["coordinates"])},
+            "geometry": serializar(geom, TOLERANCIA),
         })
         disp = cns["disponibilidade"]
         if disp is not None:
-            gdisp = disp["geometry"].simplify(TOLERANCIA, preserve_topology=True)
+            gdisp = disp["geometry"]
             itens[-1]["properties"]["disponibilidade"] = {
                 **{k: v for k, v in disp.items() if k != "geometry"},
-                "geometry": None if gdisp.is_empty else {
-                    "type": mapping(gdisp)["type"],
-                    "coordinates": arred(mapping(gdisp)["coordinates"])},
+                "geometry": None if gdisp.is_empty else serializar(gdisp, TOLERANCIA),
             }
     itens.sort(key=lambda f: f["properties"]["p"])
 
@@ -235,6 +234,7 @@ def main():
         "fases_mistas": sum(len(a["fases"]) > 1 for a in auditoria.values()),
         "disponibilidade_associada": sum("disponibilidade_associada" in a["alertas"] for a in auditoria.values()),
         "areas_indeterminadas": sum(f["properties"]["area"] is None for f in itens),
+        "municipios_indeterminados": sum(bool(f["properties"].get("municipio_estimado")) for f in itens),
         "processos": dict(sorted(auditoria.items())),
     }
     print("Auditoria:", resumo_auditoria["fases_mistas"], "fases mistas;",
@@ -277,3 +277,4 @@ if __name__ == "__main__":
         if os.environ.get("RUNNER_TEMP"):
             Path(os.environ["RUNNER_TEMP"], "minerago_erro.txt").write_text(motivo, encoding="utf-8")
         sys.exit(1)
+

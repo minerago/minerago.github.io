@@ -95,11 +95,14 @@ def gerar():
     sit_g = [km(Point(lo, la)) for la, lo, _ in sit]
     cav_t, sit_t = STRtree(cav_g), STRtree(sit_g)
 
+    verificados, nao_avaliados = [], []
     for f in procs["features"]:
         p = f["properties"]["p"]
-        g = km(valido(f["geometry"]))
-        if g.is_empty or g.area == 0:
+        g = shape(f["geometry"])
+        if not g.is_valid or g.is_empty or g.area <= 0 or g.geom_type not in ("Polygon", "MultiPolygon"):
+            nao_avaliados.append(p)
             continue
+        g = km(g)
         itens = {}
         for k, dist, arvore, geoms, idx in camadas:
             for i in arvore.query(g.buffer(dist) if dist else g):
@@ -128,12 +131,13 @@ def gerar():
             lst.append(["cav", 0, ncav, None])
         if nsit:
             lst.append(["sit", 0, nsit, None])
+        verificados.append(p)
         if lst:
             saida[p] = lst
     out = {"base": procs.get("meta", {}).get("atualizado", ""),
            "metodologia": procs.get("meta", {}).get("metodologia"),
            "assinatura": procs.get("meta", {}).get("assinatura"),
-           "n": nomes, "r": dict(sorted(saida.items()))}
+           "verificados": sorted(verificados), "nao_avaliados": sorted(nao_avaliados), "n": nomes, "r": dict(sorted(saida.items()))}
     caminho = os.path.join(DADOS, "restricoes.json")
     json.dump(out, open(caminho, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"restricoes: {len(saida)} de {len(procs['features'])} processos com alguma sobreposição ou vizinhança")
@@ -141,3 +145,4 @@ def gerar():
 
 if __name__ == "__main__":
     gerar()
+

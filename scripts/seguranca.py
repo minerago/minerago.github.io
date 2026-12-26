@@ -135,8 +135,14 @@ def validar_consolidada(itens, grupos, antigo):
                 raise BaseInsegura(f"Perda anormal de informações no campo {chave}: {n0} → {n}.")
     for f in itens:
         p = f["properties"]
-        if not p.get("mun") or not p.get("fase") or not f.get("geometry"):
+        if (not p.get("mun") and not (p.get("municipio_estimado") and p.get("municipio_proximo"))) or not p.get("fase") or not f.get("geometry"):
             raise BaseInsegura(f"Registro consolidado incompleto: {p['p']}.")
+        for gj in (f["geometry"], (p.get("disponibilidade") or {}).get("geometry")):
+            if gj is None:
+                continue
+            g = shape(gj)
+            if not g.is_valid or g.is_empty or g.area <= 0 or g.geom_type not in ("Polygon","MultiPolygon"):
+                raise BaseInsegura(f"Geometria serializada inválida: {p['p']}.")
         if p["area"] is not None and (not math.isfinite(p["area"]) or p["area"] <= 0):
             raise BaseInsegura(f"Área consolidada inválida: {p['p']}.")
 
@@ -261,3 +267,4 @@ def validar_etapa(pasta, nome, antes):
             queda(arq, len(dados[chave]), len(ant.get(chave, [])))
             if chave == "grp":
                 queda("SGB minas ativas", dados.get("minas_ativas", 0), ant.get("minas_ativas", 0))
+

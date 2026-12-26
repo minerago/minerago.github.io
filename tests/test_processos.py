@@ -153,7 +153,18 @@ class ConsolidacaoTest(unittest.TestCase):
                 atualizar.main()
             self.assertEqual(json.loads((d/"mudancas.json").read_text()), [anterior])
             self.assertEqual(json.loads((d/"processos.json").read_text())["meta"]["mudancas_hoje"], 1)
+            # Município cujo polígono não toca o processo não pode entrar no filtro/estatística.
+            mun["features"][0]["geometry"] = mapping(box(-50,-16,-49,-15))
+            (d/"municipios.json").write_text(json.dumps(mun))
+            with patch.object(atualizar,"DADOS",pasta), patch.object(sys,"argv",["atualizar.py","--zip",str(zpath),"--somente-processos"]):
+                atualizar.main()
+            p = json.loads((d/"processos.json").read_text())["features"][0]["properties"]
+            self.assertEqual(p["mun"], [])
+            self.assertTrue(p["municipio_estimado"])
+            self.assertEqual(p["municipio_proximo"], "Jataí")
+
 
 
 if __name__ == "__main__":
     unittest.main()
+
