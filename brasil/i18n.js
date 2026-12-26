@@ -10,6 +10,27 @@ if(q)try{localStorage.setItem('integrageo:lang',LANG)}catch{}
 window.IG_LANG=LANG;
 document.documentElement.lang=LANG==='en'?'en':LANG==='es'?'es':'pt-BR';
 const T={
+// Rótulos e alertas da auditoria de dezembro de 2026
+"Processos no SIGMINE":["Rights in SIGMINE", "Procesos en SIGMINE"],
+"em 27 estados":["in 27 federal units", "en 27 unidades federativas"],
+"Últimas mudanças registradas":["Latest recorded changes", "Últimos cambios registrados"],
+"Áreas indeterminadas":["Undetermined areas", "Áreas indeterminadas"],
+"Área oficial não informada ou impossível de determinar com segurança (por exemplo, registros sobrepostos).":["Official area not reported or not safely determinable (e.g. overlapping records).", "Área oficial no informada o que no se puede determinar con seguridad (p. ej., registros superpuestos)."],
+"Soma das áreas declaradas":["Sum of reported areas", "Suma de áreas declaradas"],
+"Inclui sobreposições e áreas interestaduais; não é área efetivamente minerada.":["Includes overlaps and cross-state areas; not the actual mined area.", "Incluye superposiciones y áreas interestatales; no es el área efectivamente explotada."],
+"Nenhum registro encontrado nos cruzamentos disponíveis. Isso não comprova ausência de restrições: a cobertura, a atualização das fontes e a geometria precisam ser confirmadas.":["No record was found in available overlays. This does not establish absence of restrictions: data coverage, currency and geometry must be confirmed.", "No se encontraron registros en los cruces disponibles. Esto no prueba ausencia de restricciones: hay que confirmar la cobertura, actualización y geometría."],
+"Nenhum registro encontrado no cruzamento disponível. A cobertura e a versão da poligonal precisam ser confirmadas; isso não comprova ausência de restrições.":["No record was found in the available overlay. Coverage and polygon version must be confirmed; this does not establish absence of restrictions.", "No se encontraron registros en el cruce disponible. Hay que confirmar la cobertura y versión de la poligonal; esto no prueba ausencia de restricciones."],
+"Inconclusivo":["Inconclusive", "No concluyente"],
+"Risco inconclusivo":["Inconclusive risk", "Riesgo no concluyente"],
+"checagem ambiental: cobertura parcial ou cruzamento sem comprovação da versão atual da poligonal":["environmental check: partial coverage or overlay not verified against the current polygon version", "verificación ambiental: cobertura parcial o cruce sin versión actual de la poligonal comprobada"],
+"concessões, licenciamentos, PLG e registros":["concessions, licences, small-scale mining permits and registrations", "concesiones, licencias, permisos de minería artesanal y registros"],
+"compensação financeira (ANM)":["mineral royalties (ANM)", "compensación financiera (ANM)"],
+"Processos novos":["New rights", "Procesos nuevos"],
+"Mudanças de fase":["Phase changes", "Cambios de fase"],
+"Mudanças de titular":["Holder changes", "Cambios de titular"],
+"Novos eventos":["New events", "Nuevos eventos"],
+"Saíram da base":["Removed from dataset", "Salieron de la base"],
+
 // cabeçalho e navegação
 'Explorar':['Explore','Explorar'],'Novidades':['Updates','Novedades'],'Perfis':['Profiles','Perfiles'],'Prazos':['Deadlines','Plazos'],'Indicadores':['Indicators','Indicadores'],'Ambiente':['Environment','Ambiente'],'Salvos':['Saved','Guardados'],'Comparar':['Compare','Comparar'],'Sobre os dados':['About the data','Sobre los datos'],
 'Fale conosco':['Contact us','Contáctenos'],'Alto contraste':['High contrast','Alto contraste'],'Aumentar texto':['Larger text','Aumentar texto'],'Diminuir texto':['Smaller text','Reducir texto'],'Ir para a busca':['Skip to search','Ir a la búsqueda'],'Ir para o mapa':['Skip to map','Ir al mapa'],'Menu principal':['Main menu','Menú principal'],
@@ -212,3 +233,4 @@ function start(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
+
