@@ -160,145 +160,259 @@
  ],
  "checagem": {
   "data": "2026-12-26",
+  "rodada": "51965337995",
   "estados": {
    "AC": {
-    "area_ia_ha": 3802,
-    "area_mapbiomas_ha": null,
-    "razao": 19.01
+    "area_ia_ha": 1336,
+    "area_mapbiomas_ha": 0,
+    "razao": 6.68,
+    "tiles_previstos": 20,
+    "tiles_lidos": 20,
+    "cobertura_tiles": 1.0,
+    "referencia": "IBGE_UF_MapBiomas_vizinho_120m"
    },
    "AL": {
-    "area_ia_ha": 184,
-    "area_mapbiomas_ha": 144,
-    "razao": 0.92
+    "area_ia_ha": 92,
+    "area_mapbiomas_ha": 4,
+    "razao": 0.46,
+    "tiles_previstos": 12,
+    "tiles_lidos": 12,
+    "cobertura_tiles": 1.0,
+    "referencia": "IBGE_UF_MapBiomas_vizinho_120m"
    },
    "AM": {
-    "area_ia_ha": 186808,
-    "area_mapbiomas_ha": 132877,
-    "razao": 1.41
+    "area_ia_ha": 75110,
+    "area_mapbiomas_ha": 36168,
+    "razao": 2.08,
+    "tiles_previstos": 168,
+    "tiles_lidos": 168,
+    "cobertura_tiles": 1.0,
+    "referencia": "IBGE_UF_MapBiomas_vizinho_120m"
    },
    "AP": {
-    "area_ia_ha": 19515,
-    "area_mapbiomas_ha": 6808,
-    "razao": 2.87
+    "area_ia_ha": 13156,
+    "area_mapbiomas_ha": 7228,
+    "razao": 1.82,
+    "tiles_previstos": 20,
+    "tiles_lidos": 20,
+    "cobertura_tiles": 1.0,
+    "referencia": "IBGE_UF_MapBiomas_vizinho_120m"
    },
    "BA": {
-    "area_ia_ha": 2719,
-    "area_mapbiomas_ha": 14083,
-    "razao": 0.19
+    "area_ia_ha": 1774,
+    "area_mapbiomas_ha": 9239,
+    "razao": 0.19,
+    "tiles_previstos": 85,
+    "tiles_lidos": 85,
+    "cobertura_tiles": 1.0,
+    "referencia": "IBGE_UF_MapBiomas_vizinho_120m"
    },
    "CE": {
-    "area_ia_ha": 1359,
-    "area_mapbiomas_ha": 3370,
-    "razao": 0.4
+    "area_ia_ha": 369,
+    "area_mapbiomas_ha": 2861,
+    "razao": 0.13,
+    "tiles_previstos": 28,
+    "tiles_lidos": 28,
+    "cobertura_tiles": 1.0,
+    "referencia": "IBGE_UF_MapBiomas_vizinho_120m"
    },
    "DF": {
-    "area_ia_ha": 392,
-    "area_mapbiomas_ha": 1365,
-    "razao": 0.29
+    "area_ia_ha": 92,
+    "area_mapbiomas_ha": 743,
+    "razao": 0.12,
+    "tiles_previstos": 3,
+    "tiles_lidos": 3,
+    "cobertura_tiles": 1.0,
+    "referencia": "IBGE_UF_MapBiomas_vizinho_120m"
    },
    "ES": {
-    "area_ia_ha": 1774,
-    "area_mapbiomas_ha": 52,
-    "razao": 8.87
+    "area_ia_ha": 415,
+    "area_mapbiomas_ha": 0,
+    "razao": 2.08,
+    "tiles_previstos": 17,
+    "tiles_lidos": 16,
+    "cobertura_tiles": 0.9412,
+    "referencia": "IBGE_UF_MapBiomas_vizinho_120m"
    },
    "GO": {
-    "area_ia_ha": 5207,
-    "area_mapbiomas_ha": 22366,
-    "razao": 0.23
+    "area_ia_ha": 2857,
+    "area_mapbiomas_ha": 13885,
+    "razao": 0.21,
+    "tiles_previstos": 58,
+    "tiles_lidos": 57,
+    "cobertura_tiles": 0.9828,
+    "referencia": "IBGE_UF_MapBiomas_vizinho_120m"
    },
    "MA": {
-    "area_ia_ha": 5783,
-    "area_mapbiomas_ha": 32100,
-    "razao": 0.18
+    "area_ia_ha": 2212,
+    "area_mapbiomas_ha": 11881,
+    "razao": 0.19,
+    "tiles_previstos": 53,
+    "tiles_lidos": 53,
+    "cobertura_tiles": 1.0,
+    "referencia": "IBGE_UF_MapBiomas_vizinho_120m"
    },
    "MG": {
-    "area_ia_ha": 24123,
-    "area_mapbiomas_ha": 103340,
-    "razao": 0.23
+    "area_ia_ha": 17349,
+    "area_mapbiomas_ha": 85564,
+    "razao": 0.2,
+    "tiles_previstos": 95,
+    "tiles_lidos": 92,
+    "cobertura_tiles": 0.9684,
+    "referencia": "IBGE_UF_MapBiomas_vizinho_120m"
    },
    "MS": {
-    "area_ia_ha": 691,
-    "area_mapbiomas_ha": 2367,
-    "razao": 0.29
+    "area_ia_ha": 300,
+    "area_mapbiomas_ha": 2147,
+    "razao": 0.14,
+    "tiles_previstos": 51,
+    "tiles_lidos": 51,
+    "cobertura_tiles": 1.0,
+    "referencia": "IBGE_UF_MapBiomas_vizinho_120m"
    },
    "MT": {
-    "area_ia_ha": 47416,
-    "area_mapbiomas_ha": 105183,
-    "razao": 0.45
+    "area_ia_ha": 35896,
+    "area_mapbiomas_ha": 105295,
+    "razao": 0.34,
+    "tiles_previstos": 126,
+    "tiles_lidos": 126,
+    "cobertura_tiles": 1.0,
+    "referencia": "IBGE_UF_MapBiomas_vizinho_120m"
    },
    "PA": {
-    "area_ia_ha": 451354,
-    "area_mapbiomas_ha": 234518,
-    "razao": 1.92
+    "area_ia_ha": 386012,
+    "area_mapbiomas_ha": 275042,
+    "razao": 1.4,
+    "tiles_previstos": 139,
+    "tiles_lidos": 137,
+    "cobertura_tiles": 0.9856,
+    "referencia": "IBGE_UF_MapBiomas_vizinho_120m"
    },
    "PB": {
-    "area_ia_ha": 138,
-    "area_mapbiomas_ha": 1561,
-    "razao": 0.09
+    "area_ia_ha": 46,
+    "area_mapbiomas_ha": 321,
+    "razao": 0.14,
+    "tiles_previstos": 18,
+    "tiles_lidos": 18,
+    "cobertura_tiles": 1.0,
+    "referencia": "IBGE_UF_MapBiomas_vizinho_120m"
    },
    "PE": {
-    "area_ia_ha": 369,
-    "area_mapbiomas_ha": 2339,
-    "razao": 0.16
+    "area_ia_ha": 92,
+    "area_mapbiomas_ha": 1973,
+    "razao": 0.05,
+    "tiles_previstos": 24,
+    "tiles_lidos": 24,
+    "cobertura_tiles": 1.0,
+    "referencia": "IBGE_UF_MapBiomas_vizinho_120m"
    },
    "PI": {
-    "area_ia_ha": 1267,
-    "area_mapbiomas_ha": 8237,
-    "razao": 0.15
+    "area_ia_ha": 323,
+    "area_mapbiomas_ha": 863,
+    "razao": 0.37,
+    "tiles_previstos": 44,
+    "tiles_lidos": 43,
+    "cobertura_tiles": 0.9773,
+    "referencia": "IBGE_UF_MapBiomas_vizinho_120m"
    },
    "PR": {
-    "area_ia_ha": 1290,
-    "area_mapbiomas_ha": 8052,
-    "razao": 0.16
+    "area_ia_ha": 369,
+    "area_mapbiomas_ha": 5873,
+    "razao": 0.06,
+    "tiles_previstos": 39,
+    "tiles_lidos": 38,
+    "cobertura_tiles": 0.9744,
+    "referencia": "IBGE_UF_MapBiomas_vizinho_120m"
    },
    "RJ": {
-    "area_ia_ha": 16658,
-    "area_mapbiomas_ha": 7926,
-    "razao": 2.1
+    "area_ia_ha": 138,
+    "area_mapbiomas_ha": 2005,
+    "razao": 0.07,
+    "tiles_previstos": 15,
+    "tiles_lidos": 15,
+    "cobertura_tiles": 1.0,
+    "referencia": "IBGE_UF_MapBiomas_vizinho_120m"
    },
    "RN": {
-    "area_ia_ha": 161,
-    "area_mapbiomas_ha": 812,
-    "razao": 0.2
+    "area_ia_ha": 115,
+    "area_mapbiomas_ha": 129,
+    "razao": 0.57,
+    "tiles_previstos": 14,
+    "tiles_lidos": 14,
+    "cobertura_tiles": 1.0,
+    "referencia": "IBGE_UF_MapBiomas_vizinho_120m"
    },
    "RO": {
-    "area_ia_ha": 12833,
-    "area_mapbiomas_ha": 20471,
-    "razao": 0.63
+    "area_ia_ha": 6359,
+    "area_mapbiomas_ha": 18318,
+    "razao": 0.35,
+    "tiles_previstos": 37,
+    "tiles_lidos": 36,
+    "cobertura_tiles": 0.973,
+    "referencia": "IBGE_UF_MapBiomas_vizinho_120m"
    },
    "RR": {
-    "area_ia_ha": 5069,
-    "area_mapbiomas_ha": 9228,
-    "razao": 0.55
+    "area_ia_ha": 760,
+    "area_mapbiomas_ha": 4414,
+    "razao": 0.17,
+    "tiles_previstos": 29,
+    "tiles_lidos": 29,
+    "cobertura_tiles": 1.0,
+    "referencia": "IBGE_UF_MapBiomas_vizinho_120m"
    },
    "RS": {
-    "area_ia_ha": 3410,
-    "area_mapbiomas_ha": 6417,
-    "razao": 0.53
+    "area_ia_ha": 1889,
+    "area_mapbiomas_ha": 5059,
+    "razao": 0.37,
+    "tiles_previstos": 48,
+    "tiles_lidos": 48,
+    "cobertura_tiles": 1.0,
+    "referencia": "IBGE_UF_MapBiomas_vizinho_120m"
    },
    "SC": {
-    "area_ia_ha": 1866,
-    "area_mapbiomas_ha": 4798,
-    "razao": 0.39
+    "area_ia_ha": 645,
+    "area_mapbiomas_ha": 3890,
+    "razao": 0.17,
+    "tiles_previstos": 23,
+    "tiles_lidos": 23,
+    "cobertura_tiles": 1.0,
+    "referencia": "IBGE_UF_MapBiomas_vizinho_120m"
    },
    "SE": {
-    "area_ia_ha": 161,
-    "area_mapbiomas_ha": 1290,
-    "razao": 0.12
+    "area_ia_ha": 46,
+    "area_mapbiomas_ha": 1235,
+    "razao": 0.04,
+    "tiles_previstos": 9,
+    "tiles_lidos": 8,
+    "cobertura_tiles": 0.8889,
+    "referencia": "IBGE_UF_MapBiomas_vizinho_120m"
    },
    "SP": {
-    "area_ia_ha": 3686,
-    "area_mapbiomas_ha": 25759,
-    "razao": 0.14
+    "area_ia_ha": 1382,
+    "area_mapbiomas_ha": 9895,
+    "razao": 0.14,
+    "tiles_previstos": 52,
+    "tiles_lidos": 50,
+    "cobertura_tiles": 0.9615,
+    "referencia": "IBGE_UF_MapBiomas_vizinho_120m"
    },
    "TO": {
-    "area_ia_ha": 2327,
-    "area_mapbiomas_ha": 24572,
-    "razao": 0.09
+    "area_ia_ha": 230,
+    "area_mapbiomas_ha": 601,
+    "razao": 0.38,
+    "tiles_previstos": 46,
+    "tiles_lidos": 46,
+    "cobertura_tiles": 1.0,
+    "referencia": "IBGE_UF_MapBiomas_vizinho_120m"
    }
   },
-  "razao_mediana": 0.29,
-  "regra": "publica se a mediana (área ≥90% pelo detector ÷ mineração do MapBiomas, mínimo 200 ha) ≤ 3 e nenhum estado > 10, contando todos os estados",
+  "razao_mediana": 0.2,
+  "ufs_validas": 25,
+  "ufs_pendentes": [
+   "ES",
+   "SE"
+  ],
+  "regra": "Checagem de excesso: 27 UFs na mesma rodada, ≥95% das quadrículas selecionadas lidas por UF, referência MapBiomas válida; mediana ≤3 e nenhuma razão >10 (denominador mínimo 200 ha). Não comprova precisão nem cobertura integral do território.",
   "aprovado": false
  },
  "segurar": true,
