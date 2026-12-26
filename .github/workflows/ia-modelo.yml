@@ -21,43 +21,104 @@ on:
     - cron: '7 1 * * 1-6'  # segunda a sábado: treino + aplicação + checagem enquanto o detector não estiver aprovado
 permissions:
   contents: write
+defaults:
+  run:
+    shell: bash
 concurrency:
   group: ia-modelo  # uma rodada por vez: duas ao mesmo tempo sobrescreveriam as amostras do treino
   cancel-in-progress: false
 jobs:
   checa:
-    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
     outputs:
       validando: ${{ steps.v.outputs.validando }}
+      public_sha: ${{ steps.pins.outputs.public_sha }}
+      code_sha: ${{ steps.pins.outputs.code_sha }}
+      sample_sha: ${{ steps.pins.outputs.sample_sha }}
+      ano_cena: ${{ steps.pins.outputs.ano_cena }}
+      python: ${{ steps.py.outputs.python-version }}
+      lock: ${{ steps.deps.outputs.lock }}
+      lock_sha: ${{ steps.deps.outputs.lock_sha }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
           sparse-checkout: brasil/ia/modelo.json
+          persist-credentials: false
       - id: v
         run: |
           if python3 -c "import json,sys; sys.exit(0 if json.load(open('brasil/ia/modelo.json')).get('publicar') else 1)"; then echo "detector aprovado: rodada diária parada"; else echo validando=1 >> "$GITHUB_OUTPUT"; echo "detector em validação"; fi
+      - name: Fixar entradas da rodada
+        id: pins
+        env:
+          IA_TOKEN: ${{ secrets.IA_TOKEN }}
+        run: |
+          test -n "$IA_TOKEN"
+          repo="https://x-access-token:${IA_TOKEN}@github.com/minerago/integrageo-ia.git"
+          code=$(git ls-remote --exit-code "$repo" refs/heads/main | cut -f1)
+          sample=$(git ls-remote --exit-code "$repo" refs/heads/treino | cut -f1)
+          if ! [[ "$code" =~ ^[0-9a-f]{40}$ ]] || ! [[ "$sample" =~ ^[0-9a-f]{40}$ ]]; then exit 1; fi
+          echo "public_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "code_sha=$code" >> "$GITHUB_OUTPUT"
+          echo "sample_sha=$sample" >> "$GITHUB_OUTPUT"
+          echo "ano_cena=$(python3 -c 'import datetime as d; h=d.date.today(); print(h.year if h.month>=10 else h.year-1)')" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        id: py
+        with:
+          python-version: '3.12'
+      - name: Fixar bibliotecas Python
+        id: deps
+        run: |
+          python -m pip install numpy rasterio pystac-client planetary-computer shapely pyproj scikit-learn
+          python -m pip freeze --all > "$RUNNER_TEMP/ia-deps.txt"
+          echo "lock=ia-deps-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
+          echo "lock_sha=$(sha256sum "$RUNNER_TEMP/ia-deps.txt" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.deps.outputs.lock }}
+          path: ${{ runner.temp }}/ia-deps.txt
+          if-no-files-found: error
+          retention-days: 7
   treinar:
     needs: [checa]
     if: github.event.inputs.etapa == 'treinar' || github.event.inputs.etapa == 'tudo' || github.event.schedule == '41 4 * * 0' || (github.event.schedule == '7 1 * * 1-6' && needs.checa.outputs.validando == '1')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 300
+    outputs:
+      sample_sha: ${{ steps.samples.outputs.sha }}
+      metrics_sha: ${{ steps.metrics.outputs.sha }}
+    env:
+      CODE_SHA: ${{ needs.checa.outputs.code_sha }}
+      SAMPLE_SHA: ${{ needs.checa.outputs.sample_sha }}
+      IA_ANO_CENA: ${{ needs.checa.outputs.ano_cena }}
+      LOCK_SHA: ${{ needs.checa.outputs.lock_sha }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ needs.checa.outputs.public_sha }}
       - name: Código da IA (repositório privado)
         env:
           IA_TOKEN: ${{ secrets.IA_TOKEN }}
         run: |
-          if [ -n "$IA_TOKEN" ]; then git clone -q --depth 1 "https://x-access-token:${IA_TOKEN}@github.com/minerago/integrageo-ia.git" _ia_codigo && cp _ia_codigo/ia_patch.py scripts/ia_privado.py && echo "código da IA vindo do repositório privado"; else echo "::error::segredo IA_TOKEN ausente: o código da IA fica só no repositório privado"; exit 1; fi
+          test -n "$IA_TOKEN"
+          git init -q _ia_codigo
+          git -C _ia_codigo fetch -q --depth=1 "https://x-access-token:${IA_TOKEN}@github.com/minerago/integrageo-ia.git" "$CODE_SHA"
+          git -C _ia_codigo checkout -q --detach FETCH_HEAD
+          test "$(git -C _ia_codigo rev-parse HEAD)" = "$CODE_SHA"
+          cp _ia_codigo/ia_patch.py scripts/ia_privado.py
       - name: Amostras anteriores (privado, ramo treino)
         env:
           IA_TOKEN: ${{ secrets.IA_TOKEN }}
+          RECOMECAR: ${{ github.event.inputs.recomecar }}
         run: |
           if [ -z "$IA_TOKEN" ]; then echo "::error::segredo IA_TOKEN ausente"; exit 1; fi
-          git clone --depth 1 -b treino "https://x-access-token:${IA_TOKEN}@github.com/minerago/integrageo-ia.git" _ia_treino
-          if [ "${{ github.event.inputs.recomecar }}" = sim ]; then
+          git init -q _ia_treino
+          git -C _ia_treino fetch -q --depth=1 "https://x-access-token:${IA_TOKEN}@github.com/minerago/integrageo-ia.git" "$SAMPLE_SHA"
+          git -C _ia_treino checkout -q --detach FETCH_HEAD
+          test "$(git -C _ia_treino rev-parse HEAD)" = "$SAMPLE_SHA"
+          if [ "$RECOMECAR" = sim ]; then
             rm -f _ia_treino/amostras.npz _ia_treino/meta.json
           else
             test -s _ia_treino/amostras.npz || { echo "::error::amostras ausentes; treino interrompido para não sobrescrever o histórico"; exit 1; }
@@ -65,34 +126,65 @@ jobs:
           fi
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
-      - run: pip install numpy rasterio pystac-client planetary-computer shapely pyproj scikit-learn
+          python-version: ${{ needs.checa.outputs.python }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.checa.outputs.lock }}
+          path: ${{ runner.temp }}/ia-deps
+      - run: |
+          echo "$LOCK_SHA  $RUNNER_TEMP/ia-deps/ia-deps.txt" | sha256sum -c -
+          python -m pip install -r "$RUNNER_TEMP/ia-deps/ia-deps.txt"
       - name: Testes de regressão privados (sem rede)
         run: python -m unittest discover -s _ia_codigo -p test_ia_patch.py
-      - run: python scripts/ia_privado.py treinar "${{ github.event.inputs.quadriculas || (github.event.schedule == '7 1 * * 1-6' && '20') || '12' }}"
+      - name: Treinar
+        env:
+          QUADRICULAS: ${{ github.event.inputs.quadriculas || (github.event.schedule == '7 1 * * 1-6' && '20') || '12' }}
+        run: |
+          if ! [[ "$QUADRICULAS" =~ ^[1-9][0-9]{0,2}$ ]] || [ "$QUADRICULAS" -gt 500 ]; then exit 1; fi
+          python scripts/ia_privado.py treinar "$QUADRICULAS"
       - name: Guardar amostras (privado, ramo treino)
+        id: samples
         env:
           IA_TOKEN: ${{ secrets.IA_TOKEN }}
         run: |
           cd _ia_treino
           git config user.name "minera-go-bot"; git config user.email "bot@users.noreply.github.com"
           git add amostras.npz meta.json
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -qm "Amostras de treino $(date +%F)"
-          if [ -n "$IA_TOKEN" ]; then git push "https://x-access-token:${IA_TOKEN}@github.com/minerago/integrageo-ia.git" HEAD:treino
-          else echo "::error::segredo IA_TOKEN ausente; amostras não são guardadas no repositório público"; exit 1; fi
+          if ! git diff --cached --quiet; then
+            git commit -qm "Amostras de treino $(date +%F)"
+            test -n "$IA_TOKEN"
+            git push "https://x-access-token:${IA_TOKEN}@github.com/minerago/integrageo-ia.git" HEAD:treino
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Publicar métricas
+        id: metrics
         run: |
           git config user.name "minera-go-bot"
           git config user.email "bot@users.noreply.github.com"
           git add brasil/ia/modelo.json
-          if git diff --cached --quiet; then exit 0; fi
+          if git diff --cached --quiet; then echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"; exit 0; fi
           git commit -m "IA: modelo treinado $(date +%F)"
-          for i in 1 2 3 4 5 6; do { git pull --rebase -X theirs origin main || { git rebase --abort; false; }; } && git push origin HEAD:main && exit 0; sleep $((i*20)); done; exit 1
+          resultado=$(git rev-parse HEAD)
+          mapfile -t arquivos < <(git diff-tree --no-commit-id --name-only -r "$resultado")
+          test "${#arquivos[@]}" -gt 0
+          for i in $(seq 1 6); do
+            git fetch -q --depth=1 origin main
+            git switch -q -C ia-publicacao FETCH_HEAD
+            if ! git diff --quiet "$resultado" -- "${arquivos[@]}"; then
+              if ! git cherry-pick "$resultado"; then
+                git cherry-pick --abort 2>/dev/null || true
+                echo "::error::Conflito de publicação; não sobrescrevendo arquivos concorrentes"
+                exit 1
+              fi
+            fi
+            if git push origin HEAD:main; then echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"; exit 0; fi
+            sleep $((i*20))
+          done
+          exit 1
   inferir:
     needs: [checa, treinar]
     if: ${{ !cancelled() && (needs.treinar.result == 'success' || needs.treinar.result == 'skipped') && (github.event.inputs.etapa == 'inferir' || github.event.inputs.etapa == 'tudo' || github.event.schedule == '23 7 12 * *' || github.event.schedule == '41 4 * * 0' || (github.event.schedule == '7 1 * * 1-6' && needs.checa.outputs.validando == '1')) }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 340
     strategy:
       fail-fast: false
@@ -100,6 +192,15 @@ jobs:
       matrix:
         uf: ['GO', 'MG', 'BA', 'PA:1/3', 'PA:2/3', 'PA:3/3', 'MT', 'TO', 'MS', 'SP', 'PR', 'RS', 'SC', 'RJ', 'ES', 'DF', 'MA', 'PI', 'CE', 'RN', 'PB', 'PE', 'AL', 'SE', 'AM:1/2', 'AM:2/2', 'RO', 'AC', 'RR', 'AP']
     env:
+      PUBLIC_SHA: ${{ needs.checa.outputs.public_sha }}
+      CODE_SHA: ${{ needs.checa.outputs.code_sha }}
+      SAMPLE_SHA: ${{ needs.treinar.outputs.sample_sha || needs.checa.outputs.sample_sha }}
+      METRICS_SHA: ${{ needs.treinar.outputs.metrics_sha || needs.checa.outputs.public_sha }}
+      TREINO_RESULTADO: ${{ needs.treinar.result }}
+      TREINO_SHA: ${{ needs.treinar.outputs.sample_sha }}
+      TREINO_METRICS: ${{ needs.treinar.outputs.metrics_sha }}
+      IA_ANO_CENA: ${{ needs.checa.outputs.ano_cena }}
+      LOCK_SHA: ${{ needs.checa.outputs.lock_sha }}
       PEDIDO: ${{ github.event.inputs.uf || 'todos' }}
     steps:
       - id: vez
@@ -107,24 +208,41 @@ jobs:
       - if: steps.vez.outputs.roda
         uses: actions/checkout@v4
         with:
-          ref: main  # pega o modelo.json que o treino acabou de publicar (senão a versão fica a antiga e a checagem descarta tudo)
+          ref: ${{ needs.checa.outputs.public_sha }}  # dados e geometrias da mesma revisão
       - if: steps.vez.outputs.roda
         name: Código e amostras da IA (repositório privado)
         env:
           IA_TOKEN: ${{ secrets.IA_TOKEN }}
         run: |
-          if [ -n "$IA_TOKEN" ]; then
-            git clone -q --depth 1 "https://x-access-token:${IA_TOKEN}@github.com/minerago/integrageo-ia.git" _ia_codigo && cp _ia_codigo/ia_patch.py scripts/ia_privado.py
-            git clone -q --depth 1 -b treino "https://x-access-token:${IA_TOKEN}@github.com/minerago/integrageo-ia.git" _ia_treino
-          else
-            echo "::error::segredo IA_TOKEN ausente: o código da IA fica só no repositório privado"; exit 1
-          fi
+          test -n "$IA_TOKEN"
+          repo="https://x-access-token:${IA_TOKEN}@github.com/minerago/integrageo-ia.git"
+          git init -q _ia_codigo
+          git -C _ia_codigo fetch -q --depth=1 "$repo" "$CODE_SHA"
+          git -C _ia_codigo checkout -q --detach FETCH_HEAD
+          test "$(git -C _ia_codigo rev-parse HEAD)" = "$CODE_SHA"
+          cp _ia_codigo/ia_patch.py scripts/ia_privado.py
+          git init -q _ia_treino
+          git -C _ia_treino fetch -q --depth=1 "$repo" "$SAMPLE_SHA"
+          git -C _ia_treino checkout -q --detach FETCH_HEAD
+          test "$(git -C _ia_treino rev-parse HEAD)" = "$SAMPLE_SHA"
+          if [ "$TREINO_RESULTADO" = success ]; then test -n "$TREINO_SHA" && test -n "$TREINO_METRICS" || exit 1; fi
+          git fetch -q --depth=1 origin "$METRICS_SHA"
+          git show "$METRICS_SHA:brasil/ia/modelo.json" > brasil/ia/modelo.json
+          python3 -c 'import json; assert json.load(open("brasil/ia/modelo.json")).get("modelo_id"), "Treine primeiro um modelo com identificador de conteúdo"'
+          echo "IA_SNAPSHOT_ID=$(printf '%s\n' "$PUBLIC_SHA" "$CODE_SHA" "$SAMPLE_SHA" "$METRICS_SHA" "$LOCK_SHA" "$IA_ANO_CENA" | sha256sum | cut -d' ' -f1)" >> "$GITHUB_ENV"
       - if: steps.vez.outputs.roda
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: ${{ needs.checa.outputs.python }}
       - if: steps.vez.outputs.roda
-        run: pip install numpy rasterio pystac-client planetary-computer shapely pyproj scikit-learn
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.checa.outputs.lock }}
+          path: ${{ runner.temp }}/ia-deps
+      - if: steps.vez.outputs.roda
+        run: |
+          echo "$LOCK_SHA  $RUNNER_TEMP/ia-deps/ia-deps.txt" | sha256sum -c -
+          python -m pip install -r "$RUNNER_TEMP/ia-deps/ia-deps.txt"
       - if: steps.vez.outputs.roda
         run: python scripts/ia_privado.py inferir "${{ matrix.uf }}"
       - name: Publicar
@@ -132,28 +250,72 @@ jobs:
         run: |
           git config user.name "minera-go-bot"
           git config user.email "bot@users.noreply.github.com"
+          git restore brasil/ia/modelo.json
           git add brasil/ia/modelo/
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "IA: detector aplicado em ${{ matrix.uf }} $(date +%F)"
-          for i in 1 2 3 4 5 6 7 8; do { git pull --rebase -X theirs origin main || { git rebase --abort; false; }; } && git push origin HEAD:main && exit 0; sleep $((i*20)); done; exit 1
+          resultado=$(git rev-parse HEAD)
+          mapfile -t arquivos < <(git diff-tree --no-commit-id --name-only -r "$resultado")
+          test "${#arquivos[@]}" -gt 0
+          for i in $(seq 1 8); do
+            git fetch -q --depth=1 origin main
+            git switch -q -C ia-publicacao FETCH_HEAD
+            if ! git diff --quiet "$resultado" -- "${arquivos[@]}"; then
+              if ! git cherry-pick "$resultado"; then
+                git cherry-pick --abort 2>/dev/null || true
+                echo "::error::Conflito de publicação; não sobrescrevendo arquivos concorrentes"
+                exit 1
+              fi
+            fi
+            if git push origin HEAD:main; then exit 0; fi
+            sleep $((i*20))
+          done
+          exit 1
   validar:
-    needs: [inferir]
+    needs: [checa, treinar, inferir]
     if: ${{ !cancelled() && needs.inferir.result != 'skipped' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    env:
+      PUBLIC_SHA: ${{ needs.checa.outputs.public_sha }}
+      CODE_SHA: ${{ needs.checa.outputs.code_sha }}
+      SAMPLE_SHA: ${{ needs.treinar.outputs.sample_sha || needs.checa.outputs.sample_sha }}
+      METRICS_SHA: ${{ needs.treinar.outputs.metrics_sha || needs.checa.outputs.public_sha }}
+      TREINO_RESULTADO: ${{ needs.treinar.result }}
+      TREINO_SHA: ${{ needs.treinar.outputs.sample_sha }}
+      TREINO_METRICS: ${{ needs.treinar.outputs.metrics_sha }}
+      IA_ANO_CENA: ${{ needs.checa.outputs.ano_cena }}
+      LOCK_SHA: ${{ needs.checa.outputs.lock_sha }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - run: git pull origin main
+      - name: Conferir modelo publicado antes de juntar resultados
+        run: |
+          if [ "$TREINO_RESULTADO" = success ]; then test -n "$TREINO_SHA" && test -n "$TREINO_METRICS" || exit 1; fi
+          git fetch -q --depth=1 origin "$METRICS_SHA"
+          git show "$METRICS_SHA:brasil/ia/modelo.json" > "$RUNNER_TEMP/modelo-fixo.json"
+          cmp "$RUNNER_TEMP/modelo-fixo.json" brasil/ia/modelo.json
+          echo "IA_SNAPSHOT_ID=$(printf '%s\n' "$PUBLIC_SHA" "$CODE_SHA" "$SAMPLE_SHA" "$METRICS_SHA" "$LOCK_SHA" "$IA_ANO_CENA" | sha256sum | cut -d' ' -f1)" >> "$GITHUB_ENV"
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
-      - run: pip install numpy
+          python-version: ${{ needs.checa.outputs.python }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.checa.outputs.lock }}
+          path: ${{ runner.temp }}/ia-deps
+      - run: |
+          echo "$LOCK_SHA  $RUNNER_TEMP/ia-deps/ia-deps.txt" | sha256sum -c -
+          python -m pip install -r "$RUNNER_TEMP/ia-deps/ia-deps.txt"
       - name: Código da IA (repositório privado)
         env:
           IA_TOKEN: ${{ secrets.IA_TOKEN }}
         run: |
-          if [ -n "$IA_TOKEN" ]; then git clone -q --depth 1 "https://x-access-token:${IA_TOKEN}@github.com/minerago/integrageo-ia.git" _ia_codigo && cp _ia_codigo/ia_patch.py scripts/ia_privado.py && echo "código da IA vindo do repositório privado"; else echo "::error::segredo IA_TOKEN ausente: o código da IA fica só no repositório privado"; exit 1; fi
+          test -n "$IA_TOKEN"
+          git init -q _ia_codigo
+          git -C _ia_codigo fetch -q --depth=1 "https://x-access-token:${IA_TOKEN}@github.com/minerago/integrageo-ia.git" "$CODE_SHA"
+          git -C _ia_codigo checkout -q --detach FETCH_HEAD
+          test "$(git -C _ia_codigo rev-parse HEAD)" = "$CODE_SHA"
+          cp _ia_codigo/ia_patch.py scripts/ia_privado.py
       - run: python scripts/ia_privado.py validar
       - name: Publicar
         run: |
@@ -162,4 +324,20 @@ jobs:
           git add brasil/ia/
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "IA: checagem do detector $(date +%F)"
-          for i in 1 2 3 4 5; do { git pull --rebase -X theirs origin main || { git rebase --abort; false; }; } && git push origin HEAD:main && exit 0; sleep $((i*15)); done; exit 1
+          resultado=$(git rev-parse HEAD)
+          mapfile -t arquivos < <(git diff-tree --no-commit-id --name-only -r "$resultado")
+          test "${#arquivos[@]}" -gt 0
+          for i in $(seq 1 5); do
+            git fetch -q --depth=1 origin main
+            git switch -q -C ia-publicacao FETCH_HEAD
+            if ! git diff --quiet "$resultado" -- "${arquivos[@]}"; then
+              if ! git cherry-pick "$resultado"; then
+                git cherry-pick --abort 2>/dev/null || true
+                echo "::error::Conflito de publicação; não sobrescrevendo arquivos concorrentes"
+                exit 1
+              fi
+            fi
+            if git push origin HEAD:main; then exit 0; fi
+            sleep $((i*15))
+          done
+          exit 1
