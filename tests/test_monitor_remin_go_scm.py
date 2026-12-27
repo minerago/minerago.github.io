@@ -20,13 +20,15 @@ class TestCruzamentoSCM(unittest.TestCase):
         st,r,_=decide("p",s(tit="Arrendador B LTDA"),c(vinculos=[("1","Empresa A LTDA","Empresa A LTDA"),("2","Arrendador B LTDA","Arrendador B LTDA")]))
         self.assertEqual(st,"confirmada");self.assertEqual(r["arrendatarios"],["Arrendador B LTDA"])
     def test_divergencias(self):
-        for cr in [c(fase="Licenciamento"),c(municipios=["ANÁPOLIS"]),c(substancias=["GNAISSE"]),c(vinculos=[("1","Outra","Outra")]),c(incerto=True),c(ativo="N"),c(substancias=["BASALTO","GNAISSE"])]:
+        for cr in [c(fase="Licenciamento"),c(municipios=["ANÁPOLIS"]),c(substancias=["GNAISSE"]),c(vinculos=[("1","Outra","Outra")]),c(incerto=True),c(ativo="N"),c(substancias=["BASALTO","GNAISSE"]),c(substancias=["CALCÁRIO","CALCÁRIO DOLOMÍTICO"])]:
             self.assertEqual(decide("p",s(),cr)[0],"pendente")
     def test_inativo_so_quando_consistente(self):
         self.assertEqual(decide("p",None,c(ativo="N"))[0],"excluida")
         self.assertEqual(decide("p",s(),c(ativo="N"))[0],"pendente")
         self.assertEqual(decide("p",None,c())[0],"pendente")
         self.assertEqual(decide("p",s(),None)[0],"pendente")
+    def test_mesma_categoria_variantes_divergentes(self):
+        self.assertEqual(decide("p",s(subs="CALCÁRIO"),c(substancias=["CALCÁRIO","CALCÁRIO DOLOMÍTICO"]))[0],"pendente")
     def test_fase_fora_recorte(self):
         self.assertEqual(decide("p",s(fase="AUTORIZAÇÃO DE PESQUISA"),c(fase="Autorização de Pesquisa"))[0],"excluida")
     def test_vigencia(self):

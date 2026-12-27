@@ -33,6 +33,9 @@ FIELDS = {"titular":"Titular", "arrendatarios":"Arrendatário vigente", "municip
 MIN_ROWS = {"Processo":100000,"ProcessoMunicipio":100000,"ProcessoPessoa":100000,
             "ProcessoSubstancia":100000,"Pessoa":100000,"Municipio":5000,"Substancia":100,"FaseProcesso":15}
 
+def bad_encoding(v):
+    return any(0xDC80 <= ord(ch) <= 0xDCFF for ch in str(v or ""))
+
 def key(v):
     return re.sub(r"[^A-Z0-9]", "", norm(v))
 
@@ -78,13 +81,15 @@ def read_rows(z, table, fields, mins=MIN_ROWS):
     except UnicodeDecodeError:
         enc="cp1252"
     n=0
-    with z.open(name) as b, io.TextIOWrapper(b, encoding=enc, newline="", errors="strict") as f:
+    with z.open(name) as b, io.TextIOWrapper(b, encoding=enc, newline="", errors="surrogateescape") as f:
         r=csv.DictReader(f,delimiter=";")
         if not set(fields)<=set(r.fieldnames or []):
             raise ValueError("Esquema SCM alterado: "+table)
         for row in r:
             if None in row or any(row.get(k) is None for k in fields):
                 raise ValueError("Linha SCM incompleta: "+table)
+            if any(bad_encoding(row[k]) for k in fields if not (table=="Pessoa" and k=="NMPessoa")):
+                raise ValueError("Codificação inválida em campo essencial: "+table)
             n+=1
             yield row
     if n<mins.get(table,1):
@@ -169,7 +174,7 @@ def extract(z, date, sig_ids, prior_ids=(), mins=MIN_ROWS):
                 p["incerto"]=True
                 continue
             tp,name=names[ident]
-            if not name or tp not in ("J","F"):
+            if not name or bad_encoding(name) or tp not in ("J","F"):
                 p["incerto"]=True
                 continue
             # Nomes e IDs de pessoas físicas ficam apenas em memória para conferir.
@@ -235,7 +240,7 @@ def decide(pid,s,c):
         s=norm(s)
         s=re.sub(r"\s+(?:P/ BRITA|PARA BRITA)$","",s)
         return {"MICA XISTO":"MICAXISTO","MINERIO DE COBRE":"COBRE"}.get(s,s)
-    if substance_key(s["substancia"]) not in {substance_key(x) for x in targets}:
+    if {substance_key(x) for x in targets} != {substance_key(s["substancia"])}:
         return "pendente",None,"Variante mineral divergente"
     holders=sorted({shown for role,_,shown in links if role=="1"},key=key)
     lessees=sorted({shown for role,_,shown in links if role=="2"},key=key)
