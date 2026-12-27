@@ -1,4 +1,4 @@
-/* Monitor GO: publicação validada pelo robô SIGMINE; sem HTML de dados externos. */
+/* Monitor GO: validação cruzada SCM + SIGMINE; sem HTML de dados externos. */
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -6,9 +6,9 @@
   if (!root) return;
   const node = (tag, text) => { const el = document.createElement(tag); if (text != null) el.textContent = text; return el; };
   const date = v => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v.split("-").reverse().join("/") : "—";
-  const show = r => r ? [r.titular || "Não informado", (r.municipios || []).join(", ") || "Não identificado",
+  const show = r => r ? [r.titular || "Não informado", (r.arrendatarios || []).length ? "Arrendatário: "+r.arrendatarios.join(", ") : "", (r.municipios || []).join(", ") || "Não identificado",
                          r.substancia || "Não informada", r.fase || "Não informada",
-                         r.situacao_recorte || "—"].join(" · ") : "Não localizado na base SIGMINE";
+                         r.situacao_recorte || "—"].filter(Boolean).join(" · ") : "Sem registro confirmado anteriormente";
   const nf = n => Number(n).toLocaleString("pt-BR");
   const plain = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const procCell = (tr,p) => {
@@ -26,15 +26,13 @@
   fetch("../data/remineralizadores_monitor_go.json", {cache:"no-cache"})
     .then(r => { if(!r.ok) throw Error("Dados indisponíveis"); return r.json(); })
     .then(d => {
-      if(d.schema !== 1 || !Array.isArray(d.mudancas) || !Array.isArray(d.processos)) throw Error("Formato inválido");
-      const history = d.mudancas.slice().reverse();
+      const cross=d.schema===2 && d.validacao?.status==="confirmada";
+      if((!cross && d.schema!==1) || !Array.isArray(d.mudancas) || !Array.isArray(d.processos)) throw Error("Formato inválido");
+      const history = cross ? d.mudancas.slice().reverse() : [];
       const latest=history.filter(e=>e.base_atual===d.base_atual.data);
-      $("mgo-status").textContent = "Referência anterior (SIGMINE apenas, ainda sem confirmação SCM; publicação de novas alterações suspensa) · Base SIGMINE: " + date(d.base_atual.data) + " · comparação com " + date(d.base_anterior.data) + " · histórico desde " + date(d.inicio_monitoramento);
-      $("mgo-kpis").replaceChildren(kpi("Processos no recorte",d.total),
-        kpi("Inclusões na data da base",latest.filter(x=>x.tipo==="Inclusão no recorte").length),
-        kpi("Saídas na data da base",latest.filter(x=>x.tipo.startsWith("Exclusão")||x.tipo.startsWith("Ausente")).length),
-        kpi("Alterações e conferências",latest.filter(x=>x.tipo==="Alteração cadastral"||x.tipo==="Conferência necessária").length));
-      for(const link of root.querySelectorAll("[data-monitor-download]")) link.hidden=false;
+      $("mgo-status").textContent = cross ? "SCM e SIGMINE: "+date(d.base_atual.data)+" · "+nf(d.validacao.confirmados_nesta_base)+" confirmados nesta base · "+nf(d.validacao.pendencias)+" candidatos pendentes (não publicados como mudanças) · "+nf(d.validacao.retidos)+" registros preservados até reconferência" : "REFERÊNCIA ANTERIOR: base SIGMINE "+date(d.base_atual.data)+" — ainda não validada com SCM. Novas publicações aguardam confirmação cruzada.";
+      $("mgo-kpis").replaceChildren(...(cross ? [kpi("Confirmados nas duas fontes",d.validacao.confirmados_nesta_base),kpi("Pendências de conferência",d.validacao.pendencias),kpi("Registros preservados",d.validacao.retidos),kpi("Mudanças confirmadas na base",latest.length)] : [kpi("Processos na referência preliminar",d.total)]));
+      for(const link of root.querySelectorAll("[data-monitor-download]")) link.hidden=!cross;
       const select=$("mgo-cat");
       for(const c of (d.categorias || [])) { const opt=node("option",c);opt.value=c;select.append(opt); }
       function render(){
@@ -46,22 +44,22 @@
           const tr=node("tr");cell(tr,date(e.base_atual));procCell(tr,e.processo);cell(tr,e.tipo);
           cell(tr,(e.campos||[]).join(", "));cell(tr,show(e.antes));cell(tr,show(e.depois));tb.append(tr);
         }
-        if(!rows.length) empty(tb,6,"Nenhuma mudança registrada para estes filtros.");
+        if(!rows.length) empty(tb,6,cross?"Nenhuma mudança confirmada para estes filtros.":"Histórico aguardando validação conjunta das fontes.");
         const current=d.processos.filter(r=>(!cat||r.categoria===cat)&&match(r.processo,r,null));
         const cb=$("mgo-current"); cb.replaceChildren();
         for(const r of current){
-          const tr=node("tr");procCell(tr,r.processo);cell(tr,r.titular);cell(tr,r.municipios.join(", "));
-          cell(tr,r.substancia);cell(tr,r.fase);cell(tr,r.situacao_recorte);cb.append(tr);
+          const tr=node("tr");procCell(tr,r.processo);cell(tr,r.titular);cell(tr,(r.arrendatarios||[]).join(", "));cell(tr,r.municipios.join(", "));
+          cell(tr,r.substancia);cell(tr,r.fase);cell(tr,cross ? r.situacao_recorte : "Referência SIGMINE (sem confirmação SCM)");cell(tr,cross ? date(r.confirmado_em)+(r.pendente_revalidacao?" · aguardando reconferência":"") : "Não validado");cb.append(tr);
         }
-        if(!current.length)empty(cb,6,"Nenhum processo com estes filtros.");
-        $("mgo-count").textContent=nf(rows.length)+" alterações no histórico · "+nf(current.length)+" processos no recorte atual";
+        if(!current.length)empty(cb,8,"Nenhum processo com estes filtros.");
+        $("mgo-count").textContent=nf(rows.length)+" alterações confirmadas · "+nf(current.length)+(cross?" processos com confirmação registrada":" processos na referência anterior");
       }
       for(const id of ["mgo-q","mgo-type","mgo-cat"]) $(id).addEventListener("input",render);
       render();
     })
     .catch(() => {
-      $("mgo-status").textContent="Aguardando a primeira publicação válida do robô, ou arquivo temporariamente indisponível. Nenhuma exclusão foi presumida.";
+      $("mgo-status").textContent="Aguardando a validação cruzada ou arquivo temporariamente indisponível. Nenhuma exclusão foi presumida.";
       empty($("mgo-history"),6,"Dados ainda não disponíveis.");
-      empty($("mgo-current"),6,"Dados ainda não disponíveis.");
+      empty($("mgo-current"),8,"Dados ainda não disponíveis.");
     });
 })();
