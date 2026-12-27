@@ -20,7 +20,7 @@ on:
     - cron: '23 7 12 * *'  # dia 12: aplicação em todos os estados
     - cron: '7 1 * * 1-6'  # segunda a sábado: treino + aplicação + checagem enquanto o detector não estiver aprovado
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: ia-modelo  # uma rodada por vez: duas ao mesmo tempo sobrescreveriam as amostras do treino
   cancel-in-progress: false
@@ -32,7 +32,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          repository: minerago/integrageo-ia
+          ref: resultados
+          token: ${{ secrets.IA_TOKEN }}
           sparse-checkout: brasil/ia/modelo.json
       - id: v
         run: |
@@ -46,6 +48,20 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+      - name: Restaurar resultados privados
+        uses: actions/checkout@v4
+        with:
+          repository: minerago/integrageo-ia
+          ref: resultados
+          token: ${{ secrets.IA_TOKEN }}
+          path: _ia_resultados
+          fetch-depth: 0
+      - name: Preparar arquivos locais do detector
+        run: |
+          test -s _ia_resultados/brasil/ia/modelo.json
+          mkdir -p brasil/ia/modelo
+          cp _ia_resultados/brasil/ia/modelo.json brasil/ia/modelo.json
+          cp -a _ia_resultados/brasil/ia/modelo/. brasil/ia/modelo/
       - name: Código da IA (repositório privado)
         env:
           IA_TOKEN: ${{ secrets.IA_TOKEN }}
@@ -68,8 +84,8 @@ jobs:
           python-version: '3.12'
       - run: pip install numpy rasterio pystac-client planetary-computer shapely pyproj scikit-learn
       - name: Testes de regressão privados (sem rede)
-        run: python -m unittest discover -s _ia_codigo -p test_ia_patch.py
-      - run: python scripts/ia_privado.py treinar "${{ github.event.inputs.quadriculas || (github.event.schedule == '7 1 * * 1-6' && '20') || '12' }}"
+        run: python -m unittest discover -s _ia_codigo -p test_ia_patch.py >/tmp/ia-testes.log 2>&1 || { echo "::error::Testes privados falharam"; exit 1; }
+      - run: python scripts/ia_privado.py treinar "${{ github.event.inputs.quadriculas || (github.event.schedule == '7 1 * * 1-6' && '20') || '12' }}" >/tmp/ia-execucao.log 2>&1 || { echo "::error::Etapa privada falhou; verificar execução em ambiente controlado"; exit 1; }
       - name: Guardar amostras (privado, ramo treino)
         env:
           IA_TOKEN: ${{ secrets.IA_TOKEN }}
@@ -81,14 +97,21 @@ jobs:
           git commit -qm "Amostras de treino $(date +%F)"
           if [ -n "$IA_TOKEN" ]; then git push "https://x-access-token:${IA_TOKEN}@github.com/minerago/integrageo-ia.git" HEAD:treino
           else echo "::error::segredo IA_TOKEN ausente; amostras não são guardadas no repositório público"; exit 1; fi
-      - name: Publicar métricas
+      - name: Guardar métricas privadas
         run: |
+          cp brasil/ia/modelo.json _ia_resultados/brasil/ia/modelo.json
+          cd _ia_resultados
+          git add brasil/ia/modelo.json
           git config user.name "minera-go-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add brasil/ia/modelo.json
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "IA: modelo treinado $(date +%F)"
-          for i in 1 2 3 4 5 6; do { git pull --rebase -X theirs origin main || { git rebase --abort; false; }; } && git push origin HEAD:main && exit 0; sleep $((i*20)); done; exit 1
+          git commit -qm "Atualização privada do detector"
+          for i in 1 2 3 4 5 6 7 8; do
+            if git push origin HEAD:resultados >/tmp/ia-push.log 2>&1; then exit 0; fi
+            if ! git pull --rebase origin resultados >/tmp/ia-pull.log 2>&1; then git rebase --abort >/dev/null 2>&1 || true; fi
+            sleep $((i*15))
+          done
+          echo "::error::Não foi possível guardar resultados privados"; exit 1
   inferir:
     needs: [checa, treinar]
     if: ${{ !cancelled() && (needs.treinar.result == 'success' || needs.treinar.result == 'skipped') && (github.event.inputs.etapa == 'inferir' || github.event.inputs.etapa == 'tudo' || github.event.schedule == '23 7 12 * *' || github.event.schedule == '41 4 * * 0' || (github.event.schedule == '7 1 * * 1-6' && needs.checa.outputs.validando == '1')) }}
@@ -107,7 +130,23 @@ jobs:
       - if: steps.vez.outputs.roda
         uses: actions/checkout@v4
         with:
-          ref: main  # pega o modelo.json que o treino acabou de publicar (senão a versão fica a antiga e a checagem descarta tudo)
+          ref: main  # bases públicas; resultados são restaurados do ramo privado
+      - if: steps.vez.outputs.roda
+        name: Restaurar resultados privados
+        uses: actions/checkout@v4
+        with:
+          repository: minerago/integrageo-ia
+          ref: resultados
+          token: ${{ secrets.IA_TOKEN }}
+          path: _ia_resultados
+          fetch-depth: 0
+      - if: steps.vez.outputs.roda
+        name: Preparar arquivos locais do detector
+        run: |
+          test -s _ia_resultados/brasil/ia/modelo.json
+          mkdir -p brasil/ia/modelo
+          cp _ia_resultados/brasil/ia/modelo.json brasil/ia/modelo.json
+          cp -a _ia_resultados/brasil/ia/modelo/. brasil/ia/modelo/
       - if: steps.vez.outputs.roda
         name: Código e amostras da IA (repositório privado)
         env:
@@ -126,16 +165,28 @@ jobs:
       - if: steps.vez.outputs.roda
         run: pip install numpy rasterio pystac-client planetary-computer shapely pyproj scikit-learn
       - if: steps.vez.outputs.roda
-        run: python scripts/ia_privado.py inferir "${{ matrix.uf }}"
-      - name: Publicar
+        run: python scripts/ia_privado.py inferir "${{ matrix.uf }}" >/tmp/ia-execucao.log 2>&1 || { echo "::error::Etapa privada falhou; verificar execução em ambiente controlado"; exit 1; }
+      - name: Guardar inferência privada
         if: steps.vez.outputs.roda
+        env:
+          UF_PARTE: ${{ matrix.uf }}
         run: |
+          UF="${UF_PARTE%%:*}"
+          if [[ "$UF_PARTE" == *:* ]]; then PARTE="${UF_PARTE#*:}"; ARQ="$UF.parte${PARTE%%/*}.json.gz"; else ARQ="$UF.json.gz"; fi
+          test -s "brasil/ia/modelo/$ARQ"
+          cp "brasil/ia/modelo/$ARQ" "_ia_resultados/brasil/ia/modelo/$ARQ"
+          cd _ia_resultados
+          git add "brasil/ia/modelo/$ARQ"
           git config user.name "minera-go-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add brasil/ia/modelo/
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "IA: detector aplicado em ${{ matrix.uf }} $(date +%F)"
-          for i in 1 2 3 4 5 6 7 8; do { git pull --rebase -X theirs origin main || { git rebase --abort; false; }; } && git push origin HEAD:main && exit 0; sleep $((i*20)); done; exit 1
+          git commit -qm "Atualização privada do detector"
+          for i in 1 2 3 4 5 6 7 8; do
+            if git push origin HEAD:resultados >/tmp/ia-push.log 2>&1; then exit 0; fi
+            if ! git pull --rebase origin resultados >/tmp/ia-pull.log 2>&1; then git rebase --abort >/dev/null 2>&1 || true; fi
+            sleep $((i*15))
+          done
+          echo "::error::Não foi possível guardar resultados privados"; exit 1
   validar:
     needs: [inferir]
     if: ${{ !cancelled() && needs.inferir.result != 'skipped' }}
@@ -144,22 +195,44 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - run: git pull origin main
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install numpy
+      - name: Restaurar resultados privados
+        uses: actions/checkout@v4
+        with:
+          repository: minerago/integrageo-ia
+          ref: resultados
+          token: ${{ secrets.IA_TOKEN }}
+          path: _ia_resultados
+          fetch-depth: 0
+      - name: Preparar arquivos locais do detector
+        run: |
+          test -s _ia_resultados/brasil/ia/modelo.json
+          mkdir -p brasil/ia/modelo
+          cp _ia_resultados/brasil/ia/modelo.json brasil/ia/modelo.json
+          cp -a _ia_resultados/brasil/ia/modelo/. brasil/ia/modelo/
       - name: Código da IA (repositório privado)
         env:
           IA_TOKEN: ${{ secrets.IA_TOKEN }}
         run: |
           if [ -n "$IA_TOKEN" ]; then git clone -q --depth 1 "https://x-access-token:${IA_TOKEN}@github.com/minerago/integrageo-ia.git" _ia_codigo && cp _ia_codigo/ia_patch.py scripts/ia_privado.py && echo "código da IA vindo do repositório privado"; else echo "::error::segredo IA_TOKEN ausente: o código da IA fica só no repositório privado"; exit 1; fi
-      - run: python scripts/ia_privado.py validar
-      - name: Publicar
+      - run: python scripts/ia_privado.py validar >/tmp/ia-execucao.log 2>&1 || { echo "::error::Etapa privada falhou; verificar execução em ambiente controlado"; exit 1; }
+      - name: Guardar checagem privada
         run: |
+          cp brasil/ia/modelo.json _ia_resultados/brasil/ia/modelo.json
+          rsync -a --delete brasil/ia/modelo/ _ia_resultados/brasil/ia/modelo/
+          cd _ia_resultados
+          git add -A brasil/ia/modelo.json brasil/ia/modelo/
           git config user.name "minera-go-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add brasil/ia/
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "IA: checagem do detector $(date +%F)"
-          for i in 1 2 3 4 5; do { git pull --rebase -X theirs origin main || { git rebase --abort; false; }; } && git push origin HEAD:main && exit 0; sleep $((i*15)); done; exit 1
+          git commit -qm "Atualização privada do detector"
+          for i in 1 2 3 4 5 6 7 8; do
+            if git push origin HEAD:resultados >/tmp/ia-push.log 2>&1; then exit 0; fi
+            if ! git pull --rebase origin resultados >/tmp/ia-pull.log 2>&1; then git rebase --abort >/dev/null 2>&1 || true; fi
+            sleep $((i*15))
+          done
+          echo "::error::Não foi possível guardar resultados privados"; exit 1
