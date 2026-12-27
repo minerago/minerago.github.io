@@ -41,7 +41,6 @@
     setOpacity(o) { this.options.opacity = o; this.eachLayer(l => l.setStyle({ opacity: o, fillOpacity: .35 * o })); return this; }
   });
   const IA_GRUPO = { c: 'Inteligência artificial', t: 'Mineração detectada por satélite (detector UnificaGeo e Amazon Mining Watch)', s: '', l: [
-    ['Detector UnificaGeo (todo o Brasil): dentro, fora do limite e sem título', 'iap:todos', 'iap', 'iap'],
     ['Mineração detectada fora de processos da ANM', 'ia:fora', 'ia', 'ia'],
     ['Mineração detectada dentro de processos da ANM', 'ia:dentro', 'ia', 'ia']] };
 
@@ -67,7 +66,6 @@
   function criar(it) {
     const [titulo, nome, url, tipo] = it;
     if (tipo === 'agro') return new window.IntegraAgro.Camada();
-    if (tipo === 'iap') { const c = new window.IntegraIAProprio.Camada(); c.on('pronto', () => desenhaAtivos()); return c; }
     if (tipo === 'antiga') { const c = new window.IntegraAntiga.Camada(); c.on('pronto', () => desenhaAtivos()); return c; }
     if (tipo === 'calor') { const c = new window.IntegraCalor.Camada(String(nome).split(':')[1]); c.on('pronto', () => desenhaAtivos()); return c; }
     if (tipo === 'agrogeo') { const c = new window.IntegraAgroGeo.Camada(); c.on('pronto', () => desenhaAtivos()); return c; }
