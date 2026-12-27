@@ -40,7 +40,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 8px;
 <p class="small"><button id="csv" type="button">Baixar CSV</button></p>
 <section id="monitor-go" class="card" style="margin:24px 0">
 <h2 style="margin-top:0">Monitor ANM · Goiás</h2>
-<p class="mut small">Triagem de processos minerários com potencial agromineral (11 substâncias). Atualização diária a partir da base validada do SIGMINE. A fase e o titular são os exibidos no SIGMINE; municípios obtidos por interseção das poligonais. Confirme vigência, arrendatários, substâncias e situação administrativa no Cadastro Mineiro. Isso não comprova produção atual nem registro de produto no MAPA. Calcário é também corretivo; cobre indica possível coproduto, a caracterizar.</p>
+<p class="mut small">Monitoramento de 11 substâncias com potencial agromineral. Novas publicações somente após confirmação conjunta no Cadastro Mineiro (SCM) e SIGMINE. Se houver divergência, indisponibilidade ou defasagem, o último registro confirmado é preservado até nova conferência. Isso não comprova produção atual nem registro de produto no MAPA. Calcário é também corretivo; cobre indica possível coproduto, a caracterizar.</p>
 <p id="mgo-status" class="small" aria-live="polite">Carregando a última base validada…</p>
 <div id="mgo-kpis" class="kpis"></div>
 <div class="ctl">
@@ -70,7 +70,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 8px;
 <li><b>Rocha:</b> substância das lavras da ANM ligadas a cada empresa. Areia, argila, água e minérios metálicos ficam de fora, porque não viram pó de rocha. Abaixo dela aparece a unidade do mapa geológico do SGB (escala 1:1.000.000) onde fica o ponto; nessa escala uma pedreira pequena pode cair numa unidade vizinha, então a substância da ANM vale mais.</li>
 <li>Pessoas físicas aparecem sem nome. Lista útil para triagem: confirme o registro no MAPA e o título na ANM antes de qualquer decisão.</li></ul>
 </main>
-<script src="monitor-remin-go.js?v=1" defer></script>
+<script src="monitor-remin-go.js?v=2" defer></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),nf=n=>Number(n).toLocaleString('pt-BR');

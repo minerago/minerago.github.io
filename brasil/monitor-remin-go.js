@@ -29,7 +29,7 @@
       if(d.schema !== 1 || !Array.isArray(d.mudancas) || !Array.isArray(d.processos)) throw Error("Formato inválido");
       const history = d.mudancas.slice().reverse();
       const latest=history.filter(e=>e.base_atual===d.base_atual.data);
-      $("mgo-status").textContent = "Base SIGMINE: " + date(d.base_atual.data) + " · comparação com " + date(d.base_anterior.data) + " · histórico desde " + date(d.inicio_monitoramento);
+      $("mgo-status").textContent = "Referência anterior (SIGMINE apenas, ainda sem confirmação SCM; publicação de novas alterações suspensa) · Base SIGMINE: " + date(d.base_atual.data) + " · comparação com " + date(d.base_anterior.data) + " · histórico desde " + date(d.inicio_monitoramento);
       $("mgo-kpis").replaceChildren(kpi("Processos no recorte",d.total),
         kpi("Inclusões na data da base",latest.filter(x=>x.tipo==="Inclusão no recorte").length),
         kpi("Saídas na data da base",latest.filter(x=>x.tipo.startsWith("Exclusão")||x.tipo.startsWith("Ausente")).length),
