@@ -1,4 +1,4 @@
-/* IntegraGeo Brasil · Relatório da seleção (diligência territorial).
+/* UnificaGeo Brasil · Relatório da seleção (diligência territorial).
    Junta, para os processos filtrados no mapa (estado, município, área desenhada ou arquivo, fase, substância, titular):
    resumo minerário, mapa, áreas protegidas, alertas DETER de mineração, embargos do IBAMA, licenças estaduais
    e, quando há área, as áreas protegidas oficiais que tocam a própria área. Sai em tela, PDF e planilha. */
@@ -64,7 +64,7 @@ async function gerar(){
  const R={fs,ps,recorte:recorte(),data:new Date(),areaHa:areaHa(),titulos,areaTot,fases:cnt(ps,p=>p.fase),subs:cnt(ps,p=>nice(p.subs)),tits:cnt(ps,p=>p.tit),muns:cnt(ps.flatMap(p=>p.mun||[]),m=>m),
   procProt,procTipos,ext,urb:amb?ps.filter(p=>amb.urb?.[p.p]).length:0,cav:amb?ps.filter(p=>{const v=amb.dist?.[p.p];return v&&v[0]!=null&&v[0]<=1}).length:0,arq:amb?ps.filter(p=>{const v=amb.dist?.[p.p];return v&&v[2]!=null&&v[2]<=1}).length:0,porArea:[...porArea.values()].sort((a,b)=>b.n-a.n),deter,licL,embL,naArea,ambOk:!!amb,licOk:!!lic};
  ultimo=R;out.innerHTML=tela(R);
- $('relPDF').onclick=()=>B.printDoc('Relatório · '+R.recorte+' · IntegraGeo',documento(R));
+ $('relPDF').onclick=()=>B.printDoc('Relatório · '+R.recorte+' · UnificaGeo',documento(R));
  $('relCSV').onclick=()=>csv(R);
  out.querySelectorAll('[data-proc]').forEach(b=>b.onclick=()=>{dlg.close();openUF(current,b.dataset.proc)});
 }
@@ -95,7 +95,7 @@ function documento(R){
  const area=areaGeom?[{geom:areaGeom,stroke:'#e07b2e',width:2.2,dash:'7 5',fill:'#e07b2e',fillOpacity:.04}]:areaBounds?(()=>{const b=L.latLngBounds(areaBounds);return [{geom:{type:'Polygon',coordinates:[[[b.getWest(),b.getSouth()],[b.getEast(),b.getSouth()],[b.getEast(),b.getNorth()],[b.getWest(),b.getNorth()],[b.getWest(),b.getSouth()]]]},stroke:'#e07b2e',width:2.2,dash:'7 5',fill:'none'}]})():[];
  const mapa=B.svgMap([...cores,...area],720,420);
  const tb=(cab,linhas)=>'<table><tr>'+cab.map(c=>'<th>'+E(c)+'</th>').join('')+'</tr>'+linhas.join('')+'</table>';
- return '<div class="top"><img src="'+E(logo)+'" alt=""><b>Integra<i>Geo</i> Brasil</b><span>Relatório da seleção<br>Gerado em '+R.data.toLocaleString('pt-BR')+'</span></div>'+
+ return '<div class="top"><img src="'+E(logo)+'" alt=""><b>Unifica<i>Geo</i> Brasil</b><span>Relatório da seleção<br>Gerado em '+R.data.toLocaleString('pt-BR')+'</span></div>'+
   '<div class="noprint"><button onclick="print()">Imprimir / salvar PDF</button></div>'+
   '<h1>Relatório de diligência territorial</h1><p class="sub"><b>'+E(R.recorte)+'</b></p>'+
   '<h2>Resumo</h2><table>'+[['Processos minerários',nf(R.ps.length)],['Titulares',nf(R.tits.length)],['Títulos de lavra',nf(R.titulos)],['Área somada dos processos',fmtHa(R.areaTot)],...(R.areaHa?[['Área analisada',fmtHa(R.areaHa)]]:[]),['Processos que tocam áreas protegidas',nf(R.procProt)],['Processos com alerta DETER de mineração',nf(R.deter.length)],['Embargos do IBAMA ligados à mineração',nf(R.embL.length)],['Licenças estaduais ligadas',nf(R.licL.length)],['Base SIGMINE',brdate(manifest.base_anm)]].map(([a,b])=>'<tr><td class="k">'+E(a)+'</td><td>'+E(b)+'</td></tr>').join('')+'</table>'+
@@ -112,6 +112,6 @@ function csv(R){
  const rows=R.ps.map(p=>{const a=amb?.proc[p.p]||[],d=amb?.deter?.[p.p],l=lic?.proc?.[p.p]||{l:[],e:[]};
   return [p.p,p.tit,nice(p.fase),nice(p.subs),p.uso,p.ano,p.area,(p.mun||[]).join(', '),a.map(([i])=>amb.areas[i][1]).join('; '),d?d[0]+' ('+d[1]+' km²)':'',(l.e||[]).map(i=>'TAD '+lic.emb[i].tad).join('; '),(l.l||[]).map(i=>lic.lic[i].tipo+' '+lic.lic[i].n).join('; '),amb?.urb?.[p.p]??'',amb?.dist?.[p.p]?.[0]??'',amb?.dist?.[p.p]?.[2]??'']});
  const body=[head,...rows].map(r=>r.map(esc).join(';')).join('\r\n');
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+body],{type:'text/csv;charset=utf-8'}));a.download='relatorio-integrageo-'+current+'-'+new Date().toISOString().slice(0,10)+'.csv';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+body],{type:'text/csv;charset=utf-8'}));a.download='relatorio-unificageo-'+current+'-'+new Date().toISOString().slice(0,10)+'.csv';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 window.IntegraRelatorio={gerar};
 })();

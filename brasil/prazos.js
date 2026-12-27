@@ -1,4 +1,4 @@
-/* IntegraGeo Brasil · Prazos e oportunidades.
+/* UnificaGeo Brasil · Prazos e oportunidades.
    Lê brasil/prazos/resumo.json.gz (robô prazos_brasil.py, microdados do Cadastro Mineiro da ANM):
    prazos que vencem nos próximos 90 dias e sinais de que a área pode voltar à disponibilidade (leilão). */
 (function(){
@@ -66,7 +66,7 @@ function leiloes(){
  root.querySelectorAll('.ufmap path[data-uf]').forEach(p=>p.addEventListener('click',()=>{fUF=fUF===p.dataset.uf?'':p.dataset.uf;pag=100;leiloes()}));
  if($('przMais'))$('przMais').onclick=()=>{pag+=100;leiloes()};
  if($('przCsv'))$('przCsv').onclick=()=>{const csv=[D.campos.join(';')].concat(ord.map(a=>a.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';'))).join('\n');
-  const l=document.createElement('a');l.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));l.download='integrageo-leiloes'+(fUF?'-'+fUF:'')+'.csv';l.click()};
+  const l=document.createElement('a');l.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));l.download='unificageo-leiloes'+(fUF?'-'+fUF:'')+'.csv';l.click()};
 }
 function desenhar(){
  if(aba==='leiloes')return leiloes();
@@ -99,7 +99,7 @@ function desenhar(){
  if($('przMais'))$('przMais').onclick=()=>{pag+=100;desenhar()};
  $('przCsv').onclick=()=>{const cab=['data','processo','uf','tipo','substancia','titular','municipio','area_ha'];
   const csv=[cab.join(';')].concat(ord.map(r=>[r[3]?brd(r[3]):'',r[0],r[1],TT[r[2]]?.[0]||r[2],r[4],r[5],r[7],String(r[6]).replace('.',',')].map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';'))).join('\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='integrageo-'+aba+(fUF?'-'+fUF:'')+'.csv';a.click()};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='unificageo-'+aba+(fUF?'-'+fUF:'')+'.csv';a.click()};
 }
 window.IntegraPrazos={render};
 })();

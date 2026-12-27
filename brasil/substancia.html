@@ -3,13 +3,13 @@
 <meta name="description" content="Cada substância mineral no Brasil: processos da ANM, títulos de lavra, estados e municípios, maiores titulares, CFEM e preço internacional.">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <meta name="robots" content="noindex, nofollow">
-<title>Substâncias minerais · IntegraGeo Brasil</title>
-<meta property="og:type" content="website"><meta property="og:site_name" content="IntegraGeo Brasil"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="Substâncias minerais · IntegraGeo Brasil"><meta property="og:description" content="Processos, CFEM, estados, titulares e preço de cada substância mineral no Brasil."><meta property="og:url" content="https://minerago.github.io/brasil/substancia.html"><meta property="og:image" content="https://minerago.github.io/brasil/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<script src="i18n-paginas.js?v=125"></script><script src="i18n.js?v=125"></script>
-<script src="topo.js?v=125" defer></script>
-<script src="paginas.js?v=125"></script><script src="rota.js?v=125"></script>
+<title>Substâncias minerais · UnificaGeo Brasil</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="UnificaGeo Brasil"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="Substâncias minerais · UnificaGeo Brasil"><meta property="og:description" content="Processos, CFEM, estados, titulares e preço de cada substância mineral no Brasil."><meta property="og:url" content="https://minerago.github.io/brasil/substancia.html"><meta property="og:image" content="https://minerago.github.io/brasil/og-unificageo.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<script src="i18n-paginas.js?v=128"></script><script src="i18n.js?v=128"></script>
+<script src="topo.js?v=128" defer></script>
+<script src="paginas.js?v=128"></script><script src="rota.js?v=128"></script>
 </head><body>
-<header><a href="./">← IntegraGeo Brasil</a></header>
+<header><a href="./">← UnificaGeo Brasil</a></header>
 <main id="m"><p class="carregando">Carregando…</p></main>
 <script>
 (async function(){
@@ -23,12 +23,12 @@ const C=D.commodities,anoAtual=String(new Date().getFullYear());
 const ultFechado=x=>(x.cfem||[]).filter(([a])=>a<anoAtual).at(-1);
 const nome=Object.keys(C).find(k=>semAcento(k)===semAcento(q))||Object.keys(C).find(k=>C[k].subs.some(([s])=>semAcento(s)===semAcento(q)));
 if(!nome){
- document.title='Substâncias minerais · IntegraGeo Brasil';
+ document.title='Substâncias minerais · UnificaGeo Brasil';
  $m.innerHTML='<span class="eyebrow">Substâncias minerais</span><h1>Escolha a substância</h1><p class="mut">As '+nf(Object.values(C).reduce((s,x)=>s+x.subs.length,0))+' substâncias da ANM agrupadas em '+Object.keys(C).length+' commodities. Cada uma tem uma página com processos, estados, titulares, CFEM e preço.</p>'+
  D.classes.map(cl=>{const it=Object.entries(C).filter(([,x])=>x.classe===cl.id).sort((a,b)=>b[1].total-a[1].total);if(!it.length)return'';return '<h2>'+E(cl.nome)+'</h2><div class="grade">'+it.map(([n,x])=>'<a href="substancia.html?c='+encodeURIComponent(n)+'"><b>'+E(n)+(x.critico?' <span class="eyebrow" style="font-size:9px;padding:2px 6px">crítico</span>':'')+'</b><small>'+nf(x.total)+' processos · '+nf(x.titulos)+' títulos</small></a>').join('')+'</div>'}).join('');
  return}
 const x=C[nome],cl=D.classes.find(c=>c.id===x.classe);
-document.title=nome+' · '+(window.IG_T||(s=>s))('Substâncias minerais')+' · IntegraGeo Brasil';
+document.title=nome+' · '+(window.IG_T||(s=>s))('Substâncias minerais')+' · UnificaGeo Brasil';
 const uc=ultFechado(x),kpi=(v,t)=>'<div class="kpi"><b>'+v+'</b><span>'+t+'</span></div>';
 const ufNome=u=>man.ufs[u]?.nome||u;
 const ufs=Object.entries(x.ufs).sort((a,b)=>b[1]-a[1]).map(([u,n])=>[ufNome(u),n]);
@@ -49,7 +49,7 @@ h+='<div class="duas"><section class="card"><h2>Municípios com mais processos</
 if(pr)h+='<section class="card" style="margin-top:18px"><h2>Fases</h2>'+barras(Object.entries(x.fases).sort((a,b)=>b[1]-a[1]).map(([f,n])=>[nice(f),n]))+'</section>';
 const anos=Object.entries(x.anos||{}).filter(([a])=>a>='1990').sort();
 if(anos.length)h+='<section class="card" style="margin-top:18px"><h2>Ano de protocolo dos processos ativos</h2>'+colunas(anos,nf,'Processos por ano de protocolo')+'</section>';
-h+='<p class="mut small" style="margin-top:24px">Fontes: ANM (SIGMINE e CFEM) e Banco Mundial (preços). O agrupamento das substâncias em commodities é do IntegraGeo. Um processo minerário não é necessariamente uma mina em operação.</p>';
+h+='<p class="mut small" style="margin-top:24px">Fontes: ANM (SIGMINE e CFEM) e Banco Mundial (preços). O agrupamento das substâncias em commodities é do UnificaGeo. Um processo minerário não é necessariamente uma mina em operação.</p>';
 $m.innerHTML=h;
 })();
 </script>

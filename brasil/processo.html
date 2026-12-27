@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Processo minerário · IntegraGeo Brasil</title>
-<meta property="og:type" content="website"><meta property="og:site_name" content="IntegraGeo Brasil"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="Processo minerário · IntegraGeo Brasil"><meta property="og:description" content="Ficha pública de processo minerário da ANM (SIGMINE): titular, fase, substância, área, municípios, CFEM e checagem ambiental, com mapa."><meta property="og:url" content="https://minerago.github.io/brasil/processo.html"><meta property="og:image" content="https://minerago.github.io/brasil/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="IntegraGeo Brasil · Inteligência territorial e mineral do Brasil"><meta name="twitter:card" content="summary_large_image">
+<title>Processo minerário · UnificaGeo Brasil</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="UnificaGeo Brasil"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="Processo minerário · UnificaGeo Brasil"><meta property="og:description" content="Ficha pública de processo minerário da ANM (SIGMINE): titular, fase, substância, área, municípios, CFEM e checagem ambiental, com mapa."><meta property="og:url" content="https://minerago.github.io/brasil/processo.html"><meta property="og:image" content="https://minerago.github.io/brasil/og-unificageo.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="UnificaGeo Brasil · Inteligência territorial e mineral do Brasil"><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Ficha pública de processo minerário da ANM (SIGMINE): titular, fase, substância, área, municípios, CFEM e checagem ambiental, com mapa.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0a2f5c">
@@ -12,8 +12,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<script src="i18n-paginas.js?v=125"></script><script src="i18n.js?v=125"></script>
-<link rel="stylesheet" href="interface.css?v=125">
+<script src="i18n-paginas.js?v=128"></script><script src="i18n.js?v=128"></script>
+<link rel="stylesheet" href="interface.css?v=128">
 <style>
 body{overflow:auto;height:auto;min-height:100%}
 .pp{max-width:1080px;width:100%;box-sizing:border-box;margin:0 auto;padding:22px 20px 60px}
@@ -62,14 +62,14 @@ body{overflow:auto;height:auto;min-height:100%}
 </head>
 <body>
 <header class="appbar">
- <a class="brand" href="./" aria-label="IntegraGeo Brasil, página inicial">
+ <a class="brand" href="./" aria-label="UnificaGeo Brasil, página inicial">
   <img class="logo" src="logo.svg" alt="" width="42" height="42">
-  <span class="wordmark">Integra<b>Geo</b></span><span class="ufLabel">Brasil</span>
+  <span class="wordmark">Unifica<b>Geo</b></span><span class="ufLabel">Brasil</span>
  </a>
  <nav class="links" aria-label="Menu principal"><a class="navbtn" href="./">Mapa</a><a class="navbtn" href="./?view=profile">Perfis</a><a class="navbtn" href="./?view=alertas">Alertas</a></nav>
 </header>
 <main class="pp" id="pp">
- <div class="ppdoc"><b>Dossiê de risco · IntegraGeo Brasil</b> · gerado em <span id="ppGerado"></span> · dados públicos oficiais</div>
+ <div class="ppdoc"><b>Dossiê de risco · UnificaGeo Brasil</b> · gerado em <span id="ppGerado"></span> · dados públicos oficiais</div>
  <span class="eyebrow">Processo minerário · ANM/SIGMINE</span>
  <h1 id="ppTitulo">Carregando…</h1>
  <p class="sub" id="ppSub">Buscando o processo na base nacional.</p>
@@ -77,8 +77,8 @@ body{overflow:auto;height:auto;min-height:100%}
  <div id="ppCorpo"></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="risco.js?v=126"></script><script src="manual.js?v=125"></script>
-<script src="copernicus.js?v=125"></script>
+<script src="risco.js?v=128"></script><script src="manual.js?v=128"></script>
+<script src="copernicus.js?v=128"></script>
 <script>
 (function(){
 'use strict';
@@ -101,12 +101,12 @@ async function main(){
  $('ppTitulo').textContent='Processo '+n;
  const [man,idx]=await Promise.all([get('dados/manifest.json'),get('dados/indice.json.gz')]);
  const row=idx.find(r=>r[0]===n);
- if(!row){$('ppSub').innerHTML='Este número não está na base SIGMINE de '+brdate(man.base_anm)+'. Ele pode ter sido arquivado ou ainda não ter poligonal publicada. Confira no <a href="https://www.gov.br/anm/pt-br/assuntos/acesso-a-sistemas" target="_blank" rel="noopener">Cadastro Mineiro da ANM ↗</a>.';document.title='Processo '+n+' · IntegraGeo Brasil';return}
+ if(!row){$('ppSub').innerHTML='Este número não está na base SIGMINE de '+brdate(man.base_anm)+'. Ele pode ter sido arquivado ou ainda não ter poligonal publicada. Confira no <a href="https://www.gov.br/anm/pt-br/assuntos/acesso-a-sistemas" target="_blank" rel="noopener">Cadastro Mineiro da ANM ↗</a>.';document.title='Processo '+n+' · UnificaGeo Brasil';return}
  const uf=row[1][0];$('ppSub').textContent='Carregando dados de '+(man.ufs[uf]?.nome||uf)+'…';
  const todos=(await get('dados/'+uf+'.json.gz')).features,fs=todos.filter(f=>f.properties.p===n);
  const f=fs[0],p=f.properties;
  const titulo='Processo '+n+' · '+nice(p.subs)+' · '+p.tit;
- document.title=titulo+' · IntegraGeo Brasil';
+ document.title=titulo+' · UnificaGeo Brasil';
  setMeta('description','Processo minerário '+n+' na ANM: '+nice(p.fase)+' de '+nice(p.subs)+', titular '+p.tit+', '+nf(p.area)+' ha em '+(p.mun||[]).join(', ')+'. Base SIGMINE de '+brdate(man.base_anm)+'.');
  const ld={'@context':'https://schema.org','@type':'Dataset',name:'Processo minerário '+n,description:document.querySelector('meta[name=description]').content,url:location.origin+location.pathname+'?n='+encodeURIComponent(n),creator:{'@type':'Organization',name:'Agência Nacional de Mineração (ANM)'},spatialCoverage:{'@type':'Place',name:(p.mun||[]).join(', '),geo:p.c?{'@type':'GeoCoordinates',longitude:p.c[0],latitude:p.c[1]}:undefined},dateModified:man.base_anm,license:'https://dados.gov.br/'};
  const s=document.createElement('script');s.type='application/ld+json';s.textContent=JSON.stringify(ld);document.head.append(s);
@@ -132,7 +132,7 @@ async function main(){
   '<section class="ppsec" id="ppCfem"><h2>Arrecadação de CFEM do processo</h2><p class="mut">Carregando…</p></section>'+
   '<section class="ppsec" id="ppAmb"><h2>Checagem ambiental</h2><p class="mut">Carregando…</p></section>'+
   '<section class="ppsec" id="ppFontes"></section>'+
-  '<p class="mut small">Dados públicos da ANM (SIGMINE e CFEM) e camadas oficiais, organizados pelo IntegraGeo Brasil. Geometria simplificada para consulta. Processo minerário não é necessariamente mina em operação; confirme a situação no Cadastro Mineiro.</p>';
+  '<p class="mut small">Dados públicos da ANM (SIGMINE e CFEM) e camadas oficiais, organizados pelo UnificaGeo Brasil. Geometria simplificada para consulta. Processo minerário não é necessariamente mina em operação; confirme a situação no Cadastro Mineiro.</p>';
  $('ppGerado').textContent=new Date().toLocaleString('pt-BR');
  $('ppIA').onclick=()=>analisarIA(n);
  $('ppPDF').onclick=()=>window.open('dossie.html?n='+encodeURIComponent(n),'_blank');
@@ -256,7 +256,7 @@ async function main(){
 
  get('historico/mudancas/'+(/^\d{3}\./.test(n)?n.slice(0,2):'xx')+'.json.gz').catch(()=>null).then(M=>{const box=$('ppMud');if(!box)return;const l=(M?.p?.[n]||[]).slice().reverse();
   const tx=([d,t,a,b])=>t==='novo'?'Entrou na base do SIGMINE como '+E(nice(b)):t==='saiu'?'Saiu da base do SIGMINE (estava em '+E(nice(a))+')':t==='fase'?'Mudou de fase: '+E(nice(a))+' → <b>'+E(nice(b))+'</b>':t==='titular'?'Mudou de titular: '+E(a)+' → <b>'+E(b)+'</b>':E(t);
-  box.innerHTML='<h2>O que mudou no SIGMINE</h2>'+(l.length?'<table class="pptab">'+l.map(r=>'<tr><th>'+brdate(r[0])+'</th><td>'+tx(r)+'</td></tr>').join('')+'</table>':'<p>Nenhuma mudança de fase ou de titular registrada para este processo desde o início do registro diário.</p>')+'<p class="mut small">O IntegraGeo compara a base do SIGMINE de um dia com a do dia anterior e guarda entradas, saídas, mudanças de fase e de titular (registro iniciado em 18/12/2026; datas da base da ANM). Pessoas físicas aparecem sem nome. Os eventos do Cadastro Mineiro estão na seção de prazos.</p>'});
+  box.innerHTML='<h2>O que mudou no SIGMINE</h2>'+(l.length?'<table class="pptab">'+l.map(r=>'<tr><th>'+brdate(r[0])+'</th><td>'+tx(r)+'</td></tr>').join('')+'</table>':'<p>Nenhuma mudança de fase ou de titular registrada para este processo desde o início do registro diário.</p>')+'<p class="mut small">O UnificaGeo compara a base do SIGMINE de um dia com a do dia anterior e guarda entradas, saídas, mudanças de fase e de titular (registro iniciado em 18/12/2026; datas da base da ANM). Pessoas físicas aparecem sem nome. Os eventos do Cadastro Mineiro estão na seção de prazos.</p>'});
  get('leiloes/leiloes.json.gz').then(L=>{const rs=L.areas.filter(a=>a[2]===n);if(!rs.length)return;const box=$('ppPrazo');const brl=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}).format(v);
   const div=document.createElement('div');div.innerHTML='<h3 class="pph3">Nos leilões de áreas da ANM</h3><table class="pptab">'+rs.sort((a,b)=>b[0]-a[0]).map(a=>'<tr><th>'+a[0]+'ª rodada · área '+a[1]+'</th><td>'+E(a[3])+' · '+E(a[4])+' · '+E(a[5])+(a[9]?' · lance vencedor '+brl(a[9]):'')+(a[10]?' · '+E(a[10]):'')+'</td></tr>').join('')+'</table><p class="mut small">Rodadas de disponibilidade (SOPLE/ANM). <a href="./?view=prazos">Ver todos os leilões ↗</a></p>';
   const ap=()=>box.querySelector('h2')&&!/Carregando/.test(box.textContent)?box.append(div):setTimeout(ap,400);ap()}).catch(()=>{});
@@ -278,7 +278,7 @@ function previsao(todos,p,uf,base){
  $('ppPrev').innerHTML='<h2>Como processos parecidos costumam evoluir</h2>'+(frase?'<p>'+E(frase)+(med!=null?' Os títulos de lavra de '+E(rot.toLowerCase())+' no estado têm, em média (mediana), '+med+' anos desde o protocolo.':'')+'</p>':'')+
   '<div class="prevtab">'+faixas.filter(x=>x.n).map(x=>'<div class="prevrow'+(x===minha?' eu':'')+'"><span>'+x.t+(x===minha?' <b>· este processo</b>':'')+'<small>'+nf(x.n)+' processos</small></span><div class="prevbar">'+x.c.map((v,i)=>v?'<i style="width:'+(v/x.n*100)+'%;background:'+COR[i]+'" title="'+NOM[i]+': '+nf(v)+'"></i>':'').join('')+'</div></div>').join('')+'</div>'+
   '<p class="small">'+NOM.map((t,i)=>'<span class="prevleg"><i style="background:'+COR[i]+'"></i>'+t+'</span>').join(' ')+'</p>'+
-  '<p class="mut small">Estimativa descritiva a partir da base SIGMINE atual: compara processos da mesma substância por tempo desde o protocolo. Processos arquivados saem da base, então as taxas tendem a ser otimistas. Com o histórico mensal que o IntegraGeo começou a guardar, a previsão vai ganhar um modelo de verdade (análise de sobrevivência).</p>'}
+  '<p class="mut small">Estimativa descritiva a partir da base SIGMINE atual: compara processos da mesma substância por tempo desde o protocolo. Processos arquivados saem da base, então as taxas tendem a ser otimistas. Com o histórico mensal que o UnificaGeo começou a guardar, a previsão vai ganhar um modelo de verdade (análise de sobrevivência).</p>'}
 async function titularidade(p,n){
  const box=$('ppTit');const N=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
  const h=t=>{let x=0;for(const ch of t)x=(Math.imul(x,31)+ch.codePointAt(0))>>>0;return x%32};
@@ -375,7 +375,7 @@ function ia(uf,n,maps){
   else txt='Nenhuma detecção dentro do limite nem até 1 km dele.';
   box.innerHTML='<h3 style="font-size:15px;margin:12px 0 4px">Mineração detectada por inteligência artificial</h3><p style="margin:4px 0">'+txt+'</p>'+
    (dets.length?'<label class="small"><input type="checkbox" id="satIAon" checked> Mostrar detecções da IA nos mapas</label><p class="mut small" style="margin:2px 0">Nos mapas acima: quadrado rosa = dentro do processo, roxo = até 1 km; tracejado = detecção provisória.</p>':'')+
-   '<p class="mut small">Modelo de redes neurais do <a href="https://amazonminingwatch.org" target="_blank" rel="noopener">Amazon Mining Watch</a> (Earth Genome, licença CC BY 4.0), treinado com cerca de 20 mil locais rotulados e aplicado a imagens Sentinel-2 desde 2018; cobre a bacia amazônica. Detecta cicatrizes de mineração a céu aberto, legal ou não, e pode errar. O IntegraGeo confere todo dia se há dados novos.</p>';
+   '<p class="mut small">Modelo de redes neurais do <a href="https://amazonminingwatch.org" target="_blank" rel="noopener">Amazon Mining Watch</a> (Earth Genome, licença CC BY 4.0), treinado com cerca de 20 mil locais rotulados e aplicado a imagens Sentinel-2 desde 2018; cobre a bacia amazônica. Detecta cicatrizes de mineração a céu aberto, legal ou não, e pode errar. O UnificaGeo confere todo dia se há dados novos.</p>';
   const cb=$('satIAon');if(cb)cb.onchange=()=>grp.forEach((g,k)=>cb.checked?g.addTo(maps[k]):maps[k].removeLayer(g));
  }).catch(()=>{const b=$('satIA');if(b)b.innerHTML=''}).finally(()=>ia2(uf,n,maps));
 }
@@ -383,14 +383,14 @@ function ia2(uf,n,maps){
  Promise.all([get('ia/modelo/'+uf+'.json.gz'),get('ia/modelo.json')]).then(([D,M])=>{const box=$('satIA');if(!box||!D||!M||!M.publicar||D.versao!==M.versao)return;
   const v=D.proc[n],met=M.metricas||{},pc=x=>x==null?'—':Math.round(x*100)+'%';
   const pts=D.pontos.filter(x=>x[3]===n||x[3]==='~'+n),h=.00218,grp=maps.map(m=>L.layerGroup().addTo(m));
-  pts.forEach(d=>{const fora=d[3]==='~'+n;maps.forEach((m,k)=>L.rectangle([[d[0]-h,d[1]-h],[d[0]+h,d[1]+h]],{color:fora?'#ff4d6d':'#ffd166',weight:2,dashArray:'2 3',fill:false}).bindTooltip('Detector IntegraGeo: '+d[2]+'% de chance de mineração'+(fora?' · FORA do limite deste processo':'')).addTo(grp[k]))});
+  pts.forEach(d=>{const fora=d[3]==='~'+n;maps.forEach((m,k)=>L.rectangle([[d[0]-h,d[1]-h],[d[0]+h,d[1]+h]],{color:fora?'#ff4d6d':'#ffd166',weight:2,dashArray:'2 3',fill:false}).bindTooltip('Detector UnificaGeo: '+d[2]+'% de chance de mineração'+(fora?' · FORA do limite deste processo':'')).addTo(grp[k]))});
   const nFora=pts.filter(d=>d[3]==='~'+n).length;
   const nivel=p=>p>=80?'alta':p>=50?'média':p>=30?'baixa':'muito baixa';
   const div=document.createElement('div');
-  div.innerHTML='<h3 style="font-size:15px;margin:14px 0 4px">Detector próprio do IntegraGeo (todo o Brasil)</h3>'+
+  div.innerHTML='<h3 style="font-size:15px;margin:14px 0 4px">Detector próprio do UnificaGeo (todo o Brasil)</h3>'+
    (v?'<p style="margin:4px 0">Chance de mineração a céu aberto visível na imagem de '+D.ano+': <b>'+nivel(v[0])+'</b> (maior quadrado: '+v[0]+'%). '+(v[1]?'<b>'+v[1]+'</b> de '+v[2]+' quadrado(s) de 480 m com 50% ou mais (amarelo nos mapas).':'Nenhum dos '+v[2]+' quadrado(s) avaliados passou de 50%.')+'</p>':'<p class="mut small">Área sem quadrado avaliado (nuvem ou fora da cena).</p>')+
    (nFora?'<p class="notice small" style="margin:6px 0"><b>Possível lavra fora do limite:</b> '+nFora+' quadrado(s) com 70% ou mais de chance de mineração a até 1 km da poligonal, fora dela e de qualquer outro processo (contorno vermelho nos mapas). Pode ser estrada, pátio, área de outro uso ou lavra irregular: confira na imagem.</p>':'')+
-   '<p class="mut small">Modelo treinado pelo próprio IntegraGeo (versão '+E(M.versao||'')+', '+E(String(M.treinado||'').split('-').reverse().join('/'))+') com '+nf(M.treino?.amostras||0)+' quadrados rotulados pelo MapBiomas e pelo Amazon Mining Watch em '+nf(M.treino?.quadriculas||0)+' cenas. Teste em cenas que ele não viu: acerta '+pc(met.precisao_70)+' das vezes em que diz 70% ou mais e encontra '+pc(met.revocacao_70)+' das minas (AUC '+(met.auc??'—')+'). Aprende toda semana com cenas novas; <a href="status.html#ia">ver evolução</a>. É triagem, não prova.</p>';
+   '<p class="mut small">Modelo treinado pelo próprio UnificaGeo (versão '+E(M.versao||'')+', '+E(String(M.treinado||'').split('-').reverse().join('/'))+') com '+nf(M.treino?.amostras||0)+' quadrados rotulados pelo MapBiomas e pelo Amazon Mining Watch em '+nf(M.treino?.quadriculas||0)+' cenas. Teste em cenas que ele não viu: acerta '+pc(met.precisao_70)+' das vezes em que diz 70% ou mais e encontra '+pc(met.revocacao_70)+' das minas (AUC '+(met.auc??'—')+'). Aprende toda semana com cenas novas; <a href="status.html#ia">ver evolução</a>. É triagem, não prova.</p>';
   box.append(div)}).catch(()=>{});
 }
 function analisarIA(n){
@@ -398,7 +398,7 @@ function analisarIA(n){
  const sec=id=>tx(document.getElementById(id)).slice(0,1400);
  const resumo=tx(corpo.querySelector('.pptab')).slice(0,1600);
  const partes=[['Dados do processo (ANM/SIGMINE)',resumo],['Nota de risco',sec('ppRisco')],['Geologia de detalhe',sec('ppGeo')],['Satélite e IA',sec('ppSat')],['Prazos e eventos',sec('ppPrazos')],['Checagem ambiental',sec('ppAmb')],['Logística',sec('ppLog')]].filter(x=>x[1]);
- const pergunta='Você é um analista sênior de geologia econômica e direito minerário no Brasil. Analise o processo minerário '+n+' com base nos dados abaixo, tirados da ficha pública do IntegraGeo Brasil ('+location.href.split('#')[0]+').\n\nResponda em português do Brasil, em Markdown, com estas seções: 1) O que os dados mostram; 2) Geologia e potencial das substâncias (diga quando o potencial for baixo); 3) Situação legal e prazos na ANM, com riscos de perder a área; 4) Restrições ambientais e sociais; 5) Logística e mercado; 6) Riscos e o que falta saber; 7) De três a cinco próximos passos, por prioridade. Seja específico e assinale o que precisa ser confirmado em fonte oficial.\n\n'+partes.map(([t,v])=>'## '+t+'\n'+v).join('\n\n');
+ const pergunta='Você é um analista sênior de geologia econômica e direito minerário no Brasil. Analise o processo minerário '+n+' com base nos dados abaixo, tirados da ficha pública do UnificaGeo Brasil ('+location.href.split('#')[0]+').\n\nResponda em português do Brasil, em Markdown, com estas seções: 1) O que os dados mostram; 2) Geologia e potencial das substâncias (diga quando o potencial for baixo); 3) Situação legal e prazos na ANM, com riscos de perder a área; 4) Restrições ambientais e sociais; 5) Logística e mercado; 6) Riscos e o que falta saber; 7) De três a cinco próximos passos, por prioridade. Seja específico e assinale o que precisa ser confirmado em fonte oficial.\n\n'+partes.map(([t,v])=>'## '+t+'\n'+v).join('\n\n');
  const curto=pergunta.slice(0,7000);
  const dlg=document.createElement('dialog');dlg.className='iadlg';
  dlg.innerHTML='<h2>Analisar este processo com IA</h2><p class="mut small">Montamos uma pergunta com os dados desta ficha. Escolha um assistente: ele abre numa nova aba com a pergunta pronta (no Gemini, cole com Ctrl+V). Os dados são públicos; nada é enviado sem você clicar.</p><textarea readonly rows="10">'+E(pergunta)+'</textarea><div class="ppbtns"><button class="button" data-c>Copiar pergunta</button><a class="button primary" target="_blank" rel="noopener" href="https://claude.ai/new?q='+encodeURIComponent(curto)+'">Abrir no Claude ↗</a><a class="button" target="_blank" rel="noopener" href="https://chatgpt.com/?q='+encodeURIComponent(curto)+'">Abrir no ChatGPT ↗</a><a class="button" target="_blank" rel="noopener" data-g href="https://gemini.google.com/app">Abrir no Gemini ↗</a><button class="button" data-x>Fechar</button></div><p class="mut small">A resposta de uma IA é uma opinião automática: confira prazos, títulos e restrições nos órgãos oficiais antes de decidir.</p>';

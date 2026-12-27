@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Feeds RSS das novidades do SIGMINE para o IntegraGeo Brasil.
+"""Feeds RSS das novidades do SIGMINE para o UnificaGeo Brasil.
 
 Lê brasil/dados/novidades.json.gz (gerado por atualizar_brasil.py) e grava em brasil/rss/:
   brasil.xml        tudo o que mudou no Brasil
@@ -80,12 +80,12 @@ def main():
             if nome:
                 por_com[nome].append(x)
     ultima = dias[0]["data"] if dias else None
-    lista = [feed("IntegraGeo Brasil · Novidades do SIGMINE", "Processos novos, mudanças de fase e de titular e novos eventos na ANM, em todo o Brasil.", "brasil.xml", todos, ultima)]
+    lista = [feed("UnificaGeo Brasil · Novidades do SIGMINE", "Processos novos, mudanças de fase e de titular e novos eventos na ANM, em todo o Brasil.", "brasil.xml", todos, ultima)]
     for u in UFS:
-        lista.append(feed(f"IntegraGeo · Novidades {PREP[u]} {NOMES_UF[u]}", f"O que mudou nos processos minerários da ANM {PREP[u]} {NOMES_UF[u]}.", f"{u}.xml", por_uf.get(u, []), ultima) | {"uf": u})
+        lista.append(feed(f"UnificaGeo · Novidades {PREP[u]} {NOMES_UF[u]}", f"O que mudou nos processos minerários da ANM {PREP[u]} {NOMES_UF[u]}.", f"{u}.xml", por_uf.get(u, []), ultima) | {"uf": u})
     coms = json.loads((DADOS / "commodities.json").read_text())["commodities"] if (DADOS / "commodities.json").exists() else {}
     for nome in sorted(set(coms) | set(por_com)):
-        lista.append(feed(f"IntegraGeo · Novidades de {nome}", f"O que mudou nos processos de {nome.lower()} da ANM em todo o Brasil.", f"c-{slug(nome)}.xml", por_com.get(nome, []), ultima) | {"commodity": nome})
+        lista.append(feed(f"UnificaGeo · Novidades de {nome}", f"O que mudou nos processos de {nome.lower()} da ANM em todo o Brasil.", f"c-{slug(nome)}.xml", por_com.get(nome, []), ultima) | {"commodity": nome})
     (OUT / "feeds.json").write_text(json.dumps({"schema": 1, "ultima": ultima, "feeds": lista}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"RSS: {len(lista)} feeds · {len(todos)} itens · última base {ultima}")
 

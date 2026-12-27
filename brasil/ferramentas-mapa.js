@@ -1,4 +1,4 @@
-/* IntegraGeo Brasil · ferramentas extras do mapa: coordenadas (ir para e converter),
+/* UnificaGeo Brasil · ferramentas extras do mapa: coordenadas (ir para e converter),
    desenhar e anotar (com exportação) e imprimir o mapa. */
 (function () {
   'use strict';
@@ -143,11 +143,11 @@
   map.on('dblclick', () => { if (modo && !pD.hidden) concluir(); });
   document.getElementById('desFim').onclick = concluir;
   const baixar = (nome, txt, tipo) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: tipo })); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
-  document.getElementById('desGeo').onclick = () => baixar('desenhos-integrageo.geojson', JSON.stringify(grupo.toGeoJSON(), null, 1), 'application/geo+json');
+  document.getElementById('desGeo').onclick = () => baixar('desenhos-unificageo.geojson', JSON.stringify(grupo.toGeoJSON(), null, 1), 'application/geo+json');
   document.getElementById('desKml').onclick = () => {
     const c = cs => cs.map(p => p[0] + ',' + p[1] + ',0').join(' ');
     const pm = grupo.toGeoJSON().features.map(f => { const g = f.geometry, n = '<name>' + E(f.properties.nota || '') + '</name>'; return '<Placemark>' + n + (g.type === 'Point' ? '<Point><coordinates>' + c([g.coordinates]) + '</coordinates></Point>' : g.type === 'LineString' ? '<LineString><coordinates>' + c(g.coordinates) + '</coordinates></LineString>' : '<Polygon><outerBoundaryIs><LinearRing><coordinates>' + c(g.coordinates[0]) + '</coordinates></LinearRing></outerBoundaryIs></Polygon>') + '</Placemark>'; }).join('');
-    baixar('desenhos-integrageo.kml', '<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document>' + pm + '</Document></kml>', 'application/vnd.google-earth.kml+xml');
+    baixar('desenhos-unificageo.kml', '<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document>' + pm + '</Document></kml>', 'application/vnd.google-earth.kml+xml');
   };
   document.getElementById('desLimpa').onclick = () => { if (confirm(T('Apagar todos os desenhos deste navegador?'))) { grupo.clearLayers(); salvar(); } };
   bD.onclick = () => alterna(bD, pD, null, lista, para);
@@ -162,10 +162,10 @@
     '<p class="small mut">O mapa sai como está na tela, com as camadas ligadas, legenda das fases, escala, norte, data e fontes.</p>');
   let escala = null;
   document.getElementById('impBtn').onclick = () => {
-    const tit = document.getElementById('impTitulo').value.trim() || 'IntegraGeo Brasil · mapa', obs = document.getElementById('impObs').value.trim();
+    const tit = document.getElementById('impTitulo').value.trim() || 'UnificaGeo Brasil · mapa', obs = document.getElementById('impObs').value.trim();
     const cab = document.createElement('div'); cab.id = 'impCab';
     const c = map.getCenter(), t = textoCoord(c);
-    cab.innerHTML = '<div class="impt"><b>' + E(tit) + '</b>' + (obs ? '<span>' + E(obs) + '</span>' : '') + '</div><div class="impm">IntegraGeo Brasil · ' + new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) + ' · centro ' + E(t.dd) + ' · ' + E(document.getElementById('baseStatus')?.textContent || '') + '</div>';
+    cab.innerHTML = '<div class="impt"><b>' + E(tit) + '</b>' + (obs ? '<span>' + E(obs) + '</span>' : '') + '</div><div class="impm">UnificaGeo Brasil · ' + new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) + ' · centro ' + E(t.dd) + ' · ' + E(document.getElementById('baseStatus')?.textContent || '') + '</div>';
     stage.prepend(cab);
     const rod = document.createElement('div'); rod.id = 'impRod'; rod.innerHTML = 'Fontes: ANM (SIGMINE), IBGE, SGB e camadas oficiais citadas na legenda. Processo minerário não é necessariamente mina em operação. ↑ Norte';
     stage.appendChild(rod);

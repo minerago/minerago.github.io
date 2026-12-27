@@ -1,4 +1,4 @@
-/* IntegraGeo Brasil · catálogo completo de camadas (SGB/P3M e ANM) e "Adicionar dados".
+/* UnificaGeo Brasil · catálogo completo de camadas (SGB/P3M e ANM) e "Adicionar dados".
    As camadas vêm direto dos servidores oficiais: WMS do SGB (opendata.sgb.gov.br) e ArcGIS da ANM.
    O índice é copiado todo mês pelo robô catalogo_camadas.py para brasil/camadas/catalogo.json. */
 (function () {
@@ -40,8 +40,8 @@
     },
     setOpacity(o) { this.options.opacity = o; this.eachLayer(l => l.setStyle({ opacity: o, fillOpacity: .35 * o })); return this; }
   });
-  const IA_GRUPO = { c: 'Inteligência artificial', t: 'Mineração detectada por satélite (detector IntegraGeo e Amazon Mining Watch)', s: '', l: [
-    ['Detector IntegraGeo (todo o Brasil): dentro, fora do limite e sem título', 'iap:todos', 'iap', 'iap'],
+  const IA_GRUPO = { c: 'Inteligência artificial', t: 'Mineração detectada por satélite (detector UnificaGeo e Amazon Mining Watch)', s: '', l: [
+    ['Detector UnificaGeo (todo o Brasil): dentro, fora do limite e sem título', 'iap:todos', 'iap', 'iap'],
     ['Mineração detectada fora de processos da ANM', 'ia:fora', 'ia', 'ia'],
     ['Mineração detectada dentro de processos da ANM', 'ia:dentro', 'ia', 'ia']] };
 

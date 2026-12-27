@@ -1,4 +1,4 @@
-// IntegraGeo · Campo: guarda a página e as bibliotecas para abrir sem internet.
+// UnificaGeo · Campo: guarda a página e as bibliotecas para abrir sem internet.
 // As poligonais dos estados ficam no cache 'integrageo-campo-dados-v1', preenchido pela própria página.
 const APP='integrageo-campo-app-v1';
 const ARQ=['campo.html','campo.webmanifest','logo.svg','https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'];

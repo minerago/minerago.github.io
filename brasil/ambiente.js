@@ -1,4 +1,4 @@
-/* IntegraGeo Brasil · Ambiente: panorama ambiental de todos os estados (áreas protegidas x mineração,
+/* UnificaGeo Brasil · Ambiente: panorama ambiental de todos os estados (áreas protegidas x mineração,
    alertas DETER, focos de queimadas e licenciamento), camadas do INPE no mapa e checagem ambiental na ficha. */
 (function(){
 'use strict';

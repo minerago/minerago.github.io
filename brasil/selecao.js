@@ -1,4 +1,4 @@
-/* IntegraGeo · Selecionar processos por ponto, linha, polígono ou círculo e ver tabela com filtro, gráficos e CSV.
+/* UnificaGeo · Selecionar processos por ponto, linha, polígono ou círculo e ver tabela com filtro, gráficos e CSV.
    A seleção vira uma área de busca (como enviar um KML) e a lista e o mapa passam a mostrar só o que ela toca. */
 (function () {
   'use strict';

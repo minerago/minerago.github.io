@@ -63,13 +63,13 @@
       'Fim da obra ou do prazo.'],
     [/DISPONIBILIDADE/, 'Área em disponibilidade',
       'A ANM retomou a área e vai oferecê-la de novo, normalmente em leilão ou oferta pública.',
-      ['Ver o edital na página de leilões da ANM e o mapa de leilões do IntegraGeo.'],
+      ['Ver o edital na página de leilões da ANM e o mapa de leilões do UnificaGeo.'],
       'Nova titularidade após o leilão.']
   ];
   window.IntegraManual = function (fase) {
     const f = String(fase || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const it = F.find(([r]) => r.test(f) || r.test(String(fase || '').toUpperCase()));
-    if (!it) return '<h2>Próximos passos nesta fase</h2><p class="mut">Fase sem roteiro no IntegraGeo. Consulte o Cadastro Mineiro na ' + ANM + '.</p>';
+    if (!it) return '<h2>Próximos passos nesta fase</h2><p class="mut">Fase sem roteiro no UnificaGeo. Consulte o Cadastro Mineiro na ' + ANM + '.</p>';
     return '<h2>Próximos passos nesta fase</h2><p><b>' + it[1] + '.</b> ' + it[2] + '</p><ul class="pplist">' + it[3].map(x => '<li>' + x + '</li>').join('') + '</ul>' +
       '<p class="small"><b>Próxima etapa:</b> ' + it[4] + '</p><p class="mut small">Resumo prático das regras do Código de Mineração e da ' + ANM + '. Prazos e exigências deste processo estão no título e no Cadastro Mineiro, que prevalecem. Não substitui orientação de geólogo ou advogado.</p>';
   };

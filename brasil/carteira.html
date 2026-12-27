@@ -4,14 +4,14 @@
 <meta charset="utf-8"><meta name="description" content="Carteira de processos minerários com painel de risco.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Carteira de processos · painel de risco · IntegraGeo Brasil</title>
-<meta property="og:type" content="website"><meta property="og:site_name" content="IntegraGeo Brasil"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="Carteira de processos · painel de risco · IntegraGeo Brasil"><meta property="og:description" content="Carteira de processos minerários com painel de risco."><meta property="og:url" content="https://minerago.github.io/brasil/carteira.html"><meta property="og:image" content="https://minerago.github.io/brasil/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="IntegraGeo Brasil · Inteligência territorial e mineral do Brasil"><meta name="twitter:card" content="summary_large_image">
+<title>Carteira de processos · painel de risco · UnificaGeo Brasil</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="UnificaGeo Brasil"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="Carteira de processos · painel de risco · UnificaGeo Brasil"><meta property="og:description" content="Carteira de processos minerários com painel de risco."><meta property="og:url" content="https://minerago.github.io/brasil/carteira.html"><meta property="og:image" content="https://minerago.github.io/brasil/og-unificageo.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="UnificaGeo Brasil · Inteligência territorial e mineral do Brasil"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a2f5c">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<script src="i18n-paginas.js?v=125"></script><script src="i18n.js?v=125"></script>
-<link rel="stylesheet" href="interface.css?v=125">
+<script src="i18n-paginas.js?v=128"></script><script src="i18n.js?v=128"></script>
+<link rel="stylesheet" href="interface.css?v=128">
 <style>
 body{overflow:auto;height:auto;min-height:100%}
 .pp{max-width:1180px;width:100%;box-sizing:border-box;margin:0 auto;padding:22px 20px 60px}
@@ -33,7 +33,7 @@ body{overflow:auto;height:auto;min-height:100%}
 </head>
 <body>
 <header class="appbar">
- <a class="brand" href="./" aria-label="IntegraGeo Brasil, página inicial"><img class="logo" src="logo.svg" alt="" width="42" height="42"><span class="wordmark">Integra<b>Geo</b></span><span class="ufLabel">Brasil</span></a>
+ <a class="brand" href="./" aria-label="UnificaGeo Brasil, página inicial"><img class="logo" src="logo.svg" alt="" width="42" height="42"><span class="wordmark">Unifica<b>Geo</b></span><span class="ufLabel">Brasil</span></a>
  <nav class="links" aria-label="Menu principal"><a class="navbtn" href="./">Mapa</a><a class="navbtn" href="./?view=profile">Perfis</a><a class="navbtn" href="demo.html">Dossiê demonstrativo</a></nav>
 </header>
 <main class="pp">
@@ -49,7 +49,7 @@ body{overflow:auto;height:auto;min-height:100%}
  <div id="cOut"></div>
  <p class="mut small">Nota de risco: triagem automática com dados públicos (ANM, FUNAI, ICMBio, INCRA, INPE, IBAMA, SIGBM, Semad, Sentinel-2). Não substitui parecer jurídico, laudo nem consulta aos órgãos. Até 300 processos por vez. A lista fica só neste navegador e no link que você copiar.</p>
 </main>
-<script src="risco.js?v=126"></script>
+<script src="risco.js?v=128"></script>
 <script>
 (function(){
 'use strict';
@@ -102,7 +102,7 @@ $('cTitBtn').onclick=async()=>{const q=$('cTit').value.trim().toUpperCase();if(q
   const l=e.p.map(r=>r[0]).slice(0,300);$('cNums').value=l.join('\n');$('cMsg').textContent=nome+': '+nf(e.p.length)+' processos'+(e.p.length>300?' (avaliando os 300 primeiros)':'')+'.';avaliar(l)}catch(e){$('cMsg').textContent='Busca de titular indisponível agora.'}};
 $('cCSV').onclick=()=>{const esc=v=>{const s=String(v??'');return /[";\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
  const rows=[['Processo','Titular','Fase','Substância','UF','Nota','Classe',...IntegraRisco.CATS.map(c=>c[1]),'Fator impeditivo','Pontos de atenção','Dossiê'],...res.map(({f,uf,r})=>{const p=f.properties;return [p.p,p.tit,nice(p.fase),nice(p.subs),uf,r?.nota??'',r?.classe??'',...(r?r.cats.map(c=>c.pts):IntegraRisco.CATS.map(()=>'')),r?.impeditivos?.length?'sim':'',r?r.cats.flatMap(c=>c.itens).map(i=>i.txt.split(/\.\s/)[0]).join(' | '):'',location.origin+'/brasil/processo.html?n='+encodeURIComponent(p.p)]})];
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(esc).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='carteira-risco-integrageo.csv';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(esc).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='carteira-risco-unificageo.csv';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
 $('cLink').onclick=()=>navigator.clipboard?.writeText(location.href).then(()=>{$('cLink').textContent='Link copiado ✓'});
 $('cPrint').onclick=()=>window.print();
 $('cDos').onclick=()=>{const l=[...document.querySelectorAll('.ctab a[href^="processo.html"]')].map(a=>decodeURIComponent(a.getAttribute('href').split('n=')[1])).slice(0,25);if(l.length)window.open('dossie.html?n='+encodeURIComponent(l.join(',')),'_blank')};

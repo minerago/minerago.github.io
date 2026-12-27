@@ -1,4 +1,4 @@
-/* IntegraGeo Brasil · interface
+/* UnificaGeo Brasil · interface
    ---------------------------------------------------------------
    PALETA "Pedra e floresta": para trocar as cores, altere só este bloco.
    --brand-*  verdes da marca (900 = cabeçalho, 600 = botões e links)
@@ -608,3 +608,6 @@ body.escuro a{color:#8fd3a9}
 .hpubc ul{list-style:none;margin:0;padding:0}.hpubc li{margin:4px 0;font-size:13.5px}.hpubc li a,.hpubc .lnk{color:var(--g1,#1b7a43);text-decoration:none;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-align:left}
 .hpubc li a:hover,.hpubc .lnk:hover{text-decoration:underline}
 @media(max-width:900px){.hpub{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.hpub{grid-template-columns:1fr}}
+
+/* Identidade UnificaGeo: verde-lima reservado à marca; mantém as cores semânticas do mapa. */
+.appbar{border-bottom-color:#a3cf4b}.wordmark b{color:#a3cf4b}.ufLabel{background:#a3cf4b;border-color:#a3cf4b;color:#12392a}.highcontrast .wordmark b{color:#ffeb3b}

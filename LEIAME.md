@@ -306,3 +306,5 @@ Sai em tela, em PDF (com mapa) e em planilha CSV com uma linha por processo. Có
 - v123 (23/12/2026): gráficos de linha — o último rótulo de data não fica mais em cima do penúltimo.
 - v124 (23/12/2026): aviso claro quando a ANM fecha um serviço ao público (RAL: minas, usinas, pilhas e coprodutos).
 - v125 (23/12/2026): página de conferência mostra só "Sem dado hoje" quando uma fonte não responde.
+
+- v128 (26/12/2026): versão nacional passa a chamar UnificaGeo — Tecnologia e Inteligência Geoespacial; cabeçalhos, metadados, relatórios e compartilhamento atualizados. Endereço, noindex, robôs, dados, compatibilidade dos alertas e Minera GO preservados.

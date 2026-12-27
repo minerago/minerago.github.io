@@ -1,4 +1,4 @@
-/* IntegraGeo Brasil · ferramentas: geometria, arquivos (KML/KMZ/SHP/GeoJSON), CAR, KML, mapa estático e impressão.
+/* UnificaGeo Brasil · ferramentas: geometria, arquivos (KML/KMZ/SHP/GeoJSON), CAR, KML, mapa estático e impressão.
    Tudo roda no navegador: arquivos enviados não saem do computador. */
 (function(){
 'use strict';

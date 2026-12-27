@@ -1,4 +1,4 @@
-/* IntegraGeo Brasil · Imagens próprias do Sentinel-2 (Copernicus).
+/* UnificaGeo Brasil · Imagens próprias do Sentinel-2 (Copernicus).
    Procura a melhor cena Sentinel-2 L2A de uma área (catálogo STAC do Microsoft Planetary Computer)
    e monta, a partir dela, o recorte em PNG ou os ladrilhos para o mapa. Os dados Copernicus são livres,
    inclusive para uso comercial, com a atribuição abaixo. Nada de mosaicos de terceiros com licença não comercial. */
@@ -7,7 +7,7 @@
 const STAC='https://planetarycomputer.microsoft.com/api/stac/v1/search';
 const DATA='https://planetarycomputer.microsoft.com/api/data/v1/item/';
 const Q='collection=sentinel-2-l2a&assets=visual&asset_bidx=visual%7C1%2C2%2C3&nodata=0';
-const ATRIB='Contém dados Copernicus Sentinel-2 modificados, processados pelo IntegraGeo (via Microsoft Planetary Computer)';
+const ATRIB='Contém dados Copernicus Sentinel-2 modificados, processados pelo UnificaGeo (via Microsoft Planetary Computer)';
 const cache=new Map();
 const contem=(a,b)=>a[0]<=b[0]&&a[1]<=b[1]&&a[2]>=b[2]&&a[3]>=b[3];
 function ss(k,v){try{if(v===undefined){const x=sessionStorage.getItem('s2:'+k);return x?JSON.parse(x):undefined}sessionStorage.setItem('s2:'+k,JSON.stringify(v))}catch{}}

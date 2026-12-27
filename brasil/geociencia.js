@@ -1,4 +1,4 @@
-/* IntegraGeo Brasil · Geociência: perfil geológico do ponto, vizinhança do processo e cortina para comparar mapas. */
+/* UnificaGeo Brasil · Geociência: perfil geológico do ponto, vizinhança do processo e cortina para comparar mapas. */
 (function(){
 'use strict';
 const B=IntegraBR,E=B.esc;
@@ -72,7 +72,7 @@ async function perfil(lng,lat){
  const aqui=await Promise.all(NO_PONTO.map(async([t,svc,lid,pref])=>{
   if(lid===null){lid=UF_GEO[uf];if(lid===undefined)return null;t+=' · '+(manifest?.ufs?.[uf]?.nome||uf)}
   try{const j=await q(SGB+svc+'/MapServer/'+lid,{...pt(lng,lat),resultRecordCount:'5'});return [t,(j.features||[]).map(f=>attrs(f.attributes,pref))]}catch{
-   if(svc==='geologia/litoestratigrafia_estados'&&uf){try{const d=await dadosGeo(uf);const hit=d.features.filter(f=>{const b=f._bb;return p[0]>=b[0]&&p[0]<=b[2]&&p[1]>=b[1]&&p[1]<=b[3]&&contains(f.geometry,p)});return [t+' (cópia IntegraGeo)',hit.map(f=>[['SIGLA',f.properties[1]],['NOME',f.properties[2]],['LITOTIPOS',f.properties[3]],['ERA_MAX',f.properties[4]]].filter(x=>x[1]))]}catch{}}
+   if(svc==='geologia/litoestratigrafia_estados'&&uf){try{const d=await dadosGeo(uf);const hit=d.features.filter(f=>{const b=f._bb;return p[0]>=b[0]&&p[0]<=b[2]&&p[1]>=b[1]&&p[1]<=b[3]&&contains(f.geometry,p)});return [t+' (cópia UnificaGeo)',hit.map(f=>[['SIGLA',f.properties[1]],['NOME',f.properties[2]],['LITOTIPOS',f.properties[3]],['ERA_MAX',f.properties[4]]].filter(x=>x[1]))]}catch{}}
    return [t,null]}}));
  if(!document.body.contains(out)||!dlg.open)return;
  $('pAqui').innerHTML=aqui.filter(Boolean).map(([t,rows])=>'<section class="pcard"><h4>'+E(t)+'</h4>'+(rows===null?'<p class="mut small">Serviço indisponível agora.</p>':!rows.length?'<p class="mut small">Sem feição neste ponto.</p>':rows.map(r=>'<dl>'+r.map(([k,v])=>'<dt>'+E(nomeCampo(k))+'</dt><dd>'+E(typeof v==='number'?v.toLocaleString('pt-BR'):v)+'</dd>').join('')+'</dl>').join(''))+'</section>').join('');
@@ -214,16 +214,16 @@ function calcLivres(){
 }
 
 
-/* ---------- Geologia do estado: cópia própria do IntegraGeo (funciona com o SGB fora do ar) ---------- */
+/* ---------- Geologia do estado: cópia própria do UnificaGeo (funciona com o SGB fora do ar) ---------- */
 map.createPane('geolocal');map.getPane('geolocal').style.zIndex=345;
 let geoLocal=null,geoLocalUF=null,geoCores=null,geoLeg=null,geoRow=null;const geoDados=new Map();
 const hashCor=t=>{let h=0;for(const ch of String(t||''))h=(Math.imul(h,31)+ch.codePointAt(0))>>>0;return 'hsl('+(h%360)+',45%,'+(62+h%18)+'%)'};
 function dadosGeo(uf){if(!geoDados.has(uf)){const M=window.IntegraMercado;const p=Promise.all([M.getJSON('geologia/'+uf+'.json.gz'),geoCores?Promise.resolve(geoCores):M.getJSON('geologia/cores.json').catch(()=>({}))]).then(([d,c])=>{geoCores=c||{};d.features.forEach(f=>f._bb=B.bbox(f.geometry));return d});geoDados.set(uf,p);p.catch(()=>geoDados.delete(uf))}return geoDados.get(uf)}
 const corGeo=p=>geoCores?.[String(p[0])]||hashCor(p[1]);
-function geoPopup(p){return '<div class="geopop"><b>'+E(p[1]||'')+'</b> · '+E(p[2]||'')+(p[4]?'<br><small>'+E(p[4])+'</small>':'')+(p[3]?'<p>'+E(p[3])+'</p>':'')+'<small class="mut">Mapa geológico estadual do SGB · cópia IntegraGeo</small></div>'}
+function geoPopup(p){return '<div class="geopop"><b>'+E(p[1]||'')+'</b> · '+E(p[2]||'')+(p[4]?'<br><small>'+E(p[4])+'</small>':'')+(p[3]?'<p>'+E(p[3])+'</p>':'')+'<small class="mut">Mapa geológico estadual do SGB · cópia UnificaGeo</small></div>'}
 function legendaGeo(d){
  geoLeg?.sec.remove();const S=window.IntegraLegend?.section;if(!S)return;
- geoLeg=S({key:'geolocal',title:'Geologia do estado',subtitle:(manifest?.ufs?.[geoLocalUF]?.nome||geoLocalUF)+' · SGB (cópia IntegraGeo)',swatch:'background:#a1887f',onClose:()=>{geoRow.querySelector('input').checked=false;ligarGeo(false)}});
+ geoLeg=S({key:'geolocal',title:'Geologia do estado',subtitle:(manifest?.ufs?.[geoLocalUF]?.nome||geoLocalUF)+' · SGB (cópia UnificaGeo)',swatch:'background:#a1887f',onClose:()=>{geoRow.querySelector('input').checked=false;ligarGeo(false)}});
  const lista=geoLeg.body;const upd=()=>{const b=map.getBounds(),W=b.getWest(),S2=b.getSouth(),E2=b.getEast(),N=b.getNorth(),m=new Map();
   d.features.forEach(f=>{const bb=f._bb;if(bb[2]<W||bb[0]>E2||bb[3]<S2||bb[1]>N)return;const k=f.properties[1]||'?';const o=m.get(k)||{n:0,p:f.properties};o.n++;m.set(k,o)});
   lista.innerHTML='<p class="legend-help">Unidades na vista ('+nf(m.size)+'). Clique no mapa para ver a descrição.</p><div class="geoleg">'+[...m.values()].sort((a,b)=>b.n-a.n).slice(0,40).map(o=>'<div><i style="background:'+corGeo(o.p)+'"></i><span><b>'+E(o.p[1]||'')+'</b> '+E(o.p[2]||'')+'</span></div>').join('')+'</div>'+(m.size>40?'<p class="mut small">e mais '+nf(m.size-40)+' unidades.</p>':'')};
@@ -241,8 +241,8 @@ async function ligarGeo(on){
  catch{if(st)st.textContent=' · cópia ainda não publicada para este estado';window.igToast?.('A cópia do mapa geológico deste estado ainda não está disponível.')}}
 function criarLinhaGeo(){
  const alvo=[...document.querySelectorAll('#layerPanel .layerset')].find(g=>/Geologia e solos/.test(g.querySelector('.layergroup')?.textContent||''));const body=alvo?.querySelector('.layerset-body');if(!body||geoRow)return;
- geoRow=document.createElement('label');geoRow.className='layerrow';geoRow.dataset.search='geologia do estado copia integrageo sgb mapa geologico estadual';
- geoRow.innerHTML='<input type="checkbox"><i class="swatch" style="background:#a1887f"></i><span>Geologia do estado · sempre disponível<small>Cópia IntegraGeo do mapa do SGB, atualizada toda semana<span class="layerstatus" role="status"></span></small></span>';
+ geoRow=document.createElement('label');geoRow.className='layerrow';geoRow.dataset.search='geologia do estado copia unificageo sgb mapa geologico estadual';
+ geoRow.innerHTML='<input type="checkbox"><i class="swatch" style="background:#a1887f"></i><span>Geologia do estado · sempre disponível<small>Cópia UnificaGeo do mapa do SGB, atualizada toda semana<span class="layerstatus" role="status"></span></small></span>';
  body.prepend(geoRow);geoRow.querySelector('input').onchange=e=>ligarGeo(e.target.checked)}
 criarLinhaGeo();
 /* ---------- Mapa geológico estadual acompanha o estado aberto ---------- */
@@ -251,7 +251,7 @@ if(typeof openUF==='function'){const o=openUF;openUF=function(){const r=o.apply(
 
 let sgbOk=null;
 async function checarSGB(){if(sgbOk!==null)return sgbOk;try{await jsonp(SGB+'geologia/geocronologia/MapServer/0/query',{f:'json',where:'1=1',returnCountOnly:'true'},12000);sgbOk=true}catch{sgbOk=false}return sgbOk}
-$('layerToggle')?.addEventListener('click',()=>{if($('layerPanel').hidden)return;checarSGB().then(ok=>{if(ok)return;document.querySelectorAll('#layerPanel button, #layerPanel .label, #layerPanel h4, #layerPanel summary').forEach(el=>{if(/\(SGB\)|Geologia e solos/.test(el.textContent)&&!el.querySelector('.sgbdown'))el.insertAdjacentHTML('beforeend',' <span class="sgbdown">SGB fora do ar agora</span>')});setText('layerMessage','Os servidores do Serviço Geológico do Brasil (SGB) não estão respondendo agora. Use “Geologia do estado · sempre disponível”, a cópia do IntegraGeo. As outras camadas do SGB voltam sozinhas quando o serviço normalizar; as da ANM seguem funcionando.');geoRow?.classList.add('destaque')})});
+$('layerToggle')?.addEventListener('click',()=>{if($('layerPanel').hidden)return;checarSGB().then(ok=>{if(ok)return;document.querySelectorAll('#layerPanel button, #layerPanel .label, #layerPanel h4, #layerPanel summary').forEach(el=>{if(/\(SGB\)|Geologia e solos/.test(el.textContent)&&!el.querySelector('.sgbdown'))el.insertAdjacentHTML('beforeend',' <span class="sgbdown">SGB fora do ar agora</span>')});setText('layerMessage','Os servidores do Serviço Geológico do Brasil (SGB) não estão respondendo agora. Use “Geologia do estado · sempre disponível”, a cópia do UnificaGeo. As outras camadas do SGB voltam sozinhas quando o serviço normalizar; as da ANM seguem funcionando.');geoRow?.classList.add('destaque')})});
 $('pontoToggle').onclick=()=>picking?stopPick():startPick();
 $('cortinaToggle').onclick=startCortina;
 $('livreToggle').onclick=areasLivres;

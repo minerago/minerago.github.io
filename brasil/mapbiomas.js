@@ -1,4 +1,4 @@
-/* IntegraGeo · Uso e cobertura da terra (MapBiomas Coleção 10, 30 m), lido direto do arquivo COG aberto
+/* UnificaGeo · Uso e cobertura da terra (MapBiomas Coleção 10, 30 m), lido direto do arquivo COG aberto
    publicado na Source Cooperative. O navegador busca só os pedaços da imagem que aparecem na tela. */
 (function () {
   'use strict';

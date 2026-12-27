@@ -1,4 +1,4 @@
-/* IntegraGeo Brasil · Nota de risco 0–100 de um processo minerário.
+/* UnificaGeo Brasil · Nota de risco 0–100 de um processo minerário.
    Regras explícitas, com pontos, justificativa e fonte para cada item. Nada aqui é "caixa-preta":
    cada ponto somado aparece no dossiê com o dado que o sustenta.
    Uso: IntegraRisco.avaliar(feature, {uf, todos, base}) → Promise<resultado>; IntegraRisco.html(resultado). */
@@ -47,7 +47,7 @@ const FONTES={amw:['Amazon Mining Watch · detecção por IA (Earth Genome, CC B
  ibama:['IBAMA · embargos públicos','https://servicos.ibama.gov.br/ctf/publico/areasembargadas/ConsultaPublicaAreasEmbargadas.php'],
  lic:['Semad-MG e Semad-GO · licenças ambientais','https://www.semad.go.gov.br/'],
  sigbm:['ANM · SIGBM, barragens de mineração','https://app.anm.gov.br/SIGBM/Publico'],
- s2:['Copernicus Sentinel-2 · índices IntegraGeo (40 m)','https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a'],
+ s2:['Copernicus Sentinel-2 · índices UnificaGeo (40 m)','https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a'],
  scm:['ANM · Cadastro Mineiro','https://www.gov.br/anm/pt-br/assuntos/acesso-a-sistemas']};
 
 async function avaliar(f,o={}){

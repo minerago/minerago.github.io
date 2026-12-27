@@ -1,4 +1,4 @@
-/* IntegraGeo Brasil · Perfis: minerais críticos e estratégicos, commodities e municípios, no Brasil ou em cada estado. */
+/* UnificaGeo Brasil · Perfis: minerais críticos e estratégicos, commodities e municípios, no Brasil ou em cada estado. */
 (function(){
 'use strict';
 const B=IntegraBR,E=B.esc;
@@ -98,7 +98,7 @@ function botoes(extra=''){return '<div class="row pfacts"><button class="button 
 function bindComuns(nome,fs,mapa){
  $('pfVolta').onclick=voltar;$('pfMapa').onclick=mapa;
  $('pfLink').onclick=()=>navigator.clipboard?.writeText(location.href).then(()=>window.igToast?.('Link do perfil copiado.'));
- $('pfPrint').onclick=()=>B.printDoc('Perfil · '+nome+' · IntegraGeo',$('pfDoc').innerHTML.replace(/<button[^>]*>.*?<\/button>/g,''));
+ $('pfPrint').onclick=()=>B.printDoc('Perfil · '+nome+' · UnificaGeo',$('pfDoc').innerHTML.replace(/<button[^>]*>.*?<\/button>/g,''));
  $('pfCSV').onclick=async()=>{let lista=fs;if(!lista){window.igToast?.('Escolha um estado no recorte para baixar a lista de processos.');return}
   const esc=v=>{const s=String(v??'');return /[";\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
   const body=[['Processo','Titular','Fase','Substância','Uso','Ano','Área (ha)','Municípios'],...lista.map(f=>{const p=f.properties;return [p.p,p.tit,nice(p.fase),nice(p.subs),p.uso,p.ano,p.area,(p.mun||[]).join(', ')]})].map(r=>r.map(esc).join(';')).join('\r\n');
@@ -218,7 +218,7 @@ async function comparar(chave){
   '</div><p class="mut small">Fontes: ANM (SIGMINE de '+brdate(manifest.base_anm)+', CFEM) e camadas oficiais.</p></div>';
  bindSel();$('pfVolta').onclick=voltar;
  $('pfLink').onclick=()=>navigator.clipboard?.writeText(location.href).then(()=>window.igToast?.('Link da comparação copiado.'));
- $('pfPrint').onclick=()=>B.printDoc('Comparação · '+A.nome+' × '+Bm.nome+' · IntegraGeo',$('pfDoc').innerHTML.replace(/<button[^>]*>.*?<\/button>/g,''));
+ $('pfPrint').onclick=()=>B.printDoc('Comparação · '+A.nome+' × '+Bm.nome+' · UnificaGeo',$('pfDoc').innerHTML.replace(/<button[^>]*>.*?<\/button>/g,''));
 }
 renderProfile=render;
 window.IntegraPerfis={render};

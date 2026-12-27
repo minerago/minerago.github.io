@@ -1,4 +1,4 @@
-/* IntegraGeo Brasil · polígonos de todo o Brasil na visão nacional.
+/* UnificaGeo Brasil · polígonos de todo o Brasil na visão nacional.
    Lê brasil/dados/brasil.pmtiles (robô pmtiles_brasil.py, semanal) com protomaps-leaflet,
    sem precisar escolher estado. Ao escolher um estado, o mapa volta às poligonais completas da UF. */
 (function(){

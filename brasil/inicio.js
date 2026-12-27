@@ -1,4 +1,4 @@
-/* IntegraGeo Brasil · página inicial e tour "Como usar". */
+/* UnificaGeo Brasil · página inicial e tour "Como usar". */
 (function(){
 'use strict';
 const B=IntegraBR;
@@ -19,7 +19,7 @@ async function draw(){
  const vals={};Object.entries(manifest.ufs).forEach(([u,m])=>vals[u]=m.total);
  const nov=window.IntegraNews?.();
  root.innerHTML=
- '<section class="hero"><div class="herotxt"><span class="eyebrow">Plataforma nacional de inteligência mineral</span><h2>Inteligência territorial e mineral do Brasil</h2><p>Processos minerários da ANM em todos os estados, com geologia, áreas protegidas, CAR, barragens, minerais críticos, CFEM e produção, num só mapa.</p>'+
+ '<section class="hero"><div class="herotxt"><span class="eyebrow">Plataforma brasileira de inteligência geoespacial</span><h2>Tecnologia e Inteligência Geoespacial</h2><p>Mineração, geologia, meio ambiente, território, imagens de satélite e indicadores econômicos: dados oficiais integrados em mapas e painéis de todo o Brasil.</p>'+
   '<form class="herosearch" id="homeSearch" role="search"><label class="sr-only" for="homeQ">Buscar</label><input id="homeQ" class="input" placeholder="Processo, commodity ou coordenada (ex.: 861.336/2004, lítio, -16.68, -49.25)" autocomplete="off"><button class="button primary">Buscar</button></form><p class="mut small" id="homeMsg" role="status"></p>'+
   '<div class="row"><button class="button heroBtn" data-go="explore">Abrir o mapa</button><button class="button heroBtn2" data-go="commodities">Ver commodities</button><button class="button heroBtn2" id="homeTour">Como usar</button></div></div>'+
   '<div class="heroart" aria-hidden="true"><img src="logo.svg" alt=""></div></section>'+

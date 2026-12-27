@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="description" content="Busca de processos minerários escrita em linguagem comum."><link rel="icon" type="image/svg+xml" href="logo.svg"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Busca em linguagem comum · IntegraGeo Brasil</title>
-<meta property="og:type" content="website"><meta property="og:site_name" content="IntegraGeo Brasil"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="Busca em linguagem comum · IntegraGeo Brasil"><meta property="og:description" content="Busca de processos minerários escrita em linguagem comum."><meta property="og:url" content="https://minerago.github.io/brasil/busca.html"><meta property="og:image" content="https://minerago.github.io/brasil/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="IntegraGeo Brasil · Inteligência territorial e mineral do Brasil"><meta name="twitter:card" content="summary_large_image">
+<title>Busca em linguagem comum · UnificaGeo Brasil</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="UnificaGeo Brasil"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="Busca em linguagem comum · UnificaGeo Brasil"><meta property="og:description" content="Busca de processos minerários escrita em linguagem comum."><meta property="og:url" content="https://minerago.github.io/brasil/busca.html"><meta property="og:image" content="https://minerago.github.io/brasil/og-unificageo.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="UnificaGeo Brasil · Inteligência territorial e mineral do Brasil"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
@@ -18,10 +18,10 @@ form{display:flex;gap:8px;margin:14px 0 6px}#q{flex:1;font:inherit;font-size:16p
 .tw{max-height:520px;overflow:auto;border:1px solid var(--borda);border-radius:10px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--borda);vertical-align:top}th{background:var(--bg);position:sticky;top:0}a{color:var(--verde2)}
 #st{font-weight:600;margin:8px 0}
 @media(max-width:860px){.lay{grid-template-columns:1fr}}
-</style><script src="i18n-paginas.js?v=125"></script><script src="i18n.js?v=125"></script>
-<script src="topo.js?v=125" defer></script>
+</style><script src="i18n-paginas.js?v=128"></script><script src="i18n.js?v=128"></script>
+<script src="topo.js?v=128" defer></script>
 </head><body>
-<header><a href="./">← IntegraGeo Brasil</a></header>
+<header><a href="./">← UnificaGeo Brasil</a></header>
 <main>
 <h1>Busca em linguagem comum</h1>
 <p class="mut">Escreva o que procura como falaria com alguém. A busca entende estado, município, substância, fase, área, ano, titular, áreas protegidas e distância de ferrovia, porto ou rodovia.</p>
@@ -110,7 +110,7 @@ async function buscar(qo){
 }
 $('f').onsubmit=e=>{e.preventDefault();const v=$('q').value.trim();if(v)buscar(v).catch(err=>{$('st').textContent='Não foi possível buscar agora ('+err.message+').'})};
 $('csv').onclick=e=>{e.preventDefault();if(!RES.length)return;const L=[['processo','fase','substancia','titular','municipios','area_ha']].concat(RES.map(f=>{const p=f.properties;return [p.p,p.fase,p.subs,p.tit,(p.mun||[]).join('; '),p.area]}));
- const t=L.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download='integrageo-busca.csv';a.click()};
+ const t=L.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download='unificageo-busca.csv';a.click()};
 const q0=new URLSearchParams(location.search).get('q');if(q0)buscar(q0).catch(err=>{$('st').textContent='Não foi possível buscar agora ('+err.message+').'});
 })();
 </script>

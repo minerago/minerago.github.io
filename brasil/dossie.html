@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="description" content="Relatório de diligência de processo minerário.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Relatório de diligência · IntegraGeo Brasil</title>
-<meta property="og:type" content="website"><meta property="og:site_name" content="IntegraGeo Brasil"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="Relatório de diligência · IntegraGeo Brasil"><meta property="og:description" content="Relatório de diligência de processo minerário."><meta property="og:url" content="https://minerago.github.io/brasil/dossie.html"><meta property="og:image" content="https://minerago.github.io/brasil/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="IntegraGeo Brasil · Inteligência territorial e mineral do Brasil"><meta name="twitter:card" content="summary_large_image">
+<title>Relatório de diligência · UnificaGeo Brasil</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="UnificaGeo Brasil"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="Relatório de diligência · UnificaGeo Brasil"><meta property="og:description" content="Relatório de diligência de processo minerário."><meta property="og:url" content="https://minerago.github.io/brasil/dossie.html"><meta property="og:image" content="https://minerago.github.io/brasil/og-unificageo.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="UnificaGeo Brasil · Inteligência territorial e mineral do Brasil"><meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0a2f5c">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
-<script src="i18n-paginas.js?v=125"></script><script src="i18n.js?v=125"></script>
+<script src="i18n-paginas.js?v=128"></script><script src="i18n.js?v=128"></script>
 <style>
 @page{size:A4;margin:13mm 13mm 15mm}
 *{box-sizing:border-box}
@@ -56,10 +56,10 @@ figcaption{font-size:10px;color:#5b6660;margin-top:3px}
 </style>
 </head>
 <body>
-<div class="barra"><b>Integra<i>Geo</i> · relatório</b><span class="st" id="st">Preparando…</span><span class="sp"></span><button class="pri" id="pdf" disabled>Salvar em PDF</button><a id="volta" href="./">Voltar ao mapa</a></div>
+<div class="barra"><b>Unifica<i>Geo</i> · relatório</b><span class="st" id="st">Preparando…</span><span class="sp"></span><button class="pri" id="pdf" disabled>Salvar em PDF</button><a id="volta" href="./">Voltar ao mapa</a></div>
 <div id="doc"></div>
-<script src="risco.js?v=126"></script>
-<script src="copernicus.js?v=125"></script>
+<script src="risco.js?v=128"></script>
+<script src="copernicus.js?v=128"></script>
 <script>
 (function(){
 'use strict';
@@ -110,7 +110,7 @@ function bloco(it,r,ext,man,i,total){
  const m=String(p.ev||'').match(/(\d{2})\/(\d{2})\/(\d{4})/),dEv=m?m[3]+'-'+m[2]+'-'+m[1]:null,anos=dEv?(new Date(man.base_anm)-new Date(dEv))/31557600000:null;
  const ano=+man.base_anm.slice(0,4),cf=a=>cfl.filter(x=>+x[1]===a).reduce((s,x)=>s+x[2],0);
  let h='<section class="folha">'+
- '<div class="cab"><img src="logo.svg" alt=""><b>Integra<i>Geo</i> Brasil</b><span>Relatório de diligência'+(total>1?' · '+(i+1)+' de '+total:'')+'<br>gerado em '+new Date().toLocaleString('pt-BR')+' · base ANM de '+brd(man.base_anm)+'<br>código '+cod+'</span></div>'+
+ '<div class="cab"><img src="logo.svg" alt=""><b>Unifica<i>Geo</i> Brasil</b><span>Relatório de diligência'+(total>1?' · '+(i+1)+' de '+total:'')+'<br>gerado em '+new Date().toLocaleString('pt-BR')+' · base ANM de '+brd(man.base_anm)+'<br>código '+cod+'</span></div>'+
  '<h1>Processo '+E(p.p)+'</h1><p class="sub">'+E(nice(p.fase))+' · '+E(nice(p.subs))+' · '+E(p.tit)+'</p>'+
  '<div class="topo" style="--c:'+r.cor+'"><div class="nota"><b>'+r.nota+'</b><small>de 100</small></div><div><span class="classe">Risco '+E(r.classe.toLowerCase())+'</span>'+
   '<p class="analise">'+E(analise(it,r,sv,meta,cn))+'</p>'+(r.impeditivos.length?'<p class="imp"><b>Fator impeditivo:</b> '+E(r.impeditivos.map(t=>t.split(/\.\s/)[0]).join('; '))+'.</p>':'')+
@@ -191,7 +191,7 @@ async function main(){
   const [r,x]=await Promise.all([IntegraRisco.avaliar(it.f,{uf:it.uf,todos:it.todos,base:man.base_anm}),extras(it,man)]);res.push({it,r,x})}
  let html='';
  if(res.length>1){
-  html+='<section class="folha"><div class="cab"><img src="logo.svg" alt=""><b>Integra<i>Geo</i> Brasil</b><span>Relatório de diligência da seleção<br>gerado em '+new Date().toLocaleString('pt-BR')+' · base ANM de '+brd(man.base_anm)+'</span></div>'+
+  html+='<section class="folha"><div class="cab"><img src="logo.svg" alt=""><b>Unifica<i>Geo</i> Brasil</b><span>Relatório de diligência da seleção<br>gerado em '+new Date().toLocaleString('pt-BR')+' · base ANM de '+brd(man.base_anm)+'</span></div>'+
   '<h1>Resumo da seleção</h1><p class="sub">'+nf(res.length)+' processos · nota média '+Math.round(res.reduce((s,x)=>s+x.r.nota,0)/res.length)+' · '+nf(res.filter(x=>x.r.impeditivos.length).length)+' com fator impeditivo</p>'+
   '<table class="resumo"><tr><th>Nota</th><th>Processo</th><th>Titular</th><th>Fase · substância</th><th>Principal ponto de atenção</th></tr>'+
   res.slice().sort((a,b)=>b.r.nota-a.r.nota).map(({it,r})=>{const top=r.cats.flatMap(c=>c.itens).sort((a,b)=>b.pts-a.pts)[0];return '<tr><td class="n" style="background:'+r.cor+'">'+r.nota+'</td><td><b>'+E(it.n)+'</b><br><span class="mut">'+E(it.uf)+'</span></td><td>'+E(it.f.properties.tit)+'</td><td>'+E(nice(it.f.properties.fase))+' · '+E(nice(it.f.properties.subs))+'</td><td>'+(top?E(top.txt.split(/\.\s/)[0]):'<span class="mut">nenhum alerta</span>')+'</td></tr>'}).join('')+'</table>'+
@@ -200,7 +200,7 @@ async function main(){
  else if(faltam.length&&!res.length){$('st').textContent='Processo não encontrado.';$('doc').innerHTML='<section class="folha"><h1>Processo '+E(faltam[0])+'</h1><p>Não está na base SIGMINE atual: pode ter sido arquivado ou ainda não ter poligonal. Confira no Cadastro Mineiro da ANM.</p></section>';return}
  html+=res.map(({it,r,x},i)=>bloco(it,r,x,man,i,res.length)).join('');
  $('doc').innerHTML=html;
- document.title=(res.length===1?'Relatorio-'+res[0].it.n.replace(/[^0-9]/g,''):'Relatorio-selecao-'+res.length+'-processos')+'-IntegraGeo';
+ document.title=(res.length===1?'Relatorio-'+res[0].it.n.replace(/[^0-9]/g,''):'Relatorio-selecao-'+res.length+'-processos')+'-UnificaGeo';
  $('st').textContent='Pronto: '+(res.length===1?'1 processo':nf(res.length)+' processos')+'. Use "Salvar em PDF" e escolha "Salvar como PDF" no destino da impressão.';
  const b=$('pdf');b.disabled=false;b.onclick=()=>window.print();
  if(q.get('auto')==='1')setTimeout(()=>window.print(),600)}

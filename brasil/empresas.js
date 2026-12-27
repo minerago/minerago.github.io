@@ -1,4 +1,4 @@
-/* IntegraGeo Brasil · Empresas (titulares): ranking nacional e perfil de cada titular. */
+/* UnificaGeo Brasil · Empresas (titulares): ranking nacional e perfil de cada titular. */
 (function(){
 'use strict';
 const B=IntegraBR;
@@ -120,7 +120,7 @@ async function geoEmpresa(e,tipo){
  try{const nomes=new Set([e.n,...(e.outros||[])]),fs=[];
   for(const uf of Object.keys(e.uf)){const d=await G.getJSON('dados/'+uf+'.json.gz',{raw:false});(d.features||[]).forEach(f=>{if(nomes.has(f.properties.tit)&&f.geometry&&!fs.some(x=>x.properties.p===f.properties.p))fs.push(f)})}
   let data,mime,ext;
-  if(tipo==='kml'){data=B.kml(e.n+' · IntegraGeo',[{nome:e.n,itens:fs.map(f=>({nome:f.properties.p,geom:f.geometry,cor:phaseColor(f.properties.fase),borda:phaseBorder(f.properties.fase),dados:{Titular:f.properties.tit,Fase:nice(f.properties.fase),'Substância':nice(f.properties.subs),'Área (ha)':f.properties.area,'Municípios':(f.properties.mun||[]).join(', ')}}))}]);mime='application/vnd.google-earth.kml+xml';ext='kml'}
+  if(tipo==='kml'){data=B.kml(e.n+' · UnificaGeo',[{nome:e.n,itens:fs.map(f=>({nome:f.properties.p,geom:f.geometry,cor:phaseColor(f.properties.fase),borda:phaseBorder(f.properties.fase),dados:{Titular:f.properties.tit,Fase:nice(f.properties.fase),'Substância':nice(f.properties.subs),'Área (ha)':f.properties.area,'Municípios':(f.properties.mun||[]).join(', ')}}))}]);mime='application/vnd.google-earth.kml+xml';ext='kml'}
   else{data=JSON.stringify({type:'FeatureCollection',features:fs.map(f=>({type:'Feature',properties:{processo:f.properties.p,titular:f.properties.tit,fase:f.properties.fase,substancia:f.properties.subs,uso:f.properties.uso,area_ha:f.properties.area,municipios:(f.properties.mun||[]).join('; '),ufs:(f.properties.uf||[]).join('; ')},geometry:f.geometry}))});mime='application/geo+json';ext='geojson'}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=e.n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)+'.'+ext;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);
   window.igToast?.(nf(fs.length)+' poligonais exportadas.');

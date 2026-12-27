@@ -1,4 +1,4 @@
-/* IntegraGeo Brasil · Mercado: preços internacionais, minerais críticos, CFEM por município e produção × exportação. */
+/* UnificaGeo Brasil · Mercado: preços internacionais, minerais críticos, CFEM por município e produção × exportação. */
 (function(){
 'use strict';
 const B=IntegraBR,E=B.esc;

@@ -1,4 +1,4 @@
-/* IntegraGeo Brasil · Indicadores › Pesquisa mineral.
+/* UnificaGeo Brasil · Indicadores › Pesquisa mineral.
    Investimento declarado nos relatórios de pesquisa (DIPEM/ANM) e relatórios finais aprovados (SCM/ANM).
    Dados do robô scripts/pesquisa_brasil.py em indicadores/pesquisa.json.gz. */
 (function(){

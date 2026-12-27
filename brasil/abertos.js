@@ -1,4 +1,4 @@
-/* IntegraGeo Brasil · Dados abertos e API: arquivos estáticos documentados, prontos para outros sistemas. */
+/* UnificaGeo Brasil · Dados abertos e API: arquivos estáticos documentados, prontos para outros sistemas. */
 (function(){
 'use strict';
 const B=IntegraBR,E=B.esc;
@@ -45,7 +45,7 @@ const GRUPOS=[
 function html(){
  const ufs=Object.entries(manifest?.ufs||{}).sort((a,b)=>a[1].nome.localeCompare(b[1].nome));
  return '<section class="abertos" id="dadosAbertos"><span class="eyebrow">Para desenvolvedores e analistas</span><h2 class="title">Dados abertos e API</h2>'+
-  '<p>Todo o conteúdo do IntegraGeo fica em arquivos estáticos abertos, com endereço fixo, liberados para qualquer site ou sistema (CORS aberto). Não precisa de chave nem cadastro. Use à vontade citando as fontes oficiais (ANM, INPE, IBAMA, SGB, IBGE, MDIC, Banco Mundial) e o IntegraGeo.</p>'+
+  '<p>Todo o conteúdo do UnificaGeo fica em arquivos estáticos abertos, com endereço fixo, liberados para qualquer site ou sistema (CORS aberto). Não precisa de chave nem cadastro. Use à vontade citando as fontes oficiais (ANM, INPE, IBAMA, SGB, IBGE, MDIC, Banco Mundial) e o UnificaGeo.</p>'+
   '<p class="mut small">Endereço base: <code>'+E(BASE)+'</code> · espelho: <code>https://raw.githubusercontent.com/minerago/minerago.github.io/main/brasil/</code></p>'+
   GRUPOS.map(([t,freq,arqs])=>'<h3 class="hsec">'+E(t)+' <span class="tag">'+E(freq)+'</span></h3><div class="tablewrap"><table class="reltab"><tr><th>Arquivo</th><th>Conteúdo</th><th>Formato</th></tr>'+arqs.map(([p,d,f])=>'<tr><td><code>'+(p.includes('{')?E(p):'<a href="'+E(BASE+p)+'" target="_blank" rel="noopener">'+E(p)+'</a>')+'</code></td><td>'+E(d)+'</td><td>'+E(f)+'</td></tr>').join('')+'</table></div>').join('')+
   '<h3 class="hsec">Download em lote por estado</h3><p class="mut small">Poligonais completas de cada estado (GeoJSON compactado). Para um filtro específico, use <b>Exportar GIS</b> no mapa (shapefile, KML ou GeoJSON).</p><div class="ufdl">'+ufs.map(([u,o])=>'<a href="'+E(BASE+'dados/'+o.arquivo)+'" download><b>'+E(u)+'</b><span>'+nf(o.total)+' proc.</span><small>'+mb(o.bytes||0)+'</small></a>').join('')+'</div>'+

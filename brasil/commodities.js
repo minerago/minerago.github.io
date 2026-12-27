@@ -1,4 +1,4 @@
-/* IntegraGeo Brasil · Commodities minerais (classes, perfil de cada commodity, titulares). */
+/* UnificaGeo Brasil · Commodities minerais (classes, perfil de cada commodity, titulares). */
 (function(){
 'use strict';
 const B=IntegraBR;
@@ -23,7 +23,7 @@ function lista(d){
   '<div class="commbar"><input class="input" id="commBusca" type="search" placeholder="Buscar commodity ou substância (ex.: lítio, cassiterita, granito)" value="'+safe(busca)+'">'+(classe?'<button class="button" id="commTodas">Ver todas as classes</button>':'')+'</div>'+
   '<div class="commgrid">'+vis.map(([n,c])=>{const [ano,val]=ultimoAnoCompleto(c.cfem);return '<button class="commtile" data-n="'+safe(n)+'"><span class="ctop"><b>'+safe(n)+'</b>'+(c.critico?'<em class="crit">Crítico</em>':'')+'</span><small>'+safe(d.classes.find(x=>x.id===c.classe)?.nome||'')+'</small><span class="cnum"><span><i>'+nf(c.total)+'</i>processos</span><span><i>'+nf(c.titulos)+'</i>títulos de lavra</span><span><i>'+(val?money(val):'—')+'</i>CFEM '+(ano||'')+'</span></span>'+spark(c.cfem)+'</button>'}).join('')+'</div>'+(vis.length?'':'<p class="empty">Nenhuma commodity encontrada.</p>')+
   B.card('Maiores titulares de direitos minerários do Brasil',B.barList(d.titulares.map(t=>[t[0]+(t[2].length?' — '+t[2].join(', '):''),t[1]]),{fmt:x=>nf(x)+' processos',max:20}),{wide:true,note:'Número de processos ativos no SIGMINE por titular, em todo o Brasil.'})+
-  '<p class="mut small">Base SIGMINE de '+brdate(d.base_anm)+'. Substâncias da ANM agrupadas em commodities pelo IntegraGeo; a lista de substâncias de cada commodity aparece no perfil. CFEM: arrecadação nominal (ANM).</p>';
+  '<p class="mut small">Base SIGMINE de '+brdate(d.base_anm)+'. Substâncias da ANM agrupadas em commodities pelo UnificaGeo; a lista de substâncias de cada commodity aparece no perfil. CFEM: arrecadação nominal (ANM).</p>';
  root.querySelectorAll('.classcard').forEach(b=>b.onclick=()=>{classe=classe===b.dataset.c?'':b.dataset.c;lista(d)});
  root.querySelectorAll('.commtile').forEach(b=>b.onclick=()=>{atual=b.dataset.n;anoCfem=null;perfil(atual);$('view-commodities').scrollIntoView?.()});
  const q=$('commBusca');let t;q.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{busca=q.value;lista(d);const n=$('commBusca');n.focus();n.setSelectionRange(n.value.length,n.value.length)},250)};

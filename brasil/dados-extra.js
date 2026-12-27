@@ -245,14 +245,14 @@ function ufShape(uf){if(!uf)return null;if(ufGeo.has(uf))return ufGeo.get(uf);co
  const o={bbox:b,bounds:L.latLngBounds([b[1],b[0]],[b[3],b[2]]).pad(.02),contains:pt=>pt[0]>=b[0]&&pt[0]<=b[2]&&pt[1]>=b[1]&&pt[1]<=b[3]&&polys.some(p=>inRing(pt,p[0])&&!p.slice(1).some(h=>inRing(pt,h)))};ufGeo.set(uf,o);return o}
 function syncMaskStrength(){window.IntegraMask?.strong?.(!!current&&configs.some(c=>active[c[0]]))}
 function layerTile(c,where='',opacity=null){
- if(c[8]?.pontos&&current){ // cópia semanal do IntegraGeo dos pontos do SGB; se faltar, usa o serviço oficial
+ if(c[8]?.pontos&&current){ // cópia semanal do UnificaGeo dos pontos do SGB; se faltar, usa o serviço oficial
   const g=L.featureGroup(),ren=L.canvas({pane:'tematicas'});g.options={opacity:opacity??.9,pane:'tematicas'};
   g.setOpacity=o=>{g.options.opacity=o;g.eachLayer(l=>l.setStyle({opacity:o,fillOpacity:o*.85}));return g};
   (async()=>{try{const r=await fetch('/brasil/sgb_pontos/'+c[8].pontos+'/'+current+'.json.gz');if(!r.ok)throw 0;let b=new Uint8Array(await r.arrayBuffer());if(b[0]===31&&b[1]===139)b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
     const D=JSON.parse(new TextDecoder().decode(b));D.f.forEach(([x,y,t])=>L.circleMarker([y,x],{renderer:ren,radius:4,color:'#fff',weight:.8,fillColor:c[4],fillOpacity:g.options.opacity*.85,opacity:g.options.opacity}).bindTooltip(t||c[1],{sticky:true}).addTo(g));
     g.fire('load')}catch{const w=layerTile({...c,8:{...c[8],pontos:null}},where,opacity);if(active[c[0]]===g){map.removeLayer(g);active[c[0]]=w;w.addTo(map)}}})();
   return g}
- if(c[8]?.copia&&current){ // cópia do IntegraGeo (robô semanal); se faltar, cai no WMS oficial
+ if(c[8]?.copia&&current){ // cópia do UnificaGeo (robô semanal); se faltar, cai no WMS oficial
   const g=L.featureGroup(),ren=L.canvas({pane:'tematicas'});g.options={opacity:opacity??.9,pane:'tematicas'};
   g.setOpacity=o=>{g.options.opacity=o;g.eachLayer(l=>l.setStyle({opacity:o}));return g};
   (async()=>{try{const r=await fetch('/brasil/'+c[8].copia+'/'+current+'.json.gz');if(!r.ok)throw 0;let b=new Uint8Array(await r.arrayBuffer());if(b[0]===31&&b[1]===139)b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());

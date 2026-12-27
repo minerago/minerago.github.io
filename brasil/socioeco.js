@@ -1,4 +1,4 @@
-/* IntegraGeo · Socioeconomia dos municípios (IBGE, API de agregados + malhas), mapa coroplético do estado escolhido. */
+/* UnificaGeo · Socioeconomia dos municípios (IBGE, API de agregados + malhas), mapa coroplético do estado escolhido. */
 (function () {
   'use strict';
   const COD = { RO: 11, AC: 12, AM: 13, RR: 14, PA: 15, AP: 16, TO: 17, MA: 21, PI: 22, CE: 23, RN: 24, PB: 25, PE: 26, AL: 27, SE: 28, BA: 29, MG: 31, ES: 32, RJ: 33, SP: 35, PR: 41, SC: 42, RS: 43, MS: 50, MT: 51, GO: 52, DF: 53 };
@@ -101,7 +101,7 @@
             '<br><small class="mut">Posição: ' + TXT[i.local] + '</small>').addTo(this)));
         window.igToast?.(its.length.toLocaleString('pt-BR') + ' remineralizadores registrados no MAPA' + (uf ? ' neste estado.' : ' no Brasil.'));
         this.fire('pronto');
-      }).catch(() => window.igToast?.('A lista de remineralizadores do MAPA ainda não foi carregada no IntegraGeo.'));
+      }).catch(() => window.igToast?.('A lista de remineralizadores do MAPA ainda não foi carregada no UnificaGeo.'));
     },
     setOpacity(o) { this.options.opacity = o; this.eachLayer(l => l.setStyle({ fillOpacity: o })); return this; },
     legenda() { const c = this._d?.localizacao || {};
@@ -144,7 +144,7 @@
           onEachFeature: (f, l) => { const p = f.properties; l.bindPopup('<b>' + p[2] + '</b> <span class="mut">(' + p[1] + ')</span><br>' + f._c[1].split(' (')[0] + '<br><span class="small">Rochas da unidade: ' + p[3] + '</span><br><span class="small mut">' + (p[4] || '') + ' · SGB 1:1.000.000. A unidade inteira não é dessa rocha; confirme em campo e com análise.</span>'); } }).addTo(this);
         this.fire('pronto');
         window.igToast?.(fs.length.toLocaleString('pt-BR') + ' unidades geológicas com rochas de interesse para remineralizador neste estado.');
-      }).catch(() => window.igToast?.('O mapa geológico deste estado ainda não está disponível no IntegraGeo.'));
+      }).catch(() => window.igToast?.('O mapa geológico deste estado ainda não está disponível no UnificaGeo.'));
     },
     setOpacity(o) { this.options.opacity = o; this._g?.setStyle({ fillOpacity: o }); return this; },
     legenda() { const c = this._cont; if (!c) return '<span class="mut">Carregando…</span>';
@@ -211,7 +211,7 @@
   });
   window.IntegraAntiga = { Camada };
 })();
-/* Detector próprio do IntegraGeo: quadrados de 480 m com mineração provável, separados em dentro de processo,
+/* Detector próprio do UnificaGeo: quadrados de 480 m com mineração provável, separados em dentro de processo,
    fora do limite (até 1 km) e sem título (mais de 1 km de qualquer processo). Só aparece depois de aprovado. */
 (function () {
   'use strict';
@@ -223,14 +223,14 @@
     onAdd(m) {
       L.LayerGroup.prototype.onAdd.call(this, m);
       const uf = typeof current !== 'undefined' ? current : '';
-      if (!uf) { window.igToast?.('Escolha um estado para ver o detector de mineração do IntegraGeo.'); return; }
+      if (!uf) { window.igToast?.('Escolha um estado para ver o detector de mineração do UnificaGeo.'); return; }
       if (this._uf === uf) return; this._uf = uf; this.clearLayers();
       Promise.all([gz('ia/modelo.json'), gz('ia/modelo/' + uf + '.json.gz')]).then(([M, D]) => {
         if (!M.publicar || D.versao !== M.versao) { this._msg = 'O detector ainda está em conferência com o MapBiomas; aparece aqui quando for aprovado.'; this.fire('pronto'); window.igToast?.(this._msg); return; }
         const cont = { dentro: 0, fora: 0, sem: 0 }, h = .00218, ren = L.canvas({ pane: 'catalogo' });
         D.pontos.forEach(([la, lo, p, n]) => { const k = n === '!' ? 'sem' : String(n).startsWith('~') ? 'fora' : 'dentro'; if (k !== 'dentro' && p < 70) return; cont[k]++;
           L.rectangle([[la - h, lo - h], [la + h, lo + h]], { renderer: ren, color: COR[k], weight: 1.5, fillColor: COR[k], fillOpacity: this.options.opacity * .5 })
-            .bindPopup('<b>Detector IntegraGeo</b><br>' + p + '% de chance de mineração · ' + NOME[k] + (n && n !== '!' ? '<br>Processo: <a href="processo.html?n=' + encodeURIComponent(String(n).replace('~', '')) + '" target="_blank">' + String(n).replace('~', '') + '</a>' : '') + '<br><span class="small mut">Imagem Sentinel-2 de ' + D.ano + '. Triagem automática: confira na imagem antes de concluir.</span>').addTo(this); });
+            .bindPopup('<b>Detector UnificaGeo</b><br>' + p + '% de chance de mineração · ' + NOME[k] + (n && n !== '!' ? '<br>Processo: <a href="processo.html?n=' + encodeURIComponent(String(n).replace('~', '')) + '" target="_blank">' + String(n).replace('~', '') + '</a>' : '') + '<br><span class="small mut">Imagem Sentinel-2 de ' + D.ano + '. Triagem automática: confira na imagem antes de concluir.</span>').addTo(this); });
         this._cont = cont; this._ano = D.ano; this.fire('pronto');
       }).catch(() => window.igToast?.('O detector ainda não foi aplicado neste estado.'));
     },
