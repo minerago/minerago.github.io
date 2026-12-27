@@ -28,6 +28,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 8px;
 <main>
 <h1>Remineralizadores no Brasil</h1>
 <p class="mut">Remineralizador é rocha moída (pó de rocha) que devolve ao solo cálcio, magnésio, potássio e micronutrientes, e pode substituir parte do adubo importado. Para ser vendido como remineralizador, o produto e a empresa precisam de registro no Ministério da Agricultura (MAPA). Esta página reúne todos os estabelecimentos com esse registro e mostra onde estão as lavras de onde sai a rocha.</p>
+<p class="small"><a href="#monitor-go">Acompanhar alterações ANM em Goiás</a></p>
 <div class="ctl"><label>Estado <select id="fUF"><option value="">Brasil todo</option></select></label><label>Situação <select id="fS"><option value="">Todas</option><option value="Ativo" selected>Só registros ativos</option></select></label><input id="fQ" type="search" placeholder="Buscar empresa ou município" style="min-width:240px"></div>
 <div class="kpis" id="kpis"></div>
 <div class="lay"><div><div id="map"></div><p class="leg" id="leg"></p></div>
@@ -37,6 +38,23 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 8px;
 <h2>Lista</h2>
 <div class="tw"><table><thead><tr><th>Empresa</th><th>Município</th><th>Registro MAPA</th><th>Rocha (ANM e mapa geológico)</th><th>Lavouras a 100 km</th><th>Posição</th></tr></thead><tbody id="tb"></tbody></table></div>
 <p class="small"><button id="csv" type="button">Baixar CSV</button></p>
+<section id="monitor-go" class="card" style="margin:24px 0">
+<h2 style="margin-top:0">Monitor ANM · Goiás</h2>
+<p class="mut small">Triagem de processos minerários com potencial agromineral (11 substâncias). Atualização diária a partir da base validada do SIGMINE. A fase e o titular são os exibidos no SIGMINE; municípios obtidos por interseção das poligonais. Confirme vigência, arrendatários, substâncias e situação administrativa no Cadastro Mineiro. Isso não comprova produção atual nem registro de produto no MAPA. Calcário é também corretivo; cobre indica possível coproduto, a caracterizar.</p>
+<p id="mgo-status" class="small" aria-live="polite">Carregando a última base validada…</p>
+<div id="mgo-kpis" class="kpis"></div>
+<div class="ctl">
+<label>Substância <select id="mgo-cat"><option value="">Todas</option></select></label>
+<label>Tipo de mudança <select id="mgo-type"><option value="">Todas</option><option>Inclusão no recorte</option><option>Exclusão do recorte</option><option>Alteração cadastral</option><option>Ausente no SIGMINE — conferir SCM</option><option>Conferência necessária</option></select></label>
+<input id="mgo-q" type="search" aria-label="Buscar processo, titular ou município" placeholder="Buscar processo, empresa ou município"></div>
+<p id="mgo-count" class="small mut"></p>
+<h3>Histórico de mudanças</h3>
+<div class="tw"><table><thead><tr><th>Base ANM</th><th>Processo</th><th>Tipo</th><th>Campos</th><th>Antes</th><th>Depois</th></tr></thead><tbody id="mgo-history"></tbody></table></div>
+<p class="small mut">Uma ausência na base SIGMINE não comprova inativação do processo. Alterações divergentes são sinalizadas para conferência.</p>
+<details><summary><b>Consultar processos no recorte atual</b></summary><div class="tw" style="margin-top:8px"><table><thead><tr><th>Processo</th><th>Titular</th><th>Municípios</th><th>Substância ANM</th><th>Fase ANM</th><th>Situação no recorte</th></tr></thead><tbody id="mgo-current"></tbody></table></div></details>
+<p class="small"><a data-monitor-download hidden href="../data/remineralizadores_monitor_go_atual.csv" download>Baixar lista atual (CSV)</a> <a data-monitor-download hidden href="../data/remineralizadores_monitor_go_mudancas.csv" download>Baixar histórico (CSV)</a></p>
+<p class="small">Fontes: <a href="https://dadosabertos.anm.gov.br/SIGMINE/PROCESSOS_MINERARIOS/GO.zip" target="_blank" rel="noopener">SIGMINE GO (ZIP)</a> · <a href="https://dadosabertos.anm.gov.br/SCM/microdados/microdados-scm.zip" target="_blank" rel="noopener">Microdados SCM (ZIP)</a> · <a href="https://www.gov.br/anm/pt-br/acesso-a-informacao/processos/consulta-a-processos/cadastro-mineiro" target="_blank" rel="noopener">Consulta ao Cadastro Mineiro</a>.</p>
+</section>
 <h2>O que a lei exige de um remineralizador</h2>
 <div class="req"><p>Regras da Instrução Normativa MAPA nº 5/2016 (resumo; confira o texto oficial):</p><ul>
 <li><b>Soma de bases</b> (CaO + MgO + K₂O) de pelo menos <b>9%</b>.</li>
@@ -52,6 +70,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 8px;
 <li><b>Rocha:</b> substância das lavras da ANM ligadas a cada empresa. Areia, argila, água e minérios metálicos ficam de fora, porque não viram pó de rocha. Abaixo dela aparece a unidade do mapa geológico do SGB (escala 1:1.000.000) onde fica o ponto; nessa escala uma pedreira pequena pode cair numa unidade vizinha, então a substância da ANM vale mais.</li>
 <li>Pessoas físicas aparecem sem nome. Lista útil para triagem: confirme o registro no MAPA e o título na ANM antes de qualquer decisão.</li></ul>
 </main>
+<script src="monitor-remin-go.js?v=1" defer></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),nf=n=>Number(n).toLocaleString('pt-BR');

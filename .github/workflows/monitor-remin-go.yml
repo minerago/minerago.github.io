@@ -1,0 +1,61 @@
+name: Monitor ANM · Remineralizadores Goiás
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Atualizar base SIGMINE"]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: "13 13 * * *" # 10:13 Brasília; verifica a última base publicada
+  push:
+    branches: [main]
+    paths:
+      - "scripts/monitor_remin_go.py"
+      - "tests/test_monitor_remin_go.py"
+      - "brasil/monitor-remin-go.js"
+      - ".github/workflows/monitor-remin-go.yml"
+concurrency:
+  group: monitor-remin-go
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  comparar:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Testar monitor
+        run: |
+          python -m unittest discover -s tests -p 'test_monitor_remin_go.py' -v
+          node --check brasil/monitor-remin-go.js
+      - name: Recuperar a última base comparada
+        run: |
+          git rev-parse HEAD > "$RUNNER_TEMP/remin-commit.txt"
+          if [ -f data/remineralizadores_monitor_go.json ]; then
+            OLD="$(python -c 'import json,re; s=json.load(open("data/remineralizadores_monitor_go.json"))["commit_fonte"]; assert re.fullmatch("[a-f0-9]{40}",s); print(s)')"
+            git fetch --depth=1 origin "$OLD"
+            git show "$OLD:data/processos.json" > "$RUNNER_TEMP/remin-anterior.json"
+          else
+            cp data/processos.json "$RUNNER_TEMP/remin-anterior.json"
+          fi
+      - name: Comparar bases válidas
+        run: python scripts/monitor_remin_go.py --anterior "$RUNNER_TEMP/remin-anterior.json" --commit-fonte "$(cat "$RUNNER_TEMP/remin-commit.txt")"
+      - name: Publicar somente os dados do monitor
+        run: |
+          git config user.name "minera-go-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/remineralizadores_monitor_go.json data/remineralizadores_monitor_go_atual.csv data/remineralizadores_monitor_go_mudancas.csv
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Monitor ANM GO $(date +%F)"
+          for i in 1 2 3; do
+            { git pull --rebase origin main || { git rebase --abort; false; }; } && git push origin HEAD:main && exit 0
+            sleep 15
+          done
+          exit 1
