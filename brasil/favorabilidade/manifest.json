@@ -1,12 +1,12 @@
 {
- "gerado": "2026-12-21T14:05:12+00:00",
+ "gerado": "2026-12-28T10:41:17+00:00",
  "metodo": "densidade de títulos de lavra da substância na unidade geológica ÷ densidade média no estado",
  "fonte_geologia": "SGB · litoestratigrafia_estados",
  "ufs": {
   "AC": {
    "unidades": 14,
    "substancias": 4,
-   "processos": 426
+   "processos": 427
   },
   "AL": {
    "unidades": 71,
@@ -16,7 +16,7 @@
   "AM": {
    "unidades": 75,
    "substancias": 15,
-   "processos": 2845
+   "processos": 2852
   },
   "AP": {
    "unidades": 69,
@@ -26,12 +26,12 @@
   "BA": {
    "unidades": 363,
    "substancias": 43,
-   "processos": 31360
+   "processos": 31395
   },
   "CE": {
    "unidades": 150,
    "substancias": 26,
-   "processos": 9108
+   "processos": 9116
   },
   "DF": {
    "unidades": 12,
@@ -41,67 +41,67 @@
   "ES": {
    "unidades": 167,
    "substancias": 16,
-   "processos": 8845
+   "processos": 8846
   },
   "GO": {
    "unidades": 353,
    "substancias": 44,
-   "processos": 16077
+   "processos": 16084
   },
   "MA": {
    "unidades": 53,
    "substancias": 13,
-   "processos": 2614
+   "processos": 2616
   },
   "MG": {
    "unidades": 399,
    "substancias": 76,
-   "processos": 50495
+   "processos": 50523
   },
   "MS": {
    "unidades": 67,
    "substancias": 12,
-   "processos": 2967
+   "processos": 2968
   },
   "MT": {
    "unidades": 150,
    "substancias": 18,
-   "processos": 13539
+   "processos": 13576
   },
   "PA": {
    "unidades": 244,
    "substancias": 23,
-   "processos": 22381
+   "processos": 22393
   },
   "PB": {
    "unidades": 98,
    "substancias": 23,
-   "processos": 4689
+   "processos": 4694
   },
   "PE": {
    "unidades": 201,
    "substancias": 17,
-   "processos": 4831
+   "processos": 4833
   },
   "PI": {
    "unidades": 89,
    "substancias": 17,
-   "processos": 5635
+   "processos": 5637
   },
   "PR": {
    "unidades": 184,
    "substancias": 34,
-   "processos": 9424
+   "processos": 9435
   },
   "RJ": {
    "unidades": 126,
    "substancias": 13,
-   "processos": 6001
+   "processos": 6002
   },
   "RN": {
    "unidades": 90,
    "substancias": 28,
-   "processos": 4786
+   "processos": 4794
   },
   "RO": {
    "unidades": 134,
@@ -111,17 +111,17 @@
   "RR": {
    "unidades": 76,
    "substancias": 7,
-   "processos": 1714
+   "processos": 1717
   },
   "RS": {
    "unidades": 129,
    "substancias": 22,
-   "processos": 12471
+   "processos": 12482
   },
   "SC": {
    "unidades": 128,
    "substancias": 37,
-   "processos": 12273
+   "processos": 12275
   },
   "SE": {
    "unidades": 76,
@@ -131,12 +131,12 @@
   "SP": {
    "unidades": 302,
    "substancias": 37,
-   "processos": 14172
+   "processos": 14177
   },
   "TO": {
    "unidades": 182,
    "substancias": 18,
-   "processos": 4406
+   "processos": 4410
   }
  }
 }
