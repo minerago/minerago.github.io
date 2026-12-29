@@ -1,5 +1,5 @@
 {
- "gerado": "2026-12-28T11:19:14+00:00",
+ "gerado": "2026-12-29T11:22:03+00:00",
  "base_sigmine": "2026-12-26",
  "resumo": {
   "ok": 13,
@@ -12,8 +12,8 @@
    "nome": "Polígonos do SIGMINE: site × serviço geográfico da ANM",
    "situacao": "ok",
    "site": 272413,
-   "referencia": 272413,
-   "diferenca_pct": 0.0,
+   "referencia": 272449,
+   "diferenca_pct": 0.013,
    "tolerancia_pct": 0.5,
    "fonte": "ANM · SIGMINE/dados_anm (ArcGIS)",
    "link": "https://geo.anm.gov.br/arcgis/rest/services/SIGMINE/dados_anm/MapServer/0",
