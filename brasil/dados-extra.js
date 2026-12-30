@@ -244,7 +244,7 @@ function ufShape(uf){if(!uf)return null;if(ufGeo.has(uf))return ufGeo.get(uf);co
  const o={bbox:b,bounds:L.latLngBounds([b[1],b[0]],[b[3],b[2]]).pad(.02),contains:pt=>pt[0]>=b[0]&&pt[0]<=b[2]&&pt[1]>=b[1]&&pt[1]<=b[3]&&polys.some(p=>inRing(pt,p[0])&&!p.slice(1).some(h=>inRing(pt,h)))};ufGeo.set(uf,o);return o}
 function syncMaskStrength(){window.IntegraMask?.strong?.(!!current&&configs.some(c=>active[c[0]]))}
 const UFLITO={AC:29,AL:30,AP:0,AM:1,CE:2,ES:3,GO:4,MA:5,MT:6,MS:7,MG:8,PA:9,PR:10,PE:28,PI:11,RJ:12,RN:13,RS:14,RO:26,RR:27,SC:16,SP:17,SE:18,TO:19};
-let localManifest=null,oldGeoManifest=null;
+let localManifest=null,oldGeoManifest=null,ibgeSoilManifest=null;
 async function getLocalJSON(path){const r=await fetch('/brasil/'+path,{signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('Cópia ainda não disponível');let b=new Uint8Array(await r.arrayBuffer());if(b[0]===31&&b[1]===139)b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());return {data:JSON.parse(new TextDecoder().decode(b)),bytes:b}}
 async function localBase(key,uf){
  if(key==='litouf'){
@@ -255,6 +255,14 @@ async function localBase(key,uf){
   const fallback=!(uf in UFLITO);let official=true;for(const f of geo.features){const p=f.properties,col=cores[String(p[0])];if(!/^#[0-9a-f]{6}$/i.test(col||''))official=false;f.properties={classe:[p[1],p[2]].filter(Boolean).join(' — ')||'Sem classe',cor:/^#[0-9a-f]{6}$/i.test(col||'')?col:'#a1887f',LITOTIPOS:p[3],ERA_MAX:p[4]}}
   return {geo,meta:{data:meta.data,escala:fallback?'1:1.000.000':'escala do mapa estadual',fonte:fallback?'SGB · mapa nacional recortado':'SGB · mapa estadual',cores_oficiais:official,tipo:'polygon',legado:true,feicoes:meta.feicoes}}
  }
+ if(key==='solos'){try{
+  const m=await(ibgeSoilManifest||(ibgeSoilManifest=getLocalJSON('pedologia_ibge/manifest.json').then(x=>x.data).catch(e=>{ibgeSoilManifest=null;throw e}))),meta=m.estados?.[uf];
+  if(m.schema!==1||!meta||!Number.isInteger(meta.feicoes)||meta.feicoes<=0||!new RegExp('^'+uf+'-[0-9a-f]{16}\\.json\\.gz$').test(meta.arquivo||''))throw Error('Sem recorte IBGE');
+  const {data:geo,bytes}=await getLocalJSON('pedologia_ibge/'+meta.arquivo);
+  if(window.crypto?.subtle){const h=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');if(h!==meta.sha256)throw Error('Cópia IBGE divergente')}
+  if(geo.type!=='FeatureCollection'||geo.features?.length!==meta.feicoes||geo.features.some(f=>!f.properties||typeof f.properties.classe!=='string'||!/^#[0-9a-f]{6}$/i.test(f.properties.cor)))throw Error('Cópia IBGE inválida');
+  return {geo,meta};
+ }catch{/* serviço SGB continua alternativa se o arquivo oficial não estiver disponível */}}
  const m=await(localManifest||(localManifest=getLocalJSON('camadas_base/manifest.json').then(x=>x.data).catch(e=>{localManifest=null;throw e}))),meta=m.camadas?.[key]?.[uf];
  if(m.schema!==1||!meta||!Number.isInteger(meta.feicoes)||meta.feicoes<=0||!new RegExp('^'+key+'/'+uf+'-[0-9a-f]{16}\\.json\\.gz$').test(meta.arquivo||''))throw Error('Espelho conferido ainda não disponível');
  const {data:geo,bytes}=await getLocalJSON('camadas_base/'+meta.arquivo);
@@ -265,7 +273,7 @@ async function localBase(key,uf){
 function makeLocalLegend(c,g){
  const key=c[0],m=g._meta,scope=manifest.ufs[current]?.nome||current;
  const s=IntegraLegend.section({key,title:c[1],subtitle:scope+' · cópia local'+(m.escala?' · '+m.escala:''),swatch:'background:'+c[4],onClose:()=>{const u=themeUI.get(key);u.check.checked=false;u.check.onchange()}});
- const msg=document.createElement('p');msg.className='lsec-msg';msg.textContent='Fonte: '+(m.legado?m.fonte:c[7])+' · '+m.data+' · '+nf(m.feicoes)+' feições. '+(m.tipo==='polygon'?'Geometrias simplificadas para visualização. ':'')+(key==='lito250'?'Cobertura 1:250.000 pode ser parcial. ':'')+(!m.cores_oficiais&&m.tipo==='polygon'?'Cores de visualização podem diferir da fonte.':'');s.body.append(msg);
+ const msg=document.createElement('p');msg.className='lsec-msg';msg.textContent='Fonte: '+(m.fonte_nome||(m.legado?m.fonte:c[7]))+' · '+m.data+' · '+nf(m.feicoes)+' feições. '+(m.tipo==='polygon'?'Geometrias simplificadas para visualização. ':'')+(key==='lito250'?'Cobertura 1:250.000 pode ser parcial. ':'')+(!m.cores_oficiais&&m.tipo==='polygon'?'Cores de visualização podem diferir da fonte.':'');s.body.append(msg);
  const ct=document.createElement('label');ct.className='legend-controls';ct.innerHTML='Opacidade <input type="range" min="15" max="100" value="'+Math.round(g.options.opacity*100)+'" aria-label="Opacidade">';ct.querySelector('input').oninput=e=>g.setOpacity(Number(e.target.value)/100);s.body.append(ct);
  if(m.tipo==='polygon'){
   const classes=new Map();g._geo.features.forEach(f=>classes.set(f.properties.classe,f.properties.cor));
