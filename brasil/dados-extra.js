@@ -188,8 +188,7 @@ const urlFor=c=>c[2].startsWith('https://')?c[2]:(c[2].includes('/')||/^PEM_/.te
 const isVector=c=>!!c[8]?.vector;
 map.createPane('tematicas');map.getPane('tematicas').style.zIndex=350;map.getPane('tematicas').style.pointerEvents='none';
 const EsriOverlay=L.TileLayer.extend({getTileUrl:function(coords){
- const z=coords.z,w=40075016.68557849,n=w/Math.pow(2,z),x=-w/2+coords.x*n,y=w/2-coords.y*n;
- const bb=[x,y-n,x+n,y].join(','),ts=this.options.tileSize||256,params=new URLSearchParams({bbox:bb,bboxSR:'3857',imageSR:'3857',size:ts+','+ts,format:'png32',transparent:'true',layers:'show:'+this.options.layerId,f:'image'});
+ const ts=this.options.tileSize||256,bb=window.IntegraRaster.bbox(map,coords,ts).join(','),params=new URLSearchParams({bbox:bb,bboxSR:'3857',imageSR:'3857',size:ts+','+ts,format:'png32',transparent:'true',layers:'show:'+this.options.layerId,f:'image'});
  if(this.options.where)params.set('layerDefs',JSON.stringify({[this.options.layerId]:this.options.where}));
  return this._url+'/export?'+params;
 }});
@@ -245,38 +244,39 @@ function ufShape(uf){if(!uf)return null;if(ufGeo.has(uf))return ufGeo.get(uf);co
  const o={bbox:b,bounds:L.latLngBounds([b[1],b[0]],[b[3],b[2]]).pad(.02),contains:pt=>pt[0]>=b[0]&&pt[0]<=b[2]&&pt[1]>=b[1]&&pt[1]<=b[3]&&polys.some(p=>inRing(pt,p[0])&&!p.slice(1).some(h=>inRing(pt,h)))};ufGeo.set(uf,o);return o}
 function syncMaskStrength(){window.IntegraMask?.strong?.(!!current&&configs.some(c=>active[c[0]]))}
 function layerTile(c,where='',opacity=null){
- if(c[8]?.pontos&&current){ // cópia semanal do UnificaGeo dos pontos do SGB; se faltar, usa o serviço oficial
-  const g=L.featureGroup(),ren=L.canvas({pane:'tematicas'});g.options={opacity:opacity??.9,pane:'tematicas'};
+ if(c[8]?.pontos&&current&&!where){ // cópia semanal do UnificaGeo dos pontos do SGB; se faltar, usa o serviço oficial
+  const uf=current,g=L.featureGroup(),ren=L.canvas({pane:'tematicas'});g.options={opacity:opacity??.9,pane:'tematicas',where};g._localCopy=true;
   g.setOpacity=o=>{g.options.opacity=o;g.eachLayer(l=>l.setStyle({opacity:o,fillOpacity:o*.85}));return g};
-  (async()=>{try{const r=await fetch('/brasil/sgb_pontos/'+c[8].pontos+'/'+current+'.json.gz');if(!r.ok)throw 0;let b=new Uint8Array(await r.arrayBuffer());if(b[0]===31&&b[1]===139)b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
-    const D=JSON.parse(new TextDecoder().decode(b));D.f.forEach(([x,y,t])=>L.circleMarker([y,x],{renderer:ren,radius:4,color:'#fff',weight:.8,fillColor:c[4],fillOpacity:g.options.opacity*.85,opacity:g.options.opacity}).bindTooltip(t||c[1],{sticky:true}).addTo(g));
-    g.fire('load')}catch{const w=layerTile({...c,8:{...c[8],pontos:null}},where,opacity);if(active[c[0]]===g){map.removeLayer(g);active[c[0]]=w;w.addTo(map)}}})();
+  (async()=>{try{const r=await fetch('/brasil/sgb_pontos/'+c[8].pontos+'/'+uf+'.json.gz',{signal:AbortSignal.timeout(10000)});if(!r.ok)throw 0;let b=new Uint8Array(await r.arrayBuffer());if(b[0]===31&&b[1]===139)b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    const D=JSON.parse(new TextDecoder().decode(b));if(!Array.isArray(D.f))throw Error('Cópia inválida');if(active[c[0]]!==g||current!==uf)return;D.f.forEach(([x,y,t])=>L.circleMarker([y,x],{renderer:ren,radius:4,color:'#fff',weight:.8,fillColor:c[4],fillOpacity:g.options.opacity*.85,opacity:g.options.opacity}).bindTooltip(t||c[1],{sticky:true}).addTo(g));
+    g.fire('load',{count:D.f.length})}catch{if(active[c[0]]===g&&current===uf)setTheme({...c,8:{...c[8],pontos:null}},where,g.options.opacity)}})();
   return g}
- if(c[8]?.copia&&current){ // cópia do UnificaGeo (robô semanal); se faltar, cai no WMS oficial
-  const g=L.featureGroup(),ren=L.canvas({pane:'tematicas'});g.options={opacity:opacity??.9,pane:'tematicas'};
+ if(c[8]?.copia&&current&&!where){ // cópia do UnificaGeo (robô semanal); se faltar, cai no WMS oficial
+  const uf=current,g=L.featureGroup(),ren=L.canvas({pane:'tematicas'});g.options={opacity:opacity??.9,pane:'tematicas',where};g._localCopy=true;
   g.setOpacity=o=>{g.options.opacity=o;g.eachLayer(l=>l.setStyle({opacity:o}));return g};
-  (async()=>{try{const r=await fetch('/brasil/'+c[8].copia+'/'+current+'.json.gz');if(!r.ok)throw 0;let b=new Uint8Array(await r.arrayBuffer());if(b[0]===31&&b[1]===139)b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
-    const D=JSON.parse(new TextDecoder().decode(b));D.f.forEach(([cod,sup,cs])=>L.polyline(cs.map(([x,y])=>[y,x]),{renderer:ren,color:c[4],weight:/PAV|DUP/.test(sup)?2.6:1.6,dashArray:/PLA|LEN|IMP/.test(sup)?'4 4':null,opacity:g.options.opacity}).bindTooltip(cod+(sup?' · '+({PAV:'pavimentada',DUP:'duplicada',LEN:'leito natural',IMP:'implantada',PLA:'planejada',EOD:'em obras de duplicação',EOP:'em obras de pavimentação'}[sup]||sup):''),{sticky:true}).addTo(g));
-    g.fire('load')}catch{const w=layerTile({...c,8:{...c[8],copia:null}},where,opacity);if(active[c[0]]===g){map.removeLayer(g);active[c[0]]=w;w.addTo(map)}}})();
+  (async()=>{try{const r=await fetch('/brasil/'+c[8].copia+'/'+uf+'.json.gz',{signal:AbortSignal.timeout(10000)});if(!r.ok)throw 0;let b=new Uint8Array(await r.arrayBuffer());if(b[0]===31&&b[1]===139)b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    const D=JSON.parse(new TextDecoder().decode(b));if(!Array.isArray(D.f))throw Error('Cópia inválida');if(active[c[0]]!==g||current!==uf)return;D.f.forEach(([cod,sup,cs])=>L.polyline(cs.map(([x,y])=>[y,x]),{renderer:ren,color:c[4],weight:/PAV|DUP/.test(sup)?2.6:1.6,dashArray:/PLA|LEN|IMP/.test(sup)?'4 4':null,opacity:g.options.opacity}).bindTooltip(cod+(sup?' · '+({PAV:'pavimentada',DUP:'duplicada',LEN:'leito natural',IMP:'implantada',PLA:'planejada',EOD:'em obras de duplicação',EOP:'em obras de pavimentação'}[sup]||sup):''),{sticky:true}).addTo(g));
+    g.fire('load',{count:D.f.length})}catch{if(active[c[0]]===g&&current===uf)setTheme({...c,8:{...c[8],copia:null}},where,g.options.opacity)}})();
   return g}
  if(c[8]?.wms){const o={layers:c[8].wms,format:'image/png',transparent:true,version:'1.1.1',pane:'tematicas',opacity:opacity??.9,tileSize:512,zoomOffset:-1,attribution:c[7]};if(c[8].cql)o.CQL_FILTER=c[8].cql(current);const sh=ufShape(current);if(sh)o.bounds=sh.bounds;return L.tileLayer.wms(c[2],o)}
  const opts={layerId:c[3],where,pane:'tematicas',opacity:opacity??(['geo','solos'].includes(c[0])?.68:.78),noWrap:true,maxZoom:19,attribution:c[7]};
  const sh=ufShape(current);if(sh)opts.bounds=sh.bounds; // fora da UF nem pede ladrilho: carrega bem mais rápido
- return c[0]==='solos'&&!where?L.tileLayer(urlFor(c)+'/tile/{z}/{y}/{x}',opts):new EsriOverlay(urlFor(c),{...opts,tileSize:512,zoomOffset:-1,updateWhenZooming:false,keepBuffer:3}); // ladrilhos de 512 px: 4× menos pedidos ao servidor
+ return new EsriOverlay(urlFor(c),{...opts,tileSize:512,zoomOffset:-1,updateWhenZooming:false,keepBuffer:3}); // ladrilhos de 512 px: 4× menos pedidos ao servidor
 }
 function setTheme(c,where='',opacity=null){
  const old=active[c[0]];if(old)map.removeLayer(old);
  if(isVector(c)){const g=L.featureGroup();g.options.opacity=opacity??.9;active[c[0]]=g;g.addTo(map);themeUI.get(c[0]).status.textContent='';drawVector(c);updateLayerCount();syncMaskStrength();return g}
  const l=layerTile(c,where,opacity);active[c[0]]=l;const ui=themeUI.get(c[0]);ui.status.textContent=' · carregando…';
- l.on('tileerror',()=>{if(active[c[0]]!==l)return;ui.status.textContent=' · serviço instável';setText('layerMessage','O serviço de '+c[1]+' não respondeu. Tentando de novo em instantes; a ausência visual não confirma ausência de feições.');if(!l._retry){l._retry=setTimeout(()=>{if(active[c[0]]===l){ui.status.textContent=' · nova tentativa…';l.redraw()}},15000);window.igToast?.('O serviço de '+c[1]+' está instável. Vamos tentar de novo automaticamente.')}});
- l.once('load',()=>{if(active[c[0]]===l&&!/falha/.test(ui.status.textContent))ui.status.textContent=''});
+ if(l._localCopy){l.on('load',e=>{if(active[c[0]]!==l)return;ui.status.textContent=e.count?' · cópia local ('+nf(e.count)+' feições)':' · cópia local sem registros';ui.status.dataset.state='local'})}
+ else window.IntegraRaster.watch(l,state=>{if(active[c[0]]!==l)return;ui.status.dataset.state=state;ui.status.textContent=' · '+window.IntegraRaster.label(state);
+  if(['timeout','error','partial','empty'].includes(state))setText('layerMessage',c[1]+': '+window.IntegraRaster.label(state)+'. O mapa em branco não comprova ausência de feições. Desligue e ligue para tentar novamente.');syncScaleHints()});
  l.addTo(map);$('identifyToggle').disabled=false;updateLayerCount();syncMaskStrength();return l;
 }
 /* Escala: os serviços da ANM só desenham abaixo de uma escala mínima (ex.: 1:10 milhões). */
 function mapScale(){return 591657527.6*Math.cos(map.getCenter().lat*Math.PI/180)/Math.pow(2,map.getZoom())}
 function minZoomFor(minScale){return Math.ceil(Math.log2(591657527.6*Math.cos(map.getCenter().lat*Math.PI/180)/minScale))}
 function scaleHidden(key){const m=metaByKey.get(key);return !!(m?.minScale&&mapScale()>m.minScale)}
-function syncScaleHints(){for(const c of configs){if(!active[c[0]])continue;const hidden=scaleHidden(c[0]);const ui=themeUI.get(c[0]);if(ui&&!/falha|carregando/.test(ui.status.textContent))ui.status.textContent=hidden?' · aproxime o mapa para ver':'';const sec=$('themeLegends').querySelector('[data-theme="'+c[0]+'"] .lsec-warn');if(sec)sec.hidden=!hidden}}
+function syncScaleHints(){for(const c of configs){if(!active[c[0]])continue;const hidden=scaleHidden(c[0]);const ui=themeUI.get(c[0]);if(ui&&ui.status.dataset.state==='ready')ui.status.textContent=hidden?' · escala da fonte: aproxime o mapa':' · imagens recebidas';const sec=$('themeLegends').querySelector('[data-theme="'+c[0]+'"] .lsec-warn');if(sec)sec.hidden=!hidden}}
 map.on('zoomend',syncScaleHints);
 const scopedLegendCache=new Map(), unitCache=new Map();
 function stateGeometry(uf){
@@ -670,15 +670,16 @@ $('envUF').onchange=renderEnvironment;
 function licenseBlock(p){const el=document.createElement('section');el.className='extra-block';el.innerHTML='<h3>Licenciamento ambiental</h3><p class="mut">'+(p.uf.includes('GO')?'Consulta por número explícito na base SEMAD-GO.':'Licenças de MG e GO ligadas ao processo aparecem na Checagem ambiental acima; nos demais estados, confira o órgão competente.')+'</p>'+(p.uf.includes('GO')?'<button class="button" id="licenseQuery">Consultar base SEMAD-GO</button><div id="licenseResult" role="status"></div>':'')+'<div class="row">'+(p.uf||[]).map(stateLic).join('')+link(PNLA,'PNLA')+link(IBAMA,'IBAMA')+'</div>';
  if(p.uf.includes('GO'))el.querySelector('#licenseQuery').onclick=async()=>{const target=el.querySelector('#licenseResult');target.textContent='Consultando…';try{const d=await goLic();let items=d.itens.filter(l=>(l.anm||[]).includes(p.p));target.innerHTML=(items.length?'':'<p class="mut">Nenhuma licença vinculada explicitamente ao número nesta base. Isso não comprova inexistência de licença.</p>')+licenseRows(d,items)}catch(e){target.textContent='Base indisponível: '+e.message}};
  return el}
-const carRow=document.createElement('div');carRow.innerHTML='<div class="layergroup">Cadastro rural</div><label class="layerrow"><input type="checkbox" id="carCheck"><i class="swatch" style="background:#c17d22"></i><span>CAR · imóveis rurais<small>SICAR · com UF selecionada e zoom 10+<span class="layerstatus" id="carStatus" role="status"></span></small></span></label>';$('layerOptions').append(carRow);
+const carRow=document.createElement('div');carRow.innerHTML='<div class="layergroup">Cadastro rural</div><label class="layerrow"><input type="checkbox" id="carCheck"><i class="swatch" style="background:#c17d22"></i><span>CAR · imóveis rurais<small>SICAR · com UF selecionada<span class="layerstatus" id="carStatus" role="status"></span></small></span></label>';$('layerOptions').append(carRow);
 let carLayer=null,carUf='';
 function carLegend(text,warn){let sec=$('themeLegends').querySelector('[data-theme="car"]');if(!$('carCheck').checked){sec?.remove();syncLegendDock();return}
- if(!sec){const s=IntegraLegend.section({key:'car',title:'CAR · imóveis rurais',subtitle:'SICAR · limites declaratórios',swatch:'background:#c17d22',onClose:()=>{$('carCheck').checked=false;syncCar()}});s.body.innerHTML='<div class="lsec-warn" hidden><span></span><button class="button">Aproximar</button></div><div class="legend-item static"><i class="legend-symbol" style="background:#c17d2233;border-color:#c17d22"></i><span>Imóvel rural declarado</span></div><p class="lsec-msg"></p><p class="legend-help">Não comprova domínio, posse ou regularidade ambiental. <a href="'+CAR+'" target="_blank" rel="noopener">Consulta pública SICAR ↗</a></p>';s.body.querySelector('.lsec-warn button').onclick=()=>{if(!current){showView('explore');return}map.setZoom(10)};$('themeLegends').append(s.sec);sec=s.sec;syncLegendDock()}
+ if(!sec){const s=IntegraLegend.section({key:'car',title:'CAR · imóveis rurais',subtitle:'SICAR · limites declaratórios',swatch:'background:#c17d22',onClose:()=>{$('carCheck').checked=false;syncCar()}});s.body.innerHTML='<div class="lsec-warn" hidden><span></span><button class="button">Aproximar</button></div><div class="legend-item static"><i class="legend-symbol" style="background:#c17d2233;border-color:#c17d22"></i><span>Imóvel rural declarado</span></div><p class="lsec-msg"></p><p class="legend-help">Não comprova domínio, posse ou regularidade ambiental. <a href="'+CAR+'" target="_blank" rel="noopener">Consulta pública SICAR ↗</a></p>';s.body.querySelector('.lsec-warn button').onclick=()=>{if(!current){showView('explore');return}map.setZoom(Math.max(map.getZoom()+2,10))};$('themeLegends').append(s.sec);sec=s.sec;syncLegendDock()}
  const w=sec.querySelector('.lsec-warn');w.hidden=!warn;w.querySelector('span').textContent=warn||'';sec.querySelector('.lsec-msg').textContent=text||'';}
-function syncCar(){const enabled=$('carCheck').checked,uf=current||'',z=map.getZoom();updateLayerCount();if(carLayer&&(!enabled||z<10||uf!==carUf)){map.removeLayer(carLayer);carLayer=null;carUf=''}if(!enabled){setText('carStatus','');carLegend();return}
+function syncCar(){const enabled=$('carCheck').checked,uf=current||'',z=map.getZoom();updateLayerCount();if(carLayer&&(!enabled||uf!==carUf)){map.removeLayer(carLayer);carLayer=null;carUf=''}if(!enabled){setText('carStatus','');carLegend();return}
  if(!uf){setText('carStatus',' · selecione uma UF');carLegend('','Selecione um estado para ver o CAR.');return}
- if(z<10){setText('carStatus',' · aproxime o mapa');carLegend('','O CAR aparece a partir do zoom 10.');return}
- if(carLayer)return;carUf=uf;carLayer=L.tileLayer.wms('https://geoserver.car.gov.br/geoserver/sicar/wms',{layers:'sicar:sicar_imoveis_'+uf.toLowerCase(),format:'image/png',transparent:true,version:'1.1.1',pane:'tematicas',opacity:.7,noWrap:true,maxZoom:19,attribution:'SICAR'});let failed=false;setText('carStatus',' · carregando…');carLegend('Consultando SICAR…');carLayer.on('tileerror',()=>{failed=true;setText('carStatus',' · indisponível');carLegend('O serviço do SICAR não respondeu. Consulte o portal oficial.')});carLayer.once('load',()=>{if(!failed){setText('carStatus','');carLegend('Consulta em tempo real ao SICAR.')}});carLayer.addTo(map)}
+ if(carLayer)return;carUf=uf;const sh=ufShape(uf);const l=L.tileLayer.wms('https://geoserver.car.gov.br/geoserver/sicar/wms',{layers:'sicar:sicar_imoveis_'+uf.toLowerCase(),format:'image/png',transparent:true,version:'1.1.1',pane:'tematicas',opacity:.7,noWrap:true,maxZoom:19,tileSize:512,zoomOffset:-1,updateWhenIdle:true,keepBuffer:1,...(sh?{bounds:sh.bounds}:{}),attribution:'SICAR'});carLayer=l;
+ window.IntegraRaster.watch(l,state=>{if(carLayer!==l)return;setText('carStatus',' · '+window.IntegraRaster.label(state));carLegend(state==='ready'?'Imagens recebidas do SICAR. Em escala estadual os limites podem ficar pouco visíveis.':state==='loading'?'Consultando SICAR…':'SICAR: '+window.IntegraRaster.label(state)+'. Não confirma ausência de imóveis.',state==='ready'&&map.getZoom()<10?'Aproxime para distinguir os limites dos imóveis (opcional).':null)});l.addTo(map)}
+
 $('carCheck').onchange=syncCar;map.on('moveend',syncCar);
 
 window.MineraExtra={licUI,updateLayerCount,setLayer:(k,on)=>{const t=themeUI.get(k);if(t&&t.check.checked!==on){t.check.checked=on;t.check.onchange()}},cfemNac:async()=>{const m=await manifestInd();const x=await file(m.fontes.cfem.resumo);return x.nac},render,detail,closeLayers,renderEnvironment,isIdentifying:()=>identifying,stopIdentify,refreshThemes,configs,urlFor,isActive:k=>!!active[k],setLayerId:(k,id)=>{const c=configs.find(x=>x[0]===k);if(!c||c[3]===id)return;c[3]=id;themeCache.delete(k);metaByKey.delete(k);const t=themeUI.get(k);if(active[k]&&t){t.check.checked=false;t.check.onchange();t.check.checked=true;t.check.onchange()}}};

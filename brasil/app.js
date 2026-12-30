@@ -33,6 +33,27 @@ function label(name,value){const o=document.createElement('option');o.textConten
 function setText(id,t){$(id).textContent=t}
 function notice(t){$('alerta').hidden=!t;setText('alerta',t||'')}
 
+/* Raster temático: mesma projeção/geometria do GridLayer, inclusive blocos de 512 px.
+   O estado de renderização é independente da legenda e nunca prova ausência de feições. */
+window.IntegraRaster={
+ bbox(m,c,size){const crs=m.options.crs,t=typeof size==='number'?L.point(size,size):size;
+  const nw=crs.project(m.unproject([c.x*t.x,c.y*t.y],c.z)),se=crs.project(m.unproject([(c.x+1)*t.x,(c.y+1)*t.y],c.z));
+  return [nw.x,se.y,se.x,nw.y]},
+ watch(layer,report,{timeout=22000,retryDelay=3000}={}){
+  let timer=null,retry=null,errors=0,success=0,attempts=0,disposed=false,redrawing=false;
+  const clear=()=>{clearTimeout(timer);clearTimeout(retry);timer=retry=null};
+  function finish(reason){clear();if(disposed)return;
+   report(reason);if(attempts<1&&typeof layer.redraw==='function'){attempts++;retry=setTimeout(()=>{if(disposed)return;redrawing=true;start();layer.redraw();redrawing=false},retryDelay)}}
+  function start(){if(disposed)return;clear();errors=success=0;report('loading');timer=setTimeout(()=>finish('timeout'),timeout)}
+  function loading(){if(!redrawing)start()}
+  function loaded(){if(disposed)return;clear();if(errors){finish(success?'partial':'error')}else if(success){attempts=0;report('ready')}else report('empty')}
+  function ok(){success++}function bad(){errors++}
+  function dispose(){disposed=true;clear();layer.off('loading',loading).off('tileload',ok).off('tileerror',bad).off('load',loaded).off('remove',dispose)}
+  layer.on('loading',loading).on('tileload',ok).on('tileerror',bad).on('load',loaded).on('remove',dispose);start();return dispose
+ },
+ label(s){return ({loading:'carregando…',ready:'imagens recebidas',partial:'carregamento parcial',error:'serviço indisponível',timeout:'tempo de resposta esgotado',empty:'sem imagens nesta vista'})[s]||s}
+};
+
 /* Preferências locais */
 const prefKey='minerago:brasil:v2:';
 function readLocal(key,def){try{const x=JSON.parse(localStorage.getItem(prefKey+key));return x??def}catch{return def}}

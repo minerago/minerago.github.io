@@ -14,8 +14,8 @@
   const ArcTiles = L.TileLayer.extend({
     initialize(url, layers, opt) { this._u = url.replace(/\/$/, ''); this._ls = layers; L.TileLayer.prototype.initialize.call(this, '', opt); },
     getTileUrl(c) {
-      const t = this.options.tileSize, nw = map.options.crs.project(map.unproject([c.x * t, c.y * t], c.z)), se = map.options.crs.project(map.unproject([(c.x + 1) * t, (c.y + 1) * t], c.z));
-      return this._u + '/export?' + new URLSearchParams({ bbox: [nw.x, se.y, se.x, nw.y].join(','), bboxSR: 3857, imageSR: 3857, size: t + ',' + t, format: 'png32', transparent: 'true', f: 'image', ...(this._ls ? { layers: 'show:' + this._ls } : {}) });
+      const t = this.options.tileSize, bbox = window.IntegraRaster.bbox(map,c,t);
+      return this._u + '/export?' + new URLSearchParams({ bbox: bbox.join(','), bboxSR: 3857, imageSR: 3857, size: t + ',' + t, format: 'png32', transparent: 'true', f: 'image', ...(this._ls ? { layers: 'show:' + this._ls } : {}) });
     }
   });
 
@@ -83,12 +83,9 @@
   function liga(it, on) {
     const k = chave(it);
     if (on && !ativos.has(k)) {
-      const layer = criar(it).addTo(map); ativos.set(k, { layer, it });
-      // aviso de camada pesada: se depois de 7 s ainda estiver carregando, explica e sugere aproximar
-      if (layer.on && it[3] !== 'ia') { let tm = null, avisou = false;
-        layer.on('loading', () => { clearTimeout(tm); tm = setTimeout(() => { if (avisou || !ativos.has(k)) return; avisou = true;
-          window.igToast?.('“' + it[0] + '” é uma camada pesada no servidor de origem e está demorando.' + (map.getZoom() < 8 ? ' Aproxime o mapa para carregar mais rápido.' : '')); const d = document.querySelector('.catativo[data-k="' + CSS.escape(k) + '"] .catlinha span'); if (d && !d.querySelector('.pesada')) d.insertAdjacentHTML('beforeend', ' <em class="pesada">· pesada</em>'); }, 7000); });
-        layer.on('load', () => clearTimeout(tm)); }
+      const layer = criar(it); const entry={layer,it,status:''}; ativos.set(k,entry);
+      if(layer instanceof L.TileLayer)window.IntegraRaster.watch(layer,state=>{if(ativos.get(k)!==entry)return;entry.status=window.IntegraRaster.label(state);const el=document.querySelector('.catativo[data-k="'+CSS.escape(k)+'"] .catstatus');if(el)el.textContent=entry.status;});
+      layer.addTo(map);
       const b = it[4];
       if (b && (b[2] - b[0]) * (b[3] - b[1]) < 4 && !map.getBounds().intersects([[b[1], b[0]], [b[3], b[2]]])) map.fitBounds([[b[1], b[0]], [b[3], b[2]]], { maxZoom: 11 }); // camada pequena fora da vista: leva até ela
     }
@@ -132,7 +129,7 @@
     if (!ativos.size) { box.innerHTML = ''; return; }
     box.innerHTML = '<p class="small"><b>Ligadas do catálogo</b></p>' + [...ativos].map(([k, a]) => {
       const lg = legenda(a.it);
-      return '<div class="catativo" data-k="' + E(k) + '"><div class="catlinha"><span>' + E(a.it[0]) + '</span>' + (a.it[4] ? '<button type="button" class="iconbtn" data-z title="Enquadrar a camada" aria-label="Enquadrar ' + E(a.it[0]) + '">⤢</button>' : '') + '<button type="button" class="iconbtn" data-x aria-label="Desligar ' + E(a.it[0]) + '">×</button></div>' +
+      return '<div class="catativo" data-k="' + E(k) + '"><div class="catlinha"><span>' + E(a.it[0]) + '<small class="catstatus" role="status">'+E(a.status||'')+'</small></span>' + (a.it[4] ? '<button type="button" class="iconbtn" data-z title="Enquadrar a camada" aria-label="Enquadrar ' + E(a.it[0]) + '">⤢</button>' : '') + '<button type="button" class="iconbtn" data-x aria-label="Desligar ' + E(a.it[0]) + '">×</button></div>' +
         '<label class="small mut">Transparência <input type="range" min="10" max="100" value="' + Math.round(a.layer.options.opacity * 100) + '" data-op aria-label="Opacidade de ' + E(a.it[0]) + '"></label>' +
         (a.it[3] === 'remin' ? '<div class="socleg">' + a.layer.legenda() + '</div>' : '') +
         (a.it[3] === 'iap' ? '<div class="socleg">' + a.layer.legenda() + '</div>' : '') +

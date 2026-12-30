@@ -15,10 +15,11 @@
   const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
   const RGB = {}; Object.entries(CLASSES).forEach(([k, v]) => RGB[k] = 'rgb(' + hex(v[1]).join(',') + ')');
   let libs = null;
-  const script = src => new Promise((ok, erro) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = erro; document.head.append(s); });
+  const script = src => new Promise((ok, erro) => { const s = document.createElement('script');const end=(fail)=>{clearTimeout(t);s.onload=s.onerror=null;if(fail){s.remove();erro(Error('Biblioteca indisponível'))}else ok()};const t=setTimeout(()=>end(true),20000);s.src=src;s.onload=()=>end(false);s.onerror=()=>end(true);document.head.append(s); });
   const carregaLibs = () => libs || (libs = script('https://cdn.jsdelivr.net/npm/georaster@1.6.0/dist/georaster.browser.bundle.min.js')
-    .then(() => script('https://cdn.jsdelivr.net/npm/georaster-layer-for-leaflet@3.10.0/dist/georaster-layer-for-leaflet.min.js')));
+    .then(() => script('https://cdn.jsdelivr.net/npm/georaster-layer-for-leaflet@3.10.0/dist/georaster-layer-for-leaflet.min.js')).catch(e=>{libs=null;throw e}));
   const rasters = {};
+  function raster(a){if(!rasters[a]){const request=Promise.resolve().then(()=>window.parseGeoraster(URL_(a)));let timer;rasters[a]=Promise.race([request,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Tempo esgotado')),35000)})]).finally(()=>clearTimeout(timer)).catch(e=>{delete rasters[a];throw e})}return rasters[a]}
   const Camada = L.LayerGroup.extend({
     options: { opacity: .75 },
     initialize(ano, so) { L.LayerGroup.prototype.initialize.call(this); this._ano = ano; this._so = so; },
@@ -27,8 +28,8 @@
       if (this._g) { if (this._recorta) { this._recorta(); m.on('zoomend viewreset', this._recorta); } return; }
       const uf = typeof current !== 'undefined' ? current : '';
       const est = uf && typeof stateLayer !== 'undefined' && stateLayer ? stateLayer.getLayers().find(l => l.feature?.properties?.uf === uf) : null;
-      if (!est) { window.igToast?.('Escolha um estado para ligar o MapBiomas: a camada é desenhada só dentro do estado, para ficar leve.'); return; }
-      this._g = true; this.clearLayers();
+      if (!est) { this.fire('status',{state:'selecione uma UF'});window.igToast?.('Escolha um estado para ligar o MapBiomas: a camada é desenhada só dentro do estado, para ficar leve.'); return; }
+      this._g = true; const token=this._token=(this._token||0)+1;this.clearLayers();this.fire('status',{state:'carregando…'});
       // recorte no contorno do estado: o raster fica num painel próprio com clip-path no formato do estado
       this._pane = 'mbclip';
       if (!m.getPane('mbclip')) { const pn = m.createPane('mbclip'); pn.style.zIndex = (m.getPane('catalogo')?.style.zIndex) || 410; pn.style.pointerEvents = 'none'; }
@@ -37,16 +38,17 @@
       this._recorta = recorta; recorta(); m.on('zoomend viewreset', recorta);
       
       window.igToast?.('Carregando o MapBiomas ' + this._ano + ' em ' + (est.feature.properties.nome || uf) + '… a primeira vez leva alguns segundos.');
-      carregaLibs().then(() => rasters[this._ano] || (rasters[this._ano] = window.parseGeoraster(URL_(this._ano)))).then(gr => {
+      carregaLibs().then(() => raster(this._ano)).then(gr => {
+        if(token!==this._token||!m.hasLayer(this))return;
         const so = this._so;
         this._lay = new window.GeoRasterLayer({
           georaster: gr, opacity: this.options.opacity, resolution: 128, pane: this._pane,
           pixelValuesToColorFn: v => { const c = v[0]; if (so) return so.includes(c) ? RGB[c] : null; return RGB[c] || null; }
         });
-        this.addLayer(this._lay);
-      }).catch(e => { console.warn(e); window.igToast?.('Não foi possível abrir o arquivo do MapBiomas agora. Tente de novo mais tarde.'); this._g = false; });
+        window.IntegraRaster.watch(this._lay,state=>{if(token===this._token)this.fire('status',{state:window.IntegraRaster.label(state)})});this.addLayer(this._lay);
+      }).catch(e => { if(token!==this._token)return;this.fire('status',{state:'MapBiomas indisponível'});console.warn(e); window.igToast?.('Não foi possível abrir o arquivo do MapBiomas agora. Tente de novo mais tarde.'); this._g = false; });
     },
-    onRemove(m) { if (this._recorta) { m.off('zoomend viewreset', this._recorta); } L.LayerGroup.prototype.onRemove.call(this, m); if (![...Object.values(m._layers)].some(l => l instanceof Camada && l !== this)) { const pn = m.getPane('mbclip'); if (pn) pn.style.clipPath = ''; } },
+    onRemove(m) { this._token=(this._token||0)+1;this._g=false;this._lay=null;this.clearLayers();if (this._recorta) { m.off('zoomend viewreset', this._recorta); } L.LayerGroup.prototype.onRemove.call(this, m); if (![...Object.values(m._layers)].some(l => l instanceof Camada && l !== this)) { const pn = m.getPane('mbclip'); if (pn) pn.style.clipPath = ''; } },
     setOpacity(o) { this.options.opacity = o; this._lay?.setOpacity(o); return this; }
   });
   function legenda(so) {
