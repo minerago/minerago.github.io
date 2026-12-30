@@ -86,8 +86,6 @@
       const layer = criar(it); const entry={layer,it,status:''}; ativos.set(k,entry);
       if(layer instanceof L.TileLayer)window.IntegraRaster.watch(layer,state=>{if(ativos.get(k)!==entry)return;entry.status=window.IntegraRaster.label(state);const el=document.querySelector('.catativo[data-k="'+CSS.escape(k)+'"] .catstatus');if(el)el.textContent=entry.status;});
       layer.addTo(map);
-      const b = it[4];
-      if (b && (b[2] - b[0]) * (b[3] - b[1]) < 4 && !map.getBounds().intersects([[b[1], b[0]], [b[3], b[2]]])) map.fitBounds([[b[1], b[0]], [b[3], b[2]]], { maxZoom: 11 }); // camada pequena fora da vista: leva até ela
     }
     if (!on && ativos.has(k)) { map.removeLayer(ativos.get(k).layer); ativos.delete(k); }
     desenhaAtivos(); conta();

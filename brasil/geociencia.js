@@ -220,10 +220,10 @@ let geoLocal=null,geoLocalUF=null,geoCores=null,geoLeg=null,geoRow=null,geoSeq=0
 const hashCor=t=>{let h=0;for(const ch of String(t||''))h=(Math.imul(h,31)+ch.codePointAt(0))>>>0;return 'hsl('+(h%360)+',45%,'+(62+h%18)+'%)'};
 function dadosGeo(uf){if(!geoDados.has(uf)){const M=window.IntegraMercado;let timer;const p=Promise.race([Promise.all([M.getJSON('geologia/'+uf+'.json.gz'),geoCores?Promise.resolve(geoCores):M.getJSON('geologia/cores.json').catch(()=>({}))]),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Tempo esgotado')),25000)})]).finally(()=>clearTimeout(timer)).then(([d,c])=>{geoCores=c||{};d.features.forEach(f=>f._bb=B.bbox(f.geometry));return d});geoDados.set(uf,p);p.catch(()=>geoDados.delete(uf))}return geoDados.get(uf)}
 const corGeo=p=>geoCores?.[String(p[0])]||hashCor(p[1]);
-function geoPopup(p){return '<div class="geopop"><b>'+E(p[1]||'')+'</b> · '+E(p[2]||'')+(p[4]?'<br><small>'+E(p[4])+'</small>':'')+(p[3]?'<p>'+E(p[3])+'</p>':'')+'<small class="mut">Mapa geológico estadual do SGB · cópia UnificaGeo</small></div>'}
+function geoPopup(p){return '<div class="geopop"><b>'+E(p[1]||'')+'</b> · '+E(p[2]||'')+(p[4]?'<br><small>'+E(p[4])+'</small>':'')+(p[3]?'<p>'+E(p[3])+'</p>':'')+'<small class="mut">SGB · cópia simplificada para visualização</small></div>'}
 function legendaGeo(d){
  geoLeg?.sec.remove();const S=window.IntegraLegend?.section;if(!S)return;
- geoLeg=S({key:'geolocal',title:'Geologia do estado',subtitle:(manifest?.ufs?.[geoLocalUF]?.nome||geoLocalUF)+' · SGB (cópia UnificaGeo)',swatch:'background:#a1887f',onClose:()=>{geoRow.querySelector('input').checked=false;ligarGeo(false)}});
+ geoLeg=S({key:'geolocal',title:'Geologia do estado',subtitle:(manifest?.ufs?.[geoLocalUF]?.nome||geoLocalUF)+( ['BA','DF','PB'].includes(geoLocalUF)?' · SGB 1:1.000.000 (recorte nacional)':' · SGB (cópia estadual)'),swatch:'background:#a1887f',onClose:()=>{geoRow.querySelector('input').checked=false;ligarGeo(false)}});
  const lista=geoLeg.body;const upd=()=>{const b=map.getBounds(),W=b.getWest(),S2=b.getSouth(),E2=b.getEast(),N=b.getNorth(),m=new Map();
   d.features.forEach(f=>{const bb=f._bb;if(bb[2]<W||bb[0]>E2||bb[3]<S2||bb[1]>N)return;const k=f.properties[1]||'?';const o=m.get(k)||{n:0,p:f.properties};o.n++;m.set(k,o)});
   lista.innerHTML='<p class="legend-help">Unidades na vista ('+nf(m.size)+'). Clique no mapa para ver a descrição.</p><div class="geoleg">'+[...m.values()].sort((a,b)=>b.n-a.n).slice(0,40).map(o=>'<div><i style="background:'+corGeo(o.p)+'"></i><span><b>'+E(o.p[1]||'')+'</b> '+E(o.p[2]||'')+'</span></div>').join('')+'</div>'+(m.size>40?'<p class="mut small">e mais '+nf(m.size-40)+' unidades.</p>':'')};
@@ -237,21 +237,18 @@ async function ligarGeo(on){
  try{const uf=current,d=await dadosGeo(uf);if(token!==geoSeq||uf!==current||!geoRow.querySelector('input').checked)return;
   if(geoLocal)map.removeLayer(geoLocal);geoLocalUF=uf;
   geoLocal=L.geoJSON(d,{pane:'geolocal',renderer:L.canvas({pane:'geolocal',padding:.3}),style:f=>({color:'#6d5a4a',weight:.35,fillColor:corGeo(f.properties),fillOpacity:.62}),onEachFeature:(f,l)=>l.bindPopup(()=>geoPopup(f.properties),{maxWidth:320})}).addTo(map);
-  if(st)st.textContent='';legendaGeo(d)}
+  if(st)st.textContent=' · cópia local';legendaGeo(d)}
  catch{if(token!==geoSeq)return;if(st)st.textContent=' · cópia indisponível';window.igToast?.('A cópia do mapa geológico deste estado ainda não está disponível.')}}
 function criarLinhaGeo(){
  const alvo=[...document.querySelectorAll('#layerPanel .layerset')].find(g=>/Geologia e solos/.test(g.querySelector('.layergroup')?.textContent||''));const body=alvo?.querySelector('.layerset-body');if(!body||geoRow)return;
  geoRow=document.createElement('label');geoRow.className='layerrow';geoRow.dataset.search='geologia do estado copia unificageo sgb mapa geologico estadual';
- geoRow.innerHTML='<input type="checkbox"><i class="swatch" style="background:#a1887f"></i><span>Geologia do estado · cópia local<small>Cópia UnificaGeo do mapa do SGB, atualizada toda semana<span class="layerstatus" role="status"></span></small></span>';
+ geoRow.innerHTML='<input type="checkbox"><i class="swatch" style="background:#a1887f"></i><span>Geologia do estado · cópia local<small>Cópia simplificada do SGB · data conforme disponibilidade<span class="layerstatus" role="status"></span></small></span>';
  body.prepend(geoRow);geoRow.querySelector('input').onchange=e=>ligarGeo(e.target.checked)}
 criarLinhaGeo();
 /* ---------- Mapa geológico estadual acompanha o estado aberto ---------- */
 function syncUF(){if(current&&UF_GEO[current]!==undefined)window.MineraExtra?.setLayerId?.('litouf',UF_GEO[current]);if(geoRow?.querySelector('input').checked&&current!==geoLocalUF){if(geoLocal){map.removeLayer(geoLocal);geoLocal=null}geoLocalUF=null;geoLeg?.sec.remove();geoLeg=null;window.IntegraLegend?.sync?.();ligarGeo(true)}}
 if(typeof openUF==='function'){const o=openUF;openUF=function(){const r=o.apply(this,arguments);Promise.resolve(r).finally(()=>setTimeout(syncUF,0));return r}}
 
-let sgbOk=null,sgbTime=0;
-async function checarSGB(){if(sgbOk!==null&&Date.now()-sgbTime<60000)return sgbOk;try{const d=await jsonp(SGB+'geologia/geocronologia/MapServer/0/query',{f:'json',where:'1=1',returnCountOnly:'true'},12000);sgbOk=!d?.error&&Number.isFinite(d?.count)}catch{sgbOk=false}sgbTime=Date.now();return sgbOk}
-$('layerToggle')?.addEventListener('click',()=>{if($('layerPanel').hidden)return;checarSGB().then(ok=>{if(ok){document.querySelectorAll('.sgbdown').forEach(el=>el.remove());geoRow?.classList.remove('destaque');return}document.querySelectorAll('#layerPanel button, #layerPanel .label, #layerPanel h4, #layerPanel summary').forEach(el=>{if(/\(SGB\)|Geologia e solos/.test(el.textContent)&&!el.querySelector('.sgbdown'))el.insertAdjacentHTML('beforeend',' <span class="sgbdown">SGB fora do ar agora</span>')});setText('layerMessage','Os servidores do Serviço Geológico do Brasil (SGB) não estão respondendo agora. Use “Geologia do estado · cópia local”, a cópia do UnificaGeo. As camadas online dependem da disponibilidade de cada serviço; tente novamente mais tarde.');geoRow?.classList.add('destaque')})});
 $('pontoToggle').onclick=()=>picking?stopPick():startPick();
 $('cortinaToggle').onclick=startCortina;
 $('livreToggle').onclick=areasLivres;

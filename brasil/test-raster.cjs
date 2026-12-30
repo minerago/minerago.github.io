@@ -17,5 +17,21 @@ l.fire('remove');l.fire('loading');assert.equal(timers.size,0);
 l=new Layer();states=[];h.watch(l,s=>states.push(s));l.fire('load');assert.equal(states.at(-1),'empty');
 const extra=fs.readFileSync('dados-extra.js','utf8');
 assert(!extra.includes('z<10||uf!==carUf'));assert(!extra.includes('O CAR aparece a partir do zoom 10'));
-assert(extra.includes("window.IntegraRaster.bbox(map,coords,ts)"));assert(extra.includes("setTheme({...c,8:{...c[8],pontos:null}},where,g.options.opacity)"));
+assert(extra.includes("window.IntegraRaster.bbox(map,coords,ts)"));assert(extra.includes("setTheme(cc,where,g.options.opacity)"));
 console.log('OK: projeção 256/512, estados ready/partial/error/timeout/empty, retry limitado, limpeza e regressões CAR/cópia local');
+// Espelho: bytes e metadados conferidos, sem substituir escala nem consultar fora da UF.
+(async()=>{
+ const {webcrypto}=require('node:crypto'),{TextEncoder,TextDecoder}=require('node:util');
+ const raw=new TextEncoder().encode(JSON.stringify({type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'Point',coordinates:[-49,-16]},properties:{classe:'A',cor:'#123456'}}]}));
+ const hash=Buffer.from(await webcrypto.subtle.digest('SHA-256',raw)).toString('hex');
+ const file='ocor/GO-'+hash.slice(0,16)+'.json.gz';
+ let meta={arquivo:file,sha256:hash,feicoes:1,tipo:'point'};
+ const fake=async path=>({ok:true,arrayBuffer:async()=>path.endsWith('manifest.json')?new TextEncoder().encode(JSON.stringify({schema:1,camadas:{ocor:{GO:meta}}})).buffer:raw.buffer});
+ const c={window:{crypto:webcrypto},crypto:webcrypto,fetch:fake,TextDecoder,Uint8Array,AbortSignal,Response,Blob,DecompressionStream};
+ vm.runInNewContext(extra.slice(extra.indexOf('const UFLITO='),extra.indexOf('function makeLocalLegend')),c);
+ assert.equal((await vm.runInNewContext("localBase('ocor','GO')",c)).geo.features.length,1);
+ await assert.rejects(vm.runInNewContext("localBase('ocor','SP')",c));
+ await assert.rejects(vm.runInNewContext("localBase('lito250','GO')",c));
+ vm.runInNewContext('localManifest=null',c);meta={...meta,sha256:'bad'};await assert.rejects(vm.runInNewContext("localBase('ocor','GO')",c));
+ console.log('OK: espelho por UF e camada, rejeição de hash divergente e de recortes ausentes');
+})().catch(e=>{console.error(e);process.exitCode=1});
