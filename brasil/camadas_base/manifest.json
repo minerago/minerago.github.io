@@ -1,1 +1,124 @@
-{"schema":1,"camadas":{},"tentativas":{}}
+{
+ "schema": 1,
+ "camadas": {
+  "lito": {},
+  "lito250": {},
+  "solos": {
+   "GO": {
+    "arquivo": "solos/GO-35e75387e4f703bb.json.gz",
+    "sha256": "35e75387e4f703bb93d2f998c5d06ccb24478a69ff09e91bea61d561a60a2ffc",
+    "feicoes": 4026,
+    "ids_fonte": 7885,
+    "data": "2026-12-30",
+    "fonte": "https://geoportal.sgb.gov.br/server/rest/services/pronasolos/IBGE_solos_250k/MapServer/0",
+    "escala": "1:250.000",
+    "tipo": "polygon",
+    "simplificacao_graus": 0.0005,
+    "cores_oficiais": true
+   },
+   "AC": {
+    "arquivo": "solos/AC-99005d3ea817eff2.json.gz",
+    "sha256": "99005d3ea817eff2128e5550c4146eb093e009cfbde12935a4aec133181a483b",
+    "feicoes": 633,
+    "ids_fonte": 1303,
+    "data": "2026-12-30",
+    "fonte": "https://geoportal.sgb.gov.br/server/rest/services/pronasolos/IBGE_solos_250k/MapServer/0",
+    "escala": "1:250.000",
+    "tipo": "polygon",
+    "simplificacao_graus": 0.0005,
+    "cores_oficiais": true
+   },
+   "AL": {
+    "arquivo": "solos/AL-dad6f1139bd04456.json.gz",
+    "sha256": "dad6f1139bd04456d6670da23c516b89fd714e5b754dbaa048b794d995fa9d4f",
+    "feicoes": 463,
+    "ids_fonte": 717,
+    "data": "2026-12-30",
+    "fonte": "https://geoportal.sgb.gov.br/server/rest/services/pronasolos/IBGE_solos_250k/MapServer/0",
+    "escala": "1:250.000",
+    "tipo": "polygon",
+    "simplificacao_graus": 0.0005,
+    "cores_oficiais": true
+   }
+  },
+  "ocor": {},
+  "furos": {},
+  "geocron": {},
+  "hidromin": {
+   "GO": {
+    "arquivo": "hidromin/GO-6decaeefeff1782c.json.gz",
+    "sha256": "6decaeefeff1782cc6ce32934a4a24a1dad470adca3085ac2c8bb90a5eccb2d8",
+    "feicoes": 1,
+    "ids_fonte": 2,
+    "data": "2026-12-30",
+    "fonte": "https://geoportal.sgb.gov.br/server/rest/services/hidrologia/fontes_hidrominerais/MapServer/0",
+    "escala": "",
+    "tipo": "point",
+    "simplificacao_graus": 0,
+    "cores_oficiais": true
+   },
+   "AC": {
+    "arquivo": "hidromin/AC-849065963403105a.json.gz",
+    "sha256": "849065963403105aa8f25f0e9b8445fc0f7fb32304d6cc524b8e6670fd05172c",
+    "feicoes": 1,
+    "ids_fonte": 1,
+    "data": "2026-12-30",
+    "fonte": "https://geoportal.sgb.gov.br/server/rest/services/hidrologia/fontes_hidrominerais/MapServer/0",
+    "escala": "",
+    "tipo": "point",
+    "simplificacao_graus": 0,
+    "cores_oficiais": true
+   },
+   "AL": {
+    "arquivo": "hidromin/AL-3c9bd92117e8540b.json.gz",
+    "sha256": "3c9bd92117e8540ba2a09bbca48b236e3e4e45df396ccd1f82760242ca2b1105",
+    "feicoes": 1,
+    "ids_fonte": 1,
+    "data": "2026-12-30",
+    "fonte": "https://geoportal.sgb.gov.br/server/rest/services/hidrologia/fontes_hidrominerais/MapServer/0",
+    "escala": "",
+    "tipo": "point",
+    "simplificacao_graus": 0,
+    "cores_oficiais": true
+   }
+  }
+ },
+ "tentativas": {
+  "lito": {
+   "GO": "2026-12-30",
+   "AC": "2026-12-30",
+   "AL": "2026-12-30"
+  },
+  "lito250": {
+   "GO": "2026-12-30",
+   "AC": "2026-12-30",
+   "AL": "2026-12-30"
+  },
+  "solos": {
+   "GO": "2026-12-30",
+   "AC": "2026-12-30",
+   "AL": "2026-12-30"
+  },
+  "ocor": {
+   "GO": "2026-12-30",
+   "AC": "2026-12-30",
+   "AL": "2026-12-30"
+  },
+  "furos": {
+   "GO": "2026-12-30",
+   "AC": "2026-12-30",
+   "AL": "2026-12-30"
+  },
+  "geocron": {
+   "GO": "2026-12-30",
+   "AC": "2026-12-30",
+   "AL": "2026-12-30"
+  },
+  "hidromin": {
+   "GO": "2026-12-30",
+   "AC": "2026-12-30",
+   "AL": "2026-12-30"
+  }
+ },
+ "execucao": "2026-12-30"
+}
