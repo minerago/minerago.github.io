@@ -5,6 +5,7 @@ import gzip
 import hashlib
 import json
 import math
+import os
 import time
 import sys
 from pathlib import Path
@@ -147,6 +148,69 @@ def download(key, uf, boundary, deadline):
     meta={"arquivo":path,"sha256":sha,"feicoes":len(features),"ids_fonte":len(ids),"data":DAY,"fonte":url,"escala":scale,"tipo":kind,"simplificacao_graus":0.0005 if kind=="polygon" else 0,"cores_oficiais":all(f["properties"]["cor_oficial"] for f in features)}
     return meta,zipped
 
+OGC = {
+    "lito":"geologia/litoestratigrafia/1000000",
+    "lito250":"geologia/litoestratigrafia/250000",
+    "ocor":"geologia/recursos-minerais",
+    "geocron":"geologia/geocronologia",
+}
+
+def ogc_pages(endpoint, bbox, deadline):
+    """Exige o total do recorte e IDs distintos; nunca interpreta uma página como a coleção."""
+    import urllib.parse
+    params={"f":"json","bbox":",".join(map(str,bbox)),"limit":100,"offset":0}
+    seen=set(); expected=None
+    while True:
+        d=request(endpoint,params,deadline)
+        fs=d.get("features"); n=d.get("numberMatched")
+        require(type(n) is int and n>=0 and isinstance(fs,list),"OGC sem contagem ou feições")
+        if expected is None: expected=n
+        require(n==expected and d.get("numberReturned",len(fs))==len(fs),"OGC contagem divergente")
+        for f in fs:
+            fid=f.get("id", (f.get("properties") or {}).get("id"))
+            require(fid is not None and str(fid) not in seen,"OGC ID duplicado/ausente")
+            seen.add(str(fid))
+            yield f
+        require(len(seen)<=expected,"OGC contagem excedida")
+        if len(seen)==expected: break
+        require(bool(fs),"OGC página vazia antes do final")
+        params["offset"]=len(seen)
+
+def download_ogc(key,uf,boundary,deadline):
+    from shapely.geometry import shape,mapping
+    svc,scale,kind=LAYERS[key]
+    url="https://geoservicos.sgb.gov.br/ogcapi/collections/"+OGC[key]+"/items"
+    features=[]; n=0
+    for f in ogc_pages(url,boundary.bounds,deadline):
+        n+=1
+        p=f.get("properties") or {}
+        names={k.upper():k for k in p}
+        if kind=="polygon":
+            require(str(p.get(names.get("ESCALA")))==scale,"OGC escala diferente ou ausente")
+        require(bool(f.get("geometry")),"OGC geometria ausente")
+        g=shape(f["geometry"])
+        require(not g.is_empty and all(math.isfinite(v) for v in g.bounds) and -76<=g.bounds[0]<=g.bounds[2]<=-26 and -36<=g.bounds[1]<=g.bounds[3]<=7,"OGC coordenadas inválidas")
+        require(g.geom_type in (("Polygon","MultiPolygon") if kind=="polygon" else ("Point",)),"OGC tipo de geometria inesperado")
+        if kind=="polygon":
+            if not g.is_valid:g=g.buffer(0)
+            require(not g.is_empty,"OGC polígono inválido")
+            g=polygon_part(g.intersection(boundary))
+            if g is None or g.is_empty:continue
+            g=g.simplify(.0005,preserve_topology=True)
+            require(g.is_valid and not g.is_empty,"OGC recorte inválido")
+        elif not boundary.covers(g):continue
+        props=classify(p,{},names,kind)
+        for k in ("MAPA","LEGENDA","MUNICIPIO","STATUS_ECONOMICO","IMPORTANCIA"):
+            v=text(p.get(names.get(k)))
+            if v:props[k]=v
+        features.append({"type":"Feature","geometry":mapping(g),"properties":props})
+    raw=json.dumps({"type":"FeatureCollection","features":features},ensure_ascii=False,separators=(",",":"),allow_nan=False).encode()
+    zipped=gzip.compress(raw,6,mtime=0);require(len(zipped)<=12*1024*1024,"OGC recorte grande demais")
+    sha=hashlib.sha256(raw).hexdigest()
+    label="SGB · GeoServiços OGC"
+    if key=="lito":label+=" (edição não declarada)"
+    return {"arquivo":f"{key}/{uf}-{sha[:16]}.json.gz","sha256":sha,"feicoes":len(features),"ids_fonte":n,"data":DAY,"fonte":url,"fonte_nome":label,"escala":scale,"tipo":kind,"simplificacao_graus":.0005 if kind=="polygon" else 0,"cores_oficiais":False},zipped
+
 def main():
     from shapely.geometry import shape
     OUT.mkdir(parents=True,exist_ok=True)
@@ -163,12 +227,19 @@ def main():
         entries=man["camadas"].setdefault(key,{})
         attempts=attempted.setdefault(key,{})
         candidates=sorted(states,key=lambda u:(attempts.get(u,""),u!="GO",u))
+        if os.environ.get("PRIORIDADE_GO")=="1" and "GO" not in entries:
+            candidates=["GO"]+[u for u in candidates if u!="GO"]
         for uf in candidates[:3]:
             if time.monotonic()-start>32*60: break
             if uf in entries and (dt.date.today()-dt.date.fromisoformat(entries[uf]["data"])).days<7: continue
             attempts[uf]=DAY
             try:
-                meta,raw=download(key,uf,states[uf],time.monotonic()+180)
+                try:
+                    meta,raw=download(key,uf,states[uf],time.monotonic()+180)
+                except Exception as err:
+                    if key not in OGC:raise
+                    print(key,uf,"ArcGIS indisponível; tentando GeoServiços OGC:",str(err)[:140],flush=True)
+                    meta,raw=download_ogc(key,uf,states[uf],time.monotonic()+180)
                 old=entries.get(uf)
                 require(not old or not old["feicoes"] or meta["feicoes"]>=old["feicoes"]*.75,"redução superior a 25%; revisão necessária")
                 dest=OUT/meta["arquivo"]

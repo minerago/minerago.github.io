@@ -24,6 +24,8 @@ jobs:
       - run: pip install requests 'shapely>=2,<3'
       - run: python -m unittest discover -s scripts -p test_copia_camadas_base.py
       - run: python scripts/copia_camadas_base.py
+        env:
+          PRIORIDADE_GO: ${{ github.event_name == 'push' && '1' || '0' }}
       - name: Publicar recortes conferidos
         run: |
           git config user.name "minera-go-bot"
