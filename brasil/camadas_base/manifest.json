@@ -40,6 +40,32 @@
     "tipo": "polygon",
     "simplificacao_graus": 0.0005,
     "cores_oficiais": false
+   },
+   "CE": {
+    "arquivo": "lito/CE-3fbe6f1597eb6c98.json.gz",
+    "sha256": "3fbe6f1597eb6c98cb37c8f07f852fd19fa2248ccee1d7045fc61bb069f5db5e",
+    "feicoes": 1176,
+    "ids_fonte": 1682,
+    "data": "2026-12-31",
+    "fonte": "https://geoservicos.sgb.gov.br/ogcapi/collections/geologia/litoestratigrafia/1000000/items",
+    "fonte_nome": "SGB · GeoServiços OGC (edição não declarada)",
+    "escala": "1:1.000.000",
+    "tipo": "polygon",
+    "simplificacao_graus": 0.0005,
+    "cores_oficiais": false
+   },
+   "DF": {
+    "arquivo": "lito/DF-b883ec51be4d7ffc.json.gz",
+    "sha256": "b883ec51be4d7ffc0c0d4ad4ce083ac1ef4cddb64538b34e8a9a5d76559b99e7",
+    "feicoes": 114,
+    "ids_fonte": 126,
+    "data": "2026-12-31",
+    "fonte": "https://geoservicos.sgb.gov.br/ogcapi/collections/geologia/litoestratigrafia/1000000/items",
+    "fonte_nome": "SGB · GeoServiços OGC (edição não declarada)",
+    "escala": "1:1.000.000",
+    "tipo": "polygon",
+    "simplificacao_graus": 0.0005,
+    "cores_oficiais": false
    }
   },
   "lito250": {
@@ -75,6 +101,45 @@
     "feicoes": 571,
     "ids_fonte": 575,
     "data": "2026-12-30",
+    "fonte": "https://geoservicos.sgb.gov.br/ogcapi/collections/geologia/litoestratigrafia/250000/items",
+    "fonte_nome": "SGB · GeoServiços OGC",
+    "escala": "1:250.000",
+    "tipo": "polygon",
+    "simplificacao_graus": 0.0005,
+    "cores_oficiais": false
+   },
+   "BA": {
+    "arquivo": "lito250/BA-77ac9c581390bad3.json.gz",
+    "sha256": "77ac9c581390bad302849c9911513645e104ed41acebde6fc4ca888aa2eb2df0",
+    "feicoes": 1422,
+    "ids_fonte": 1536,
+    "data": "2026-12-31",
+    "fonte": "https://geoservicos.sgb.gov.br/ogcapi/collections/geologia/litoestratigrafia/250000/items",
+    "fonte_nome": "SGB · GeoServiços OGC",
+    "escala": "1:250.000",
+    "tipo": "polygon",
+    "simplificacao_graus": 0.0005,
+    "cores_oficiais": false
+   },
+   "CE": {
+    "arquivo": "lito250/CE-aa31f618b4f9db06.json.gz",
+    "sha256": "aa31f618b4f9db06cae4b6f5c1ea083bda0027b120b93f8caba44494421eebc7",
+    "feicoes": 588,
+    "ids_fonte": 1113,
+    "data": "2026-12-31",
+    "fonte": "https://geoservicos.sgb.gov.br/ogcapi/collections/geologia/litoestratigrafia/250000/items",
+    "fonte_nome": "SGB · GeoServiços OGC",
+    "escala": "1:250.000",
+    "tipo": "polygon",
+    "simplificacao_graus": 0.0005,
+    "cores_oficiais": false
+   },
+   "DF": {
+    "arquivo": null,
+    "sha256": "ed778c73ea51338d6576fb5992b189f2b94d9f3d5e199f46c1af520d6b0b3e6c",
+    "feicoes": 0,
+    "ids_fonte": 0,
+    "data": "2026-12-31",
     "fonte": "https://geoservicos.sgb.gov.br/ogcapi/collections/geologia/litoestratigrafia/250000/items",
     "fonte_nome": "SGB · GeoServiços OGC",
     "escala": "1:250.000",
@@ -131,6 +196,42 @@
     "tipo": "polygon",
     "simplificacao_graus": 0.0005,
     "cores_oficiais": true
+   },
+   "CE": {
+    "arquivo": "solos/CE-6faac465af331e49.json.gz",
+    "sha256": "6faac465af331e49734f2c607f9b71d9cd36cdd6e3dff5d583c58fa856fd22db",
+    "feicoes": 4111,
+    "ids_fonte": 6055,
+    "data": "2026-12-31",
+    "fonte": "https://geoportal.sgb.gov.br/server/rest/services/pronasolos/IBGE_solos_250k/MapServer/0",
+    "escala": "1:250.000",
+    "tipo": "polygon",
+    "simplificacao_graus": 0.0005,
+    "cores_oficiais": true
+   },
+   "DF": {
+    "arquivo": "solos/DF-1109b4b05c5f7a3d.json.gz",
+    "sha256": "1109b4b05c5f7a3dac217e8b7254216a70a0a91c2ab1e8426bcc0727e63eafbe",
+    "feicoes": 135,
+    "ids_fonte": 150,
+    "data": "2026-12-31",
+    "fonte": "https://geoportal.sgb.gov.br/server/rest/services/pronasolos/IBGE_solos_250k/MapServer/0",
+    "escala": "1:250.000",
+    "tipo": "polygon",
+    "simplificacao_graus": 0.0005,
+    "cores_oficiais": true
+   },
+   "ES": {
+    "arquivo": "solos/ES-c4d7432df8e5e632.json.gz",
+    "sha256": "c4d7432df8e5e63223deb7738e8691a807d1196f67a9af7412d547c1d7e45f31",
+    "feicoes": 702,
+    "ids_fonte": 956,
+    "data": "2026-12-31",
+    "fonte": "https://geoportal.sgb.gov.br/server/rest/services/pronasolos/IBGE_solos_250k/MapServer/0",
+    "escala": "1:250.000",
+    "tipo": "polygon",
+    "simplificacao_graus": 0.0005,
+    "cores_oficiais": true
    }
   },
   "ocor": {
@@ -166,6 +267,45 @@
     "feicoes": 409,
     "ids_fonte": 497,
     "data": "2026-12-30",
+    "fonte": "https://geoservicos.sgb.gov.br/ogcapi/collections/geologia/recursos-minerais/items",
+    "fonte_nome": "SGB · GeoServiços OGC",
+    "escala": "",
+    "tipo": "point",
+    "simplificacao_graus": 0,
+    "cores_oficiais": false
+   },
+   "BA": {
+    "arquivo": "ocor/BA-e3124650dcad140f.json.gz",
+    "sha256": "e3124650dcad140f394e4a996f41c973e2ed7df47d1fb78f6906a80ff67ac93b",
+    "feicoes": 5484,
+    "ids_fonte": 8019,
+    "data": "2026-12-31",
+    "fonte": "https://geoservicos.sgb.gov.br/ogcapi/collections/geologia/recursos-minerais/items",
+    "fonte_nome": "SGB · GeoServiços OGC",
+    "escala": "",
+    "tipo": "point",
+    "simplificacao_graus": 0,
+    "cores_oficiais": false
+   },
+   "CE": {
+    "arquivo": "ocor/CE-100a3f46b6762687.json.gz",
+    "sha256": "100a3f46b676268732541d4eb5d664f0519aede7333ed56cb599ffc4a72639e9",
+    "feicoes": 1654,
+    "ids_fonte": 2680,
+    "data": "2026-12-31",
+    "fonte": "https://geoservicos.sgb.gov.br/ogcapi/collections/geologia/recursos-minerais/items",
+    "fonte_nome": "SGB · GeoServiços OGC",
+    "escala": "",
+    "tipo": "point",
+    "simplificacao_graus": 0,
+    "cores_oficiais": false
+   },
+   "DF": {
+    "arquivo": "ocor/DF-0021d0862a420227.json.gz",
+    "sha256": "0021d0862a4202276cbcd086d334231a4804d0bdd0bc8984f253026ae45c875d",
+    "feicoes": 17,
+    "ids_fonte": 24,
+    "data": "2026-12-31",
     "fonte": "https://geoservicos.sgb.gov.br/ogcapi/collections/geologia/recursos-minerais/items",
     "fonte_nome": "SGB · GeoServiços OGC",
     "escala": "",
@@ -208,6 +348,45 @@
     "feicoes": 41,
     "ids_fonte": 72,
     "data": "2026-12-30",
+    "fonte": "https://geoservicos.sgb.gov.br/ogcapi/collections/geologia/geocronologia/items",
+    "fonte_nome": "SGB · GeoServiços OGC",
+    "escala": "",
+    "tipo": "point",
+    "simplificacao_graus": 0,
+    "cores_oficiais": false
+   },
+   "BA": {
+    "arquivo": "geocron/BA-ba11ad062e14c388.json.gz",
+    "sha256": "ba11ad062e14c388a12f12824bde80d1e9b24355e669e24535c5f46103757fcd",
+    "feicoes": 342,
+    "ids_fonte": 427,
+    "data": "2026-12-31",
+    "fonte": "https://geoservicos.sgb.gov.br/ogcapi/collections/geologia/geocronologia/items",
+    "fonte_nome": "SGB · GeoServiços OGC",
+    "escala": "",
+    "tipo": "point",
+    "simplificacao_graus": 0,
+    "cores_oficiais": false
+   },
+   "CE": {
+    "arquivo": "geocron/CE-f63abdcd10750378.json.gz",
+    "sha256": "f63abdcd10750378e93a9880273f3741dfce02f3334c5ac629e432aa78fc6b62",
+    "feicoes": 181,
+    "ids_fonte": 217,
+    "data": "2026-12-31",
+    "fonte": "https://geoservicos.sgb.gov.br/ogcapi/collections/geologia/geocronologia/items",
+    "fonte_nome": "SGB · GeoServiços OGC",
+    "escala": "",
+    "tipo": "point",
+    "simplificacao_graus": 0,
+    "cores_oficiais": false
+   },
+   "DF": {
+    "arquivo": null,
+    "sha256": "ed778c73ea51338d6576fb5992b189f2b94d9f3d5e199f46c1af520d6b0b3e6c",
+    "feicoes": 0,
+    "ids_fonte": 0,
+    "data": "2026-12-31",
     "fonte": "https://geoservicos.sgb.gov.br/ogcapi/collections/geologia/geocronologia/items",
     "fonte_nome": "SGB · GeoServiços OGC",
     "escala": "",
@@ -288,6 +467,42 @@
     "tipo": "point",
     "simplificacao_graus": 0,
     "cores_oficiais": true
+   },
+   "CE": {
+    "arquivo": "hidromin/CE-42a813167e2a4989.json.gz",
+    "sha256": "42a813167e2a4989803cefe271dfd0e9781b227b51c321622b6a1e2dda5c6dce",
+    "feicoes": 1,
+    "ids_fonte": 1,
+    "data": "2026-12-31",
+    "fonte": "https://geoportal.sgb.gov.br/server/rest/services/hidrologia/fontes_hidrominerais/MapServer/0",
+    "escala": "",
+    "tipo": "point",
+    "simplificacao_graus": 0,
+    "cores_oficiais": true
+   },
+   "DF": {
+    "arquivo": "hidromin/DF-629bf2b84cf12133.json.gz",
+    "sha256": "629bf2b84cf1213338fb286df0240c56f4f6b7078427f30972b6bee245814a07",
+    "feicoes": 1,
+    "ids_fonte": 1,
+    "data": "2026-12-31",
+    "fonte": "https://geoportal.sgb.gov.br/server/rest/services/hidrologia/fontes_hidrominerais/MapServer/0",
+    "escala": "",
+    "tipo": "point",
+    "simplificacao_graus": 0,
+    "cores_oficiais": true
+   },
+   "ES": {
+    "arquivo": "hidromin/ES-ae1b4e4be7786176.json.gz",
+    "sha256": "ae1b4e4be7786176d2be1ebbbe45be39d21f9d403545714945fcebf33f26683d",
+    "feicoes": 1,
+    "ids_fonte": 1,
+    "data": "2026-12-31",
+    "fonte": "https://geoportal.sgb.gov.br/server/rest/services/hidrologia/fontes_hidrominerais/MapServer/0",
+    "escala": "",
+    "tipo": "point",
+    "simplificacao_graus": 0,
+    "cores_oficiais": true
    }
   }
  },
@@ -297,14 +512,20 @@
    "AC": "2026-12-30",
    "AL": "2026-12-30",
    "AM": "2026-12-30",
-   "AP": "2026-12-30"
+   "AP": "2026-12-30",
+   "BA": "2026-12-31",
+   "CE": "2026-12-31",
+   "DF": "2026-12-31"
   },
   "lito250": {
    "GO": "2026-12-30",
    "AC": "2026-12-30",
    "AL": "2026-12-30",
    "AM": "2026-12-30",
-   "AP": "2026-12-30"
+   "AP": "2026-12-30",
+   "BA": "2026-12-31",
+   "CE": "2026-12-31",
+   "DF": "2026-12-31"
   },
   "solos": {
    "GO": "2026-12-30",
@@ -312,28 +533,40 @@
    "AL": "2026-12-30",
    "AM": "2026-12-30",
    "AP": "2026-12-30",
-   "BA": "2026-12-30"
+   "BA": "2026-12-30",
+   "CE": "2026-12-31",
+   "DF": "2026-12-31",
+   "ES": "2026-12-31"
   },
   "ocor": {
    "GO": "2026-12-30",
    "AC": "2026-12-30",
    "AL": "2026-12-30",
    "AM": "2026-12-30",
-   "AP": "2026-12-30"
+   "AP": "2026-12-30",
+   "BA": "2026-12-31",
+   "CE": "2026-12-31",
+   "DF": "2026-12-31"
   },
   "furos": {
    "GO": "2026-12-30",
    "AC": "2026-12-30",
    "AL": "2026-12-30",
    "AM": "2026-12-30",
-   "AP": "2026-12-30"
+   "AP": "2026-12-30",
+   "BA": "2026-12-31",
+   "CE": "2026-12-31",
+   "DF": "2026-12-31"
   },
   "geocron": {
    "GO": "2026-12-30",
    "AC": "2026-12-30",
    "AL": "2026-12-30",
    "AM": "2026-12-30",
-   "AP": "2026-12-30"
+   "AP": "2026-12-30",
+   "BA": "2026-12-31",
+   "CE": "2026-12-31",
+   "DF": "2026-12-31"
   },
   "hidromin": {
    "GO": "2026-12-30",
@@ -341,8 +574,11 @@
    "AL": "2026-12-30",
    "AM": "2026-12-30",
    "AP": "2026-12-30",
-   "BA": "2026-12-30"
+   "BA": "2026-12-30",
+   "CE": "2026-12-31",
+   "DF": "2026-12-31",
+   "ES": "2026-12-31"
   }
  },
- "execucao": "2026-12-30"
+ "execucao": "2026-12-31"
 }
