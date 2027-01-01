@@ -1,23 +1,18 @@
 {
- "gerado": "2026-12-31T11:15:39+00:00",
+ "gerado": "2027-01-01T11:25:38+00:00",
  "base_sigmine": "2026-12-29",
  "resumo": {
-  "ok": 13,
+  "ok": 12,
   "divergente": 0,
-  "sem_dado": 1
+  "sem_dado": 2
  },
  "checagens": [
   {
-   "id": "sigmine_poligonos",
+   "id": "sigmine_arcgis",
    "nome": "Polígonos do SIGMINE: site × serviço geográfico da ANM",
-   "situacao": "ok",
-   "site": 272406,
-   "referencia": 272386,
-   "diferenca_pct": 0.007,
-   "tolerancia_pct": 0.5,
-   "fonte": "ANM · SIGMINE/dados_anm (ArcGIS)",
-   "link": "https://geo.anm.gov.br/arcgis/rest/services/SIGMINE/dados_anm/MapServer/0",
-   "obs": "O serviço da ANM pode estar um dia à frente ou atrás da base em arquivo."
+   "situacao": "sem_dado",
+   "fonte": "",
+   "obs": "serviço da ANM não respondeu: <urlopen error timed out>"
   },
   {
    "id": "indice_total",
@@ -156,7 +151,7 @@
    "nome": "Minas declaradas no RAL (referência para o mapa)",
    "situacao": "sem_dado",
    "fonte": "",
-   "obs": "a ANM fechou este serviço ao público (passou a pedir senha); conferência suspensa até reabrir"
+   "obs": "serviço da ANM não respondeu: <urlopen error timed out>"
   },
   {
    "id": "geometrias",
