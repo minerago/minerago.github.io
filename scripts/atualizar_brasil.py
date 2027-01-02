@@ -304,14 +304,14 @@ def main():
         if a.zip:groups,info,date,n=load_anm(a.zip,d,prev)
         else:
             errors=[]
-            for attempt in range(2):
+            for espera in (0, 30, 120):
+                if espera:time.sleep(espera)
                 for url in ANM:
                     try:
                         z=download(url,Path(d)/"BRASIL.zip");groups,info,date,n=load_anm(z,d,prev);break
                     except Exception as e:
                         print("Rejeitado:",str(e),flush=True);errors.append(str(e))
                 else:
-                    if not attempt:time.sleep(30)
                     continue
                 break
             else:raise BaseInsegura("ANM não forneceu base nacional válida: "+" | ".join(errors[-2:]))

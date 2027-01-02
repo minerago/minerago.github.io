@@ -3,6 +3,7 @@ name: Atualizar base SIGMINE
 on:
   schedule:
     - cron: "17 9 * * *"   # todo dia, 06:17 em Brasília
+    - cron: '17 15,21 * * *' # recuperação se a base ainda estiver atrasada
   workflow_dispatch:        # botão "Run workflow" para atualizar na hora
   push:
     branches: [main]
@@ -33,18 +34,37 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Verificar necessidade de recuperação
+        id: base
+        run: |
+          python3 - <<'PY'
+          import datetime as dt, json, os
+          from zoneinfo import ZoneInfo
+          ontem = dt.datetime.now(ZoneInfo("America/Sao_Paulo")).date() - dt.timedelta(days=1)
+          with open("data/status.json") as f:
+              data = json.load(f)["base_anm"]
+          executar = "${{ github.event.schedule }}" != "17 15,21 * * *" or data < ontem.isoformat()
+          print("Base ANM", data, "Executar", executar)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              print("executar=" + str(executar).lower(), file=f)
+          PY
       - uses: actions/setup-python@v5
+        if: steps.base.outputs.executar == 'true'
         with:
           python-version: "3.12"
       - run: pip install shapely pyshp requests openpyxl
+        if: steps.base.outputs.executar == 'true'
       - name: Testes de segurança e regressão
+        if: steps.base.outputs.executar == 'true'
         run: |
           python -m unittest discover -s tests -v
           node tests/test_indicadores.js
       - name: Baixar e processar
+        if: steps.base.outputs.executar == 'true'
         id: robo
         run: python scripts/atualizar.py
       - name: Salvar se mudou
+        if: steps.base.outputs.executar == 'true'
         id: salvar
         run: |
           git config user.name "minera-go-bot"
@@ -53,7 +73,7 @@ jobs:
           git diff --cached --quiet || git commit -m "Base SIGMINE $(date +%F)"
           for i in 1 2 3 4 5; do { git pull --rebase -X theirs origin main || { git rebase --abort; false; }; } && git push origin HEAD:main && exit 0; sleep $((i*15)); done; exit 1
       - name: Avisar se deu problema
-        if: always()
+        if: always() && steps.base.outputs.executar == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           ROBO_RESULTADO: ${{ steps.robo.outcome }}

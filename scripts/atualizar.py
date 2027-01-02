@@ -42,14 +42,14 @@ def baixar(antigo):
     # A ANM pode responder com 504/503 ou interromper a conexão temporariamente.
     # Tenta os dois endereços novamente sem alterar a base caso ambos falhem.
     falhas = []
-    for rodada in range(2):
+    for rodada, espera in enumerate((0, 30, 120)):
         if rodada:
-            print("Nova tentativa em 15 segundos...", flush=True)
-            time.sleep(15)
+            print(f"Nova tentativa em {espera} segundos...", flush=True)
+            time.sleep(espera)
         for url in urls:
             try:
                 print(f"Baixando (rodada {rodada + 1})", url, flush=True)
-                r = requests.get(url, timeout=300, headers={"User-Agent": "MineraGO/1.0"})
+                r = requests.get(url, timeout=(35, 300), headers={"User-Agent": "MineraGO/1.0"})
                 r.raise_for_status()
                 return validar_arquivo(r.content, antigo)
             except Exception as e:

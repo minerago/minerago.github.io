@@ -2,6 +2,7 @@ name: Atualizar SIGMINE Brasil (beta)
 on:
   schedule:
     - cron: '37 8 * * *' # 05:37 de Brasília, separado do robô de Goiás
+    - cron: '37 14,20 * * *' # recuperação se a base ainda estiver atrasada
   workflow_dispatch:
   push:
     branches: [main, expansao-brasil]
@@ -22,20 +23,39 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Verificar necessidade de recuperação
+        id: base
+        run: |
+          python3 - <<'PY'
+          import datetime as dt, json, os
+          from zoneinfo import ZoneInfo
+          ontem = dt.datetime.now(ZoneInfo("America/Sao_Paulo")).date() - dt.timedelta(days=1)
+          with open("brasil/dados/manifest.json") as f:
+              data = json.load(f)["base_anm"]
+          executar = "${{ github.event.schedule }}" != "37 14,20 * * *" or data < ontem.isoformat()
+          print("Base ANM", data, "Executar", executar)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              print("executar=" + str(executar).lower(), file=f)
+          PY
       - uses: actions/setup-python@v5
+        if: steps.base.outputs.executar == 'true'
         with:
           python-version: '3.12'
       - run: pip install shapely pyshp requests openpyxl
+        if: steps.base.outputs.executar == 'true'
       - name: Testes nacionais
+        if: steps.base.outputs.executar == 'true'
         run: |
           python -m unittest discover -s tests -v
           node --check brasil/app.js
           node tests/test_indicadores.js
       - uses: actions/cache@v4
+        if: steps.base.outputs.executar == 'true'
         with:
           path: .cache-brasil
           key: malhas-oficiais-ibge-brasil-2024-v1
       - name: Baixar e validar as 27 UFs
+        if: steps.base.outputs.executar == 'true'
         run: |
           python scripts/atualizar_brasil.py
           python scripts/commodities_brasil.py
@@ -45,6 +65,7 @@ jobs:
           python scripts/mudancas_brasil.py || echo "Registro de mudanças não atualizado"
           python scripts/sitemap_brasil.py || echo "Sitemap não atualizado"
       - name: Conferir orçamento da publicação e salvar
+        if: steps.base.outputs.executar == 'true'
         run: |
           python -c "from pathlib import Path; n=sum(p.stat().st_size for p in Path('brasil/dados').glob('*') if p.is_file()); assert n<750*1024**2; print('Dados nacionais:',n)"
           git config user.name "minera-go-bot"
